@@ -1,2 +1,2 @@
 ---
-BUNDLE_PATH: "ruby/vendor/bundle"
+BUNDLE_PATH: "wiki-to-gfm/vendor/bundle"

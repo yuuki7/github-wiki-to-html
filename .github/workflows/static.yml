@@ -6,7 +6,7 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "ruby/docs/**"
+      - "wiki-to-gfm/docs/**"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -35,14 +35,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            ruby/docs
+            wiki-to-gfm/docs
           sparse-checkout-cone-mode: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: 'ruby/docs'
+          path: 'wiki-to-gfm/docs'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

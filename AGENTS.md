@@ -5,31 +5,31 @@
 See `README.md` (Usage) for the commands themselves; this section only adds what the README does not say.
 
 - With no task, `bundle exec rake` runs the default setup task; it is not a build.
-- `bundle exec rake check` also regenerates `ruby/sig/generated/` from the inline annotations in `ruby/lib/`; commit the regeneration together with the `ruby/lib/` change.
+- `bundle exec rake check` also regenerates `wiki-to-gfm/sig/generated/` from the inline annotations in `wiki-to-gfm/lib/`; commit the regeneration together with the `wiki-to-gfm/lib/` change.
 - Temporarily ignore RuboCop Metrics offenses; do not ignore any other offenses.
-- After `bundle exec rake build`, inspect its source-side effects: the wiki's `META.md`, `wiki-gfm/` and `.cache/head`.
-- A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `wiki-gfm/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
-- Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `ruby/docs/` tree and bloats the diff. Keep diffs concise.
+- After `bundle exec rake build`, inspect its source-side effects: the wiki's `META.md`, `gfm/` and `.cache/head`.
+- A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `gfm/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
+- Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `wiki-to-gfm/docs/` tree and bloats the diff. Keep diffs concise.
 - Do not use raw `npm run build` as the project-level build command. Use the Rake task so its scope is explicit.
 
 The standard verification sequence is `bundle exec rake check && bundle exec rake test && bundle exec rake build`.
 
 Gotchas:
 
-- Type information lives in `# rbs_inline:` annotations inside `ruby/lib/*.rb`, not in separate RBS files; keep them in sync with the code or `rake check` fails.
+- Type information lives in `# rbs_inline:` annotations inside `wiki-to-gfm/lib/*.rb`, not in separate RBS files; keep them in sync with the code or `rake check` fails.
 - Avoid `untyped` as much as possible.
-- Keep inline type declarations from becoming verbose by defining type aliases in `ruby/sig/wikinder.rbs`.
-- Signatures in `ruby/sig/` for a library (for example `rugged.rbs`) must match the library's actual API, independently of how this project uses it. Do not narrow a type to what the current call sites happen to need.
-- Hand-written signatures in `ruby/sig/` for libraries that are not our own module (for example `gollum-lib.rbs` and `github/markup.rbs`) are kept even when nothing currently uses them. Do not remove them as dead code.
-- Frontend source is under `typescript/`; TypeScript type checking uses `typescript/tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
-- TypeScript tests live in `typescript/test/` and use Node's built-in test runner. Keep the test command in `package.json` and its Rake entry in sync.
+- Keep inline type declarations from becoming verbose by defining type aliases in `wiki-to-gfm/sig/wikinder.rbs`.
+- Signatures in `wiki-to-gfm/sig/` for a library (for example `rugged.rbs`) must match the library's actual API, independently of how this project uses it. Do not narrow a type to what the current call sites happen to need.
+- Hand-written signatures in `wiki-to-gfm/sig/` for libraries that are not our own module (for example `gollum-lib.rbs` and `github/markup.rbs`) are kept even when nothing currently uses them. Do not remove them as dead code.
+- Frontend source is under `gfm-to-html/`; TypeScript type checking uses `gfm-to-html/tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
+- TypeScript tests live in `gfm-to-html/test/` and use Node's built-in test runner. Keep the test command in `package.json` and its Rake entry in sync.
 
 ## How to judge behaviour
 
 In order of precedence:
 
 1. Behaviour Yuuki has empirically verified on the real GitHub Wiki
-2. Local verification: running the code and reading sources such as the gollum-lib 6.1.0 and gollum-rugged_adapter 3.0 source code, vendored locally under `vendor/bundle/ruby/4.0.0/gems/` in each worktree
+2. Local verification: running the code and reading sources such as the gollum-lib 6.1.0 and gollum-rugged_adapter 3.0 source code, vendored locally under `wiki-to-gfm/vendor/bundle/ruby/4.0.0/gems/` in each worktree
 3. Our own reasonable behaviour, as an exception, where the GitHub Wiki or gollum-lib behaviour appears to be a bug or an edge case
 
 - Verification is primarily local: reading source code such as gollum-lib and gollum-rugged_adapter and running commands. Verification against the live GitHub Wiki is done by Yuuki, not by agents. A search-engine summary is not evidence.
@@ -38,7 +38,7 @@ In order of precedence:
 
 Settled questions — do not re-litigate:
 
-- `ruby/bin/convert.rb` is not type-checked, and adding it to a Steep target would not close any gap. RBS describes classes and modules; a top-level script's constants have no declarations (Steep reports them all as unknown constants), and the values the script passes to `Wiki.new` come from `JSON.parse`, whose result is untyped, so Steep cannot check that flow either.
+- `wiki-to-gfm/bin/convert.rb` is not type-checked, and adding it to a Steep target would not close any gap. RBS describes classes and modules; a top-level script's constants have no declarations (Steep reports them all as unknown constants), and the values the script passes to `Wiki.new` come from `JSON.parse`, whose result is untyped, so Steep cannot check that flow either.
 - Wikilink pipe order is `[[Display|Target]]`; piped images are the reverse (`[[Path|Caption]]`). Verified against gollum-lib's own tests (positional parsing — `reverse_links` applies only to creole/mediawiki, and we support Markdown only) and consistent with live-wiki rendering.
 - Rugged's `a.diff(b)` treats `a` as the old side, so `commit.diff(parent)` is chronologically reversed — the rename-map comment in `wiki.rb` is correct as written.
 - CommonMarker 2.x `source_position` values are 1-based byte columns; `end_column` is the column of the last byte, inclusive.

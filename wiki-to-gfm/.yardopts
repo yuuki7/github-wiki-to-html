@@ -1,0 +1,4 @@
+-o wiki-to-gfm/docs
+--markup markdown
+--tag rbs
+--exclude wiki-to-gfm/sig/.*

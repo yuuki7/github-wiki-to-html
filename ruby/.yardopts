@@ -1,4 +1,0 @@
--o ruby/docs
---markup markdown
---tag rbs
---exclude ruby/sig/.*
