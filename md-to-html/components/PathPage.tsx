@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import site from "../../data/site.json";
-import { defaultLanguage, supportedLanguages } from "../lib/i18n";
 import { articlePageDataFull, homePageData } from "../lib/page-data";
 import { buildMetadata } from "../lib/metadata";
-import { pathsForLanguage, routeFor, routeTable } from "../lib/routes";
+import { routeFor } from "../lib/routes";
 import ArticleView from "./ArticleView";
 import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";
@@ -34,39 +33,6 @@ export default async function PathPage({ segments }: { segments: string[] }) {
         />
       );
   }
-}
-
-// Every path the site serves, as the static params of the
-// app directory's one page: the default language's paths at
-// the root, each other language's paths under its prefix,
-// and the root-level originals in other languages.
-export function allStaticParams(): { segments: string[] }[] {
-  const seen = new Set<string>();
-  const params: { segments: string[] }[] = [];
-  const add = (segments: string[]): void => {
-    const key = segments.join("/");
-    if (seen.has(key)) return;
-    seen.add(key);
-    params.push({ segments });
-  };
-  for (const segments of pathsForLanguage(defaultLanguage)) add(segments);
-  for (const language of supportedLanguages) {
-    if (language === defaultLanguage) continue;
-    for (const segments of pathsForLanguage(language)) {
-      if (segments[0] === language) add(segments);
-    }
-  }
-  for (const [path, route] of routeTable()) {
-    if (
-      route.type === "article" &&
-      route.lang !== defaultLanguage &&
-      path !== "" &&
-      !path.includes("/")
-    ) {
-      add([path]);
-    }
-  }
-  return params;
 }
 
 // The route's head, as the framework's Metadata, resolved

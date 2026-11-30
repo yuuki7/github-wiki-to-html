@@ -1,21 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import type { ReactNode } from "react";
-import { isLanguageCode, missingVersions } from "./i18n";
-import { processMarkdown, type Heading } from "./markdown";
-import { renderTree } from "./render-article";
-import { parsePageData } from "./page-schema";
-import type { PageEntry } from "./types";
+import { isLanguageCode, missingVersions } from "./i18n.ts";
+import { parsePageData } from "./page-schema.ts";
+import type { PageEntry } from "./types.ts";
 
 // The content layer: the site's pages are the files under data/md/,
 // one per page per language, each a GFM document with YAML
 // front matter. This module reads them once, validates every
 // file's front matter, and hands the entries to the pages.
-// Rendering an entry stays here too, so the whole collection
-// is a pure function of the files.
+// Rendering an entry is lib/render-entry.ts, apart from this
+// layer, so that reading the entries pulls in no renderer.
 
-const mdDir = path.join(process.cwd(), "data", "md");
+export const mdDir = path.join(process.cwd(), "data", "md");
 
 // A date as the front matter carries it. Dates take one form
 // in this project — ISO 8601, UTC, second precision — and the
@@ -89,28 +86,6 @@ export function assertComplete(entries: PageEntry[]): void {
   if (missing.length > 0) {
     throw new Error(`missing translations: ${missing.join(", ")}`);
   }
-}
-
-const renderedCache = new Map<
-  string,
-  Promise<{ body: ReactNode; headings: Heading[] }>
->();
-
-// One entry rendered: its body as React elements and its
-// headings. The images a body references live in the entry's
-// own directory.
-export function renderEntry(
-  entry: PageEntry,
-): Promise<{ body: ReactNode; headings: Heading[] }> {
-  let rendered = renderedCache.get(entry.id);
-  if (!rendered) {
-    rendered = processMarkdown(
-      entry.body,
-      path.join(mdDir, path.dirname(entry.filePath)),
-    ).then(({ tree, headings }) => ({ body: renderTree(tree), headings }));
-    renderedCache.set(entry.id, rendered);
-  }
-  return rendered;
 }
 
 // A special page (Home, _Footer, and the like) in the given

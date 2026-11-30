@@ -1,6 +1,6 @@
 import { createInstance } from "i18next";
 import site from "../../data/site.json" with { type: "json" };
-import type { AiStrings } from "./types";
+import type { AiStrings } from "./types.ts";
 
 // The languages the site is published in, as a type. This is the
 // type-level copy of site.json's language list: the name and

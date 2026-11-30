@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import site from "../../data/site.json";
-import { getEntries, renderEntry, specialPage } from "./content";
+import site from "../../data/site.json" with { type: "json" };
+import { getEntries, specialPage } from "./content.ts";
+import { renderEntry } from "./render-entry.ts";
 import {
   absoluteUrl,
   defaultLanguage,
@@ -11,14 +12,14 @@ import {
   supportedLanguages,
   uiFor,
   type UiStrings,
-} from "./i18n";
-import type { Heading } from "./markdown";
+} from "./i18n.ts";
+import type { Heading } from "./markdown.ts";
 import type {
   AlternateLink,
   ArticleEntry,
   ArticleMetaProps,
   PageEntry,
-} from "./types";
+} from "./types.ts";
 
 // The data one page is assembled from, shared by the two
 // places that render a page: the layout, which renders the

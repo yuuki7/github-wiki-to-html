@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import site from "../../data/site.json";
-import { absoluteUrl } from "./i18n";
-import type { AlternateLink, ArticleMetaProps } from "./types";
+import site from "../../data/site.json" with { type: "json" };
+import { absoluteUrl } from "./i18n.ts";
+import type { AlternateLink, ArticleMetaProps } from "./types.ts";
 
 // A page's head, as Next's Metadata: the title, the canonical
 // and alternate URLs, and the Open Graph and Twitter cards, in

@@ -1,7 +1,7 @@
-import { assertComplete, getEntries } from "./content";
-import { defaultLanguage, pageHref, supportedLanguages } from "./i18n";
-import type { ArticleEntry, PageEntry } from "./types";
-import site from "../../data/site.json";
+import { assertComplete, getEntries } from "./content.ts";
+import { defaultLanguage, pageHref, supportedLanguages } from "./i18n.ts";
+import type { ArticleEntry, PageEntry } from "./types.ts";
+import site from "../../data/site.json" with { type: "json" };
 
 // The site's route table: every URL the site serves, and what
 // is served there — a home page, an article page, or a stub
@@ -185,6 +185,41 @@ export function pathsForLanguage(lang: string): string[][] {
   return [...routeTable().entries()]
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
+}
+
+// Every path the site serves, as segment lists: the
+// generateStaticParams of the app directory's one page.
+// The default language's paths at the root, each other
+// language's paths under its prefix, and the root-level
+// originals in other languages — the union the separate
+// per-language pages used to enumerate between them.
+export function servedPaths(): string[][] {
+  const seen = new Set<string>();
+  const paths: string[][] = [];
+  const add = (segments: string[]): void => {
+    const key = segments.join("/");
+    if (seen.has(key)) return;
+    seen.add(key);
+    paths.push(segments);
+  };
+  for (const segments of pathsForLanguage(defaultLanguage)) add(segments);
+  for (const language of supportedLanguages) {
+    if (language === defaultLanguage) continue;
+    for (const segments of pathsForLanguage(language)) {
+      if (segments[0] === language) add(segments);
+    }
+  }
+  for (const [path, route] of routeTable()) {
+    if (
+      route.type === "article" &&
+      route.lang !== defaultLanguage &&
+      path !== "" &&
+      !path.includes("/")
+    ) {
+      add([path]);
+    }
+  }
+  return paths;
 }
 
 // What one path serves, if anything: the one lookup into the

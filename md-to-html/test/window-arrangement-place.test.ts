@@ -2,90 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   cornerPlace,
-  defaultSize,
   dragWindow,
   emptyArrangement,
-  fitRect,
-  resizeWindow,
   standingRect,
   takeSize,
-  type WindowArrangement,
 } from "../lib/window-arrangement.ts";
 
-test("defaultSize keeps the 3:4 ratio, the width the anchor", () => {
-  assert.deepEqual(defaultSize({ width: 1440, height: 900 }, "wide"), {
-    width: 384,
-    height: 512,
-  });
-  // A bigger wide screen does not make a bigger window.
-  assert.deepEqual(defaultSize({ width: 2560, height: 1440 }, "wide"), {
-    width: 384,
-    height: 512,
-  });
-  // A narrow screen: the width is 72% of the screen, the
-  // height follows it by the ratio.
-  assert.deepEqual(defaultSize({ width: 390, height: 844 }, "narrow"), {
-    width: 281,
-    height: 375,
-  });
-  // A tall thin browser window does not make a tall thin
-  // window: the ratio holds.
-  assert.deepEqual(defaultSize({ width: 500, height: 1200 }, "narrow"), {
-    width: 360,
-    height: 480,
-  });
-  assert.deepEqual(defaultSize({ width: 320, height: 568 }, "narrow"), {
-    width: 230,
-    height: 307,
-  });
-});
-
-test("defaultSize keeps to a share of the screen in each direction", () => {
-  // A screen only a little narrow: the ratio alone
-  // would give a window covering nearly the whole
-  // height. The height's share binds, and the width
-  // follows it back.
-  assert.deepEqual(defaultSize({ width: 950, height: 700 }, "narrow"), {
-    width: 378,
-    height: 504,
-  });
-  assert.deepEqual(defaultSize({ width: 800, height: 900 }, "narrow"), {
-    width: 486,
-    height: 648,
-  });
-  // A wide but short screen: the same bound.
-  assert.deepEqual(defaultSize({ width: 1440, height: 500 }, "wide"), {
-    width: 270,
-    height: 360,
-  });
-});
-
-test("defaultSize never passes its shares, over a sweep of screens", () => {
-  for (const kind of ["wide", "narrow"] as const) {
-    // A wide screen is wide: its widths start past the
-    // breakpoint. A narrow screen's start at a phone's.
-    const firstWidth = kind === "wide" ? 961 : 300;
-    for (let width = firstWidth; width <= 2600; width += 137) {
-      for (let height = 400; height <= 1600; height += 149) {
-        const size = defaultSize({ width, height }, kind);
-        assert.ok(
-          size.width <= width * 0.73,
-          `${kind} ${width}x${height}: width ${size.width}`,
-        );
-        assert.ok(
-          size.height <= height * 0.73,
-          `${kind} ${width}x${height}: height ${size.height}`,
-        );
-        assert.ok(size.width > 0 && size.height > 0);
-        // The ratio, within the rounding of the anchors.
-        assert.ok(
-          Math.abs(size.width / size.height - 0.75) < 0.02,
-          `${kind} ${width}x${height}: ratio ${size.width}/${size.height}`,
-        );
-      }
-    }
-  }
-});
+// The window's place: the corner it stands at while the
+// reader has not written a place, and the keeping of a
+// written place across the screen's changes.
 
 test("cornerPlace holds the window at the screen's corner, at its own size", () => {
   assert.deepEqual(
@@ -114,6 +39,20 @@ test("cornerPlace holds the window at the screen's corner, at its own size", () 
   );
 });
 
+test("cornerPlace does not fit the window to the screen", () => {
+  // A window wider than the screen: the corner's reading
+  // runs past the left edge. Drawing it back inside is
+  // fitRect's work, not the corner's.
+  assert.deepEqual(
+    cornerPlace(
+      { width: 390, height: 844 },
+      { width: 486, height: 648 },
+      false,
+    ),
+    { left: -120, top: 172 },
+  );
+});
+
 test("the corner's margin is the same on either kind of screen", () => {
   // The gap between the window and the screen's right
   // and bottom edges, read through standingRect on an
@@ -134,45 +73,6 @@ test("the corner's margin is the same on either kind of screen", () => {
     assert.equal(screen.width - (rect.left + rect.width), 24);
     assert.equal(screen.height - (rect.top + rect.height), 24);
   }
-});
-
-test("takeSize writes the size once, from the screen it stands on", () => {
-  const taken = takeSize(
-    emptyArrangement,
-    { width: 800, height: 900 },
-    "narrow",
-  );
-  assert.deepEqual(taken.size, { width: 486, height: 648 });
-  // Taken is taken: no later screen, of either kind,
-  // writes it again.
-  assert.equal(takeSize(taken, { width: 1440, height: 900 }, "wide"), taken);
-  assert.equal(takeSize(taken, { width: 500, height: 700 }, "narrow"), taken);
-});
-
-test("a size taken on one kind of screen is the size on the other", () => {
-  const taken = takeSize(
-    emptyArrangement,
-    { width: 800, height: 900 },
-    "narrow",
-  );
-  const onWide = standingRect(
-    taken,
-    { width: 1440, height: 900 },
-    "wide",
-    false,
-  );
-  assert.equal(onWide.width, 486);
-  assert.equal(onWide.height, 648);
-  const onNarrow = standingRect(
-    taken,
-    { width: 390, height: 844 },
-    "narrow",
-    false,
-  );
-  // Fitted to the smaller screen for standing, but the
-  // arrangement's size is untouched by the reading.
-  assert.equal(onNarrow.width, 390);
-  assert.deepEqual(taken.size, { width: 486, height: 648 });
 });
 
 test("an unwritten place follows the corner as the screen widens, through the crossing", () => {
@@ -229,6 +129,23 @@ test("an unwritten place follows the corner as the screen widens, through the cr
     standingRect(taken, { width: 800, height: 900 }, "narrow", false),
     {
       left: 290,
+      top: 228,
+      width: 486,
+      height: 648,
+    },
+  );
+});
+
+test("an unwritten place stands at the left corner in a right-to-left language", () => {
+  const taken = takeSize(
+    emptyArrangement,
+    { width: 800, height: 900 },
+    "narrow",
+  );
+  assert.deepEqual(
+    standingRect(taken, { width: 1440, height: 900 }, "wide", true),
+    {
+      left: 24,
       top: 228,
       width: 486,
       height: 648,
@@ -348,70 +265,4 @@ test("a browser resize within a kind leaves a dragged place alone", () => {
       height: 512,
     },
   );
-});
-
-test("resizeWindow writes the one size and the place it ends at", () => {
-  const taken = takeSize(
-    emptyArrangement,
-    { width: 1440, height: 900 },
-    "wide",
-  );
-  const resized = resizeWindow(taken, {
-    left: 200,
-    top: 150,
-    width: 400,
-    height: 300,
-  });
-  assert.deepEqual(
-    standingRect(resized, { width: 1440, height: 900 }, "wide", false),
-    {
-      left: 200,
-      top: 150,
-      width: 400,
-      height: 300,
-    },
-  );
-  // The size is the one size, and the place the one
-  // place: the narrow screen stands at them too.
-  assert.deepEqual(
-    standingRect(resized, { width: 800, height: 900 }, "narrow", false),
-    {
-      left: 200,
-      top: 150,
-      width: 400,
-      height: 300,
-    },
-  );
-});
-
-test("fitRect cuts an oversized window down and draws a stray one back inside", () => {
-  assert.deepEqual(
-    fitRect(
-      { left: -50, top: 950, width: 500, height: 400 },
-      { width: 1000, height: 900 },
-    ),
-    { left: 0, top: 500, width: 500, height: 400 },
-  );
-  assert.deepEqual(
-    fitRect(
-      { left: 0, top: 0, width: 1200, height: 1000 },
-      { width: 1000, height: 900 },
-    ),
-    { left: 0, top: 0, width: 1000, height: 900 },
-  );
-});
-
-test("the writers never mutate the arrangement they are given", () => {
-  const taken = takeSize(
-    emptyArrangement,
-    { width: 800, height: 900 },
-    "narrow",
-  );
-  const snapshot: WindowArrangement = JSON.parse(JSON.stringify(taken));
-  dragWindow(taken, { left: 1, top: 2 });
-  resizeWindow(taken, { left: 1, top: 2, width: 3, height: 4 });
-  standingRect(taken, { width: 390, height: 844 }, "narrow", false);
-  standingRect(taken, { width: 1440, height: 900 }, "wide", false);
-  assert.deepEqual(taken, snapshot);
-  assert.deepEqual(emptyArrangement, { place: null, size: null });
 });
