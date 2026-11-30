@@ -14,7 +14,7 @@ import type { PageEntry } from "./types";
 // Rendering an entry stays here too, so the whole collection
 // is a pure function of the files.
 
-const mdDir = path.join(process.cwd(), "..", "data", "md");
+const mdDir = path.join(process.cwd(), "data", "md");
 
 // A date as the front matter carries it. Dates take one form
 // in this project — ISO 8601, UTC, second precision — and the

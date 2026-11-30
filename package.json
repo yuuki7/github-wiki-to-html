@@ -6,13 +6,13 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "tsc --project tsconfig.scripts.json && next build && node scripts/copy-assets.mjs && node scripts/normalize-export-filenames.mjs",
-    "check": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/*.test.ts",
-    "test:browser": "playwright test --config playwright.config.ts",
+    "build": "tsc --project md-to-html/tsconfig.scripts.json && next build md-to-html && node md-to-html/scripts/copy-assets.mjs && node md-to-html/scripts/normalize-export-filenames.mjs",
+    "check": "tsc -p md-to-html/tsconfig.json --noEmit",
+    "test": "node --test md-to-html/test/*.test.ts",
+    "test:browser": "playwright test --config md-to-html/playwright.config.ts",
     "setup:browser": "playwright install chromium",
-    "format": "prettier --config .prettierrc --ignore-path .prettierignore --log-level warn --write \"{app,components,lib,scripts}/**/*.{css,js,ts,tsx}\"",
-    "preview": "serve -l tcp://127.0.0.1:4321 out"
+    "format": "prettier --config md-to-html/.prettierrc --ignore-path md-to-html/.prettierignore --log-level warn --write \"md-to-html/{app,components,lib,scripts}/**/*.{css,js,ts,tsx}\"",
+    "preview": "serve -l tcp://127.0.0.1:4321 md-to-html/out"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

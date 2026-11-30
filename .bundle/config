@@ -1,2 +1,2 @@
 ---
-BUNDLE_PATH: "github-wiki-to-md/vendor/bundle"
+BUNDLE_PATH: "vendor/bundle"

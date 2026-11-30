@@ -45,8 +45,6 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
   - `sig/` — RBS signatures
   - `docs/` — YARD documentation
 - `md-to-html/` — The site builder, in TypeScript: Next.js (React) frontend: source, configuration and static assets, with the built static site in `md-to-html/out/`; the TypeScript tests live in `md-to-html/test/`
-  - `package.json` — NPM dependencies
-  - `package-lock.json` — Locked NPM dependency versions
 - `data/` — The data the converters read and write
   - `wiki/` — The GitHub Wiki repository, as a Git submodule; the converter's input
   - `md/` — Generated Markdown converted from GitHub Wiki
@@ -55,6 +53,8 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
 - `AGENTS.md` — Guidance for coding agents
 - `Gemfile` — Ruby dependencies
 - `Gemfile.lock` — Locked Ruby dependency versions
+- `package.json` — NPM dependencies
+- `package-lock.json` — Locked NPM dependency versions
 - `LICENSE` — License file
 - `README.md` — This file
 - `Rakefile` — Rake tasks

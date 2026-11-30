@@ -15,9 +15,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const mdDir = "../data/md";
-const outDir = "out";
+const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const mdDir = path.join(rootDir, "data", "md");
+const outDir = path.join(rootDir, "md-to-html", "out");
 
 // The escaping Next.js applies to a dynamic segment when it
 // builds a static path (escapePathDelimiters with

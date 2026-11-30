@@ -7,8 +7,8 @@ desc 'Install project dependencies'
 task :setup do
   sh 'bundle install'
   sh 'rbs --collection github-wiki-to-md/rbs_collection.yaml collection install'
-  sh 'npm --prefix md-to-html install'
-  sh 'npm --prefix md-to-html run setup:browser'
+  sh 'npm install'
+  sh 'npm run setup:browser'
 end
 
 namespace :check do
@@ -24,7 +24,7 @@ namespace :check do
 
   desc "Run the TypeScript type check, for the site's side"
   task :ts do
-    sh 'npm --prefix md-to-html run check'
+    sh 'npm run check'
   end
 end
 
@@ -42,12 +42,12 @@ end
 namespace :test do
   desc 'Run the TypeScript unit tests'
   task :ts do
-    sh 'npm --prefix md-to-html run test'
+    sh 'npm run test'
   end
 
   desc 'Run the browser tests, against the built site'
   task :browser do
-    sh 'npm --prefix md-to-html run test:browser'
+    sh 'npm run test:browser'
   end
 end
 Rake::Task[:test].enhance(['test:ts'])
@@ -60,8 +60,8 @@ namespace :build do
 
   desc 'Build the site from the converted Markdown'
   task :site do
-    sh 'npm --prefix md-to-html run build'
-    sh 'npm --prefix md-to-html run format'
+    sh 'npm run build'
+    sh 'npm run format'
   end
 end
 
@@ -90,7 +90,7 @@ task docs: 'docs:build'
 
 desc 'Start the preview server'
 task :server do
-  sh 'npm --prefix md-to-html run preview'
+  sh 'npm run preview'
 end
 
 task default: :setup

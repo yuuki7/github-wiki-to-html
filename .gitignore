@@ -4,7 +4,7 @@ github-wiki-to-md/.gem_rbs_collection/
 .next/
 .yardoc/
 node_modules/
-github-wiki-to-md/vendor/bundle/
+vendor/bundle/
 *.tsbuildinfo
 next-env.d.ts
 test-results/
