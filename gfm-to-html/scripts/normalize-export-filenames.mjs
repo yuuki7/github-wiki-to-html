@@ -7,7 +7,7 @@
 // which escapes the path delimiters in a slug. A slug
 // containing "?" is exported as "A%3FB.html", a name no
 // request ever decodes to, and the page cannot be served.
-// The gfm/ tree records the site's slugs; for each slug whose
+// The data/gfm/ tree records the site's slugs; for each slug whose
 // exported name differs from the slug, this pass renames the
 // page's .html and .txt files to the slug. A rename that
 // would land on a file this pass does not itself move fails
@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const wikiGfmDir = "../gfm";
+const wikiGfmDir = "../data/gfm";
 const outDir = "out";
 
 // The escaping Next.js applies to a dynamic segment when it

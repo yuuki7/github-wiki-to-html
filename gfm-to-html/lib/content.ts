@@ -7,14 +7,14 @@ import { renderMarkdown, type Heading } from "./markdown";
 import { parsePageData } from "./page-schema";
 import type { PageEntry } from "./types";
 
-// The content layer: the site's pages are the files under gfm/,
+// The content layer: the site's pages are the files under data/gfm/,
 // one per page per language, each a GFM document with YAML
 // front matter. This module reads them once, validates every
 // file's front matter, and hands the entries to the pages.
 // Rendering an entry stays here too, so the whole collection
 // is a pure function of the files.
 
-const wikiGfmDir = path.join(process.cwd(), "..", "gfm");
+const wikiGfmDir = path.join(process.cwd(), "..", "data", "gfm");
 
 // A date as the front matter carries it. Dates take one form
 // in this project — ISO 8601, UTC, second precision — and the
@@ -27,7 +27,7 @@ const wikiGfmDir = path.join(process.cwd(), "..", "gfm");
 // the Instant's string form would silently truncate them.
 let entriesCache: PageEntry[] | null = null;
 
-// Every content file under gfm/, validated, in path order.
+// Every content file under data/gfm/, validated, in path order.
 export function getEntries(): PageEntry[] {
   if (entriesCache) return entriesCache;
   const files: string[] = [];

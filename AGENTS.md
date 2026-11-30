@@ -7,8 +7,8 @@ See `README.md` (Usage) for the commands themselves; this section only adds what
 - With no task, `bundle exec rake` runs the default setup task; it is not a build.
 - `bundle exec rake check` also regenerates `wiki-to-gfm/sig/generated/` from the inline annotations in `wiki-to-gfm/lib/`; commit the regeneration together with the `wiki-to-gfm/lib/` change.
 - Temporarily ignore RuboCop Metrics offenses; do not ignore any other offenses.
-- After `bundle exec rake build`, inspect its source-side effects: the wiki's `META.md`, `gfm/` and `.cache/head`.
-- A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `gfm/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
+- After `bundle exec rake build`, inspect its source-side effects: the wiki's `META.md`, `data/gfm/` and `.cache/head`.
+- A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `data/gfm/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
 - Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `wiki-to-gfm/docs/` tree and bloats the diff. Keep diffs concise.
 - Do not use raw `npm run build` as the project-level build command. Use the Rake task so its scope is explicit.
 

@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const wikiGfmDir = "../gfm";
+const wikiGfmDir = "../data/gfm";
 const assetsDir = path.join("out", "assets");
 
 const byName = new Map();

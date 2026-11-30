@@ -7,7 +7,7 @@ require 'optparse'
 require 'json'
 
 # Path to the wiki repository.
-WIKI_PATH = '../../wiki'
+WIKI_PATH = '../../data/wiki'
 
 # Pages not generated.
 UNGENERATED_PAGES = Set['Home', 'README', 'LICENSE', 'META', '_Footer'].freeze
@@ -16,13 +16,13 @@ UNGENERATED_PAGES = Set['Home', 'README', 'LICENSE', 'META', '_Footer'].freeze
 UNLISTED_PAGES = Set['Wikinder', 'Wikinder-Japan'].freeze
 
 # Output directory for the generated markdown.
-MARKDOWN_DIR = '../../gfm'
+MARKDOWN_DIR = '../../data/gfm'
 
 # Site metadata (name, wiki URL, languages), maintained by hand.
 SITE_PATH = '../../site.json'
 
 # Translated pages, supplied as data (one directory per language).
-TRANSLATIONS_DIR = '../../translations'
+TRANSLATIONS_DIR = '../../data/translations'
 
 # Previous wiki HEAD used for incremental META.md sync.
 CACHE_PATH = '../../.cache/head'

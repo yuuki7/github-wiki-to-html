@@ -39,7 +39,7 @@ export type PageData = ArticleData | RedirectData | SpecialData;
 // One entry of the pages collection: a content file, its
 // validated front matter, and its Markdown body.
 export interface PageEntry {
-  // The file's path under gfm/, language directory included,
+  // The file's path under data/gfm/, language directory included,
   // without the extension: "en/Bear-arithmetic". The same page
   // exists once per language, so ids must come from the file
   // path, or the versions would collapse into one.

@@ -14,7 +14,7 @@ gfm-to-html/out/**
 !gfm-to-html/out/index.html
 !gfm-to-html/out/Wikinder.html
 
-gfm/**
-!gfm/**/
-!gfm/en/Home.md
-!gfm/en/Wikinder.md
+data/gfm/**
+!data/gfm/**/
+!data/gfm/en/Home.md
+!data/gfm/en/Wikinder.md
