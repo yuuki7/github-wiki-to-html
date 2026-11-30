@@ -1,20 +1,20 @@
 .DS_Store
 .cache/
-wiki-to-gfm/.gem_rbs_collection/
+github-wiki-to-md/.gem_rbs_collection/
 .next/
 .yardoc/
 node_modules/
-wiki-to-gfm/vendor/bundle/
+github-wiki-to-md/vendor/bundle/
 *.tsbuildinfo
 next-env.d.ts
 test-results/
 
-gfm-to-html/out/**
-!gfm-to-html/out/**/
-!gfm-to-html/out/index.html
-!gfm-to-html/out/Wikinder.html
+md-to-html/out/**
+!md-to-html/out/**/
+!md-to-html/out/index.html
+!md-to-html/out/Wikinder.html
 
-data/gfm/**
-!data/gfm/**/
-!data/gfm/en/Home.md
-!data/gfm/en/Wikinder.md
+data/md/**
+!data/md/**/
+!data/md/en/Home.md
+!data/md/en/Wikinder.md

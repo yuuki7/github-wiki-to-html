@@ -22,7 +22,7 @@ Runs the RSpec and TypeScript unit tests.
   * `bundle exec rake test:ts`
   Runs the TypeScript unit tests only.
 * `bundle exec rake build`
-Converts wiki to HTML site. This reads the wiki submodule, `data/translations/` and `site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `data/gfm/` and `.cache/head`; review those changes after building.
+Converts wiki to HTML site. This reads the wiki submodule, `data/translations/` and `data/site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `data/md/` and `.cache/head`; review those changes after building.
   * `bundle exec rake build:md`
   Converts the wiki to Markdown only.
   * `bundle exec rake build:site`
@@ -38,26 +38,26 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
 
 ## Directory structure
 
-- `wiki-to-gfm/` — The converter, in Ruby
+- `github-wiki-to-md/` — The converter, in Ruby
   - `bin/convert.rb` — Ruby script to convert GitHub Wiki to GFM
   - `lib/` — Ruby modules
   - `test/` — RSpec tests
   - `sig/` — RBS signatures
   - `docs/` — YARD documentation
-- `gfm-to-html/` — The site builder, in TypeScript: Next.js (React) frontend: source, configuration and static assets, with the built static site in `gfm-to-html/out/`; the TypeScript tests live in `gfm-to-html/test/`
+- `md-to-html/` — The site builder, in TypeScript: Next.js (React) frontend: source, configuration and static assets, with the built static site in `md-to-html/out/`; the TypeScript tests live in `md-to-html/test/`
   - `package.json` — NPM dependencies
   - `package-lock.json` — Locked NPM dependency versions
 - `data/` — The data the converters read and write
   - `wiki/` — The GitHub Wiki repository, as a Git submodule; the converter's input
-  - `gfm/` — Generated GFM converted from GitHub Wiki
+  - `md/` — Generated Markdown converted from GitHub Wiki
   - `translations/` — Hand-maintained translated GFM by coding agent
+  - `site.json` — Site metadata
 - `AGENTS.md` — Guidance for coding agents
 - `Gemfile` — Ruby dependencies
 - `Gemfile.lock` — Locked Ruby dependency versions
 - `LICENSE` — License file
 - `README.md` — This file
 - `Rakefile` — Rake tasks
-- `site.json` — Site metadata
 
 ## Overview
 
