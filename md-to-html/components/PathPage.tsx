@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { articlePageDataFull } from "../lib/page-data";
+import { buildMetadata } from "../lib/metadata";
 import { pathsForLanguage, routeFor } from "../lib/routes";
 import ArticleView from "./ArticleView";
 import HomeView from "./HomeView";
@@ -31,4 +34,25 @@ export default async function PathPage({ segments }: { segments: string[] }) {
         />
       );
   }
+}
+
+// The head of an original page served at the root (see
+// routeMetadata for the framed routes).
+export async function originalMetadata(
+  params: Promise<{ slug: string }>,
+): Promise<Metadata> {
+  const { slug } = await params;
+  const route = routeFor([slug]);
+  if (!route || route.type !== "article") return {};
+  if (route.entry.data.kind !== "article") return {};
+  const data = await articlePageDataFull(route.entry, route.lang);
+  if (data.isRedirect) return {};
+  return buildMetadata({
+    title: route.entry.data.title,
+    alternates: data.articleLinks,
+    canonical: data.canonical,
+    ogType: "article",
+    meta: data.meta,
+    xDefaultHref: data.xDefaultHref ?? undefined,
+  });
 }

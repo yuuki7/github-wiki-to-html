@@ -17,7 +17,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const rootDir = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const mdDir = path.join(rootDir, "data", "md");
 const outDir = path.join(rootDir, "md-to-html", "out");
 
@@ -25,13 +29,13 @@ const outDir = path.join(rootDir, "md-to-html", "out");
 // builds a static path (escapePathDelimiters with
 // escapeEncoded): the delimiters "/", "#", "?" and "\", plus
 // a literal percent sequence that already spells one of them.
-const escapeSegment = (segment) =>
-  segment.replace(/[/\\#?]|\%(?:2f|23|3f|5c)/gi, (char) =>
+const escapeSegment = (segment: string): string =>
+  segment.replace(/[/\\#?]|\%(?:2f|23|3f|5c)/gi, (char: string) =>
     encodeURIComponent(char),
   );
 
 // Every slug the site serves, from the converted Markdown.
-const slugs = new Set();
+const slugs = new Set<string>();
 for (const lang of fs.readdirSync(mdDir)) {
   const dir = path.join(mdDir, lang);
   if (!fs.statSync(dir).isDirectory()) continue;
@@ -41,7 +45,7 @@ for (const lang of fs.readdirSync(mdDir)) {
 }
 
 // Escaped name -> slug, for the slugs the escaping changes.
-const renames = new Map();
+const renames = new Map<string, string>();
 for (const slug of slugs) {
   const escaped = escapeSegment(slug);
   if (escaped !== slug) renames.set(escaped, slug);
@@ -49,8 +53,8 @@ for (const slug of slugs) {
 
 // The page files under those names. _next and assets are not
 // pages; their file names are not slugs.
-const moves = [];
-const walk = (dir) => {
+const moves: { from: string; to: string; temp?: string }[] = [];
+const walk = (dir: string): void => {
   for (const name of fs.readdirSync(dir).sort()) {
     const full = path.join(dir, name);
     if (fs.statSync(full).isDirectory()) {
@@ -67,7 +71,9 @@ walk(outDir);
 const sources = new Set(moves.map((move) => move.from));
 for (const move of moves) {
   if (fs.existsSync(move.to) && !sources.has(move.to)) {
-    throw new Error(`${move.to}: a file this pass does not rename is in the way`);
+    throw new Error(
+      `${move.to}: a file this pass does not rename is in the way`,
+    );
   }
 }
 
@@ -79,5 +85,5 @@ for (const move of moves) {
   fs.renameSync(move.from, move.temp);
 }
 for (const move of moves) {
-  fs.renameSync(move.temp, move.to);
+  if (move.temp) fs.renameSync(move.temp, move.to);
 }

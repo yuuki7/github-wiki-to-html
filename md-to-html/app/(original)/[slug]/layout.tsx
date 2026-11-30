@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import RouteShell from "../../../components/RouteShell";
+import RouteShell from "../../../components/frame/RouteShell";
 import { defaultLanguage, directionFor } from "../../../lib/i18n";
 import { routeFor } from "../../../lib/routes";
+import { originalMetadata } from "../../../components/PathPage";
+import { licenseHref } from "../../../lib/metadata";
 
 // The document of a root-level original. An original is
 // served at the root in its own language, whichever that is,
@@ -21,9 +23,21 @@ export default async function Layout({
   const lang = routeFor([slug])?.lang ?? defaultLanguage;
   return (
     <html lang={lang} dir={directionFor(lang)}>
+      <head>
+        <link rel="stylesheet" href="/assets/css/page.css" />
+        <link rel="license" href={licenseHref} />
+      </head>
       <body>
         <RouteShell segments={[slug]}>{children}</RouteShell>
       </body>
     </html>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return originalMetadata(params);
 }

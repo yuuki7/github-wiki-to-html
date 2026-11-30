@@ -1,9 +1,10 @@
 import { articlePageDataFull } from "../lib/page-data";
 import type { PageEntry } from "../lib/types";
-import AiLauncher from "./AiLauncher";
+import AiLauncher from "./ai/AiLauncher";
 import ArticleMeta from "./ArticleMeta";
 import RedirectStub from "./RedirectStub";
-import TocToggle from "./TocToggle";
+import TocToggle from "./toc/TocToggle";
+import Typeset from "./Typeset";
 
 // One article page, or one redirect stub. `lang` is the language
 // the page is served for: the article's own language, or, for a
@@ -50,7 +51,9 @@ export default async function ArticleView({
         </ArticleMeta>
       </header>
 
-      <div className="article__main">{data.body}</div>
+      <Typeset>
+        <div className="article__main">{data.body}</div>
+      </Typeset>
     </article>
   );
 }

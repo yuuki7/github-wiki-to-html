@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import LanguageRouteLayout from "../../../components/LanguageRouteLayout";
+import { routeMetadata } from "../../../components/language/LanguageRoutePage";
+import LanguageRouteLayout from "../../../components/language/LanguageRouteLayout";
 
 export default function Layout({
   children,
@@ -13,4 +14,12 @@ export default function Layout({
       {children}
     </LanguageRouteLayout>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ path?: string[] }>;
+}) {
+  return routeMetadata("en", false, params);
 }

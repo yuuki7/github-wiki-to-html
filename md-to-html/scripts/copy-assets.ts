@@ -12,12 +12,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const rootDir = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const mdDir = path.join(rootDir, "data", "md");
 const assetsDir = path.join(rootDir, "md-to-html", "out", "assets");
 
-const byName = new Map();
-const walk = (dir) => {
+const byName = new Map<string, { hash: string; from: string; bytes: Buffer }>();
+const walk = (dir: string): void => {
   for (const name of fs.readdirSync(dir).sort()) {
     const full = path.join(dir, name);
     if (fs.statSync(full).isDirectory()) {
@@ -27,9 +31,7 @@ const walk = (dir) => {
       const hash = createHash("sha256").update(bytes).digest("hex");
       const seen = byName.get(name);
       if (seen && seen.hash !== hash) {
-        throw new Error(
-          `${name}: different files in ${seen.from} and ${full}`,
-        );
+        throw new Error(`${name}: different files in ${seen.from} and ${full}`);
       }
       byName.set(name, { hash, from: full, bytes });
     }

@@ -3,7 +3,8 @@ import path from "node:path";
 import matter from "gray-matter";
 import type { ReactNode } from "react";
 import { isLanguageCode, missingVersions } from "./i18n";
-import { renderMarkdown, type Heading } from "./markdown";
+import { processMarkdown, type Heading } from "./markdown";
+import { renderTree } from "./render-article";
 import { parsePageData } from "./page-schema";
 import type { PageEntry } from "./types";
 
@@ -103,10 +104,10 @@ export function renderEntry(
 ): Promise<{ body: ReactNode; headings: Heading[] }> {
   let rendered = renderedCache.get(entry.id);
   if (!rendered) {
-    rendered = renderMarkdown(
+    rendered = processMarkdown(
       entry.body,
       path.join(mdDir, path.dirname(entry.filePath)),
-    );
+    ).then(({ tree, headings }) => ({ body: renderTree(tree), headings }));
     renderedCache.set(entry.id, rendered);
   }
   return rendered;

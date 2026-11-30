@@ -1,3 +1,4 @@
+import { createInstance } from "i18next";
 import site from "../../data/site.json" with { type: "json" };
 import type { AiStrings } from "./types";
 
@@ -217,115 +218,152 @@ export interface UiStrings {
   aiMessage: string;
 }
 
-const UI_STRINGS: Record<string, UiStrings> = {
+// The interface strings, as i18next resources: the lookup,
+// the fallback to the default language, and the interpolation
+// in the two strings that name a language are the library's,
+// and this module only keeps the tables and the typed shape
+// the rest of the site reads.
+const resources: Record<string, { translation: Record<string, string> }> = {
   en: {
-    editPage: "Edit this page",
-    editPageFrom: (name) => `Edit this page (${name})`,
-    byline: "by",
-    translationNotice: (name) => `Translated from ${name}`,
-    originalArticle: "Show original",
-    redirect: "Redirect",
-    contents: "Contents",
-    close: "Close",
-    aiSummarize: "Summarize this article",
-    aiLoading: "Loading the model…",
-    aiSend: "Send",
-    aiUnsupported:
-      "This browser does not support WebGPU, so the assistant cannot run.",
-    aiError: "Something went wrong. Please try again.",
-    aiMessage: "Message",
+    translation: {
+      editPage: "Edit this page",
+      editPageFrom: "Edit this page ({{name}})",
+      byline: "by",
+      translationNotice: "Translated from {{name}}",
+      originalArticle: "Show original",
+      redirect: "Redirect",
+      contents: "Contents",
+      close: "Close",
+      aiSummarize: "Summarize this article",
+      aiLoading: "Loading the model…",
+      aiSend: "Send",
+      aiUnsupported:
+        "This browser does not support WebGPU, so the assistant cannot run.",
+      aiError: "Something went wrong. Please try again.",
+      aiMessage: "Message",
+    },
   },
   ja: {
-    editPage: "このページを編集",
-    editPageFrom: (name) => `このページを編集（${name}）`,
-    byline: "著者",
-    translationNotice: (name) => `${name}からの翻訳`,
-    originalArticle: "原文を表示",
-    redirect: "リダイレクト",
-    contents: "目次",
-    close: "閉じる",
-    aiSummarize: "この記事を要約",
-    aiLoading: "モデルを読み込んでいます…",
-    aiSend: "送信",
-    aiUnsupported:
-      "このブラウザはWebGPUに対応していないため、AIアシスタントは動作しません。",
-    aiError: "問題が発生しました。もう一度お試しください。",
-    aiMessage: "メッセージ",
+    translation: {
+      editPage: "このページを編集",
+      editPageFrom: "このページを編集（{{name}}）",
+      byline: "著者",
+      translationNotice: "{{name}}からの翻訳",
+      originalArticle: "原文を表示",
+      redirect: "リダイレクト",
+      contents: "目次",
+      close: "閉じる",
+      aiSummarize: "この記事を要約",
+      aiLoading: "モデルを読み込んでいます…",
+      aiSend: "送信",
+      aiUnsupported:
+        "このブラウザはWebGPUに対応していないため、AIアシスタントは動作しません。",
+      aiError: "問題が発生しました。もう一度お試しください。",
+      aiMessage: "メッセージ",
+    },
   },
   de: {
-    editPage: "Diese Seite bearbeiten",
-    editPageFrom: (name) => `Diese Seite bearbeiten (${name})`,
-    byline: "von",
-    translationNotice: (name) => `Aus dem ${name} übersetzt`,
-    originalArticle: "Original anzeigen",
-    redirect: "Weiterleitung",
-    contents: "Inhalt",
-    close: "Schließen",
-    aiSummarize: "Diesen Artikel zusammenfassen",
-    aiLoading: "Das Modell wird geladen…",
-    aiSend: "Senden",
-    aiUnsupported:
-      "Dieser Browser unterstützt kein WebGPU, daher kann der Assistent nicht laufen.",
-    aiError: "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut.",
-    aiMessage: "Nachricht",
+    translation: {
+      editPage: "Diese Seite bearbeiten",
+      editPageFrom: "Diese Seite bearbeiten ({{name}})",
+      byline: "von",
+      translationNotice: "Aus dem {{name}} übersetzt",
+      originalArticle: "Original anzeigen",
+      redirect: "Weiterleitung",
+      contents: "Inhalt",
+      close: "Schließen",
+      aiSummarize: "Diesen Artikel zusammenfassen",
+      aiLoading: "Das Modell wird geladen…",
+      aiSend: "Senden",
+      aiUnsupported:
+        "Dieser Browser unterstützt kein WebGPU, daher kann der Assistent nicht laufen.",
+      aiError: "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut.",
+      aiMessage: "Nachricht",
+    },
   },
   zh: {
-    editPage: "编辑此页",
-    editPageFrom: (name) => `编辑此页（${name}）`,
-    byline: "作者",
-    translationNotice: (name) => `译自${name}`,
-    originalArticle: "查看原文",
-    redirect: "重定向",
-    contents: "目录",
-    close: "关闭",
-    aiSummarize: "总结这篇文章",
-    aiLoading: "正在加载模型…",
-    aiSend: "发送",
-    aiUnsupported: "此浏览器不支持 WebGPU，因此助手无法运行。",
-    aiError: "出现问题。请再试一次。",
-    aiMessage: "消息",
+    translation: {
+      editPage: "编辑此页",
+      editPageFrom: "编辑此页（{{name}}）",
+      byline: "作者",
+      translationNotice: "译自{{name}}",
+      originalArticle: "查看原文",
+      redirect: "重定向",
+      contents: "目录",
+      close: "关闭",
+      aiSummarize: "总结这篇文章",
+      aiLoading: "正在加载模型…",
+      aiSend: "发送",
+      aiUnsupported: "此浏览器不支持 WebGPU，因此助手无法运行。",
+      aiError: "出现问题。请再试一次。",
+      aiMessage: "消息",
+    },
   },
   "zh-hant": {
-    editPage: "編輯此頁",
-    editPageFrom: (name) => `編輯此頁（${name}）`,
-    byline: "作者",
-    translationNotice: (name) => `譯自${name}`,
-    originalArticle: "查看原文",
-    redirect: "重新導向",
-    contents: "目錄",
-    close: "關閉",
-    aiSummarize: "總結這篇文章",
-    aiLoading: "正在載入模型…",
-    aiSend: "傳送",
-    aiUnsupported: "此瀏覽器不支援 WebGPU，因此助手無法運行。",
-    aiError: "出現問題。請再試一次。",
-    aiMessage: "訊息",
+    translation: {
+      editPage: "編輯此頁",
+      editPageFrom: "編輯此頁（{{name}}）",
+      byline: "作者",
+      translationNotice: "譯自{{name}}",
+      originalArticle: "查看原文",
+      redirect: "重新導向",
+      contents: "目錄",
+      close: "關閉",
+      aiSummarize: "總結這篇文章",
+      aiLoading: "正在載入模型…",
+      aiSend: "傳送",
+      aiUnsupported: "此瀏覽器不支援 WebGPU，因此助手無法運行。",
+      aiError: "出現問題。請再試一次。",
+      aiMessage: "訊息",
+    },
   },
   ar: {
-    editPage: "حرر هذه الصفحة",
-    editPageFrom: (name) => `حرر هذه الصفحة (${name})`,
-    byline: "بقلم",
-    translationNotice: (name) => `مترجم من ${name}`,
-    originalArticle: "عرض الأصل",
-    redirect: "إعادة التوجيه",
-    contents: "المحتويات",
-    close: "إغلاق",
-    aiSummarize: "لخّص هذه المقالة",
-    aiLoading: "جارٍ تحميل النموذج…",
-    aiSend: "إرسال",
-    aiUnsupported: "هذا المتصفح لا يدعم WebGPU، لذا لا يمكن للمساعد أن يعمل.",
-    aiError: "حدث خطأ ما. حاول مرة أخرى.",
-    aiMessage: "رسالة",
+    translation: {
+      editPage: "حرر هذه الصفحة",
+      editPageFrom: "حرر هذه الصفحة ({{name}})",
+      byline: "بقلم",
+      translationNotice: "مترجم من {{name}}",
+      originalArticle: "عرض الأصل",
+      redirect: "إعادة التوجيه",
+      contents: "المحتويات",
+      close: "إغلاق",
+      aiSummarize: "لخّص هذه المقالة",
+      aiLoading: "جارٍ تحميل النموذج…",
+      aiSend: "إرسال",
+      aiUnsupported: "هذا المتصفح لا يدعم WebGPU، لذا لا يمكن للمساعد أن يعمل.",
+      aiError: "حدث خطأ ما. حاول مرة أخرى.",
+      aiMessage: "رسالة",
+    },
   },
-} satisfies Record<SupportedLanguage, UiStrings>;
+};
+
+const i18n = createInstance();
+void i18n.init({
+  resources,
+  fallbackLng: defaultLanguage,
+  interpolation: { escapeValue: false },
+});
 
 // The interface strings in a language, falling back to the default
 // language for languages without their own set.
 export function uiFor(language: string): UiStrings {
-  // The last term cannot miss: the table satisfies
-  // Record<SupportedLanguage, UiStrings>, so "en" is present
-  // by construction.
-  return UI_STRINGS[language] ?? UI_STRINGS[defaultLanguage] ?? UI_STRINGS.en!;
+  const t = i18n.getFixedT(language);
+  return {
+    editPage: t("editPage"),
+    editPageFrom: (name) => t("editPageFrom", { name }),
+    byline: t("byline"),
+    translationNotice: (name) => t("translationNotice", { name }),
+    originalArticle: t("originalArticle"),
+    redirect: t("redirect"),
+    contents: t("contents"),
+    close: t("close"),
+    aiSummarize: t("aiSummarize"),
+    aiLoading: t("aiLoading"),
+    aiSend: t("aiSend"),
+    aiUnsupported: t("aiUnsupported"),
+    aiError: t("aiError"),
+    aiMessage: t("aiMessage"),
+  };
 }
 
 // The AI assistant's strings, in the vocabulary it uses. One

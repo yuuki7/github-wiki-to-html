@@ -1,4 +1,4 @@
-import type { Heading } from "../lib/markdown";
+import type { Heading } from "../../lib/markdown";
 
 // The article's table of contents, in its left sidebar: the
 // headings the renderer collected, as links to their anchors.

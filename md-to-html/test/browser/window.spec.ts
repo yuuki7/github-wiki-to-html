@@ -221,12 +221,17 @@ test("a docked box stands as the window on a narrow screen, and docks again when
   await expect(page.locator(".ai-assistant__window")).toBeVisible();
   const narrowed = await page.evaluate(() => document.body.className);
   expect(narrowed).not.toContain("ai-fullscreen");
-  expect(narrowed).not.toContain("ai-open");
+  const rootNarrowed = await page.evaluate(
+    () => document.querySelector(".page-root")?.className ?? "",
+  );
+  expect(rootNarrowed).not.toContain("page-root--docked");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(400);
   await expect(panel).toBeVisible();
-  const widened = await page.evaluate(() => document.body.className);
-  expect(widened).toContain("ai-open");
+  const rootWidened = await page.evaluate(
+    () => document.querySelector(".page-root")?.className ?? "",
+  );
+  expect(rootWidened).toContain("page-root--docked");
 });
 
 test("the sidebar stands again when the docked panel is drawn narrow enough to leave it room", async ({
@@ -259,19 +264,15 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   // Draw the panel narrow — drag its divider toward the
   // screen's edge — and the sidebar stands again beside
   // the article.
-  const divider = page.locator(".ai-assistant__divider");
+  const divider = page.locator(".dock-separator");
   const dividerBox = await divider.boundingBox();
   if (dividerBox === null) throw new Error("the divider has no box");
-  await page.mouse.move(
-    dividerBox.x + dividerBox.width / 2,
-    dividerBox.y + dividerBox.height / 2,
-  );
+  const grabY = Math.min(dividerBox.y + dividerBox.height / 2, 400);
+  await page.mouse.move(dividerBox.x + dividerBox.width / 2, grabY);
   await page.mouse.down();
-  await page.mouse.move(
-    dividerBox.x + dividerBox.width / 2 + 800,
-    dividerBox.y + dividerBox.height / 2,
-    { steps: 12 },
-  );
+  await page.mouse.move(dividerBox.x + dividerBox.width / 2 + 800, grabY, {
+    steps: 12,
+  });
   await page.mouse.up();
   await page.waitForTimeout(400);
   await expect(sidebar).toBeVisible();
@@ -287,16 +288,12 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   // Widen the panel again, and the sidebar folds away.
   const dividerBox2 = await divider.boundingBox();
   if (dividerBox2 === null) throw new Error("the divider has no box");
-  await page.mouse.move(
-    dividerBox2.x + dividerBox2.width / 2,
-    dividerBox2.y + dividerBox2.height / 2,
-  );
+  const grabY2 = Math.min(dividerBox2.y + dividerBox2.height / 2, 400);
+  await page.mouse.move(dividerBox2.x + dividerBox2.width / 2, grabY2);
   await page.mouse.down();
-  await page.mouse.move(
-    dividerBox2.x + dividerBox2.width / 2 - 800,
-    dividerBox2.y + dividerBox2.height / 2,
-    { steps: 12 },
-  );
+  await page.mouse.move(dividerBox2.x + dividerBox2.width / 2 - 800, grabY2, {
+    steps: 12,
+  });
   await page.mouse.up();
   await page.waitForTimeout(400);
   await expect(sidebar).toBeHidden();

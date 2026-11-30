@@ -6,7 +6,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "tsc --project md-to-html/tsconfig.scripts.json && next build md-to-html && node md-to-html/scripts/copy-assets.mjs && node md-to-html/scripts/normalize-export-filenames.mjs",
+    "build": "tsc --project md-to-html/tsconfig.scripts.json && next build md-to-html && node md-to-html/scripts/copy-assets.ts && node md-to-html/scripts/normalize-export-filenames.ts",
     "check": "tsc -p md-to-html/tsconfig.json --noEmit",
     "test": "node --test md-to-html/test/*.test.ts",
     "test:browser": "playwright test --config md-to-html/playwright.config.ts",
@@ -15,14 +15,20 @@
     "preview": "serve -l tcp://127.0.0.1:4321 md-to-html/out"
   },
   "dependencies": {
+    "@ai-sdk/react": "^4.0.190",
     "@base-ui/react": "^1.9.0",
+    "ai": "^7.0.185",
     "hast-util-to-jsx-runtime": "^2.3.7",
     "hastscript": "^9.0.3",
+    "i18next": "^27.2.10",
+    "lucide-react": "^1.84.0",
     "next": "^15.5.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-resizable-panels": "^3.0.6",
     "react-rnd": "^10.5.3",
     "rehype-expressive-code": "^0.44.4",
+    "remark-smartypants": "^3.0.3",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import RouteShell from "./RouteShell";
+import RouteShell from "../frame/RouteShell";
 
 export default async function LanguageRouteLayout({
   language,

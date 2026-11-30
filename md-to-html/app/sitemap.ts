@@ -1,12 +1,13 @@
-import { getEntries } from "../../lib/content";
+import type { MetadataRoute } from "next";
+import { getEntries } from "../lib/content";
 import {
   absoluteUrl,
   defaultLanguage,
   homeHref,
   pageHref,
   supportedLanguages,
-} from "../../lib/i18n";
-import type { ArticleEntry } from "../../lib/types";
+} from "../lib/i18n";
+import type { ArticleEntry } from "../lib/types";
 
 // The site's sitemap: one entry for the home page, then one
 // entry per article, newest updated first. An entry's URL is
@@ -17,46 +18,33 @@ import type { ArticleEntry } from "../../lib/types";
 // of alternates would repeat the list once per version and
 // grow this file by the square of the language count, while
 // the pages' heads already declare the versions reciprocally.
-// Redirect stubs are not pages and are not listed.
+// Redirect stubs are not pages and are not listed. The
+// framework serializes this into sitemap.xml.
 
 export const dynamic = "force-static";
 
-interface SitemapUrl {
-  loc: string;
-  lastmod?: string;
-  alternates: { language: string; href: string }[];
-  xDefault: string;
-}
-
-const escapeXml = (value: string): string =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-
-export async function GET() {
+export default function sitemap(): MetadataRoute.Sitemap {
   const entries = getEntries();
-  const urls: SitemapUrl[] = [];
+  const urls: MetadataRoute.Sitemap = [];
 
   // The home page: the top page — the default language's home —
   // as the single entry, pinned first. The other languages'
   // homes are its alternates. Special pages carry no dates, so
-  // the entry has no lastmod.
+  // the entry has no lastModified.
+  const homeLanguages: Record<string, string> = {};
+  for (const language of supportedLanguages) {
+    homeLanguages[language] = absoluteUrl(homeHref(language));
+  }
+  homeLanguages["x-default"] = absoluteUrl(homeHref(defaultLanguage));
   urls.push({
-    loc: absoluteUrl(homeHref(defaultLanguage)),
-    alternates: supportedLanguages.map((language) => ({
-      language,
-      href: absoluteUrl(homeHref(language)),
-    })),
-    xDefault: absoluteUrl(homeHref(defaultLanguage)),
+    url: absoluteUrl(homeHref(defaultLanguage)),
+    alternates: { languages: homeLanguages },
   });
 
   // Articles, grouped by slug: one entry per article, however
   // many languages it has versions in. A translation inherits
   // the original's dates, so a group has one date: the
-  // article's last update, or its creation when it was never
-  // updated.
+  // article's last update.
   const articleEntries = entries.filter(
     (entry): entry is ArticleEntry => entry.data.kind === "article",
   );
@@ -75,8 +63,6 @@ export async function GET() {
           version.data.translation ?? false,
         ),
       );
-    const updated = (version: ArticleEntry): string =>
-      version.data.modified_date;
     const original = versions.find((version) => !version.data.translation);
     const base = original ?? versions[0];
     if (!base) throw new Error(`article ${slug} has no language versions`);
@@ -87,18 +73,19 @@ export async function GET() {
         supportedLanguages.indexOf(a.data.language) -
         supportedLanguages.indexOf(b.data.language),
     );
+    const languages: Record<string, string> = {};
+    for (const version of ordered) {
+      languages[version.data.language] = hrefOf(version);
+    }
+    languages["x-default"] = hrefOf(base);
     return {
       slug,
-      date: updated(base),
+      date: base.data.modified_date,
       url: {
-        loc: hrefOf(base),
-        lastmod: updated(base),
-        alternates: ordered.map((version) => ({
-          language: version.data.language,
-          href: hrefOf(version),
-        })),
-        xDefault: hrefOf(base),
-      } satisfies SitemapUrl,
+        url: hrefOf(base),
+        lastModified: base.data.modified_date,
+        alternates: { languages },
+      } satisfies MetadataRoute.Sitemap[number],
     };
   });
   // Newest updated first. Dates compare as the instants they
@@ -111,28 +98,5 @@ export async function GET() {
   for (const group of groups) {
     urls.push(group.url);
   }
-
-  const body = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    ...urls.flatMap((url) => [
-      "  <url>",
-      `    <loc>${escapeXml(url.loc)}</loc>`,
-      ...(url.lastmod
-        ? [`    <lastmod>${escapeXml(url.lastmod)}</lastmod>`]
-        : []),
-      ...url.alternates.map(
-        (alternate) =>
-          `    <xhtml:link rel="alternate" hreflang="${escapeXml(alternate.language)}" href="${escapeXml(alternate.href)}"/>`,
-      ),
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(url.xDefault)}"/>`,
-      "  </url>",
-    ]),
-    "</urlset>",
-    "",
-  ].join("\n");
-
-  return new Response(body, {
-    headers: { "Content-Type": "application/xml; charset=utf-8" },
-  });
+  return urls;
 }

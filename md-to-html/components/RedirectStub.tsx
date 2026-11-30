@@ -1,11 +1,13 @@
 import { absoluteUrl, uiFor } from "../lib/i18n";
+import { licenseHref } from "../lib/metadata";
 import type { RedirectProps } from "../lib/types";
-import BaseHead from "./BaseHead";
+import SiteLink from "./SiteLink";
 
 // A redirect stub: a minimal page that sends the reader to
 // its target at once. It loads no scripts; its head points
 // the canonical URL at the target, and a meta refresh follows
-// the link it shows.
+// the link it shows. The head elements are rendered here, as
+// React lifts them into the document's head.
 
 export default function RedirectStub({
   title,
@@ -15,17 +17,16 @@ export default function RedirectStub({
   const ui = uiFor(language);
   return (
     <>
-      <BaseHead
-        title={title}
-        language={language}
-        canonical={absoluteUrl(targetHref)}
-      >
-        <meta name="robots" content="noindex" />
-        <meta httpEquiv="refresh" content={`0; url=${targetHref}`} />
-      </BaseHead>
+      <title>{title}</title>
+      <link rel="canonical" href={absoluteUrl(targetHref)} />
+      <link rel="icon" type="image/jpeg" href="/assets/images/icon.jpg" />
+      <link rel="license" href={licenseHref} />
+      <link rel="stylesheet" href="/assets/css/page.css" />
+      <meta name="robots" content="noindex" />
+      <meta httpEquiv="refresh" content={`0; url=${targetHref}`} />
 
       <p>
-        <a href={targetHref}>{ui.redirect}</a>
+        <SiteLink href={targetHref}>{ui.redirect}</SiteLink>
       </p>
     </>
   );

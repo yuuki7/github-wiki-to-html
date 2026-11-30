@@ -1,9 +1,11 @@
-// The WebLLM side of the AI assistant box (components/
-// AiAssistant.tsx): the loaded engine, the model's cache, and
-// the conversation. All three live in this module, not in the
-// component, so they survive in-app navigation and even a full
-// page load's new component; the conversation is also mirrored
-// to session storage, against full page loads.
+import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
+
+// The WebLLM side of the AI (components/ai/Ai.tsx): the loaded
+// engine, the model's cache, the conversation's mirror in
+// session storage, and the chat transport that carries the
+// AI SDK's useChat to the engine. The engine and the
+// conversation live in this module, not in the component, so
+// they survive navigation.
 
 // The library's own types, for the copy loaded from the CDN
 // below: package.json pins its @mlc-ai/web-llm devDependency
@@ -11,23 +13,12 @@
 export type WebLLM = typeof import("@mlc-ai/web-llm");
 export type Engine = Awaited<ReturnType<WebLLM["CreateMLCEngine"]>>;
 
-// One message in the conversation.
-export type Message = {
-  role: "system" | "user" | "assistant";
-  content: string;
-};
-
 // The model: small, and covered for the site's languages. Its
 // answers are not checked for accuracy; the box is a reading
 // aid, not a source.
 export const modelId = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
 
-// Where the box remembers which model it used last time, so
-// that a model the site no longer uses can be dropped from
-// the browser's cache: the cache holds one model, the current one.
 const modelStorageKey = "ai-assistant-model";
-
-// Where the conversation is mirrored, against full page loads.
 const historyStorageKey = "ai-assistant-history";
 
 // WebLLM itself, loaded on first use from the same CDN the
@@ -42,14 +33,11 @@ export const articleTextLimit = 6000;
 // exchanges are dropped, so a long chat still fits the window.
 export const historyLimit = 12;
 
-// The failure that means this browser cannot run the assistant
-// at all, as a class of its own: the submit handler tells it
-// apart from other failures by type, not by comparing the
-// localized message text.
+// The failure that means this browser cannot run the AI at
+// all, as a class of its own.
 export class UnsupportedError extends Error {}
 
 let engine: Engine | null = null;
-let history: Message[] | null = null;
 
 export function getEngine(): Engine | null {
   return engine;
@@ -59,41 +47,43 @@ export function setEngine(next: Engine | null): void {
   engine = next;
 }
 
-export function loadHistory(): Message[] {
-  if (history) return history;
+// The conversation as the model sees it: one message's text.
+export function messageText(message: UIMessage): string {
+  return message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("");
+}
+
+// The conversation mirrored in session storage, as UI
+// messages, against full page loads.
+export function loadHistory(): UIMessage[] {
   try {
     const stored = sessionStorage.getItem(historyStorageKey);
     const parsed: unknown = stored ? JSON.parse(stored) : [];
-    history = Array.isArray(parsed)
-      ? parsed.filter(
-          (message): message is Message =>
-            typeof message === "object" &&
-            message !== null &&
-            ((message as Message).role === "user" ||
-              (message as Message).role === "assistant") &&
-            typeof (message as Message).content === "string",
-        )
-      : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (message): message is UIMessage =>
+        typeof message === "object" &&
+        message !== null &&
+        ((message as UIMessage).role === "user" ||
+          (message as UIMessage).role === "assistant") &&
+        Array.isArray((message as UIMessage).parts),
+    );
   } catch {
-    history = [];
+    return [];
   }
-  return history;
 }
 
-export function trimHistory(): Message[] {
-  const current = loadHistory();
-  if (current.length > historyLimit) {
-    history = current.slice(-historyLimit);
-  }
-  return history ?? current;
-}
-
-export function saveHistory(): void {
+export function saveHistory(messages: UIMessage[]): void {
   try {
-    sessionStorage.setItem(historyStorageKey, JSON.stringify(loadHistory()));
+    const kept = messages
+      .filter((message) => message.role !== "system")
+      .slice(-historyLimit);
+    sessionStorage.setItem(historyStorageKey, JSON.stringify(kept));
   } catch {
     // The mirror is not kept; the conversation still lives in
-    // the module for this session.
+    // the component for this session.
   }
 }
 
@@ -122,9 +112,7 @@ export async function checkCache(): Promise<{
 
 // Drop the previous model from the browser's cache, when the
 // site's model has changed since the last visit, and remember
-// the current one. Neither a cache that cannot be deleted nor
-// storage that cannot be used is worth failing the load over:
-// both are simply left as they are.
+// the current one.
 export async function dropPreviousModel(webllm: WebLLM): Promise<void> {
   let previous: string | null = null;
   try {
@@ -143,5 +131,83 @@ export async function dropPreviousModel(webllm: WebLLM): Promise<void> {
     localStorage.setItem(modelStorageKey, modelId);
   } catch {
     // The record is not kept.
+  }
+}
+
+// Load the engine on first use, reporting progress through the
+// callback the component gave the transport. The loading
+// progress is reported only for an uncached model.
+async function ensureEngine(
+  onProgress: (progress: number | null, cached: boolean) => void,
+): Promise<Engine> {
+  const existing = getEngine();
+  if (existing) return existing;
+  if (!navigator.gpu) throw new UnsupportedError("WebGPU unsupported");
+  const found = await checkCache();
+  if (!found) throw new Error("WebLLM failed to load");
+  await dropPreviousModel(found.webllm);
+  const created = await found.webllm.CreateMLCEngine(modelId, {
+    initProgressCallback: (report) => {
+      onProgress(report.progress, found.cached);
+    },
+  });
+  setEngine(created);
+  onProgress(null, found.cached);
+  return created;
+}
+
+// The chat transport: useChat's messages become the engine's,
+// with the article the reader is on as the system message,
+// and the engine's streamed reply becomes UI message chunks.
+export class WebLlmTransport implements ChatTransport<UIMessage> {
+  onProgress: (progress: number | null, cached: boolean) => void = () => {};
+  articleText: () => string = () => "";
+
+  async sendMessages({
+    messages,
+  }: {
+    messages: UIMessage[];
+  }): Promise<ReadableStream<UIMessageChunk>> {
+    const activeEngine = await ensureEngine(this.onProgress);
+    const modelMessages = [
+      {
+        role: "system" as const,
+        content:
+          "You are an assistant on a wiki article page. The article " +
+          "is below. Summarize it when asked, and answer questions " +
+          "about it. Always reply in the article's language.\n\n" +
+          this.articleText().slice(0, articleTextLimit),
+      },
+      ...messages
+        .filter(
+          (message) => message.role === "user" || message.role === "assistant",
+        )
+        .slice(-historyLimit)
+        .map((message) => ({
+          role: message.role as "user" | "assistant",
+          content: messageText(message),
+        })),
+    ];
+    const chunks = await activeEngine.chat.completions.create({
+      messages: modelMessages,
+      stream: true,
+    });
+    const id = "reply";
+    return new ReadableStream<UIMessageChunk>({
+      async start(controller) {
+        controller.enqueue({ type: "text-start", id });
+        for await (const chunk of chunks) {
+          const delta = chunk.choices[0]?.delta?.content ?? "";
+          if (delta) controller.enqueue({ type: "text-delta", id, delta });
+        }
+        controller.enqueue({ type: "text-end", id });
+        controller.enqueue({ type: "finish", finishReason: "stop" });
+        controller.close();
+      },
+    });
+  }
+
+  async reconnectToStream(): Promise<ReadableStream<UIMessageChunk> | null> {
+    return null;
   }
 }

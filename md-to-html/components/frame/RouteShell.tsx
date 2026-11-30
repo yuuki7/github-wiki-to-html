@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import site from "../../data/site.json";
-import { aiStringsFor, pageHref } from "../lib/i18n";
-import { articlePageDataFull, homePageData } from "../lib/page-data";
-import { routeFor } from "../lib/routes";
-import BaseHead from "./BaseHead";
+import site from "../../../data/site.json";
+import { aiStringsFor, pageHref } from "../../lib/i18n";
+import { articlePageDataFull, homePageData } from "../../lib/page-data";
+import { routeFor } from "../../lib/routes";
+import { jsonLd } from "../../lib/metadata";
 import Shell from "./Shell";
-import Toc, { tocItems } from "./Toc";
+import Toc, { tocItems } from "../toc/Toc";
+import SiteLink from "../SiteLink";
 
 // The head and the shell for one route, rendered by the
 // layouts: a layout knows its route's segments, so it asks
@@ -32,16 +33,18 @@ export default async function RouteShell({
     const ui = data.ui;
     return (
       <>
-        <BaseHead
-          title={site.name}
-          language={route.lang}
-          alternates={data.languageLinks}
-          canonical={data.canonical}
-          ogType="website"
-          isHome
-        >
-          <link rel="alternate" hrefLang="x-default" href={data.xDefaultHref} />
-        </BaseHead>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html:
+              jsonLd({
+                title: site.name,
+                language: route.lang,
+                canonical: data.canonical,
+                isHome: true,
+              }) ?? "",
+          }}
+        />
         <Shell
           language={route.lang}
           languageLinks={data.languageLinks}
@@ -72,7 +75,7 @@ export default async function RouteShell({
               <ul>
                 {data.listedEntries.map((entry) => (
                   <li key={entry.id}>
-                    <a
+                    <SiteLink
                       href={pageHref(
                         route.lang,
                         entry.data.slug,
@@ -80,7 +83,7 @@ export default async function RouteShell({
                       )}
                     >
                       {entry.data.title}
-                    </a>
+                    </SiteLink>
                   </li>
                 ))}
               </ul>
@@ -102,18 +105,18 @@ export default async function RouteShell({
   const ui = data.ui;
   return (
     <>
-      <BaseHead
-        title={route.entry.data.title}
-        language={route.entry.data.language}
-        alternates={data.articleLinks}
-        canonical={data.canonical}
-        ogType="article"
-        meta={data.meta}
-      >
-        {data.xDefaultHref && (
-          <link rel="alternate" hrefLang="x-default" href={data.xDefaultHref} />
-        )}
-      </BaseHead>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html:
+            jsonLd({
+              title: route.entry.data.title,
+              language: route.entry.data.language,
+              canonical: data.canonical,
+              meta: data.meta,
+            }) ?? "",
+        }}
+      />
       <Shell
         language={route.entry.data.language}
         languageLinks={data.articleLinks}

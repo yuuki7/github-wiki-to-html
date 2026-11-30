@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { directionFor } from "../lib/i18n";
+import { directionFor } from "../../lib/i18n";
+import { licenseHref } from "../../lib/metadata";
 
 export default function LanguageDocument({
   language,
@@ -10,6 +11,10 @@ export default function LanguageDocument({
 }) {
   return (
     <html lang={language} dir={directionFor(language)}>
+      <head>
+        <link rel="stylesheet" href="/assets/css/page.css" />
+        <link rel="license" href={licenseHref} />
+      </head>
       <body>{children}</body>
     </html>
   );

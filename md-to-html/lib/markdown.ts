@@ -11,6 +11,7 @@ import rehypeExpressiveCode, {
 } from "rehype-expressive-code";
 import { bundledLanguagesInfo } from "shiki";
 import { unified } from "unified";
+import remarkSmartypants from "remark-smartypants";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
@@ -47,67 +48,6 @@ for (const info of bundledLanguagesInfo) {
 // code, whose characters are exact, and raw HTML are not
 // text nodes and keep the characters they were written with.
 
-export const smartify = (value: string): string => {
-  let out = "";
-  let i = 0;
-  while (i < value.length) {
-    if (value.startsWith("---", i)) {
-      out += "—";
-      i += 3;
-    } else if (value.startsWith("--", i)) {
-      out += "–";
-      i += 2;
-    } else if (value.startsWith("...", i)) {
-      out += "…";
-      i += 3;
-    } else if (value[i] === '"') {
-      const prev = out[out.length - 1];
-      const next = value[i + 1];
-      // A quote opens when text follows it and it does not
-      // sit inside a word: what precedes it may be anything
-      // but a letter or digit of the same word — a space, a
-      // punctuation mark, or another script's character, as
-      // when a quoted English phrase follows Japanese text.
-      const opens =
-        next !== undefined &&
-        !/\s/.test(next) &&
-        !(prev !== undefined && /[A-Za-z0-9]/.test(prev));
-      out += opens ? "“" : "”";
-      i += 1;
-    } else if (value[i] === "'") {
-      const prev = out[out.length - 1];
-      const next = value[i + 1];
-      // A single quote opens only when its pair closes later
-      // in the same text; every other one is an apostrophe.
-      const opens =
-        next !== undefined &&
-        /[A-Za-z0-9]/.test(next) &&
-        !(prev !== undefined && /[A-Za-z0-9]/.test(prev)) &&
-        value.indexOf("'", i + 1) !== -1;
-      out += opens ? "‘" : "’";
-      i += 1;
-    } else {
-      out += value[i];
-      i += 1;
-    }
-  }
-  return out;
-};
-
-const smartPunctuation = () => (tree: Root) => {
-  visit(tree, "text", (node) => {
-    (node as unknown as Text).value = smartify((node as unknown as Text).value);
-  });
-  // An image's alternative text is prose too: it is read
-  // aloud and shown in the image's place, so it is set with
-  // the same marks. In the tree it is a plain string on the
-  // image node, not a text node.
-  visit(tree, "image", (node) => {
-    const image = node as unknown as { alt?: string | null };
-    if (image.alt) image.alt = smartify(image.alt);
-  });
-};
-
 // An Expressive Code plugin that titles every code block
 // with its language. Expressive Code shows a frame title
 // only when the block itself sets one, so a block without
@@ -134,7 +74,7 @@ const languageTitle = definePlugin({
 
 // Images written with a relative path live beside the article's
 // file and are served as site assets: the build copies them
-// into the output's assets (see scripts/copy-assets.mjs), and
+// into the output's assets (see scripts/copy-assets.ts), and
 // the reference is rewritten to that location. The element
 // carries the image's own size, so the page does not move when
 // the image loads. An editor can reference an image that is not
@@ -209,22 +149,22 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
-// Renders one article's Markdown body as React elements, and
-// collects its headings on the way. The pipeline is the
-// unified one: GFM parsing, heading ids, then the site's own
-// steps — image references and table wrapping — and code
-// blocks rendered by Expressive Code, and the finished tree
-// becomes JSX. Math is left as the $...$ text the authors
-// wrote; MathJax renders it in the reader's browser, as the
-// site has always done.
-export async function renderMarkdown(
+// Processes one article's Markdown body into a hast tree,
+// and collects its headings on the way. The pipeline is the
+// unified one: GFM parsing, smart punctuation, heading ids,
+// then the site's own steps — image references and table
+// wrapping — and code blocks rendered by Expressive Code.
+// The tree becomes JSX in lib/render-article.tsx. Math is
+// left as the $...$ text the authors wrote; MathJax renders
+// it in the reader's browser, as the site has always done.
+export async function processMarkdown(
   body: string,
   assetDir: string,
-): Promise<{ body: ReactNode; headings: Heading[] }> {
+): Promise<{ tree: Root; headings: Heading[] }> {
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(smartPunctuation)
+    .use(remarkSmartypants, { dashes: "oldschool" })
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(tableWrap)
     .use(rehypeExpressiveCode, {
@@ -274,6 +214,5 @@ export async function renderMarkdown(
     });
   });
 
-  const rendered = toJsxRuntime(tree, { Fragment, jsx, jsxs });
-  return { body: rendered, headings };
+  return { tree, headings };
 }

@@ -1,7 +1,8 @@
 import site from "../../data/site.json";
 import { homePageData } from "../lib/page-data";
-import AiLauncher from "./AiLauncher";
-import TocToggle from "./TocToggle";
+import AiLauncher from "./ai/AiLauncher";
+import TocToggle from "./toc/TocToggle";
+import Typeset from "./Typeset";
 
 // One language's home page: its article, inside the shell
 // its layout renders. The head and the shell — the article
@@ -20,7 +21,9 @@ export default async function HomeView({ lang }: { lang: string }) {
         <AiLauncher />
       </header>
 
-      <div className="article__main">{data.body}</div>
+      <Typeset>
+        <div className="article__main">{data.body}</div>
+      </Typeset>
     </article>
   );
 }

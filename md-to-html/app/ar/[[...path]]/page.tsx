@@ -1,6 +1,6 @@
 import LanguageRoutePage, {
   languageStaticParams,
-} from "../../../components/LanguageRoutePage";
+} from "../../../components/language/LanguageRoutePage";
 
 export function generateStaticParams() {
   return languageStaticParams("ar", true);
