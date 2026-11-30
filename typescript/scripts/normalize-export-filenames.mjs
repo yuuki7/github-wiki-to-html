@@ -7,7 +7,7 @@
 // which escapes the path delimiters in a slug. A slug
 // containing "?" is exported as "A%3FB.html", a name no
 // request ever decodes to, and the page cannot be served.
-// The markdown/ tree records the site's slugs; for each slug whose
+// The wiki-gfm/ tree records the site's slugs; for each slug whose
 // exported name differs from the slug, this pass renames the
 // page's .html and .txt files to the slug. A rename that
 // would land on a file this pass does not itself move fails
@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const markdownDir = "../markdown";
+const wikiGfmDir = "../wiki-gfm";
 const outDir = "out";
 
 // The escaping Next.js applies to a dynamic segment when it
@@ -30,8 +30,8 @@ const escapeSegment = (segment) =>
 
 // Every slug the site serves, from the converted Markdown.
 const slugs = new Set();
-for (const lang of fs.readdirSync(markdownDir)) {
-  const dir = path.join(markdownDir, lang);
+for (const lang of fs.readdirSync(wikiGfmDir)) {
+  const dir = path.join(wikiGfmDir, lang);
   if (!fs.statSync(dir).isDirectory()) continue;
   for (const name of fs.readdirSync(dir)) {
     if (name.endsWith(".md")) slugs.add(name.slice(0, -".md".length));

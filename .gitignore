@@ -14,7 +14,7 @@ typescript/out/**
 !typescript/out/index.html
 !typescript/out/Wikinder.html
 
-markdown/**
-!markdown/**/
-!markdown/en/Home.md
-!markdown/en/Wikinder.md
+wiki-gfm/**
+!wiki-gfm/**/
+!wiki-gfm/en/Home.md
+!wiki-gfm/en/Wikinder.md

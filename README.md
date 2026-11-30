@@ -22,7 +22,7 @@ Runs the RSpec and TypeScript unit tests.
   * `bundle exec rake test:ts`
   Runs the TypeScript unit tests only.
 * `bundle exec rake build`
-Converts wiki to HTML site. This reads the wiki submodule, `translations/` and `site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `markdown/` and `.cache/head`; review those changes after building.
+Converts wiki to HTML site. This reads the wiki submodule, `wiki-translations/` and `site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `wiki-gfm/` and `.cache/head`; review those changes after building.
   * `bundle exec rake build:md`
   Converts the wiki to Markdown only.
   * `bundle exec rake build:site`
@@ -47,8 +47,8 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
 - `typescript/` — The TypeScript side: Next.js (React) frontend: source, configuration and static assets, with the built static site in `typescript/out/`; the TypeScript tests live in `typescript/test/`
   - `package.json` — NPM dependencies
   - `package-lock.json` — Locked NPM dependency versions
-- `markdown/` — Generated GFM converted from GitHub Wiki
-- `translations/` — Hand-maintained translated GFM by coding agent
+- `wiki-gfm/` — Generated GFM converted from GitHub Wiki
+- `wiki-translations/` — Hand-maintained translated GFM by coding agent
 - `wiki/` — The GitHub Wiki repository, as a Git submodule; the converter's input
 - `AGENTS.md` — Guidance for coding agents
 - `Gemfile` — Ruby dependencies
@@ -78,7 +78,7 @@ The Ruby library `gollum-lib` offers no readable API for Markdown-to-Markdown co
 
 For the SSG, we use Next.js (React), which is written in TypeScript.
 
-An article URL looks like `/Hello-world`. Its Japanese translation is at `/ja/Hello-world`. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under `translations/`. See `translations/README.md` for details.
+An article URL looks like `/Hello-world`. Its Japanese translation is at `/ja/Hello-world`. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under `wiki-translations/`. See `wiki-translations/README.md` for details.
 
 ## Development
 

@@ -7,14 +7,14 @@ import { renderMarkdown, type Heading } from "./markdown";
 import { parsePageData } from "./page-schema";
 import type { PageEntry } from "./types";
 
-// The content layer: the site's pages are the files under markdown/,
+// The content layer: the site's pages are the files under wiki-gfm/,
 // one per page per language, each a GFM document with YAML
 // front matter. This module reads them once, validates every
 // file's front matter, and hands the entries to the pages.
 // Rendering an entry stays here too, so the whole collection
 // is a pure function of the files.
 
-const markdownDir = path.join(process.cwd(), "..", "markdown");
+const wikiGfmDir = path.join(process.cwd(), "..", "wiki-gfm");
 
 // A date as the front matter carries it. Dates take one form
 // in this project — ISO 8601, UTC, second precision — and the
@@ -27,7 +27,7 @@ const markdownDir = path.join(process.cwd(), "..", "markdown");
 // the Instant's string form would silently truncate them.
 let entriesCache: PageEntry[] | null = null;
 
-// Every content file under markdown/, validated, in path order.
+// Every content file under wiki-gfm/, validated, in path order.
 export function getEntries(): PageEntry[] {
   if (entriesCache) return entriesCache;
   const files: string[] = [];
@@ -38,10 +38,10 @@ export function getEntries(): PageEntry[] {
       else if (name.endsWith(".md")) files.push(full);
     }
   };
-  walk(markdownDir);
+  walk(wikiGfmDir);
 
   const entries = files.map((full) => {
-    const filePath = path.relative(markdownDir, full);
+    const filePath = path.relative(wikiGfmDir, full);
     const { data, content } = matter(fs.readFileSync(full, "utf8"));
     const parsed = parsePageData(data, filePath);
     return {
@@ -105,7 +105,7 @@ export function renderEntry(
   if (!rendered) {
     rendered = renderMarkdown(
       entry.body,
-      path.join(markdownDir, path.dirname(entry.filePath)),
+      path.join(wikiGfmDir, path.dirname(entry.filePath)),
     );
     renderedCache.set(entry.id, rendered);
   }

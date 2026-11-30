@@ -136,7 +136,7 @@ module Wikinder
       # @option options [String, Pathname, nil] :translations_dir
       #   Directory holding translated pages as data, one
       #   subdirectory per language
-      #   (translations/<language>/<Slug>.md). The files are inputs
+      #   (wiki-translations/<language>/<Slug>.md). The files are inputs
       #   produced elsewhere — translation is not this module's
       #   business — and their front matter's only key read is
       #   +title+ (the translated title).

@@ -3,7 +3,7 @@
 Translated pages live here as data, one directory per language:
 
 ```
-translations/<language>/<Slug>.md
+wiki-translations/<language>/<Slug>.md
 ```
 
 - `<language>` is one of the site's languages, as listed in `languages` in `site.json`.

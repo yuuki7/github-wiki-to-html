@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const markdownDir = "../markdown";
+const wikiGfmDir = "../wiki-gfm";
 const assetsDir = path.join("out", "assets");
 
 const byName = new Map();
@@ -33,7 +33,7 @@ const walk = (dir) => {
     }
   }
 };
-walk(markdownDir);
+walk(wikiGfmDir);
 
 fs.mkdirSync(assetsDir, { recursive: true });
 for (const [name, file] of byName) {
