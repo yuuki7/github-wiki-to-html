@@ -38,26 +38,24 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
 
 ## Directory structure
 
-- `.config/` — Tool configuration files
-- `bin/`
-  - `convert.rb` — Ruby script to convert GitHub Wiki to GFM
-- `docs/` — YARD documentation
-- `lib/` — Ruby modules
+- `ruby/` — The Ruby side
+  - `bin/convert.rb` — Ruby script to convert GitHub Wiki to GFM
+  - `lib/` — Ruby modules
+  - `test/` — RSpec tests
+  - `sig/` — RBS signatures
+  - `docs/` — YARD documentation
+- `typescript/` — The TypeScript side: Next.js (React) frontend: source, configuration and static assets, with the built static site in `typescript/out/`; the TypeScript tests live in `typescript/test/`
+  - `package.json` — NPM dependencies
+  - `package-lock.json` — Locked NPM dependency versions
 - `md/` — Generated GFM converted from GitHub Wiki
-- `sig/` — RBS signatures
-- `scripts/` — Build scripts
-- `frontend/` — Next.js (React) frontend: source, configuration and static assets, with the built static site in `frontend/out/`
-- `test/` — RSpec tests; the TypeScript tests live in `frontend/tests/`
 - `translations/` — Hand-maintained translated GFM by coding agent
-- `yuukinder.wiki/` — The GitHub Wiki repository, as a Git submodule; the converter's input
+- `wiki/` — The GitHub Wiki repository, as a Git submodule; the converter's input
 - `AGENTS.md` — Guidance for coding agents
 - `Gemfile` — Ruby dependencies
 - `Gemfile.lock` — Locked Ruby dependency versions
 - `LICENSE` — License file
 - `README.md` — This file
 - `Rakefile` — Rake tasks
-- `package-lock.json` — Locked NPM dependency versions
-- `package.json` — NPM dependencies
 - `site.json` — Site metadata
 
 ## Overview

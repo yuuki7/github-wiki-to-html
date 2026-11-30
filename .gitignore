@@ -1,17 +1,17 @@
 .DS_Store
 .cache/
-.config/.gem_rbs_collection/
+ruby/.gem_rbs_collection/
 .next/
 .yardoc/
 node_modules/
-vendor/bundle/
+ruby/vendor/bundle/
 *.tsbuildinfo
 next-env.d.ts
 
-frontend/out/**
-!frontend/out/**/
-!frontend/out/index.html
-!frontend/out/Wikinder.html
+typescript/out/**
+!typescript/out/**/
+!typescript/out/index.html
+!typescript/out/Wikinder.html
 
 md/**
 !md/**/
