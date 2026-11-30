@@ -7,13 +7,14 @@ node_modules/
 ruby/vendor/bundle/
 *.tsbuildinfo
 next-env.d.ts
+test-results/
 
 typescript/out/**
 !typescript/out/**/
 !typescript/out/index.html
 !typescript/out/Wikinder.html
 
-md/**
-!md/**/
-!md/en/Home.md
-!md/en/Wikinder.md
+markdown/**
+!markdown/**/
+!markdown/en/Home.md
+!markdown/en/Wikinder.md

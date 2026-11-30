@@ -16,7 +16,7 @@ UNGENERATED_PAGES = Set['Home', 'README', 'LICENSE', 'META', '_Footer'].freeze
 UNLISTED_PAGES = Set['Wikinder', 'Wikinder-Japan'].freeze
 
 # Output directory for the generated markdown.
-MD_DIR = '../../md'
+MARKDOWN_DIR = '../../markdown'
 
 # Site metadata (name, wiki URL, languages), maintained by hand.
 SITE_PATH = '../../site.json'
@@ -91,7 +91,7 @@ Dir.chdir(__dir__) do
 
   # Build, and record the wiki's current HEAD. The next build
   # reads it back as prev_head for the incremental META.md sync.
-  wiki.build(MD_DIR)
+  wiki.build(MARKDOWN_DIR)
   FileUtils.mkdir_p(File.dirname(CACHE_PATH))
   File.write(CACHE_PATH, "#{wiki.head}\n")
 end

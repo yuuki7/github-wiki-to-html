@@ -12,6 +12,7 @@ import { defineConfig } from "@playwright/test";
 // the wrong place.
 export default defineConfig({
   testDir: "test/browser",
+  outputDir: "test-results",
   timeout: 60_000,
   workers: 1,
   use: {

@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const mdDir = "../md";
+const markdownDir = "../markdown";
 const assetsDir = path.join("out", "assets");
 
 const byName = new Map();
@@ -33,7 +33,7 @@ const walk = (dir) => {
     }
   }
 };
-walk(mdDir);
+walk(markdownDir);
 
 fs.mkdirSync(assetsDir, { recursive: true });
 for (const [name, file] of byName) {
