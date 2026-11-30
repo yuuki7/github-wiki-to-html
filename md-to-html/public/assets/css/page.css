@@ -140,6 +140,12 @@ body {
   grid-row: article-header / span 2;
   display: grid;
   grid-template-rows: subgrid;
+  /* The one column is a definite, shrinkable track: left
+     automatic it would size itself to the widest thing
+     the article would prefer to be, and the header —
+     which takes the column's whole width — would run
+     past a narrow screen, carrying its launcher with it. */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
@@ -1040,6 +1046,13 @@ body {
   body.ai-fullscreen .footer,
   body.ai-fullscreen .left-sidebar {
     display: none;
+  }
+
+  body.ai-fullscreen .ai-assistant__panel {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: var(--surface-color);
   }
 }
 

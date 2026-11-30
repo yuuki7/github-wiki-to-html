@@ -201,12 +201,28 @@ export default function Frame({
       >
         {header}
         <div ref={rowRef} className="dock-wrap">
+          {/* The panel library hides overflow on the group
+              and each panel, which would make the sidebars'
+              sticky positioning inert — a sticky box sticks
+              only inside a scrolling ancestor. In its place
+              the overflow is clipped, through the library's
+              own style prop, which it composes over its
+              defaults: a clip is not a scroll container, so
+              the sidebars still stick, and it keeps the
+              library's other gift — the panels can still
+              shrink below their content, and wide content
+              is still kept off the page. */}
           <PanelGroup
             className="dock-row"
             direction="horizontal"
             onLayout={onLayout}
+            style={{ overflow: "clip" }}
           >
-            <Panel className="dock-main" minSize={0}>
+            <Panel
+              className="dock-main"
+              minSize={0}
+              style={{ overflow: "clip" }}
+            >
               <div className="middle-row">
                 <aside
                   className="left-sidebar"
@@ -231,6 +247,7 @@ export default function Frame({
               defaultSize={0}
               minSize={15}
               maxSize={90}
+              style={{ overflow: "clip" }}
             >
               <aside className="right-sidebar">
                 <Ai strings={aiStrings} />
