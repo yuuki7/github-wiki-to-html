@@ -17,6 +17,16 @@ import type { SidebarMenuData } from "../../lib/types";
 // not-found page — is rendered bare, exactly as it was when
 // the pages framed themselves.
 
+function JsonLdScript({ data }: { data: string | null }) {
+  if (!data) return null;
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: data }}
+    />
+  );
+}
+
 export default async function RouteShell({
   segments,
   children,
@@ -46,17 +56,13 @@ export default async function RouteShell({
           };
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html:
-              jsonLd({
-                title: site.name,
-                language: route.lang,
-                canonical: data.canonical,
-                isHome: true,
-              }) ?? "",
-          }}
+        <JsonLdScript
+          data={jsonLd({
+            title: site.name,
+            language: route.lang,
+            canonical: data.canonical,
+            isHome: true,
+          })}
         />
         <Shell
           language={route.lang}
@@ -96,17 +102,13 @@ export default async function RouteShell({
         };
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html:
-            jsonLd({
-              title: route.entry.data.title,
-              language: route.entry.data.language,
-              canonical: data.canonical,
-              meta: data.meta,
-            }) ?? "",
-        }}
+      <JsonLdScript
+        data={jsonLd({
+          title: route.entry.data.title,
+          language: route.entry.data.language,
+          canonical: data.canonical,
+          meta: data.meta,
+        })}
       />
       <Shell
         language={route.entry.data.language}

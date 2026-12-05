@@ -105,12 +105,12 @@ export default function Frame({
   const toggleAi = useCallback(() => {
     setPlacement((current) =>
       current === "minimized"
-        ? window.matchMedia("(max-width: 60rem)").matches
+        ? narrowScreen
           ? "floating"
           : "docked"
         : "minimized",
     );
-  }, []);
+  }, [narrowScreen]);
 
   const value: FrameValue = {
     placement,

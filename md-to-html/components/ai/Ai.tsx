@@ -73,7 +73,7 @@ export default function Ai({ strings }: { strings: AiStrings }) {
     };
     transport.articleText = () =>
       document.querySelector<HTMLElement>(".article__main")?.innerText ?? "";
-  });
+  }, [transport, strings.loading]);
 
   // The restored conversation, loaded once the box stands.
   const restoredRef = useRef(false);
