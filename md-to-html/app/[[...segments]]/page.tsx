@@ -1,8 +1,10 @@
 import PathPage from "../../components/PathPage";
-import { servedPaths } from "../../lib/routes";
+import { routeTable, servedPaths, siteConfig } from "../../lib/routes";
 
 export function generateStaticParams() {
-  return servedPaths().map((segments) => ({ segments }));
+  return servedPaths(routeTable(), siteConfig).map((segments) => ({
+    segments,
+  }));
 }
 
 export default async function Page({

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import site from "../../../data/site.json";
 import { aiStringsFor, pageHref } from "../../lib/i18n";
 import { articlePageDataFull, homePageData } from "../../lib/page-data";
-import { routeFor } from "../../lib/routes";
+import { routeFor, routeTable } from "../../lib/routes";
 import { jsonLd } from "../../lib/metadata";
 import Shell from "./Shell";
 import Toc, { tocItems } from "../toc/Toc";
@@ -25,7 +25,7 @@ export default async function RouteShell({
 }) {
   // The segments are the route params as Next.js delivered
   // them, still percent-encoded; routeFor decodes them.
-  const route = routeFor(segments);
+  const route = routeFor(routeTable(), segments);
   if (!route || route.type === "stub") return <>{children}</>;
 
   if (route.type === "home") {

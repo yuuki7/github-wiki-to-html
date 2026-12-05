@@ -79,49 +79,42 @@ test("languageNameInNominative undoes the German declension only", () => {
   assert.equal(languageNameInNominative("ja", "de"), "ドイツ語");
 });
 
+// The completeness rule, against a fixture configuration:
+// the rule is a function of the entries and the declared
+// languages, not of the real site's metadata.
+const fixtureConfig = {
+  name: "Fixture",
+  defaultLanguage: "en",
+  supportedLanguages: ["de", "en", "ja"],
+};
+
 test("missingVersions reports missing translations for originals", () => {
   const entries = [
-    { kind: "article", slug: "Hello", language: defaultLanguage },
-    ...supportedLanguages
-      .filter((lang) => lang !== defaultLanguage && lang !== "ja")
-      .map((lang) => ({
-        kind: "article",
-        slug: "Hello",
-        language: lang,
-        translation: true,
-      })),
+    { kind: "article", slug: "Hello", language: "en" },
+    { kind: "article", slug: "Hello", language: "de", translation: true },
   ].map((data) => ({ data }));
 
-  assert.deepEqual(missingVersions(entries), ["Hello (ja)"]);
+  assert.deepEqual(missingVersions(entries, fixtureConfig), ["Hello (ja)"]);
 });
 
 test("missingVersions is empty for a complete set of versions", () => {
   const entries = [
-    { kind: "article", slug: "Hello", language: defaultLanguage },
-    ...supportedLanguages
-      .filter((lang) => lang !== defaultLanguage)
-      .map((lang) => ({
-        kind: "article",
-        slug: "Hello",
-        language: lang,
-        translation: true,
-      })),
+    { kind: "article", slug: "Hello", language: "en" },
+    { kind: "article", slug: "Hello", language: "de", translation: true },
+    { kind: "article", slug: "Hello", language: "ja", translation: true },
   ].map((data) => ({ data }));
 
-  assert.deepEqual(missingVersions(entries), []);
+  assert.deepEqual(missingVersions(entries, fixtureConfig), []);
 });
 
 test("missingVersions treats a default-language special as an original", () => {
-  const entries = [
-    { kind: "special", slug: "About", language: defaultLanguage },
-  ].map((data) => ({ data }));
+  const entries = [{ kind: "special", slug: "About", language: "en" }].map(
+    (data) => ({ data }),
+  );
 
-  assert.deepEqual(missingVersions(entries), [
-    "About (ar)",
+  assert.deepEqual(missingVersions(entries, fixtureConfig), [
     "About (de)",
     "About (ja)",
-    "About (zh)",
-    "About (zh-hant)",
   ]);
 });
 
@@ -132,7 +125,7 @@ test("missingVersions makes no originals of translations, redirects, or language
     { kind: "article", slug: "NoLanguage" },
   ].map((data) => ({ data }));
 
-  assert.deepEqual(missingVersions(entries), []);
+  assert.deepEqual(missingVersions(entries, fixtureConfig), []);
 });
 
 // The UiStrings as plain data, with the two functions

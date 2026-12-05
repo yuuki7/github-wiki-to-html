@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import site from "../../data/site.json";
 import { articlePageDataFull, homePageData } from "../lib/page-data";
 import { buildMetadata } from "../lib/metadata";
-import { routeFor } from "../lib/routes";
+import { routeFor, routeTable } from "../lib/routes";
 import ArticleView from "./ArticleView";
 import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";
@@ -17,7 +17,7 @@ import RedirectStub from "./RedirectStub";
 export default async function PathPage({ segments }: { segments: string[] }) {
   // The segments are the route params as Next.js delivered
   // them, still percent-encoded; routeFor decodes them.
-  const route = routeFor(segments);
+  const route = routeFor(routeTable(), segments);
   if (!route) notFound();
   switch (route.type) {
     case "home":
@@ -38,7 +38,7 @@ export default async function PathPage({ segments }: { segments: string[] }) {
 // The route's head, as the framework's Metadata, resolved
 // from the same segments the shell frames (see RouteShell).
 export async function pageMetadata(segments: string[]): Promise<Metadata> {
-  const route = routeFor(segments);
+  const route = routeFor(routeTable(), segments);
   if (!route || route.type === "stub") return {};
   if (route.type === "home") {
     const data = await homePageData(route.lang);

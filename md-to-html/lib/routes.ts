@@ -1,6 +1,6 @@
 import { assertComplete, getEntries } from "./content.ts";
 import { defaultLanguage, pageHref, supportedLanguages } from "./i18n.ts";
-import type { ArticleEntry, PageEntry } from "./types.ts";
+import type { ArticleEntry, PageEntry, SiteConfig } from "./types.ts";
 import site from "../../data/site.json" with { type: "json" };
 
 // The site's route table: every URL the site serves, and what
@@ -8,26 +8,34 @@ import site from "../../data/site.json" with { type: "json" };
 // that redirects to a page. The table is the one place the
 // URL scheme lives; the app directory only asks it which
 // paths a language's pages are and what a path serves.
+//
+// The table is built by a pure function of the entries and
+// the site's configuration. The app supplies the real
+// entries and the real configuration through routeTable();
+// tests supply fixtures of their own, so no test depends on
+// the generated content or on a build having happened.
 
 export type Route =
   | { type: "home"; lang: string }
   | { type: "article"; entry: PageEntry; lang: string }
   | { type: "stub"; title: string; lang: string; redirectTo: string };
 
+// The real site's configuration, from data/site.json (via
+// i18n's validated language list).
+export const siteConfig: SiteConfig = {
+  name: site.name,
+  defaultLanguage,
+  supportedLanguages,
+};
+
 function isOriginalArticle(entry: PageEntry): entry is ArticleEntry {
   return entry.data.kind === "article" && !entry.data.translation;
 }
 
-let tableCache: ReadonlyMap<string, Route> | null = null;
-
-export function routeTable(): ReadonlyMap<string, Route> {
-  if (tableCache) return tableCache;
-  const entries = getEntries();
-
-  // Refuse to build while any page lacks a version in some
-  // language; missingVersions in i18n.ts states the rule.
-  assertComplete(entries);
-
+export function buildRouteTable(
+  entries: PageEntry[],
+  config: SiteConfig,
+): ReadonlyMap<string, Route> {
   const table = new Map<string, Route>();
   const key = (segments: string[]): string => segments.join("/");
   const addRoute = (segments: string[], route: Route, source: string): void => {
@@ -89,25 +97,25 @@ export function routeTable(): ReadonlyMap<string, Route> {
   // The homes: the default language's at the root, every other
   // language's under its code. Every language the site declares
   // gets a home page, whether or not it has any page yet; the
-  // list comes from site.json (via i18n's supportedLanguages),
-  // never from the content itself. A home is set after the
-  // articles, so it wins its single-segment path the way the
-  // more specific route did under the old templates.
+  // list comes from the configuration, never from the content
+  // itself. A home is set after the articles, so it wins its
+  // single-segment path the way the more specific route did
+  // under the old templates.
   // Home routes are reserved and intentionally take precedence over
   // a one-segment article whose slug equals a language code.
-  table.set(key([]), { type: "home", lang: defaultLanguage });
-  for (const lang of supportedLanguages) {
-    if (lang !== defaultLanguage) {
+  table.set(key([]), { type: "home", lang: config.defaultLanguage });
+  for (const lang of config.supportedLanguages) {
+    if (lang !== config.defaultLanguage) {
       table.set(key([lang]), { type: "home", lang });
     }
   }
 
   // The default language's home addressed with its code
   // redirects to the root.
-  table.set(key([defaultLanguage]), {
+  table.set(key([config.defaultLanguage]), {
     type: "stub",
-    title: site.name,
-    lang: defaultLanguage,
+    title: config.name,
+    lang: config.defaultLanguage,
     redirectTo: "/",
   });
 
@@ -132,10 +140,9 @@ export function routeTable(): ReadonlyMap<string, Route> {
       );
     }
     const rootLang =
-      original &&
-      (own === original.data.language || supportedLanguages.includes(own))
+      own === original.data.language || config.supportedLanguages.includes(own)
         ? own
-        : (original?.data.language ?? own);
+        : original.data.language;
     if (!table.has(key([slug]))) {
       addRoute(
         [slug],
@@ -157,7 +164,7 @@ export function routeTable(): ReadonlyMap<string, Route> {
         `${entry.filePath} language redirect`,
       );
     }
-    for (const lang of supportedLanguages) {
+    for (const lang of config.supportedLanguages) {
       if (lang === rootLang) continue;
       if (!table.has(key([lang, slug]))) {
         addRoute(
@@ -169,7 +176,6 @@ export function routeTable(): ReadonlyMap<string, Route> {
     }
   }
 
-  tableCache = table;
   return table;
 }
 
@@ -179,10 +185,27 @@ function describeRoute(route: Route): string {
   return `${route.title} redirect`;
 }
 
+let tableCache: ReadonlyMap<string, Route> | null = null;
+
+// The real site's route table, built once from the generated
+// content. Building it refuses incomplete translations, so
+// the site build fails while any page lacks a version in
+// some language; missingVersions in i18n.ts states the rule.
+export function routeTable(): ReadonlyMap<string, Route> {
+  if (tableCache) return tableCache;
+  const entries = getEntries();
+  assertComplete(entries, siteConfig);
+  tableCache = buildRouteTable(entries, siteConfig);
+  return tableCache;
+}
+
 // The paths served in one language, as segment lists: the
 // generateStaticParams of that language's pages.
-export function pathsForLanguage(lang: string): string[][] {
-  return [...routeTable().entries()]
+export function pathsForLanguage(
+  table: ReadonlyMap<string, Route>,
+  lang: string,
+): string[][] {
+  return [...table.entries()]
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
 }
@@ -193,7 +216,10 @@ export function pathsForLanguage(lang: string): string[][] {
 // language's paths under its prefix, and the root-level
 // originals in other languages — the union the separate
 // per-language pages used to enumerate between them.
-export function servedPaths(): string[][] {
+export function servedPaths(
+  table: ReadonlyMap<string, Route>,
+  config: SiteConfig,
+): string[][] {
   const seen = new Set<string>();
   const paths: string[][] = [];
   const add = (segments: string[]): void => {
@@ -202,17 +228,19 @@ export function servedPaths(): string[][] {
     seen.add(key);
     paths.push(segments);
   };
-  for (const segments of pathsForLanguage(defaultLanguage)) add(segments);
-  for (const language of supportedLanguages) {
-    if (language === defaultLanguage) continue;
-    for (const segments of pathsForLanguage(language)) {
+  for (const segments of pathsForLanguage(table, config.defaultLanguage)) {
+    add(segments);
+  }
+  for (const language of config.supportedLanguages) {
+    if (language === config.defaultLanguage) continue;
+    for (const segments of pathsForLanguage(table, language)) {
       if (segments[0] === language) add(segments);
     }
   }
-  for (const [path, route] of routeTable()) {
+  for (const [path, route] of table) {
     if (
       route.type === "article" &&
-      route.lang !== defaultLanguage &&
+      route.lang !== config.defaultLanguage &&
       path !== "" &&
       !path.includes("/")
     ) {
@@ -228,9 +256,12 @@ export function servedPaths(): string[][] {
 // layouts still percent-encoded, so decode each segment here —
 // exactly once, at this boundary. Callers pass the params as
 // they received them.
-export function routeFor(encodedSegments: string[]): Route | undefined {
+export function routeFor(
+  table: ReadonlyMap<string, Route>,
+  encodedSegments: string[],
+): Route | undefined {
   const segments = encodedSegments.map((segment) =>
     decodeURIComponent(segment),
   );
-  return routeTable().get(segments.join("/"));
+  return table.get(segments.join("/"));
 }

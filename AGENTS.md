@@ -23,6 +23,7 @@ Gotchas:
 - Hand-written signatures in `github-wiki-to-md/sig/` for libraries that are not our own module (for example `gollum-lib.rbs` and `github/markup.rbs`) are kept even when nothing currently uses them. Do not remove them as dead code.
 - Frontend source is under `md-to-html/`; TypeScript type checking uses `md-to-html/tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
 - TypeScript tests live in `md-to-html/test/` and use Node's built-in test runner. Keep the test command in `package.json` and its Rake entry in sync.
+- Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `md-to-html/out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
 ## How to judge behaviour
 

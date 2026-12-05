@@ -245,3 +245,47 @@ test("raw HTML in the Markdown survives as elements", async () => {
   const [div] = elements(tree, "div");
   assert.equal(textOf(div!), "hi");
 });
+
+test("a quotation in the Markdown becomes a blockquote", async () => {
+  const { tree } = await processMarkdown(
+    ["> quoted words", ">", "> > nested words"].join("\n"),
+    process.cwd(),
+  );
+  const quotes = elements(tree, "blockquote");
+  assert.equal(quotes.length, 2);
+  assert.match(textOf(quotes[0]!), /quoted words/);
+  assert.match(textOf(quotes[1]!), /nested words/);
+});
+
+test("a thematic break in the Markdown becomes a rule", async () => {
+  const { tree } = await processMarkdown(
+    ["before", "", "---", "", "after"].join("\n"),
+    process.cwd(),
+  );
+  assert.equal(elements(tree, "hr").length, 1);
+});
+
+test("a disclosure written as HTML keeps its summary", async () => {
+  const { tree } = await processMarkdown(
+    "<details><summary>More</summary><p>Hidden words.</p></details>",
+    process.cwd(),
+  );
+  assert.equal(elements(tree, "details").length, 1);
+  const [summary] = elements(tree, "summary");
+  assert.equal(textOf(summary!), "More");
+});
+
+test("fourth- to sixth-level headings render with their slugs", async () => {
+  const { tree } = await processMarkdown(
+    ["#### Four", "", "##### Five", "", "###### Six"].join("\n"),
+    process.cwd(),
+  );
+  for (const [tag, slug] of [
+    ["h4", "four"],
+    ["h5", "five"],
+    ["h6", "six"],
+  ] as const) {
+    const [heading] = elements(tree, tag);
+    assert.equal(heading!.properties?.id, slug, tag);
+  }
+});
