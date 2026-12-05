@@ -120,6 +120,25 @@ test("the footnotes section's heading is collected as footnote-label", async () 
   ]);
 });
 
+test("processMarkdown detects math only outside code blocks", async () => {
+  assert.equal(
+    (await processMarkdown("Plain prose.", process.cwd())).hasMath,
+    false,
+  );
+  assert.equal(
+    (await processMarkdown("`const x = $a$;`", process.cwd())).hasMath,
+    false,
+  );
+  assert.equal(
+    (await processMarkdown("Inline $x^2$ math.", process.cwd())).hasMath,
+    true,
+  );
+  assert.equal(
+    (await processMarkdown("Code math $`x^2`$.", process.cwd())).hasMath,
+    true,
+  );
+});
+
 test("a table the Markdown makes is wrapped for sideways scrolling", async () => {
   const md = ["| A | B |", "| --- | --- |", "| 1 | 2 |"].join("\n");
   const { tree } = await processMarkdown(md, process.cwd());

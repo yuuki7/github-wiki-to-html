@@ -149,6 +149,10 @@ export interface AiStrings {
   unsupported: string;
   error: string;
   message: string;
+  float: string;
+  dock: string;
+  fullscreen: string;
+  minimize: string;
 }
 
 // The one redirect stub: its title, the language its link is

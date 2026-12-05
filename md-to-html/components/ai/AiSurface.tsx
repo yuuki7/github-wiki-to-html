@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { Rnd } from "react-rnd";
-import type { AiPlacement } from "../../lib/types";
+import type { AiPlacement, AiStrings } from "../../lib/types";
 import { useFloatingWindow } from "./useFloatingWindow";
 
 const iconProps = { strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -18,6 +18,7 @@ type Props = {
   placement: AiPlacement;
   setPlacement: (placement: AiPlacement) => void;
   narrowScreen: boolean;
+  labels: Pick<AiStrings, "float" | "dock" | "fullscreen" | "minimize">;
   children: ReactNode;
 };
 
@@ -27,6 +28,7 @@ export default function AiSurface({
   placement,
   setPlacement,
   narrowScreen,
+  labels,
   children,
 }: Props) {
   const { effectivePlacement, shownRect, dragTo, resizeTo } = useFloatingWindow(
@@ -68,29 +70,33 @@ export default function AiSurface({
         panel(
           <>
             {controlButton(
-              "Float",
+              labels.float,
               "floating",
               <PictureInPicture2 {...iconProps} />,
             )}
             {controlButton(
-              "Full screen",
+              labels.fullscreen,
               "fullscreen",
               <Maximize {...iconProps} />,
             )}
-            {controlButton("Minimize", "minimized", <X {...iconProps} />)}
+            {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
           </>,
         )
       ) : effectivePlacement === "fullscreen" ? (
         panel(
           <>
             {controlButton(
-              "Float",
+              labels.float,
               "floating",
               <PictureInPicture2 {...iconProps} />,
             )}
             {!narrowScreen &&
-              controlButton("Dock", "docked", <PanelRight {...iconProps} />)}
-            {controlButton("Minimize", "minimized", <X {...iconProps} />)}
+              controlButton(
+                labels.dock,
+                "docked",
+                <PanelRight {...iconProps} />,
+              )}
+            {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
           </>,
         )
       ) : effectivePlacement === "floating" ? (
@@ -120,16 +126,20 @@ export default function AiSurface({
               <>
                 {!narrowScreen &&
                   controlButton(
-                    "Dock",
+                    labels.dock,
                     "docked",
                     <PanelRight {...iconProps} />,
                   )}
                 {controlButton(
-                  "Full screen",
+                  labels.fullscreen,
                   "fullscreen",
                   <Maximize {...iconProps} />,
                 )}
-                {controlButton("Minimize", "minimized", <X {...iconProps} />)}
+                {controlButton(
+                  labels.minimize,
+                  "minimized",
+                  <X {...iconProps} />,
+                )}
               </>,
             )}
             {children}

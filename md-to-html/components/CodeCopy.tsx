@@ -13,6 +13,7 @@ import { useEffect } from "react";
 
 export default function CodeCopy() {
   useEffect(() => {
+    const timers = new WeakMap<Element, number>();
     const onClick = (event: MouseEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -20,22 +21,26 @@ export default function CodeCopy() {
       if (!(button instanceof HTMLButtonElement)) return;
       const live = button.parentElement?.querySelector("[aria-live]");
       const code = (button.dataset.code ?? "").replace(/\u007f/g, "\n");
+      if (!navigator.clipboard?.writeText) return;
       void navigator.clipboard
-        ?.writeText(code)
+        .writeText(code)
         .then(() => {
-          if (live) {
-            live.textContent = button.dataset.copied ?? "";
-            live.classList.add("show");
+          if (!live) return;
+          const previousTimer = timers.get(live);
+          if (previousTimer !== undefined) {
+            window.clearTimeout(previousTimer);
           }
-          window.setTimeout(() => {
-            if (live) {
-              live.textContent = "";
-              live.classList.remove("show");
-            }
+          live.textContent = button.dataset.copied ?? "";
+          live.classList.add("show");
+          const timer = window.setTimeout(() => {
+            live.textContent = "";
+            live.classList.remove("show");
+            timers.delete(live);
           }, 2000);
+          timers.set(live, timer);
         })
         .catch(() => {
-          // No clipboard: the button simply does nothing.
+          // Clipboard rejected: the button simply does nothing.
         });
     };
     document.addEventListener("click", onClick);

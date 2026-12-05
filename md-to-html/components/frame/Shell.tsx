@@ -58,14 +58,6 @@ export default function Shell({
 }: Props) {
   return (
     <>
-      <script defer src="/assets/js/mathjax-config.js" />
-      <script
-        defer
-        src="https://cdn.jsdelivr.net/npm/mathjax@4.1.2/startup.js"
-        integrity="sha512-hWGDmsdTVDhEQ++tRfdduyZoXByJaAEMAGK3i/5dphjQrNplBhzLYHQIwR3ZqXH74uE1y5DNFpGNXQqWYhiUOQ=="
-        crossOrigin="anonymous"
-      />
-
       <Frame
         className={className}
         aiStrings={aiStrings}

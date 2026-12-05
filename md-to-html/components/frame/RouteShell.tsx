@@ -7,15 +7,9 @@ import { jsonLd } from "../../lib/metadata";
 import Shell from "./Shell";
 import { tocItems } from "../../lib/toc";
 import SidebarMenu from "../sidebar/SidebarMenu";
-import type { SidebarMenuData } from "../../lib/types";
-
-// The head and the shell for one route, rendered by the
-// layouts: a layout knows its route's segments, so it asks
-// the route table what the route serves and frames the page
-// accordingly. A page the shell does not frame — a redirect
-// stub, which sends the reader elsewhere at once, and the
-// not-found page — is rendered bare, exactly as it was when
-// the pages framed themselves.
+import type { FooterData } from "../../lib/page-data";
+import type { AlternateLink, SidebarMenuData } from "../../lib/types";
+import type { UiStrings } from "../../lib/i18n";
 
 function JsonLdScript({ data }: { data: string | null }) {
   if (!data) return null;
@@ -27,6 +21,56 @@ function JsonLdScript({ data }: { data: string | null }) {
   );
 }
 
+function FramedRoute({
+  language,
+  languageLinks,
+  isHome,
+  className,
+  ui,
+  sidebarMenu,
+  footer,
+  structuredData,
+  children,
+}: {
+  language: string;
+  languageLinks: AlternateLink[];
+  isHome?: boolean;
+  className?: string;
+  ui: UiStrings;
+  sidebarMenu: SidebarMenuData | null;
+  footer: FooterData;
+  structuredData: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <JsonLdScript data={structuredData} />
+      <Shell
+        language={language}
+        languageLinks={languageLinks}
+        {...(isHome ? { isHome: true } : {})}
+        {...(className ? { className } : {})}
+        aiStrings={aiStringsFor(ui)}
+        leftSidebarLabel={ui.contents}
+        leftSidebarCloseLabel={ui.close}
+        sidebarMenu={sidebarMenu}
+        leftSidebar={
+          sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined
+        }
+        footer={footer}
+      >
+        {children}
+      </Shell>
+    </>
+  );
+}
+
+// The head and the shell for one route, rendered by the
+// layouts: a layout knows its route's segments, so it asks
+// the route table what the route serves and frames the page
+// accordingly. A page the shell does not frame — a redirect
+// stub, which sends the reader elsewhere at once, and the
+// not-found page — is rendered bare.
 export default async function RouteShell({
   segments,
   children,
@@ -34,8 +78,6 @@ export default async function RouteShell({
   segments: string[];
   children: ReactNode;
 }) {
-  // The segments are the route params as Next.js delivered
-  // them, still percent-encoded; routeFor decodes them.
   const route = routeFor(routeTable(), segments);
   if (!route || route.type === "stub") return <>{children}</>;
 
@@ -55,37 +97,26 @@ export default async function RouteShell({
             })),
           };
     return (
-      <>
-        <JsonLdScript
-          data={jsonLd({
-            title: site.name,
-            language: route.lang,
-            canonical: data.canonical,
-            isHome: true,
-          })}
-        />
-        <Shell
-          language={route.lang}
-          languageLinks={data.languageLinks}
-          isHome
-          className="home"
-          aiStrings={aiStringsFor(ui)}
-          leftSidebarLabel={ui.contents}
-          leftSidebarCloseLabel={ui.close}
-          sidebarMenu={sidebarMenu}
-          leftSidebar={
-            sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined
-          }
-          footer={data.footer}
-        >
-          {children}
-        </Shell>
-      </>
+      <FramedRoute
+        language={route.lang}
+        languageLinks={data.languageLinks}
+        isHome
+        className="home"
+        ui={ui}
+        sidebarMenu={sidebarMenu}
+        footer={data.footer}
+        structuredData={jsonLd({
+          title: site.name,
+          language: route.lang,
+          canonical: data.canonical,
+          isHome: true,
+        })}
+      >
+        {children}
+      </FramedRoute>
     );
   }
 
-  // An article route for a redirect entry serves the entry's
-  // stub, which the shell leaves bare, like a stub route.
   if (route.entry.data.kind !== "article") return <>{children}</>;
   const data = await articlePageDataFull(route.entry, route.lang);
   if (data.isRedirect) return <>{children}</>;
@@ -101,29 +132,20 @@ export default async function RouteShell({
           items: headings,
         };
   return (
-    <>
-      <JsonLdScript
-        data={jsonLd({
-          title: route.entry.data.title,
-          language: route.entry.data.language,
-          canonical: data.canonical,
-          meta: data.meta,
-        })}
-      />
-      <Shell
-        language={route.entry.data.language}
-        languageLinks={data.articleLinks}
-        aiStrings={aiStringsFor(ui)}
-        leftSidebarLabel={ui.contents}
-        leftSidebarCloseLabel={ui.close}
-        sidebarMenu={sidebarMenu}
-        leftSidebar={
-          sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined
-        }
-        footer={data.footer}
-      >
-        {children}
-      </Shell>
-    </>
+    <FramedRoute
+      language={route.entry.data.language}
+      languageLinks={data.articleLinks}
+      ui={ui}
+      sidebarMenu={sidebarMenu}
+      footer={data.footer}
+      structuredData={jsonLd({
+        title: route.entry.data.title,
+        language: route.entry.data.language,
+        canonical: data.canonical,
+        meta: data.meta,
+      })}
+    >
+      {children}
+    </FramedRoute>
   );
 }

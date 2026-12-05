@@ -2,18 +2,29 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImperativePanelHandle } from "react-resizable-panels";
+import {
+  ARTICLE_COLUMN_CH,
+  computeTargetAiPanelWidth,
+  doesSidebarFit,
+  SIDEBAR_PLUS_ARTICLE_CH,
+} from "../../lib/frame-layout";
 import { resolveEffectivePlacement } from "../../lib/frame-placement";
+import { readLocalStorage, writeLocalStorage } from "../../lib/storage";
 import type { AiPlacement } from "../../lib/types";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 
 const widthStorageKey = "ai-column-width";
+const measuredChCache = new Map<number, number>();
 
 function measureCharacters(characters: number): number {
+  const cached = measuredChCache.get(characters);
+  if (cached !== undefined) return cached;
   const probe = document.createElement("div");
   probe.style.cssText = `position: absolute; visibility: hidden; width: ${characters}ch;`;
   document.body.appendChild(probe);
   const width = probe.offsetWidth;
   probe.remove();
+  if (width > 0) measuredChCache.set(characters, width);
   return width;
 }
 
@@ -40,11 +51,13 @@ export function useFrameLayout(placement: AiPlacement) {
     const groupWidth =
       rowRef.current?.querySelector<HTMLElement>(".dock-row")?.offsetWidth ??
       window.innerWidth;
-    const savedWidth = Number(window.localStorage.getItem(widthStorageKey));
-    const targetWidth =
-      Number.isFinite(savedWidth) && savedWidth > 0
-        ? savedWidth
-        : Math.max(320, window.innerWidth - measureCharacters(74));
+    const rawSaved = readLocalStorage(widthStorageKey);
+    const savedWidth = rawSaved !== null ? Number(rawSaved) : null;
+    const targetWidth = computeTargetAiPanelWidth(
+      savedWidth,
+      window.innerWidth,
+      measureCharacters(ARTICLE_COLUMN_CH),
+    );
     panel.resize((targetWidth / groupWidth) * 100);
   }, [docked]);
 
@@ -54,11 +67,11 @@ export function useFrameLayout(placement: AiPlacement) {
 
     const aiWidth = ((sizes[1] ?? 0) / 100) * row.offsetWidth;
     if (aiWidth > 0) {
-      window.localStorage.setItem(widthStorageKey, String(aiWidth));
+      writeLocalStorage(widthStorageKey, String(aiWidth));
     }
 
-    const fixedWidth = measureCharacters(107);
-    setSidebarFits(aiWidth > 0 && aiWidth + fixedWidth <= window.innerWidth);
+    const fixedWidth = measureCharacters(SIDEBAR_PLUS_ARTICLE_CH);
+    setSidebarFits(doesSidebarFit(aiWidth, window.innerWidth, fixedWidth));
   }, []);
 
   return {

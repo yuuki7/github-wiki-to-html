@@ -30,6 +30,7 @@ export function useFloatingWindow(
     width: number;
     height: number;
   } | null>(null);
+  const [rtl, setRtl] = useState(false);
 
   const screenKind: ScreenKind = narrowScreen ? "narrow" : "wide";
   const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
@@ -42,15 +43,14 @@ export function useFloatingWindow(
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  useEffect(() => {
+    setRtl(document.documentElement.dir === "rtl");
+  }, [effectivePlacement]);
+
   const shownRect =
     viewport === null
       ? zeroRect
-      : standingRect(
-          arrangement,
-          viewport,
-          screenKind,
-          document.documentElement.dir === "rtl",
-        );
+      : standingRect(arrangement, viewport, screenKind, rtl);
 
   // Take the default size exactly once, when the window first stands.
   useEffect(() => {

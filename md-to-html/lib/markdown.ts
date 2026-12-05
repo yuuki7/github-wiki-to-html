@@ -149,6 +149,65 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
+// Detects whether the rendered HAST tree contains any mathematics
+// (inline $...$ / \(...\), display $$...$$ / \[...\], or GitHub
+// code-math $`...`$), skipping code/pre/style/script elements.
+export function treeHasMath(tree: Root): boolean {
+  let found = false;
+  const walk = (node: Root | Element): void => {
+    if (found) return;
+    if (node.type === "element") {
+      if (
+        node.tagName === "pre" ||
+        node.tagName === "code" ||
+        node.tagName === "script" ||
+        node.tagName === "style"
+      ) {
+        return;
+      }
+      for (let i = 0; i < node.children.length; i += 1) {
+        const child = node.children[i]!;
+        if (
+          child.type === "element" &&
+          child.tagName === "code" &&
+          i > 0 &&
+          i + 1 < node.children.length
+        ) {
+          const prev = node.children[i - 1];
+          const next = node.children[i + 1];
+          if (
+            prev?.type === "text" &&
+            next?.type === "text" &&
+            prev.value.endsWith("$") &&
+            next.value.startsWith("$")
+          ) {
+            found = true;
+            return;
+          }
+        }
+        if (child.type === "text") {
+          if (
+            /\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/.test(
+              child.value,
+            )
+          ) {
+            found = true;
+            return;
+          }
+        } else if (child.type === "element") {
+          walk(child);
+        }
+      }
+      return;
+    }
+    for (const child of node.children) {
+      if (child.type === "element") walk(child);
+    }
+  };
+  walk(tree);
+  return found;
+}
+
 // Processes one article's Markdown body into a hast tree,
 // and collects its headings on the way. The pipeline is the
 // unified one: GFM parsing, smart punctuation, heading ids,
@@ -160,7 +219,7 @@ const headingText = (node: Element): string =>
 export async function processMarkdown(
   body: string,
   assetDir: string,
-): Promise<{ tree: Root; headings: Heading[] }> {
+): Promise<{ tree: Root; headings: Heading[]; hasMath: boolean }> {
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -214,5 +273,5 @@ export async function processMarkdown(
     });
   });
 
-  return { tree, headings };
+  return { tree, headings, hasMath: treeHasMath(tree) };
 }

@@ -31,6 +31,7 @@ export default function Ai({ strings }: { strings: AiStrings }) {
       placement={placement}
       setPlacement={setPlacement}
       narrowScreen={narrowScreen}
+      labels={strings}
     >
       <Conversation
         messages={messages}

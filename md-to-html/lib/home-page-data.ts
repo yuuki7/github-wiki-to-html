@@ -21,6 +21,7 @@ export interface HomePageData {
   listedPages: ListedPage[];
   footer: FooterData;
   body: ReactNode;
+  hasMath: boolean;
 }
 
 // One language's home page: the article list for its sidebar,
@@ -65,6 +66,7 @@ async function computeHomePageData(lang: string): Promise<HomePageData> {
       ? ui.editPage
       : ui.editPageFrom(languageNameInNominative(lang, defaultLanguage));
 
+  const rendered = home ? await renderEntry(home) : undefined;
   return {
     ui,
     languageLinks,
@@ -72,7 +74,8 @@ async function computeHomePageData(lang: string): Promise<HomePageData> {
     xDefaultHref: absoluteUrl(homeHref(site.language)),
     listedPages,
     footer: await footerData(entries, lang, "Home", editLabel),
-    body: home ? (await renderEntry(home)).body : undefined,
+    body: rendered?.body,
+    hasMath: rendered?.hasMath ?? false,
   };
 }
 

@@ -183,6 +183,10 @@ test("aiStringsFor takes the AI's strings from the UI's", () => {
       "This browser does not support WebGPU, so the assistant cannot run.",
     error: "Something went wrong. Please try again.",
     message: "Message",
+    float: "Float",
+    dock: "Dock",
+    fullscreen: "Full screen",
+    minimize: "Minimize",
   });
 });
 

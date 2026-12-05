@@ -1,4 +1,10 @@
 import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
+import {
+  readLocalStorage,
+  readSessionStorage,
+  writeLocalStorage,
+  writeSessionStorage,
+} from "./storage.ts";
 
 // The WebLLM side of the AI (components/ai/Ai.tsx): the loaded
 // engine, the model's cache, the conversation's mirror in
@@ -38,6 +44,7 @@ export const historyLimit = 12;
 export class UnsupportedError extends Error {}
 
 let engine: Engine | null = null;
+let enginePromise: Promise<Engine> | null = null;
 
 export function getEngine(): Engine | null {
   return engine;
@@ -45,6 +52,7 @@ export function getEngine(): Engine | null {
 
 export function setEngine(next: Engine | null): void {
   engine = next;
+  enginePromise = null;
 }
 
 // The conversation as the model sees it: one message's text.
@@ -59,7 +67,7 @@ export function messageText(message: UIMessage): string {
 // messages, against full page loads.
 export function loadHistory(): UIMessage[] {
   try {
-    const stored = sessionStorage.getItem(historyStorageKey);
+    const stored = readSessionStorage(historyStorageKey);
     const parsed: unknown = stored ? JSON.parse(stored) : [];
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
@@ -76,15 +84,10 @@ export function loadHistory(): UIMessage[] {
 }
 
 export function saveHistory(messages: UIMessage[]): void {
-  try {
-    const kept = messages
-      .filter((message) => message.role !== "system")
-      .slice(-historyLimit);
-    sessionStorage.setItem(historyStorageKey, JSON.stringify(kept));
-  } catch {
-    // The mirror is not kept; the conversation still lives in
-    // the component for this session.
-  }
+  const kept = messages
+    .filter((message) => message.role !== "system")
+    .slice(-historyLimit);
+  writeSessionStorage(historyStorageKey, JSON.stringify(kept));
 }
 
 // Import the library and ask it whether the model is already
@@ -114,12 +117,7 @@ export async function checkCache(): Promise<{
 // site's model has changed since the last visit, and remember
 // the current one.
 export async function dropPreviousModel(webllm: WebLLM): Promise<void> {
-  let previous: string | null = null;
-  try {
-    previous = localStorage.getItem(modelStorageKey);
-  } catch {
-    previous = null;
-  }
+  const previous = readLocalStorage(modelStorageKey);
   if (previous !== null && previous !== modelId) {
     try {
       await webllm.deleteModelAllInfoInCache(previous);
@@ -127,33 +125,39 @@ export async function dropPreviousModel(webllm: WebLLM): Promise<void> {
       // The old cache stays.
     }
   }
-  try {
-    localStorage.setItem(modelStorageKey, modelId);
-  } catch {
-    // The record is not kept.
-  }
+  writeLocalStorage(modelStorageKey, modelId);
 }
 
 // Load the engine on first use, reporting progress through the
-// callback the component gave the transport. The loading
-// progress is reported only for an uncached model.
+// callback the component gave the transport. Concurrent callers
+// share the single in-flight initialization so CreateMLCEngine is
+// never invoked twice.
 async function ensureEngine(
   onProgress: (progress: number | null, cached: boolean) => void,
 ): Promise<Engine> {
   const existing = getEngine();
   if (existing) return existing;
-  if (!navigator.gpu) throw new UnsupportedError("WebGPU unsupported");
-  const found = await checkCache();
-  if (!found) throw new Error("WebLLM failed to load");
-  await dropPreviousModel(found.webllm);
-  const created = await found.webllm.CreateMLCEngine(modelId, {
-    initProgressCallback: (report) => {
-      onProgress(report.progress, found.cached);
-    },
+  if (enginePromise) return enginePromise;
+
+  enginePromise = (async () => {
+    if (!navigator.gpu) throw new UnsupportedError("WebGPU unsupported");
+    const found = await checkCache();
+    if (!found) throw new Error("WebLLM failed to load");
+    await dropPreviousModel(found.webllm);
+    const created = await found.webllm.CreateMLCEngine(modelId, {
+      initProgressCallback: (report) => {
+        onProgress(report.progress, found.cached);
+      },
+    });
+    setEngine(created);
+    onProgress(null, found.cached);
+    return created;
+  })().catch((error) => {
+    enginePromise = null;
+    throw error;
   });
-  setEngine(created);
-  onProgress(null, found.cached);
-  return created;
+
+  return enginePromise;
 }
 
 // The chat transport: useChat's messages become the engine's,
