@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import site from "../../../data/site.json";
-import { homeHref } from "../../lib/i18n";
+import { site } from "../../lib/site-config";
+import { homeHref } from "../../lib/urls";
 import type { FooterData } from "../../lib/page-data";
 import type {
   AiStrings,

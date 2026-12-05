@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import site from "../../data/site.json" with { type: "json" };
-import { absoluteUrl } from "./i18n.ts";
+import { site } from "./site-config.ts";
+import { absoluteUrl } from "./urls.ts";
 import type { AlternateLink, ArticleMetaProps } from "./types.ts";
 
 // A page's head, as Next's Metadata: the title, the canonical

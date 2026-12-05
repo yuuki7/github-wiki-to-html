@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import RouteShell from "../../components/frame/RouteShell";
 import LanguageDocument from "../../components/language/LanguageDocument";
 import { pageMetadata } from "../../components/PathPage";
-import { defaultLanguage } from "../../lib/i18n";
+import { defaultLanguage } from "../../lib/site-config";
 import { routeFor, routeTable } from "../../lib/routes";
 
 // The one root layout, over every path the site serves. The

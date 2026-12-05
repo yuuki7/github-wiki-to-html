@@ -1,7 +1,7 @@
 import { assertComplete, getEntries } from "./content.ts";
-import { defaultLanguage, pageHref, supportedLanguages } from "./i18n.ts";
+import { pageHref } from "./urls.ts";
+import { siteConfig } from "./site-config.ts";
 import type { ArticleEntry, PageEntry, SiteConfig } from "./types.ts";
-import site from "../../data/site.json" with { type: "json" };
 
 // The site's route table: every URL the site serves, and what
 // is served there — a home page, an article page, or a stub
@@ -20,13 +20,7 @@ export type Route =
   | { type: "article"; entry: PageEntry; lang: string }
   | { type: "stub"; title: string; lang: string; redirectTo: string };
 
-// The real site's configuration, from data/site.json (via
-// i18n's validated language list).
-export const siteConfig: SiteConfig = {
-  name: site.name,
-  defaultLanguage,
-  supportedLanguages,
-};
+export { siteConfig } from "./site-config.ts";
 
 function isOriginalArticle(entry: PageEntry): entry is ArticleEntry {
   return entry.data.kind === "article" && !entry.data.translation;

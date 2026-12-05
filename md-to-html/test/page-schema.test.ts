@@ -125,7 +125,11 @@ test("rejects dates outside the strict ISO form", () => {
   );
   // Not a date at all.
   assert.throws(
-    () => parsePageData({ ...article, creation_date: "yesterday" }, "en/Example.md"),
+    () =>
+      parsePageData(
+        { ...article, creation_date: "yesterday" },
+        "en/Example.md",
+      ),
     /en\/Example\.md: invalid front matter: creation_date:/,
   );
 });

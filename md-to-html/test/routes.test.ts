@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertComplete } from "../lib/content.ts";
-import { pageHref } from "../lib/i18n.ts";
+import { pageHref } from "../lib/urls.ts";
 import {
   buildRouteTable,
   pathsForLanguage,
@@ -141,10 +141,7 @@ test("routeFor decodes percent-encoded segments exactly once", () => {
   );
   // Twice-encoded is a different, unknown slug: the decode
   // happens once, at this boundary, and no more.
-  assert.equal(
-    routeFor(table, [encodeURIComponent(encoded)]),
-    undefined,
-  );
+  assert.equal(routeFor(table, [encodeURIComponent(encoded)]), undefined);
 });
 
 test("a two-segment route is in its first segment's language", () => {
@@ -267,10 +264,7 @@ test("a redirect claims only paths no page already serves", () => {
     [...fixtureEntries, redirect("Hello", "日本語の記事", "en")],
     config,
   );
-  assert.deepEqual(
-    [...withLosingRedirect.entries()],
-    [...table.entries()],
-  );
+  assert.deepEqual([...withLosingRedirect.entries()], [...table.entries()]);
 });
 
 test("pathsForLanguage partitions the whole table by language", () => {
@@ -290,10 +284,7 @@ test("servedPaths serves every route in the table", () => {
 });
 
 test("two entries claiming one path collide, naming both", () => {
-  const entries = [
-    ...fixtureEntries,
-    translation("Hello", "ja", "en"),
-  ];
+  const entries = [...fixtureEntries, translation("Hello", "ja", "en")];
   assert.throws(
     () => buildRouteTable(entries, config),
     /route collision at \/ja\/Hello: ja\/Hello\.md conflicts with ja\/Hello\.md/,
@@ -347,7 +338,9 @@ test("assertComplete warns about a language that is not a code, and does not fai
 // re-derived from the code under test.
 test("the fixture table is exactly these routes", () => {
   const shape = [...table.entries()]
-    .map(([path, route]: [string, Route]) => `${path} ${route.type} ${route.lang}`)
+    .map(
+      ([path, route]: [string, Route]) => `${path} ${route.type} ${route.lang}`,
+    )
     .sort();
   assert.deepEqual(shape, [
     " home en",

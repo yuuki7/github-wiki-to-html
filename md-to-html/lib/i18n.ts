@@ -1,40 +1,9 @@
 import { createInstance } from "i18next";
-import site from "../../data/site.json" with { type: "json" };
 import type { AiStrings, SiteConfig } from "./types.ts";
 import { uiResources } from "./ui-translations.ts";
+import { defaultLanguage } from "./site-language.ts";
 
-// The languages the site is published in, as a type. This is the
-// type-level copy of site.json's language list: the name and
-// string tables below are checked against it, so a language
-// missing from a table fails type checking instead of falling
-// back silently at run time.
 export type SupportedLanguage = "ar" | "de" | "en" | "ja" | "zh" | "zh-hant";
-
-// The site's languages, from the hand-maintained site metadata. The
-// default language is the one the original special pages belong to;
-// every other language exists once pages are translated into it.
-// The metadata is required: a missing or empty value fails the
-// build here instead of letting the site fall back to an invented
-// language list.
-if (typeof site.language !== "string" || site.language === "") {
-  throw new Error("site.json: 'language' must be a non-empty string");
-}
-export const defaultLanguage: string = site.language;
-// In ASCII order of their codes, the order languages are listed
-// in everywhere on the site.
-if (
-  !Array.isArray(site.languages) ||
-  site.languages.length === 0 ||
-  site.languages.some((code) => typeof code !== "string" || code === "")
-) {
-  throw new Error(
-    "site.json: 'languages' must be a non-empty array of non-empty strings",
-  );
-}
-if (!site.languages.includes(defaultLanguage)) {
-  throw new Error("site.json: 'languages' does not include the site language");
-}
-export const supportedLanguages: string[] = [...site.languages].sort();
 
 // A page version, as the content entries carry it. Redirects
 // carry no language and are not versions of a page.
@@ -268,53 +237,4 @@ export function aiStringsFor(ui: UiStrings): AiStrings {
     error: ui.aiError,
     message: ui.aiMessage,
   };
-}
-
-// The URL of one page in one language. An original page lives at
-// the site root; a translation lives under its language.
-// Escapes a slug for use in a URL path. This is the one
-// spelling of a page path, used everywhere a page is
-// linked — bodies, templates, canonical URLs and the
-// sitemap alike: exactly encodeURIComponent, which
-// percent-encodes the path's UTF-8 bytes, leaving
-// A-Z a-z 0-9 and - _ . ! ~ * ' ( ) as they are. The
-// converter's Tags.escape_url_path implements the same
-// rule; the two must agree, or one page ends up with two
-// different URLs.
-export function escapeUrlPath(path: string): string {
-  return encodeURIComponent(path);
-}
-
-export function pageHref(
-  language: string,
-  slug: string,
-  translation = false,
-): string {
-  return translation
-    ? `/${language}/${escapeUrlPath(slug)}`
-    : `/${escapeUrlPath(slug)}`;
-}
-
-// The site's canonical base URL, without a trailing slash, from
-// the site metadata. The value is required: canonical links and
-// the sitemap are built from it, and an empty base would produce
-// wrong URLs silently.
-if (typeof site.url !== "string" || site.url === "") {
-  throw new Error("site.json: 'url' must be a non-empty string");
-}
-export const siteUrl: string = site.url;
-
-// A root-relative href as the absolute URL it is served at, for
-// the places that require absolute URLs: canonical links,
-// hreflang links, Open Graph tags and the sitemap.
-export function absoluteUrl(href: string): string {
-  return href === "/" ? siteUrl : `${siteUrl}${href}`;
-}
-
-// The URL of a language's home page: the site root for the default
-// language, the language's code for every other language. The site
-// is built as files (one HTML file per page), so the other
-// languages' homes are `/ja`, not `/ja/`.
-export function homeHref(language: string): string {
-  return language === defaultLanguage ? "/" : `/${language}`;
 }

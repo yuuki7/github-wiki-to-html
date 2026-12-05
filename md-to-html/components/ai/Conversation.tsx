@@ -11,7 +11,7 @@ type Props = {
   mounted: boolean;
   busy: boolean;
   draft: string;
-  inputLabel: string;
+  placeholder: string;
   sendLabel: string;
   logRef: RefObject<HTMLDivElement | null>;
   onDraftChange: (value: string) => void;
@@ -27,7 +27,7 @@ export default function Conversation({
   mounted,
   busy,
   draft,
-  inputLabel,
+  placeholder,
   sendLabel,
   logRef,
   onDraftChange,
@@ -55,7 +55,7 @@ export default function Conversation({
         <form className="ai-assistant__form" onSubmit={onSubmit}>
           <textarea
             className="ai-assistant__input"
-            placeholder={inputLabel}
+            placeholder={placeholder}
             rows={1}
             value={draft}
             onChange={(event) => onDraftChange(event.target.value)}

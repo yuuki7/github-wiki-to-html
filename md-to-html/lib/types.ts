@@ -64,6 +64,21 @@ export interface SiteConfig {
   supportedLanguages: string[];
 }
 
+export interface SiteMetadata {
+  name: string;
+  url: string;
+  wikiUrl: string;
+  language: string;
+  languages: readonly string[];
+}
+
+export type AiPlacement = "minimized" | "docked" | "floating" | "fullscreen";
+
+export interface ListedPage {
+  title: string;
+  href: string;
+}
+
 export interface ArticleMetaProps {
   author: string;
   creationDate: string;
@@ -101,11 +116,27 @@ export interface LanguageMenuData {
 // drawer can render it wherever the menu opens as a panel over
 // the page. A table of contents item carries its heading's
 // depth; a list item has none.
-export interface SidebarMenuData {
-  kind: "toc" | "list";
-  label: string;
-  closeLabel: string;
-  items: { href: string; text: string; depth?: number | undefined }[];
+export type SidebarMenuData =
+  | {
+      kind: "toc";
+      label: string;
+      closeLabel: string;
+      items: SidebarTocItem[];
+    }
+  | {
+      kind: "list";
+      label: string;
+      closeLabel: string;
+      items: SidebarLinkItem[];
+    };
+
+export interface SidebarLinkItem {
+  href: string;
+  text: string;
+}
+
+export interface SidebarTocItem extends SidebarLinkItem {
+  depth: number;
 }
 
 // The strings the AI assistant needs, in its own terms. They are

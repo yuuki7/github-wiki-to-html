@@ -1,12 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getEntries } from "../lib/content";
-import {
-  absoluteUrl,
-  defaultLanguage,
-  homeHref,
-  pageHref,
-  supportedLanguages,
-} from "../lib/i18n";
+import { absoluteUrl, homeHref, pageHref } from "../lib/urls";
+import { defaultLanguage, supportedLanguages } from "../lib/site-config";
 import type { ArticleEntry } from "../lib/types";
 
 // The site's sitemap: one entry for the home page, then one

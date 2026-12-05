@@ -1,4 +1,4 @@
-import site from "../../data/site.json";
+import { site } from "../lib/site-config";
 import { homePageData } from "../lib/page-data";
 import AiLauncher from "./ai/AiLauncher";
 import TocToggle from "./toc/TocToggle";

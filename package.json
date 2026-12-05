@@ -11,7 +11,7 @@
     "test": "node --test md-to-html/test/*.test.ts",
     "test:browser": "playwright test --config md-to-html/playwright.config.ts",
     "setup:browser": "playwright install chromium",
-    "format": "prettier --config md-to-html/.prettierrc --ignore-path md-to-html/.prettierignore --log-level warn --write \"md-to-html/{app,components,lib,scripts}/**/*.{css,js,ts,tsx}\"",
+    "format": "prettier --config md-to-html/.prettierrc --ignore-path md-to-html/.prettierignore --log-level warn --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\"",
     "preview": "serve -l tcp://127.0.0.1:4321 md-to-html/out"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
-import { absoluteUrl, uiFor } from "../lib/i18n";
+import { uiFor } from "../lib/i18n";
+import { absoluteUrl } from "../lib/urls";
 import { licenseHref } from "../lib/metadata";
 import type { RedirectProps } from "../lib/types";
 import SiteLink from "./SiteLink";

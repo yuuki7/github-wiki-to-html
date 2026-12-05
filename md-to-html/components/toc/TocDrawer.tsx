@@ -4,7 +4,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
 import type { SidebarMenuData } from "../../lib/types";
 import { useFrame } from "../frame/Frame";
-import SiteLink from "../SiteLink";
+import SidebarMenu from "../sidebar/SidebarMenu";
 
 // The left sidebar's menu as a drawer: the panel that stands
 // over the page where the menu is not a plain sidebar — on a
@@ -25,7 +25,7 @@ import SiteLink from "../SiteLink";
 
 export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
   const { drawerOpen, setDrawerOpen } = useFrame();
-  if (!data || data.items.length === 0) return null;
+  if (!data) return null;
   return (
     <Drawer.Root
       open={drawerOpen}
@@ -63,30 +63,7 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
               </Drawer.Close>
             </div>
             <Drawer.Content className="sidebar-drawer__content">
-              {data.kind === "toc" ? (
-                <nav className="toc">
-                  <ul>
-                    {data.items.map((item) => (
-                      <li
-                        key={item.href}
-                        className={`toc__item toc__item--depth-${item.depth ?? 2}`}
-                      >
-                        <a className="toc__link" href={item.href}>
-                          {item.text}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ) : (
-                <ul>
-                  {data.items.map((item) => (
-                    <li key={item.href}>
-                      <SiteLink href={item.href}>{item.text}</SiteLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <SidebarMenu data={data} />
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>

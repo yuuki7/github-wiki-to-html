@@ -11,8 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
 // with the library's module replaced by a fixture that
 // answers canned words and records what it was asked.
 
-const LIBRARY_URL =
-  "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm";
+const LIBRARY_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm";
 
 const fixtureLibrary = (createEngine: string): string => `
 export async function hasModelInCache() { return true; }
