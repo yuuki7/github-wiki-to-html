@@ -43,7 +43,7 @@
 .sidebar-drawer__viewport {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--z-drawer);
   pointer-events: none;
 }
 
@@ -181,7 +181,7 @@
    only while it is open, so the column layout stands
    unconditionally. */
 .language-menu__positioner {
-  z-index: 60;
+  z-index: var(--z-menu);
 }
 
 .language-menu__panel {

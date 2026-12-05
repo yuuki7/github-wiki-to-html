@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { resolveEffectivePlacement } from "../../lib/frame-placement";
 import {
   dragWindow,
   emptyArrangement,
@@ -31,8 +32,7 @@ export function useFloatingWindow(
   } | null>(null);
 
   const screenKind: ScreenKind = narrowScreen ? "narrow" : "wide";
-  const effectivePlacement =
-    placement === "docked" && narrowScreen ? "floating" : placement;
+  const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
 
   useEffect(() => {
     const update = () =>
@@ -89,10 +89,7 @@ export function useFloatingWindow(
       ) {
         return false;
       }
-      if (
-        window.matchMedia("(max-width: 60rem)").matches &&
-        !target.closest(".main, .header")
-      ) {
+      if (narrowScreen && !target.closest(".main, .header")) {
         return false;
       }
       return true;
@@ -135,7 +132,7 @@ export function useFloatingWindow(
       document.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("pointercancel", onPointerCancel);
     };
-  }, [effectivePlacement, setPlacement]);
+  }, [effectivePlacement, narrowScreen, setPlacement]);
 
   return {
     effectivePlacement,

@@ -32,6 +32,11 @@
   --border-color: #d0d7de;
   --surface-color: #fff;
   --muted-surface-color: #f6f8fa;
+
+  /* Stacking layers */
+  --z-drawer: 40;
+  --z-assistant: 50;
+  --z-menu: 60;
 }
 
 /* Page grid: the frame's root carries it — the header, the

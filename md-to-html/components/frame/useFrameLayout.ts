@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImperativePanelHandle } from "react-resizable-panels";
+import { resolveEffectivePlacement } from "../../lib/frame-placement";
 import type { AiPlacement } from "../../lib/types";
+import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 
 const widthStorageKey = "ai-column-width";
-const narrowScreenQuery = "(max-width: 60rem)";
 
 function measureCharacters(characters: number): number {
   const probe = document.createElement("div");
@@ -17,22 +18,13 @@ function measureCharacters(characters: number): number {
 }
 
 export function useFrameLayout(placement: AiPlacement) {
-  const [narrowScreen, setNarrowScreen] = useState(false);
+  const narrowScreen = useMediaQuery(NARROW_SCREEN_QUERY);
   const [sidebarFits, setSidebarFits] = useState(false);
   const aiPanelRef = useRef<ImperativePanelHandle>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  const effectivePlacement: AiPlacement =
-    placement === "docked" && narrowScreen ? "floating" : placement;
+  const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
   const docked = effectivePlacement === "docked";
-
-  useEffect(() => {
-    const query = window.matchMedia(narrowScreenQuery);
-    const update = () => setNarrowScreen(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
 
   // Keep the panel's size in step with its placement. On its first opening,
   // restore the reader's last width, or use the article's measured column.
