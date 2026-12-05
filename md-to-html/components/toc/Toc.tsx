@@ -14,8 +14,7 @@ export function tocItems(headings: Heading[]): Heading[] {
   );
 }
 
-export default function Toc({ headings }: { headings: Heading[] }) {
-  const items = tocItems(headings);
+export default function Toc({ items }: { items: Heading[] }) {
   if (items.length === 0) return null;
   return (
     <nav className="toc">

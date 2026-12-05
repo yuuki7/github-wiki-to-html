@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import site from "../../../data/site.json";
-import { aiStringsFor, pageHref } from "../../lib/i18n";
+import { aiStringsFor } from "../../lib/i18n";
 import { articlePageDataFull, homePageData } from "../../lib/page-data";
 import { routeFor, routeTable } from "../../lib/routes";
 import { jsonLd } from "../../lib/metadata";
@@ -54,36 +54,24 @@ export default async function RouteShell({
           leftSidebarLabel={ui.contents}
           leftSidebarCloseLabel={ui.close}
           sidebarMenu={
-            data.listedEntries.length > 0
+            data.listedPages.length > 0
               ? {
                   kind: "list",
                   label: ui.contents,
                   closeLabel: ui.close,
-                  items: data.listedEntries.map((entry) => ({
-                    href: pageHref(
-                      route.lang,
-                      entry.data.slug,
-                      entry.data.translation ?? false,
-                    ),
-                    text: entry.data.title,
+                  items: data.listedPages.map((page) => ({
+                    href: page.href,
+                    text: page.title,
                   })),
                 }
               : null
           }
           leftSidebar={
-            data.listedEntries.length > 0 ? (
+            data.listedPages.length > 0 ? (
               <ul>
-                {data.listedEntries.map((entry) => (
-                  <li key={entry.id}>
-                    <SiteLink
-                      href={pageHref(
-                        route.lang,
-                        entry.data.slug,
-                        entry.data.translation ?? false,
-                      )}
-                    >
-                      {entry.data.title}
-                    </SiteLink>
+                {data.listedPages.map((page) => (
+                  <li key={page.id}>
+                    <SiteLink href={page.href}>{page.title}</SiteLink>
                   </li>
                 ))}
               </ul>
@@ -103,6 +91,7 @@ export default async function RouteShell({
   const data = await articlePageDataFull(route.entry, route.lang);
   if (data.isRedirect) return <>{children}</>;
   const ui = data.ui;
+  const headings = tocItems(data.headings);
   return (
     <>
       <script
@@ -124,12 +113,12 @@ export default async function RouteShell({
         leftSidebarLabel={ui.contents}
         leftSidebarCloseLabel={ui.close}
         sidebarMenu={
-          tocItems(data.headings).length > 0
+          headings.length > 0
             ? {
                 kind: "toc",
                 label: ui.contents,
                 closeLabel: ui.close,
-                items: tocItems(data.headings).map((heading) => ({
+                items: headings.map((heading) => ({
                   href: `#${heading.slug}`,
                   text: heading.text,
                   depth: heading.depth,
@@ -137,11 +126,7 @@ export default async function RouteShell({
               }
             : null
         }
-        leftSidebar={
-          tocItems(data.headings).length > 0 ? (
-            <Toc headings={data.headings} />
-          ) : undefined
-        }
+        leftSidebar={headings.length > 0 ? <Toc items={headings} /> : undefined}
         footer={data.footer}
       >
         {children}

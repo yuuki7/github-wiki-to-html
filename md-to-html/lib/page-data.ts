@@ -58,7 +58,7 @@ export interface HomePageData {
   languageLinks: AlternateLink[];
   canonical: string;
   xDefaultHref: string;
-  listedEntries: ArticleEntry[];
+  listedPages: { id: string; title: string; href: string }[];
   footer: FooterData;
   body: ReactNode;
 }
@@ -78,7 +78,7 @@ async function computeHomePageData(lang: string): Promise<HomePageData> {
       f.data.language === lang,
   );
 
-  const listedEntries = entries
+  const listedPages = entries
     .filter(
       (p): p is ArticleEntry =>
         p.data.kind === "article" &&
@@ -87,7 +87,12 @@ async function computeHomePageData(lang: string): Promise<HomePageData> {
     )
     .sort((a, b) =>
       Temporal.Instant.compare(b.data.creation_date, a.data.creation_date),
-    );
+    )
+    .map((entry) => ({
+      id: entry.id,
+      title: entry.data.title,
+      href: pageHref(lang, entry.data.slug, entry.data.translation ?? false),
+    }));
 
   // The other languages' home pages, for the switcher and
   // hreflang: the site's declared languages, in site.json order.
@@ -106,7 +111,7 @@ async function computeHomePageData(lang: string): Promise<HomePageData> {
     languageLinks,
     canonical: absoluteUrl(homeHref(lang)),
     xDefaultHref: absoluteUrl(homeHref(site.language)),
-    listedEntries,
+    listedPages,
     footer: await footerData(entries, lang, "Home", editLabel),
     body: home ? (await renderEntry(home)).body : undefined,
   };
