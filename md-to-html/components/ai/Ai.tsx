@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import {
-  ArrowUp,
   Maximize,
   Panda,
   PanelRight,
@@ -13,11 +12,11 @@ import {
 import { Rnd } from "react-rnd";
 import {
   loadHistory,
-  messageText,
   saveHistory,
   UnsupportedError,
   WebLlmTransport,
 } from "../../lib/ai-client";
+import Conversation from "./Conversation";
 import type { AiStrings } from "../../lib/types";
 import {
   dragWindow,
@@ -274,43 +273,19 @@ export default function Ai({ strings }: { strings: AiStrings }) {
   );
 
   const conversation = (
-    <>
-      <div className="ai-assistant__log">
-        <div className="ai-assistant__log-view" ref={logRef}>
-          {messages.map((message) => (
-            <p
-              key={message.id}
-              className={`ai-assistant__message ai-assistant__message--${message.role}`}
-            >
-              {messageText(message)}
-            </p>
-          ))}
-        </div>
-      </div>
-      <p className="ai-assistant__status" hidden={status === null}>
-        {status}
-      </p>
-      {mounted && (
-        <form className="ai-assistant__form" onSubmit={onSubmit}>
-          <textarea
-            className="ai-assistant__input"
-            placeholder={strings.message}
-            rows={1}
-            value={draftText}
-            onChange={(event) => setDraftText(event.target.value)}
-            onKeyDown={onInputKeyDown}
-          />
-          <button
-            className="ai-assistant__send"
-            type="submit"
-            disabled={busy || draftText.trim() === ""}
-            aria-label={strings.send}
-          >
-            <ArrowUp strokeWidth={2} aria-hidden />
-          </button>
-        </form>
-      )}
-    </>
+    <Conversation
+      messages={messages}
+      status={status}
+      mounted={mounted}
+      busy={busy}
+      draft={draftText}
+      inputLabel={strings.message}
+      sendLabel={strings.send}
+      logRef={logRef}
+      onDraftChange={setDraftText}
+      onSubmit={onSubmit}
+      onInputKeyDown={onInputKeyDown}
+    />
   );
 
   return (
