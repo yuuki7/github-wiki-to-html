@@ -47,9 +47,7 @@ test("readEntries validates front matter and carries the body", () => {
 
   const translation = entries.find((entry) => entry.id === "ja/Hello");
   assert.equal(
-    translation?.data.kind === "article"
-      ? translation.data.translation
-      : null,
+    translation?.data.kind === "article" ? translation.data.translation : null,
     true,
   );
   assert.equal(

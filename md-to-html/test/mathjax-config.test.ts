@@ -23,9 +23,7 @@ test("the configuration states the site's mathematics contract", async () => {
     // it must stay one, for the shell to load it as it
     // does — so it is imported by URL, untyped, and read
     // through the shape above.
-    await import(
-      new URL("../scripts/mathjax-config.ts", import.meta.url).href
-    );
+    await import(new URL("../scripts/mathjax-config.ts", import.meta.url).href);
   } finally {
     delete (globalThis as { window?: unknown }).window;
   }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { defaultLanguage, languageNameIn, uiFor } from "../lib/i18n";
+import { languageNameIn, uiFor } from "../lib/i18n";
+import { defaultLanguage } from "../lib/site-config";
 import type { ArticleMetaProps } from "../lib/types";
 
 // An article's byline: its author, its creation and last

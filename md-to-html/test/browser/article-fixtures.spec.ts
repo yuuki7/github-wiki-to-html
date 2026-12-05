@@ -51,10 +51,7 @@ const computed = async (
 test("the heading scale reaches the sixth level, all at a 1.25 line height", async ({
   page,
 }) => {
-  await fixture(
-    page,
-    "<h4>Four</h4><h5>Five</h5><h6>Six</h6>",
-  );
+  await fixture(page, "<h4>Four</h4><h5>Five</h5><h6>Six</h6>");
   // The root type is 18px; the scale is in em of it.
   expect(await computed(page, "h4", "fontSize")).toBe("18px");
   expect(await computed(page, "h4", "lineHeight")).toBe("22.5px");
@@ -146,8 +143,12 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
       small: read("#small"),
     };
   });
-  expect(Math.abs(boxes.wide.width - boxes.column.width)).toBeLessThanOrEqual(1);
-  expect(Math.abs(boxes.wide.height - boxes.wide.width / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(boxes.wide.width - boxes.column.width)).toBeLessThanOrEqual(
+    1,
+  );
+  expect(
+    Math.abs(boxes.wide.height - boxes.wide.width / 2),
+  ).toBeLessThanOrEqual(1);
   // A small image stands at its own size, unstretched.
   expect(boxes.small.width).toBe(100);
   expect(boxes.small.height).toBe(50);
@@ -176,9 +177,7 @@ test("the copied word shows as a green pill, then goes", async ({ page }) => {
   await page.evaluate((selector) => {
     document.querySelector(selector)?.classList.add("show");
   }, selector);
-  await expect
-    .poll(() => computed(page, selector, "opacity"))
-    .toBe("1");
+  await expect.poll(() => computed(page, selector, "opacity")).toBe("1");
 });
 
 test("a fourth-level contents item steps in three characters", async ({
@@ -186,11 +185,8 @@ test("a fourth-level contents item steps in three characters", async ({
 }) => {
   // The second and third depths are pinned on a corpus page
   // in layout.spec.ts; no corpus page reaches the fourth.
-  await fixture(
-    page,
-    '<ul><li class="toc__item--depth-4">deep</li></ul>',
+  await fixture(page, '<ul><li class="toc__item--depth-4">deep</li></ul>');
+  expect(await computed(page, ".toc__item--depth-4", "marginLeft")).toBe(
+    "54px",
   );
-  expect(
-    await computed(page, ".toc__item--depth-4", "marginLeft"),
-  ).toBe("54px");
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import site from "../../data/site.json";
+import { site } from "../lib/site-config";
 import { articlePageDataFull, homePageData } from "../lib/page-data";
 import { buildMetadata } from "../lib/metadata";
 import { routeFor, routeTable } from "../lib/routes";

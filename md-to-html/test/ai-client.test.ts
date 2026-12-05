@@ -59,7 +59,6 @@ test("messageText of a message with no text is empty", () => {
 // GPU, and no network. The engine is the fixture; the
 // transport under test is the real one.
 
-
 const userMessage = (text: string): UIMessage => ({
   id: text,
   role: "user",

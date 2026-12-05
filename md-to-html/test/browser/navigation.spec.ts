@@ -16,9 +16,7 @@ const markWindow = async (page: import("@playwright/test").Page) => {
 };
 
 const windowMark = async (page: import("@playwright/test").Page) =>
-  page.evaluate(
-    () => (window as unknown as { frameMark?: string }).frameMark,
-  );
+  page.evaluate(() => (window as unknown as { frameMark?: string }).frameMark);
 
 test("moving between articles in one language keeps the frame", async ({
   page,
@@ -89,9 +87,11 @@ test("the language menu offers the page's other languages, not its own", async (
   await page.locator(".language-menu__button").click();
 
   const panel = page.locator(".language-menu__panel");
-  const hrefs = await panel.locator("a").evaluateAll((anchors) =>
-    anchors.map((anchor) => anchor.getAttribute("href")),
-  );
+  const hrefs = await panel
+    .locator("a")
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute("href")),
+    );
   expect(hrefs.sort()).toEqual([
     "/ar/Wikinder",
     "/de/Wikinder",

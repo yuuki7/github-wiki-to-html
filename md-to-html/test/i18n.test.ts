@@ -1,23 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  absoluteUrl,
   aiStringsFor,
-  defaultLanguage,
   directionFor,
-  escapeUrlPath,
-  homeHref,
   isLanguageCode,
   languageName,
   languageNameIn,
   languageNameInNominative,
   missingVersions,
-  pageHref,
-  siteUrl,
-  supportedLanguages,
   uiFor,
   type UiStrings,
 } from "../lib/i18n.ts";
+import { absoluteUrl, escapeUrlPath, homeHref, pageHref } from "../lib/urls.ts";
+import {
+  defaultLanguage,
+  siteUrl,
+  supportedLanguages,
+} from "../lib/site-config.ts";
 
 test("directionFor returns rtl for RTL base languages and ltr otherwise", () => {
   assert.equal(directionFor("ar"), "rtl");

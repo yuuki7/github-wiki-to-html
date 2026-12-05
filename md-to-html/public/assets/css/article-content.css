@@ -1,0 +1,89 @@
+
+/* Spacing via gap; children carry no margin */
+.article__main > * {
+  margin: 0;
+}
+
+/* Article body elements. The article body is ordinary HTML
+   from the Markdown conversion, and the built-in styles
+   browsers give it differ in detail. This baseline states the
+   standard values explicitly, so the article renders the same
+   everywhere and the stylesheet says what the body looks like
+   instead of leaving it to defaults. Where the site has no
+   design of its own yet, the values follow the conventions of
+   GitHub's Markdown rendering. */
+.article__main h2 {
+  font-size: 1.5em;
+}
+
+.article__main h3 {
+  font-size: 1.25em;
+}
+
+.article__main h4 {
+  font-size: 1em;
+}
+
+.article__main h5 {
+  font-size: 0.875em;
+}
+
+.article__main h6 {
+  font-size: 0.85em;
+}
+
+.article__main h2,
+.article__main h3,
+.article__main h4,
+.article__main h5,
+.article__main h6 {
+  line-height: 1.25;
+}
+
+/* Inline code. Code blocks are styled by Expressive Code; its
+   code sits inside a <pre>, which this rule does not reach. */
+.article__main :not(pre) > code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 85%;
+  background-color: var(--muted-surface-color);
+  padding: 0.2em 0.4em;
+  border-radius: 0.375em;
+}
+
+.article__main blockquote {
+  margin: 0;
+  padding-inline-start: 1em;
+  border-inline-start: 0.25em solid var(--border-color);
+}
+
+.article__main table {
+  border-collapse: collapse;
+}
+
+/* The container the build wraps every table in (see
+   templates/table-wrap.ts). A table wider than the
+   column scrolls inside it, so the page as a whole never
+   scrolls sideways. */
+.article__main .table-scroll {
+  overflow-x: auto;
+}
+
+.article__main th,
+.article__main td {
+  border: 1px solid var(--border-color);
+  padding: 0.375em 0.75em;
+}
+
+.article__main img {
+  max-width: 100%;
+  height: auto;
+}
+
+.article__main hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.article__main summary {
+  cursor: pointer;
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import site from "../../data/site.json" with { type: "json" };
-import { absoluteUrl } from "../lib/i18n.ts";
+import { absoluteUrl } from "../lib/urls.ts";
 import { buildMetadata, jsonLd, licenseHref } from "../lib/metadata.ts";
 
 test("buildMetadata with a title alone declares the fixed parts", () => {
@@ -63,9 +63,17 @@ test("an article's card carries its dates and author", () => {
   assert.deepEqual(metadata.authors, [{ name: "Yuuki" }]);
   const graph = metadata.openGraph;
   assert.equal(graph && "type" in graph ? graph.type : null, "article");
-  assert.equal(graph && "publishedTime" in graph ? graph.publishedTime : null, "2025-01-01T00:00:00Z");
-  assert.equal(graph && "modifiedTime" in graph ? graph.modifiedTime : null, "2025-01-02T00:00:00Z");
-  assert.deepEqual(graph && "authors" in graph ? graph.authors : null, ["Yuuki"]);
+  assert.equal(
+    graph && "publishedTime" in graph ? graph.publishedTime : null,
+    "2025-01-01T00:00:00Z",
+  );
+  assert.equal(
+    graph && "modifiedTime" in graph ? graph.modifiedTime : null,
+    "2025-01-02T00:00:00Z",
+  );
+  assert.deepEqual(graph && "authors" in graph ? graph.authors : null, [
+    "Yuuki",
+  ]);
   assert.deepEqual(metadata.twitter, {
     card: "summary",
     images: [`${site.url}/assets/images/icon.jpg`],
@@ -118,7 +126,10 @@ test("jsonLd is null without the parts a declaration needs", () => {
   // Not the home page and no article meta.
   assert.equal(jsonLd({ title: "Example", language: "en" }), null);
   // The home page without a canonical URL.
-  assert.equal(jsonLd({ title: "Example", language: "en", isHome: true }), null);
+  assert.equal(
+    jsonLd({ title: "Example", language: "en", isHome: true }),
+    null,
+  );
 });
 
 test("jsonLd escapes a literal < so a title cannot close the script", () => {

@@ -54,7 +54,7 @@ test("processMarkdown converts dashes, ellipsis, and quotes", async () => {
     // quote inside it is read as closing too. The old hand-written
     // converter opened it. The standard library's known
     // difference, recorded here on purpose.
-    ["日本語\"English\"テスト", "日本語”English”テスト"],
+    ['日本語"English"テスト', "日本語”English”テスト"],
   ];
   for (const [input, expected] of cases) {
     const { tree } = await processMarkdown(input, process.cwd());

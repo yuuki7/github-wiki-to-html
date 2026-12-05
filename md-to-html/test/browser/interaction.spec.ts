@@ -50,10 +50,7 @@ test("a link in the drawer navigates, and the drawer is closed on arrival", asyn
   const popup = page.locator(".sidebar-drawer__popup");
   await popup.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
-  const href = await popup
-    .locator("a")
-    .first()
-    .getAttribute("href");
+  const href = await popup.locator("a").first().getAttribute("href");
   if (href === null) throw new Error("the drawer's list has no link");
   await popup.locator("a").first().click();
   await page.waitForURL(`**${href}`);
@@ -76,9 +73,7 @@ test("each form of the assistant offers the moves that form allows", async ({
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(".ai-launcher");
-  await page
-    .locator(".ai-assistant__window")
-    .waitFor({ state: "visible" });
+  await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
   const floatingNarrow = await labels(".ai-assistant__window");
   expect(floatingNarrow).toContain("Full screen");
   expect(floatingNarrow).toContain("Minimize");
@@ -89,9 +84,7 @@ test("each form of the assistant offers the moves that form allows", async ({
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(".ai-launcher");
-  await page
-    .locator(".ai-assistant__panel")
-    .waitFor({ state: "visible" });
+  await page.locator(".ai-assistant__panel").waitFor({ state: "visible" });
   const docked = await labels(".ai-assistant__panel");
   expect(docked).toContain("Float");
   expect(docked).toContain("Full screen");
@@ -100,9 +93,7 @@ test("each form of the assistant offers the moves that form allows", async ({
 
   // Floated from the dock, the way back is offered.
   await page.click('.ai-assistant__panel button[aria-label="Float"]');
-  await page
-    .locator(".ai-assistant__window")
-    .waitFor({ state: "visible" });
+  await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
   const floatingWide = await labels(".ai-assistant__window");
   expect(floatingWide).toContain("Dock");
   expect(floatingWide).toContain("Full screen");
@@ -115,9 +106,7 @@ test("Enter sends the typed message into the conversation; an empty field sends 
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/Wikinder");
   await page.click(".ai-launcher");
-  await page
-    .locator(".ai-assistant__window")
-    .waitFor({ state: "visible" });
+  await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
   const input = page.locator(".ai-assistant__input");
   await input.press("Enter");
   await page.waitForTimeout(300);
