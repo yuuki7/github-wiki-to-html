@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { resolveEffectivePlacement } from "../../lib/frame-placement";
 import {
   dragWindow,
   emptyArrangement,
+  isTap,
   resizeWindow,
   standingRect,
   takeSize,
   type ScreenKind,
+  type TapPoint,
   type WindowArrangement,
   type WindowPlace,
   type WindowRect,
@@ -16,6 +18,24 @@ import {
 import type { AiPlacement } from "../../lib/types";
 
 const zeroRect: WindowRect = { left: 0, top: 0, width: 0, height: 0 };
+
+function subscribeToViewport(onStoreChange: () => void): () => void {
+  window.addEventListener("resize", onStoreChange);
+  return () => window.removeEventListener("resize", onStoreChange);
+}
+
+function viewportSnapshot(): string {
+  return `${window.innerWidth}x${window.innerHeight}`;
+}
+
+function subscribeToDir(onStoreChange: () => void): () => void {
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["dir"],
+  });
+  return () => observer.disconnect();
+}
 
 // Owns the floating window's geometry and the gesture that puts it away.
 // Chat state and the docked panel stay outside this hook.
@@ -26,43 +46,56 @@ export function useFloatingWindow(
 ) {
   const [arrangement, setArrangement] =
     useState<WindowArrangement>(emptyArrangement);
-  const [viewport, setViewport] = useState<{
-    width: number;
-    height: number;
-  } | null>(null);
-  const [rtl, setRtl] = useState(false);
+  // The document's direction, watched where it is written:
+  // the language the layout serves sets it, and a change of
+  // language is a change of the attribute, which the store
+  // observes directly. The server's snapshot is "ltr"; the
+  // window does not stand there, so nothing is drawn from it.
+  const dir = useSyncExternalStore(
+    subscribeToDir,
+    () => document.documentElement.dir,
+    () => "ltr",
+  );
+  const rtl = dir === "rtl";
 
   const screenKind: ScreenKind = narrowScreen ? "narrow" : "wide";
   const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
 
-  useEffect(() => {
-    const update = () =>
-      setViewport({ width: window.innerWidth, height: window.innerHeight });
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
+  // The viewport, kept by the browser itself and read as an
+  // external store: the snapshot is the size as a string, so
+  // an unchanged size is the same snapshot. The server's
+  // snapshot is null — the window does not stand there.
+  const viewportSize = useSyncExternalStore(
+    subscribeToViewport,
+    viewportSnapshot,
+    () => null,
+  );
+  const viewportParts = viewportSize?.split("x");
+  const viewport =
+    viewportParts === undefined
+      ? null
+      : {
+          width: Number(viewportParts[0]),
+          height: Number(viewportParts[1]),
+        };
 
-  useEffect(() => {
-    setRtl(document.documentElement.dir === "rtl");
-  }, [effectivePlacement]);
+  // Take the default size exactly once, when the window
+  // first stands: an adjustment during render, in the shape
+  // React prescribes for state that follows a prop. takeSize
+  // keeps a size already taken, so the adjustment settles on
+  // the next drawing and writes nothing more.
+  if (
+    effectivePlacement === "floating" &&
+    arrangement.size === null &&
+    viewport !== null
+  ) {
+    setArrangement(takeSize(arrangement, viewport, screenKind));
+  }
 
   const shownRect =
     viewport === null
       ? zeroRect
       : standingRect(arrangement, viewport, screenKind, rtl);
-
-  // Take the default size exactly once, when the window first stands.
-  useEffect(() => {
-    if (effectivePlacement !== "floating") return;
-    setArrangement((previous) =>
-      takeSize(
-        previous,
-        { width: window.innerWidth, height: window.innerHeight },
-        screenKind,
-      ),
-    );
-  }, [effectivePlacement, screenKind]);
 
   // A quick, stationary press on the page puts the floating window away.
   // Interactive controls, the window itself, and an already-open drawer own
@@ -70,12 +103,7 @@ export function useFloatingWindow(
   useEffect(() => {
     if (effectivePlacement !== "floating") return;
 
-    let tapStart: {
-      x: number;
-      y: number;
-      scrollY: number;
-      time: number;
-    } | null = null;
+    let tapStart: TapPoint | null = null;
     let menuStoodAtPress = false;
 
     const eligible = (target: EventTarget | null): boolean => {
@@ -113,10 +141,13 @@ export function useFloatingWindow(
       const start = tapStart;
       tapStart = null;
       if (!start || !eligible(event.target)) return;
-      if (Date.now() - start.time > 500) return;
-      if (Math.abs(event.clientX - start.x) > 10) return;
-      if (Math.abs(event.clientY - start.y) > 10) return;
-      if (window.scrollY !== start.scrollY || menuStoodAtPress) return;
+      const end: TapPoint = {
+        x: event.clientX,
+        y: event.clientY,
+        scrollY: window.scrollY,
+        time: Date.now(),
+      };
+      if (!isTap(start, end) || menuStoodAtPress) return;
       setPlacement("minimized");
     };
 

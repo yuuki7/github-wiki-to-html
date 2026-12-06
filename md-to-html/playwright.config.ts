@@ -15,12 +15,20 @@ export default defineConfig({
   outputDir: "test-results",
   timeout: 60_000,
   workers: 1,
+  // Fails at once, before any test runs, when the built
+  // site is incomplete — see test/browser/global-setup.ts.
+  globalSetup: "test/browser/global-setup.ts",
   use: {
     baseURL: "http://127.0.0.1:4322",
   },
   webServer: {
     command: "npx serve -l tcp://127.0.0.1:4322 out",
     url: "http://127.0.0.1:4322",
-    reuseExistingServer: true,
+    // Never reuse a server already on the port: in a tree
+    // of worktrees, that server may be serving another
+    // worktree's build, and the tests would silently run
+    // against the wrong site. A port already held is an
+    // error the reader can act on; a wrong build is not.
+    reuseExistingServer: false,
   },
 });

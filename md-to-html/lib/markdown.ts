@@ -1,10 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Element, Root, Text } from "hast";
-import { toJsxRuntime } from "hast-util-to-jsx-runtime";
+import type { Element, Root } from "hast";
 import { imageSize } from "image-size";
-import type { ReactNode } from "react";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import rehypeExpressiveCode, {
   createRenderer,
   definePlugin,
@@ -152,7 +149,7 @@ const headingText = (node: Element): string =>
 // Detects whether the rendered HAST tree contains any mathematics
 // (inline $...$ / \(...\), display $$...$$ / \[...\], or GitHub
 // code-math $`...`$), skipping code/pre/style/script elements.
-export function treeHasMath(tree: Root): boolean {
+function treeHasMath(tree: Root): boolean {
   let found = false;
   const walk = (node: Root | Element): void => {
     if (found) return;

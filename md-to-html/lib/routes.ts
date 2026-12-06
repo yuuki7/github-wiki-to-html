@@ -259,3 +259,12 @@ export function routeFor(
   );
   return table.get(segments.join("/"));
 }
+
+// The route for a path's segments against the site's own
+// table: the one resolution every layer reads — the layout
+// for the document's language, the shell for the frame, the
+// page for the body, the head for the metadata — so the
+// layers can never resolve the same path differently.
+export function routeForSegments(encodedSegments: string[]): Route | undefined {
+  return routeFor(routeTable(), encodedSegments);
+}

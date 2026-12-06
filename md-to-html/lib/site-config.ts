@@ -1,5 +1,5 @@
 import { z } from "zod";
-import rawSite from "../../data/site.json" with { type: "json" };
+import { rawSite } from "./site-language.ts";
 import type { SiteConfig, SiteMetadata } from "./types.ts";
 
 const siteSchema = z

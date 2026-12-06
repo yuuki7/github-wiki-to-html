@@ -22,9 +22,11 @@ namespace :check do
     sh 'steep check --steepfile github-wiki-to-md/Steepfile'
   end
 
-  desc "Run the TypeScript type check, for the site's side"
+  desc "Run the TypeScript checks, for the site's side"
   task :ts do
     sh 'npm run check'
+    sh 'npm run lint'
+    sh 'npm run check:exports'
   end
 end
 

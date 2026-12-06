@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { site } from "../lib/site-config";
 import { articlePageDataFull, homePageData } from "../lib/page-data";
-import { buildMetadata } from "../lib/metadata";
-import { routeFor, routeTable } from "../lib/routes";
+import { articleMetadata } from "../lib/article-metadata";
+import { homeMetadata } from "../lib/home-metadata";
+import { routeForSegments } from "../lib/routes";
 import ArticleView from "./ArticleView";
 import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";
@@ -17,7 +17,7 @@ import RedirectStub from "./RedirectStub";
 export default async function PathPage({ segments }: { segments: string[] }) {
   // The segments are the route params as Next.js delivered
   // them, still percent-encoded; routeFor decodes them.
-  const route = routeFor(routeTable(), segments);
+  const route = routeForSegments(segments);
   if (!route) notFound();
   switch (route.type) {
     case "home":
@@ -38,27 +38,14 @@ export default async function PathPage({ segments }: { segments: string[] }) {
 // The route's head, as the framework's Metadata, resolved
 // from the same segments the shell frames (see RouteShell).
 export async function pageMetadata(segments: string[]): Promise<Metadata> {
-  const route = routeFor(routeTable(), segments);
+  const route = routeForSegments(segments);
   if (!route || route.type === "stub") return {};
   if (route.type === "home") {
     const data = await homePageData(route.lang);
-    return buildMetadata({
-      title: site.name,
-      alternates: data.languageLinks,
-      canonical: data.canonical,
-      ogType: "website",
-      xDefaultHref: data.xDefaultHref,
-    });
+    return homeMetadata(data);
   }
   if (route.entry.data.kind !== "article") return {};
   const data = await articlePageDataFull(route.entry, route.lang);
   if (data.isRedirect) return {};
-  return buildMetadata({
-    title: route.entry.data.title,
-    alternates: data.articleLinks,
-    canonical: data.canonical,
-    ogType: "article",
-    meta: data.meta,
-    xDefaultHref: data.xDefaultHref ?? undefined,
-  });
+  return articleMetadata(route.entry.data.title, data);
 }

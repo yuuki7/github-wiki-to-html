@@ -4,6 +4,7 @@ import {
   dragWindow,
   emptyArrangement,
   fitRect,
+  isTap,
   resizeWindow,
   standingRect,
   takeSize,
@@ -119,4 +120,23 @@ test("the writers never mutate the arrangement they are given", () => {
   standingRect(taken, { width: 1440, height: 900 }, "wide", false);
   assert.deepEqual(taken, snapshot);
   assert.deepEqual(emptyArrangement, { place: null, size: null });
+});
+
+test("isTap accepts a quick, stationary, unscrolled press", () => {
+  const start = { x: 100, y: 200, scrollY: 0, time: 1000 };
+  assert.equal(isTap(start, { x: 105, y: 195, scrollY: 0, time: 1300 }), true);
+  // The boundaries themselves still count: exactly the
+  // maximum distance, and exactly the maximum duration.
+  assert.equal(isTap(start, { x: 110, y: 210, scrollY: 0, time: 1500 }), true);
+});
+
+test("isTap rejects a moved, slow, or scrolled press", () => {
+  const start = { x: 100, y: 200, scrollY: 0, time: 1000 };
+  assert.equal(isTap(start, { x: 111, y: 200, scrollY: 0, time: 1100 }), false);
+  assert.equal(isTap(start, { x: 100, y: 189, scrollY: 0, time: 1100 }), false);
+  assert.equal(isTap(start, { x: 100, y: 200, scrollY: 0, time: 1501 }), false);
+  assert.equal(
+    isTap(start, { x: 100, y: 200, scrollY: 40, time: 1100 }),
+    false,
+  );
 });

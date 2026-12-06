@@ -4,7 +4,7 @@ import RouteShell from "../../components/frame/RouteShell";
 import LanguageDocument from "../../components/language/LanguageDocument";
 import { pageMetadata } from "../../components/PathPage";
 import { defaultLanguage } from "../../lib/site-config";
-import { routeFor, routeTable } from "../../lib/routes";
+import { routeForSegments } from "../../lib/routes";
 
 // The one root layout, over every path the site serves. The
 // route table says what language a path is served in — a
@@ -22,7 +22,7 @@ export default async function Layout({
   params: Promise<{ segments?: string[] }>;
 }) {
   const { segments = [] } = await params;
-  const lang = routeFor(routeTable(), segments)?.lang ?? defaultLanguage;
+  const lang = routeForSegments(segments)?.lang ?? defaultLanguage;
   return (
     <LanguageDocument language={lang}>
       <RouteShell segments={segments}>{children}</RouteShell>

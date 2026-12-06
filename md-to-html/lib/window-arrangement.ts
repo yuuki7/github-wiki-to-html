@@ -137,6 +137,33 @@ export function takeSize(
   return { ...arrangement, size: defaultSize(screen, kind) };
 }
 
+// A tap, for the gesture that puts the floating window
+// away: one press, read at its start and its end. The
+// press counts as a tap when it ends within
+// tapMaxDistance of where it began, lasts at most
+// tapMaxMilliseconds, and the page has not scrolled
+// under it. The judgement is pure; which presses are
+// eligible at all — a press on a control, on the window
+// itself — is the caller's, and is read from the page.
+const tapMaxDistance = 10;
+const tapMaxMilliseconds = 500;
+
+export interface TapPoint {
+  x: number;
+  y: number;
+  scrollY: number;
+  time: number;
+}
+
+export function isTap(start: TapPoint, end: TapPoint): boolean {
+  return (
+    end.time - start.time <= tapMaxMilliseconds &&
+    Math.abs(end.x - start.x) <= tapMaxDistance &&
+    Math.abs(end.y - start.y) <= tapMaxDistance &&
+    end.scrollY === start.scrollY
+  );
+}
+
 // The reader drags the window: the one place is
 // written.
 export function dragWindow(

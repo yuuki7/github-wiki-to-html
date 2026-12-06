@@ -99,20 +99,37 @@ export default function Frame({
   } = useFrameLayout(placement);
 
   // A navigation closes the drawer, as a full load would
-  // leave it closed.
-  useEffect(() => {
+  // leave it closed. The adjustment is made during render,
+  // in the shape React prescribes for state that follows a
+  // value from outside: the remembered path is the state,
+  // and a path that differs from it closes the drawer as
+  // the new page is drawn.
+  const [stoodPathname, setStoodPathname] = useState(pathname);
+  if (pathname !== stoodPathname) {
+    setStoodPathname(pathname);
     setDrawerOpen(false);
-  }, [pathname]);
+  }
 
   // Leaving the dock on a wide screen takes the drawer with
   // it: the drawer's control stands only while the panel
   // does. On a narrow screen the drawer is that screen's own
-  // furniture and is left alone.
-  useEffect(() => {
+  // furniture and is left alone. The same render adjustment
+  // as above, keyed on the three values the rule reads.
+  const [stoodDock, setStoodDock] = useState({
+    docked,
+    effectivePlacement,
+    narrowScreen,
+  });
+  if (
+    stoodDock.docked !== docked ||
+    stoodDock.effectivePlacement !== effectivePlacement ||
+    stoodDock.narrowScreen !== narrowScreen
+  ) {
+    setStoodDock({ docked, effectivePlacement, narrowScreen });
     if (!docked && effectivePlacement !== "fullscreen" && !narrowScreen) {
       setDrawerOpen(false);
     }
-  }, [docked, effectivePlacement, narrowScreen]);
+  }
 
   useEffect(() => {
     document.body.classList.toggle(

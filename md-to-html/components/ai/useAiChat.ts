@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
 import {
   loadHistory,
@@ -13,14 +13,19 @@ import type { AiPlacement, AiStrings } from "../../lib/types";
 // Owns the chat session, transport wiring, history persistence,
 // and input/scroll handlers for the AI assistant.
 export function useAiChat(strings: AiStrings, placement: AiPlacement) {
-  const [mounted, setMounted] = useState(false);
+  // False on the server and through hydration, true once the
+  // page stands in the browser: the store's server snapshot is
+  // what carries the difference, so no effect is needed.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [status, setStatus] = useState<string | null>(null);
   const [draftText, setDraftText] = useState("");
-  const transportRef = useRef<WebLlmTransport | null>(null);
-  if (transportRef.current === null) {
-    transportRef.current = new WebLlmTransport();
-  }
-  const transport = transportRef.current;
+  // One transport for the session's life, made once with the
+  // state itself rather than written into a ref during render.
+  const [transport] = useState(() => new WebLlmTransport());
 
   const {
     messages,
@@ -41,19 +46,17 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   const busy = chatStatus === "submitted" || chatStatus === "streaming";
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    transport.onProgress = (progress, cached) => {
-      setStatus(
-        progress !== null && !cached
-          ? `${strings.loading} ${Math.round(progress * 100)}%`
-          : null,
-      );
-    };
-    transport.articleText = () =>
-      document.querySelector<HTMLElement>(".article__main")?.innerText ?? "";
+    transport.setHandlers({
+      onProgress: (progress, cached) => {
+        setStatus(
+          progress !== null && !cached
+            ? `${strings.loading} ${Math.round(progress * 100)}%`
+            : null,
+        );
+      },
+      articleText: () =>
+        document.querySelector<HTMLElement>(".article__main")?.innerText ?? "",
+    });
   }, [transport, strings.loading]);
 
   const restoredRef = useRef(false);

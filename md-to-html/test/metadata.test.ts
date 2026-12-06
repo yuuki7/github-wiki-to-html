@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import site from "../../data/site.json" with { type: "json" };
 import { absoluteUrl } from "../lib/urls.ts";
-import { buildMetadata, jsonLd, licenseHref } from "../lib/metadata.ts";
+import { articleJsonLd } from "../lib/article-metadata.ts";
+import { homeJsonLd } from "../lib/home-metadata.ts";
+import { buildMetadata, licenseHref } from "../lib/metadata-shared.ts";
 
 test("buildMetadata with a title alone declares the fixed parts", () => {
   const metadata = buildMetadata({ title: "Example" });
@@ -92,28 +94,21 @@ test("an article never modified has no modifiedTime", () => {
   assert.equal("modifiedTime" in graph, false);
 });
 
-test("jsonLd declares a WebSite for the home page", () => {
-  const text = jsonLd({
-    title: site.name,
-    language: "en",
-    canonical: absoluteUrl("/"),
-    isHome: true,
-  });
-  assert.ok(text);
+test("homeJsonLd declares a WebSite for the home page", () => {
+  const text = homeJsonLd(absoluteUrl("/"));
   const data = JSON.parse(text) as Record<string, unknown>;
   assert.equal(data["@type"], "WebSite");
   assert.equal(data["url"], absoluteUrl("/"));
   assert.equal(data["license"], licenseHref);
 });
 
-test("jsonLd declares an Article for an article page", () => {
-  const text = jsonLd({
+test("articleJsonLd declares an Article for an article page", () => {
+  const text = articleJsonLd({
     title: "Example",
     language: "ja",
     canonical: absoluteUrl("/Example"),
     meta: { author: "Yuuki", creationDate: "2025-01-01T00:00:00Z" },
   });
-  assert.ok(text);
   const data = JSON.parse(text) as Record<string, unknown>;
   assert.equal(data["@type"], "Article");
   assert.equal(data["headline"], "Example");
@@ -122,24 +117,13 @@ test("jsonLd declares an Article for an article page", () => {
   assert.equal("dateModified" in data, false);
 });
 
-test("jsonLd is null without the parts a declaration needs", () => {
-  // Not the home page and no article meta.
-  assert.equal(jsonLd({ title: "Example", language: "en" }), null);
-  // The home page without a canonical URL.
-  assert.equal(
-    jsonLd({ title: "Example", language: "en", isHome: true }),
-    null,
-  );
-});
-
-test("jsonLd escapes a literal < so a title cannot close the script", () => {
-  const text = jsonLd({
+test("articleJsonLd escapes a literal < so a title cannot close the script", () => {
+  const text = articleJsonLd({
     title: "a </script> b",
     language: "en",
     canonical: absoluteUrl("/Example"),
     meta: { author: "Yuuki", creationDate: "2025-01-01T00:00:00Z" },
   });
-  assert.ok(text);
   assert.ok(!text.includes("</script>"));
   const data = JSON.parse(text) as Record<string, unknown>;
   assert.equal(data["headline"], "a </script> b");

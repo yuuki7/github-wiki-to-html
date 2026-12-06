@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { defaultLanguage, site } from "./site-config.ts";
-import { getEntries, specialPage } from "./content.ts";
+import { specialPage } from "./content.ts";
 import { renderEntry } from "./render-entry.ts";
 import { escapeUrlPath } from "./urls.ts";
 import type { PageEntry } from "./types.ts";

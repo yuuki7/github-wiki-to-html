@@ -2,7 +2,7 @@
 // is. The converter writes these as YAML front matter; the
 // content layer (lib/content.ts) validates every file against
 // the same shapes.
-export interface ArticleData {
+interface ArticleData {
   kind: "article";
   title: string;
   slug: string;
@@ -15,7 +15,7 @@ export interface ArticleData {
   listed?: boolean | undefined;
 }
 
-export interface RedirectData {
+interface RedirectData {
   kind: "redirect";
   title: string;
   slug: string;
@@ -25,7 +25,7 @@ export interface RedirectData {
   language: string;
 }
 
-export interface SpecialData {
+interface SpecialData {
   kind: "special";
   title: string;
   slug: string;
@@ -34,7 +34,7 @@ export interface SpecialData {
   language?: string | undefined;
 }
 
-export type PageData = ArticleData | RedirectData | SpecialData;
+type PageData = ArticleData | RedirectData | SpecialData;
 
 // One entry of the pages collection: a content file, its
 // validated front matter, and its Markdown body.
@@ -100,15 +100,6 @@ export interface AlternateLink {
   href: string;
 }
 
-// The language switcher's state as the frame hands it over on an
-// in-app navigation: the page's language, and one item per
-// language. The current language's item carries no href — it is
-// not a link.
-export interface LanguageMenuData {
-  language: string;
-  links: { language: string; href: string | null }[];
-}
-
 // The left sidebar's menu as data, for the frame's drawer (see
 // TocDrawer): the same content the sidebar itself shows as a
 // plain list on a wide screen — an article's table of contents,
@@ -130,7 +121,7 @@ export type SidebarMenuData =
       items: SidebarLinkItem[];
     };
 
-export interface SidebarLinkItem {
+interface SidebarLinkItem {
   href: string;
   text: string;
 }

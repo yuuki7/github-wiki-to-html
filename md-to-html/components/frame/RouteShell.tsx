@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { site } from "../../lib/site-config";
+import { defaultLanguage } from "../../lib/site-config";
 import { aiStringsFor } from "../../lib/i18n";
 import { articlePageDataFull, homePageData } from "../../lib/page-data";
-import { routeFor, routeTable } from "../../lib/routes";
-import { jsonLd } from "../../lib/metadata";
+import { routeForSegments } from "../../lib/routes";
+import { articleJsonLd } from "../../lib/article-metadata";
+import { homeJsonLd } from "../../lib/home-metadata";
 import Shell from "./Shell";
 import { tocItems } from "../../lib/toc";
 import SidebarMenu from "../sidebar/SidebarMenu";
@@ -65,12 +66,36 @@ function FramedRoute({
   );
 }
 
+// The not-found page's frame, shared by the two places a
+// not-found page is rendered: the layout, when a navigation
+// inside the app reaches a path the table does not serve,
+// and the app root's own not-found page, which a static
+// host serves for a path nothing else answers.
+export async function NotFoundShell({ children }: { children: ReactNode }) {
+  const data = await homePageData(defaultLanguage);
+  return (
+    <FramedRoute
+      language={defaultLanguage}
+      languageLinks={[]}
+      ui={data.ui}
+      sidebarMenu={null}
+      footer={data.footer}
+      structuredData={null}
+    >
+      {children}
+    </FramedRoute>
+  );
+}
+
 // The head and the shell for one route, rendered by the
 // layouts: a layout knows its route's segments, so it asks
 // the route table what the route serves and frames the page
-// accordingly. A page the shell does not frame — a redirect
-// stub, which sends the reader elsewhere at once, and the
-// not-found page — is rendered bare.
+// accordingly. The one page the shell does not frame is a
+// redirect stub, which sends the reader elsewhere at once
+// and is rendered bare. A path the table does not serve is
+// the not-found page: it is framed like any other page, in
+// the default language, with no sidebar menu and no language
+// switcher — a path that serves nothing has no versions.
 export default async function RouteShell({
   segments,
   children,
@@ -78,8 +103,12 @@ export default async function RouteShell({
   segments: string[];
   children: ReactNode;
 }) {
-  const route = routeFor(routeTable(), segments);
-  if (!route || route.type === "stub") return <>{children}</>;
+  const route = routeForSegments(segments);
+  if (route?.type === "stub") return <>{children}</>;
+
+  if (!route) {
+    return <NotFoundShell>{children}</NotFoundShell>;
+  }
 
   if (route.type === "home") {
     const data = await homePageData(route.lang);
@@ -105,12 +134,7 @@ export default async function RouteShell({
         ui={ui}
         sidebarMenu={sidebarMenu}
         footer={data.footer}
-        structuredData={jsonLd({
-          title: site.name,
-          language: route.lang,
-          canonical: data.canonical,
-          isHome: true,
-        })}
+        structuredData={homeJsonLd(data.canonical)}
       >
         {children}
       </FramedRoute>
@@ -138,7 +162,7 @@ export default async function RouteShell({
       ui={ui}
       sidebarMenu={sidebarMenu}
       footer={data.footer}
-      structuredData={jsonLd({
+      structuredData={articleJsonLd({
         title: route.entry.data.title,
         language: route.entry.data.language,
         canonical: data.canonical,

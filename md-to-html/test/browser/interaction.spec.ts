@@ -18,6 +18,53 @@ test("the language menu closes on Escape", async ({ page }) => {
   await expect(panel).toBeHidden();
 });
 
+test("Escape closes the language menu and focus returns to its button", async ({
+  page,
+}) => {
+  await page.goto("/Wikinder");
+  const button = page.locator(".language-menu__button");
+  await button.click();
+  const panel = page.locator(".language-menu__panel");
+  await panel.waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test("Escape closes the drawer and focus returns to the contents toggle", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 500, height: 800 });
+  await page.goto("/Wikinder");
+  const toggle = page.locator(".toc-toggle");
+  await toggle.click();
+  const popup = page.locator(".sidebar-drawer__popup");
+  await popup.waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+test("a code block's copy button copies the code and says so in its pill", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/Bear-arithmetic");
+  const button = page.locator(".expressive-code .copy button").first();
+  await button.scrollIntoViewIfNeeded();
+  const code = await button.getAttribute("data-code");
+  if (code === null) throw new Error("the copy button carries no code");
+  await button.click();
+  const live = page.locator(".expressive-code .copy [aria-live]").first();
+  await expect(live).toHaveText("Copied!");
+  await expect(live).toHaveClass(/show/);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  // The button carries the code with its line breaks encoded
+  // as DEL characters; the clipboard holds them as breaks.
+  expect(copied).toBe(code.replace(/\u007f/g, "\n"));
+});
+
 test("the language menu closes on a press outside it", async ({ page }) => {
   await page.goto("/Wikinder");
   await page.locator(".language-menu__button").click();

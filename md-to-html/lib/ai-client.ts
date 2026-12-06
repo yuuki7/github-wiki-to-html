@@ -16,13 +16,13 @@ import {
 // The library's own types, for the copy loaded from the CDN
 // below: package.json pins its @mlc-ai/web-llm devDependency
 // to the same version, so the types describe the code that runs.
-export type WebLLM = typeof import("@mlc-ai/web-llm");
+type WebLLM = typeof import("@mlc-ai/web-llm");
 export type Engine = Awaited<ReturnType<WebLLM["CreateMLCEngine"]>>;
 
 // The model: small, and covered for the site's languages. Its
 // answers are not checked for accuracy; the box is a reading
 // aid, not a source.
-export const modelId = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const modelId = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
 
 const modelStorageKey = "ai-assistant-model";
 const historyStorageKey = "ai-assistant-history";
@@ -46,7 +46,7 @@ export class UnsupportedError extends Error {}
 let engine: Engine | null = null;
 let enginePromise: Promise<Engine> | null = null;
 
-export function getEngine(): Engine | null {
+function getEngine(): Engine | null {
   return engine;
 }
 
@@ -93,7 +93,7 @@ export function saveHistory(messages: UIMessage[]): void {
 // Import the library and ask it whether the model is already
 // in the browser's cache. Null when the library itself cannot
 // be loaded.
-export async function checkCache(): Promise<{
+async function checkCache(): Promise<{
   webllm: WebLLM;
   cached: boolean;
 } | null> {
@@ -116,7 +116,7 @@ export async function checkCache(): Promise<{
 // Drop the previous model from the browser's cache, when the
 // site's model has changed since the last visit, and remember
 // the current one.
-export async function dropPreviousModel(webllm: WebLLM): Promise<void> {
+async function dropPreviousModel(webllm: WebLLM): Promise<void> {
   const previous = readLocalStorage(modelStorageKey);
   if (previous !== null && previous !== modelId) {
     try {
@@ -166,6 +166,17 @@ async function ensureEngine(
 export class WebLlmTransport implements ChatTransport<UIMessage> {
   onProgress: (progress: number | null, cached: boolean) => void = () => {};
   articleText: () => string = () => "";
+
+  // The chat hook's handlers, registered as the strings and
+  // the page change under it. Registration is a method, so
+  // the transport stays the one place its fields are written.
+  setHandlers(handlers: {
+    onProgress: (progress: number | null, cached: boolean) => void;
+    articleText: () => string;
+  }): void {
+    this.onProgress = handlers.onProgress;
+    this.articleText = handlers.articleText;
+  }
 
   async sendMessages({
     messages,

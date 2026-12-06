@@ -34,6 +34,10 @@ interface MathJaxConfig {
   };
 }
 
+// This file is a global script: the interface merges into the
+// global Window type, which is how the assignment below is
+// typed. No local binding refers to it by name.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 interface Window {
   MathJax: MathJaxConfig;
 }

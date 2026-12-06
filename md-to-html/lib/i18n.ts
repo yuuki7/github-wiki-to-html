@@ -3,7 +3,7 @@ import type { AiStrings, SiteConfig } from "./types.ts";
 import { uiResources } from "./ui-translations.ts";
 import { defaultLanguage } from "./site-language.ts";
 
-export type SupportedLanguage = "ar" | "de" | "en" | "ja" | "zh" | "zh-hant";
+type SupportedLanguage = "ar" | "de" | "en" | "ja" | "zh" | "zh-hant";
 
 // A page version, as the content entries carry it. Redirects
 // carry no language and are not versions of a page.
@@ -183,6 +183,7 @@ export interface UiStrings {
   translationNotice: (originalLanguageName: string) => string;
   originalArticle: string;
   redirect: string;
+  notFound: string;
   contents: string;
   close: string;
   aiSummarize: string;
@@ -218,6 +219,7 @@ export function uiFor(language: string): UiStrings {
     translationNotice: (name) => t("translationNotice", { name }),
     originalArticle: t("originalArticle"),
     redirect: t("redirect"),
+    notFound: t("notFound"),
     contents: t("contents"),
     close: t("close"),
     aiSummarize: t("aiSummarize"),

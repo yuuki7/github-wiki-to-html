@@ -30,7 +30,33 @@ test("sitemap.xml is served as valid XML listing the home and articles", async (
   expect(body).toContain("<loc>");
 });
 
-test("unknown path renders the not-found page", async ({ page }) => {
+test("unknown path renders the not-found page, in the frame", async ({
+  page,
+}) => {
   const response = await page.goto("/this-page-does-not-exist-12345");
   expect(response?.status()).toBe(404);
+  // The page is framed like any other: the header and the
+  // footer stand, the title states the fact, and there is
+  // no language switcher — the path has no versions.
+  await expect(page.locator(".header")).toBeVisible();
+  await expect(page.locator(".footer")).toBeVisible();
+  await expect(page.locator(".article__title")).toHaveText("Page not found");
+  await expect(page.locator(".language-menu__button")).toHaveCount(0);
+});
+
+test("a redirect stub sends the reader to its target, bare", async ({
+  request,
+}) => {
+  // The default language's code at the root is a stub for
+  // the root itself. The stub is read as served HTML: its
+  // meta refresh would take a browser away at once.
+  const response = await request.get("/en");
+  expect(response.status()).toBe(200);
+  const body = await response.text();
+  expect(body).toContain('http-equiv="refresh"');
+  expect(body).toContain('content="0; url=/"');
+  expect(body).toContain('rel="canonical"');
+  // No frame: no header, no footer, no scripts of the app.
+  expect(body).not.toContain('class="header"');
+  expect(body).not.toContain('class="footer"');
 });

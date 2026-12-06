@@ -34,11 +34,8 @@ const sourceDirs = ["app", "components", "lib", "scripts"].map((d) =>
 );
 const allSourceFiles = sourceDirs.flatMap(collectTsFiles);
 
-test("only lib/site-config.ts and lib/site-language.ts import data/site.json directly", () => {
-  const allowed = new Set([
-    path.join(mdToHtmlDir, "lib", "site-config.ts"),
-    path.join(mdToHtmlDir, "lib", "site-language.ts"),
-  ]);
+test("only lib/site-language.ts imports data/site.json directly", () => {
+  const allowed = new Set([path.join(mdToHtmlDir, "lib", "site-language.ts")]);
   for (const file of allSourceFiles) {
     if (allowed.has(file)) continue;
     const text = fs.readFileSync(file, "utf8");

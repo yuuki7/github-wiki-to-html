@@ -15,7 +15,7 @@ const dateLike = z.union([
   }),
 ]);
 
-export const pageSchema = z.discriminatedUnion("kind", [
+const pageSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("article"),

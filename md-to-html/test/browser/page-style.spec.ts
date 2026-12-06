@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { computed, measureCh, near } from "./layout-helpers";
+import { computed, near } from "./layout-helpers";
 
 test("the root type is 112.5% Palatino, at the stylesheet's own line height", async ({
   page,
