@@ -7,7 +7,7 @@ import {
   saveHistory,
   UnsupportedError,
   WebLlmTransport,
-} from "../../lib/ai-client";
+} from "../../lib/ai/ai-client";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 
 // Owns the chat session, transport wiring, history persistence,

@@ -1,4 +1,4 @@
-import { articlePageDataFull } from "../lib/page-data";
+import { articlePageDataFull } from "../lib/pages/page-data";
 import type { PageEntry } from "../lib/types";
 import AiLauncher from "./ai/AiLauncher";
 import ArticleMeta from "./ArticleMeta";

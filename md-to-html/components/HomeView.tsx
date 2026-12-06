@@ -1,5 +1,5 @@
 import { site } from "../lib/site-config";
-import { homePageData } from "../lib/page-data";
+import { homePageData } from "../lib/pages/page-data";
 import AiLauncher from "./ai/AiLauncher";
 import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";

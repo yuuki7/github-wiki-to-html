@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { routeTable } from "../lib/routes";
-import { buildSitemap } from "../lib/sitemap";
+import { routeTable } from "../lib/routing/routes";
+import { buildSitemap } from "../lib/routing/sitemap";
 
 export const dynamic = "force-static";
 

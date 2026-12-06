@@ -8,9 +8,9 @@
   "scripts": {
     "build": "tsc --project md-to-html/tsconfig.scripts.json && next build md-to-html && node md-to-html/scripts/copy-assets.ts && node md-to-html/scripts/normalize-export-filenames.ts",
     "check": "tsc -p md-to-html/tsconfig.json --noEmit",
-    "lint": "eslint --config eslint.config.mjs md-to-html",
+    "lint": "cd md-to-html && eslint --config eslint.config.ts .",
     "check:exports": "knip",
-    "test": "node --test md-to-html/test/*.test.ts",
+    "test": "node --test \"md-to-html/test/**/*.test.ts\"",
     "test:browser": "playwright test --config md-to-html/playwright.config.ts",
     "setup:browser": "playwright install chromium",
     "format": "prettier --config md-to-html/.prettierrc --ignore-path md-to-html/.prettierignore --log-level warn --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\"",
@@ -67,11 +67,11 @@
       "md-to-html/app/**/layout.tsx",
       "md-to-html/app/**/not-found.tsx",
       "md-to-html/scripts/*.ts",
-      "md-to-html/test/**/*.ts"
+      "md-to-html/test/**/*.ts",
+      "md-to-html/eslint.config.ts"
     ],
     "project": [
-      "md-to-html/**/*.{ts,tsx}",
-      "eslint.config.mjs"
+      "md-to-html/**/*.{ts,tsx}"
     ],
     "ignoreDependencies": [
       "mathjax",

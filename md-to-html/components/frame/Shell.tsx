@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { site } from "../../lib/site-config";
-import { homeHref } from "../../lib/urls";
-import type { FooterData } from "../../lib/page-data";
+import { homeHref } from "../../lib/routing/urls";
+import type { FooterData } from "../../lib/pages/page-data";
 import type {
   AiStrings,
   AlternateLink,

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
-import { languageName } from "../../lib/i18n";
+import { languageName } from "../../lib/i18n/i18n";
 import type { AlternateLink } from "../../lib/types";
 import SiteLink from "../SiteLink";
 

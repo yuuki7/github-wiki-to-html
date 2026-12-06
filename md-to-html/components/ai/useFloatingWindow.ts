@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { resolveEffectivePlacement } from "../../lib/frame-placement";
+import { resolveEffectivePlacement } from "../../lib/frame/frame-placement";
 import {
   dragWindow,
   emptyArrangement,
@@ -14,7 +14,7 @@ import {
   type WindowArrangement,
   type WindowPlace,
   type WindowRect,
-} from "../../lib/window-arrangement";
+} from "../../lib/frame/window-arrangement";
 import type { AiPlacement } from "../../lib/types";
 
 const zeroRect: WindowRect = { left: 0, top: 0, width: 0, height: 0 };

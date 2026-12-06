@@ -1,6 +1,6 @@
-import { uiFor } from "../lib/i18n";
-import { absoluteUrl } from "../lib/urls";
-import { licenseHref } from "../lib/metadata-shared";
+import { uiFor } from "../lib/i18n/i18n";
+import { absoluteUrl } from "../lib/routing/urls";
+import { licenseHref } from "../lib/pages/metadata-shared";
 import type { RedirectProps } from "../lib/types";
 import SiteLink from "./SiteLink";
 

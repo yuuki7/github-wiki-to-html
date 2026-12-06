@@ -7,9 +7,9 @@ import {
   computeTargetAiPanelWidth,
   doesSidebarFit,
   SIDEBAR_PLUS_ARTICLE_CH,
-} from "../../lib/frame-layout";
-import { resolveEffectivePlacement } from "../../lib/frame-placement";
-import { readLocalStorage, writeLocalStorage } from "../../lib/storage";
+} from "../../lib/frame/frame-layout";
+import { resolveEffectivePlacement } from "../../lib/frame/frame-placement";
+import { readLocalStorage, writeLocalStorage } from "../../lib/frame/storage";
 import type { AiPlacement } from "../../lib/types";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 

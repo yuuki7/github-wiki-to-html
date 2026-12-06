@@ -12,7 +12,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import { framePlacementReducer } from "../../lib/frame-placement";
+import { framePlacementReducer } from "../../lib/frame/frame-placement";
 import type { AiPlacement, AiStrings, SidebarMenuData } from "../../lib/types";
 import Ai from "../ai/Ai";
 import TocDrawer from "../toc/TocDrawer";

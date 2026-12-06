@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articlePageDataFull, homePageData } from "../lib/page-data";
-import { articleMetadata } from "../lib/article-metadata";
-import { homeMetadata } from "../lib/home-metadata";
-import { routeForSegments } from "../lib/routes";
+import { articlePageDataFull, homePageData } from "../lib/pages/page-data";
+import { articleMetadata } from "../lib/pages/article-metadata";
+import { homeMetadata } from "../lib/pages/home-metadata";
+import { routeForSegments } from "../lib/routing/routes";
 import ArticleView from "./ArticleView";
 import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";

@@ -4,7 +4,7 @@ import RouteShell from "../../components/frame/RouteShell";
 import LanguageDocument from "../../components/language/LanguageDocument";
 import { pageMetadata } from "../../components/PathPage";
 import { defaultLanguage } from "../../lib/site-config";
-import { routeForSegments } from "../../lib/routes";
+import { routeForSegments } from "../../lib/routing/routes";
 
 // The one root layout, over every path the site serves. The
 // route table says what language a path is served in — a

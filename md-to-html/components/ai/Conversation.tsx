@@ -3,7 +3,7 @@
 import type { FormEvent, KeyboardEvent, RefObject } from "react";
 import type { UIMessage } from "ai";
 import { ArrowUp } from "lucide-react";
-import { messageText } from "../../lib/ai-client";
+import { messageText } from "../../lib/ai/ai-client";
 
 type Props = {
   messages: UIMessage[];

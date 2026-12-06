@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import { defaultLanguage } from "../../lib/site-config";
-import { aiStringsFor } from "../../lib/i18n";
-import { articlePageDataFull, homePageData } from "../../lib/page-data";
-import { routeForSegments } from "../../lib/routes";
-import { articleJsonLd } from "../../lib/article-metadata";
-import { homeJsonLd } from "../../lib/home-metadata";
+import { aiStringsFor } from "../../lib/i18n/i18n";
+import { articlePageDataFull, homePageData } from "../../lib/pages/page-data";
+import { routeForSegments } from "../../lib/routing/routes";
+import { articleJsonLd } from "../../lib/pages/article-metadata";
+import { homeJsonLd } from "../../lib/pages/home-metadata";
 import Shell from "./Shell";
-import { tocItems } from "../../lib/toc";
+import { tocItems } from "../../lib/pipeline/toc";
 import SidebarMenu from "../sidebar/SidebarMenu";
-import type { FooterData } from "../../lib/page-data";
+import type { FooterData } from "../../lib/pages/page-data";
 import type { AlternateLink, SidebarMenuData } from "../../lib/types";
-import type { UiStrings } from "../../lib/i18n";
+import type { UiStrings } from "../../lib/i18n/i18n";
 
 function JsonLdScript({ data }: { data: string | null }) {
   if (!data) return null;
