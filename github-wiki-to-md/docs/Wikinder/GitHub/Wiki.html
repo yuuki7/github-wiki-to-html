@@ -96,8 +96,8 @@
   
   <dl>
     <dt>Defined in:</dt>
-    <dd>lib/wikinder/github/wiki.rb<span class="defines">,<br>
-  lib/wikinder/github/wiki/meta.rb,<br> lib/wikinder/github/wiki/tags.rb,<br> lib/wikinder/github/wiki/slugs.rb,<br> lib/wikinder/github/wiki/history.rb,<br> lib/wikinder/github/wiki/language.rb</span>
+    <dd>github-wiki-to-md/lib/wikinder/github/wiki.rb<span class="defines">,<br>
+  github-wiki-to-md/lib/wikinder/github/wiki/meta.rb,<br> github-wiki-to-md/lib/wikinder/github/wiki/tags.rb,<br> github-wiki-to-md/lib/wikinder/github/wiki/slugs.rb,<br> github-wiki-to-md/lib/wikinder/github/wiki/history.rb,<br> github-wiki-to-md/lib/wikinder/github/wiki/language.rb</span>
 
 </dd>
   </dl>
@@ -585,7 +585,7 @@ the original.</p></div>
           
             &mdash; <div class='inline'><p>Directory holding translated pages as data, one
 subdirectory per language
-(translations/<language>/<Slug>.md). The files are inputs
+(data/translations/<language>/<Slug>.md). The files are inputs
 produced elsewhere — translation is not this module's
 business — and their front matter's only key read is
 <code>title</code> (the translated title).</p></div>
@@ -672,7 +672,7 @@ business — and their front matter's only key read is
 198</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 144</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 144</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='comma'>,</span> <span class='id identifier rubyid_options'>options</span> <span class='op'>=</span> <span class='lbrace'>{</span><span class='rbrace'>}</span><span class='rparen'>)</span>
   <span class='ivar'>@path</span> <span class='op'>=</span> <span class='const'>Pathname</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_expand_path'>expand_path</span>
@@ -884,7 +884,7 @@ business — and their front matter's only key read is
 81</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 79</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 79</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_head'>head</span>
   <span class='ivar'>@head</span>
@@ -925,7 +925,7 @@ business — and their front matter's only key read is
 84</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 82</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 82</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_supported_languages'>supported_languages</span>
   <span class='ivar'>@supported_languages</span>
@@ -966,7 +966,7 @@ business — and their front matter's only key read is
 82</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 80</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 80</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_ungenerated_pages'>ungenerated_pages</span>
   <span class='ivar'>@ungenerated_pages</span>
@@ -1007,7 +1007,7 @@ business — and their front matter's only key read is
 83</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 81</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 81</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_unlisted_pages'>unlisted_pages</span>
   <span class='ivar'>@unlisted_pages</span>
@@ -1079,7 +1079,7 @@ untouched.
 230</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 209</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 209</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_build'>build</span><span class='lparen'>(</span><span class='id identifier rubyid_target_dir'>target_dir</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_outputs'>outputs</span> <span class='op'>=</span> <span class='id identifier rubyid_compute_outputs'>compute_outputs</span>
@@ -1135,7 +1135,7 @@ untouched.
 89</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 89</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 89</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_commit_bounds_for'>commit_bounds_for</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='ivar'>@history</span><span class='period'>.</span><span class='id identifier rubyid_commit_bounds_for'>commit_bounds_for</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span></pre>
     </td>
@@ -1170,7 +1170,7 @@ untouched.
 95</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 95</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 95</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_diff_paths'>diff_paths</span><span class='lparen'>(</span><span class='id identifier rubyid_from_ref'>from_ref</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='ivar'>@history</span><span class='period'>.</span><span class='id identifier rubyid_diff_paths'>diff_paths</span><span class='lparen'>(</span><span class='id identifier rubyid_from_ref'>from_ref</span><span class='rparen'>)</span></pre>
     </td>
@@ -1205,7 +1205,7 @@ untouched.
 92</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 92</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 92</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_rename_history_for'>rename_history_for</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='ivar'>@history</span><span class='period'>.</span><span class='id identifier rubyid_rename_history_for'>rename_history_for</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span></pre>
     </td>
@@ -1240,7 +1240,7 @@ untouched.
 98</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 98</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 98</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_text_for'>text_for</span><span class='lparen'>(</span><span class='id identifier rubyid_name'>name</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='ivar'>@history</span><span class='period'>.</span><span class='id identifier rubyid_text_for'>text_for</span><span class='lparen'>(</span><span class='id identifier rubyid_name'>name</span><span class='rparen'>)</span></pre>
     </td>

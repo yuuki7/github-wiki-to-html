@@ -66,54 +66,78 @@
 This repository is a <strong>throwaway prototype</strong>; the production project begins in April 2027. We change direction or redesign from scratch at any time based on rational thinking grounded in new discoveries or experiments.</p>
 </blockquote>
 <h2 id="Usage">Usage</h2>
+<p>All commands in this project run through Rake; the tasks are defined in the <code>Rakefile</code>. Do not call the underlying tools, such as <code>bundle install</code> or <code>npm</code>, directly.</p>
 <ul>
 <li><code>bundle exec rake</code>
-Installs Ruby &amp; NPM dependencies.</li>
-<li><code>bundle exec rake check</code>
-Runs linter and type checks.</li>
-<li><code>bundle exec rake test</code>
-Runs unit tests.</li>
-<li><code>bundle exec rake build</code>
-Converts wiki to HTML site.</li>
+Installs Ruby &amp; NPM dependencies and the RBS collection. This is a synonym for <code>bundle exec rake setup</code>; run it first, before the other commands, and again whenever the dependency files change.</li>
+<li>
+<code>bundle exec rake check</code>
+Runs linter and type checks.
+<ul>
+<li><code>bundle exec rake check:ruby</code>
+Runs the Ruby linter and type checks only.</li>
+<li><code>bundle exec rake check:ts</code>
+Runs the TypeScript type check only.</li>
+</ul>
+</li>
+<li>
+<code>bundle exec rake test</code>
+Runs the RSpec and TypeScript unit tests.
+<ul>
+<li><code>bundle exec rake test:ts</code>
+Runs the TypeScript unit tests only.</li>
+</ul>
+</li>
+<li>
+<code>bundle exec rake build</code>
+Converts wiki to HTML site. This reads the wiki submodule, <code>data/translations/</code> and <code>data/site.json</code>. As side effects, the conversion synchronizes the wiki's <code>META.md</code> and regenerates <code>data/md/</code> and <code>.cache/head</code>; review those changes after building.
+<ul>
+<li><code>bundle exec rake build:md</code>
+Converts the wiki to Markdown only.</li>
+<li><code>bundle exec rake build:site</code>
+Builds the site from the converted Markdown only. <code>bundle exec rake build:md</code> must have been run at least once beforehand.</li>
+</ul>
+</li>
 <li><code>bundle exec rake docs</code>
 Builds docs.</li>
 <li><code>bundle exec rake server</code>
 Starts preview server.</li>
 </ul>
+<p>For a change that only touches the frontend, <code>bundle exec rake check:ts test:ts build:site</code> runs just the check, the tests and the build for that side (but <code>bundle exec rake build:md</code> must have been run at least once beforehand).</p>
+<p>Ruby ~&gt; 4.0 and Node.js &gt;= 26 are required; the requirements are recorded in the <code>Gemfile</code> and <code>package.json</code>.</p>
 <h2 id="Directory_structure">Directory structure</h2>
 <ul>
-<li><code>.config/</code> — Tool configuration files</li>
 <li>
-<code>bin/</code>
+<code>github-wiki-to-md/</code> — The converter, in Ruby
 <ul>
-<li><code>convert.rb</code> — Ruby script to convert GitHub Wiki to GFM</li>
+<li><code>bin/convert.rb</code> — Ruby script to convert GitHub Wiki to GFM</li>
+<li><code>lib/</code> — Ruby modules</li>
+<li><code>test/</code> — RSpec tests</li>
+<li><code>sig/</code> — RBS signatures</li>
+<li><code>docs/</code> — YARD documentation</li>
 </ul>
 </li>
-<li><code>out/</code> — The built static site</li>
-<li><code>docs/</code> — YARD documentation</li>
-<li><code>lib/</code> — Ruby modules</li>
-<li><code>md/</code> — GFM converted from GitHub Wiki</li>
-<li><code>sig/</code> — RBS signatures</li>
-<li><code>public/</code> — Static assets, served as they are</li>
-<li><code>scripts/</code> — Build scripts</li>
-<li><code>src/</code> — Next.js (React) source of the site</li>
-<li><code>test/</code> — RSpec tests</li>
-<li><code>translations/</code> — Translated GFM by coding agent</li>
+<li><code>md-to-html/</code> — The site builder, in TypeScript: Next.js (React) frontend: source, configuration and static assets, with the built static site in <code>md-to-html/out/</code>; the TypeScript tests live in <code>md-to-html/test/</code></li>
+<li>
+<code>data/</code> — The data the converters read and write
+<ul>
+<li><code>wiki/</code> — The GitHub Wiki repository, as a Git submodule; the converter's input</li>
+<li><code>md/</code> — Generated Markdown converted from GitHub Wiki</li>
+<li><code>translations/</code> — Hand-maintained translated GFM by coding agent</li>
+<li><code>site.json</code> — Site metadata</li>
+</ul>
+</li>
 <li><code>AGENTS.md</code> — Guidance for coding agents</li>
 <li><code>Gemfile</code> — Ruby dependencies</li>
 <li><code>Gemfile.lock</code> — Locked Ruby dependency versions</li>
+<li><code>package.json</code> — NPM dependencies</li>
+<li><code>package-lock.json</code> — Locked NPM dependency versions</li>
 <li><code>LICENSE</code> — License file</li>
 <li><code>README.md</code> — This file</li>
 <li><code>Rakefile</code> — Rake tasks</li>
-<li><code>next.config.mjs</code> — Next.js configuration</li>
-<li><code>package-lock.json</code> — Locked NPM dependency versions</li>
-<li><code>package.json</code> — NPM dependencies</li>
-<li><code>site.json</code> — Site metadata</li>
-<li><code>tsconfig.json</code> — TypeScript configuration</li>
-<li><code>tsconfig.scripts.json</code> — TypeScript configuration for browser scripts</li>
 </ul>
 <h2 id="Overview">Overview</h2>
-<p>This project aims to create an internal tool to convert the <a href="https://github.com/yuuki7/yuukinder/wiki">Wikinder GitHub Wiki</a> to a static HTML site. It can work with any GitHub Wiki, although we do not offer support for external use.</p>
+<p>This project aims to create an internal tool to convert the Wikinder GitHub Wiki to a static HTML site. It can work with any GitHub Wiki, although we do not offer support for external use.</p>
 <p>GitHub Wiki originally ran on Gollum, a Ruby wiki system developed by GitHub. The two have since diverged; GitHub Wiki's current backend is proprietary, while Gollum continues as a compatible implementation. Gollum's newer features (such as <code>__TOC__</code> and subdirectories) are not reflected in GitHub Wiki.</p>
 <pre class="code mermaid"><code class="mermaid">graph TD
     A[&quot;GitHub Wiki (Markdown files)&quot;] --&gt;|&quot;Wikinder::GitHub::Wiki (Ruby)&quot;| B[&quot;GFM with YAML front matter&quot;]
@@ -123,13 +147,14 @@ Starts preview server.</li>
 <p>We are considering converting GitHub Wiki Markdown (including the internal link syntax <code>[[...]]</code>) to GFM with YAML front matter, and then converting the GFM to HTML with a static site generator (SSG). This makes the wiki article files more interchangeable.</p>
 <p>The Ruby library <code>gollum-lib</code> offers no readable API for Markdown-to-Markdown conversion, so we are considering building a separate, compatible Ruby module from a copy of its code (which would also make it easier to port to other languages).</p>
 <p>For the SSG, we use Next.js (React), which is written in TypeScript.</p>
-<p>An article URL looks like <code>/Hello-world</code>. Its Japanese translation is at <code>/ja/Hello-world</code>. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under <code>translations/</code>. See <code>translations/README.md</code> for details.</p>
+<p>An article URL looks like <code>/Hello-world</code>. Its Japanese translation is at <code>/ja/Hello-world</code>. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under <code>data/translations/</code>. See <code>data/translations/README.md</code> for details.</p>
 <h2 id="Development">Development</h2>
 <p>This project uses the following tools for maintainability:</p>
 <ul>
 <li>RuboCop: Ruby linter and formatter.</li>
 <li>RBS &amp; Steep: Ruby type checking.</li>
 <li>Prettier: HTML/CSS/JS/TS formatter.</li>
+<li>TypeScript: Frontend type checking; its unit tests use Node's built-in test runner.</li>
 </ul></div></div>
 
       <div id="footer">

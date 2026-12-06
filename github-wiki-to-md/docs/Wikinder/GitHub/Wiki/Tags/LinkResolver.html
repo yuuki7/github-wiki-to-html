@@ -96,7 +96,7 @@
   
   <dl>
     <dt>Defined in:</dt>
-    <dd>lib/wikinder/github/wiki/tags.rb
+    <dd>github-wiki-to-md/lib/wikinder/github/wiki/tags.rb
 </dd>
   </dl>
   
@@ -368,7 +368,7 @@ along.</p>
 109</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 106</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 106</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_link_index'>link_index</span><span class='comma'>,</span> <span class='id identifier rubyid_routes'>routes</span><span class='rparen'>)</span>
   <span class='ivar'>@link_index</span> <span class='op'>=</span> <span class='id identifier rubyid_link_index'>link_index</span>
@@ -419,7 +419,7 @@ along.</p>
 137</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 131</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 131</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_build_anchor'>build_anchor</span><span class='lparen'>(</span><span class='id identifier rubyid_document'>document</span><span class='comma'>,</span> <span class='id identifier rubyid_inner'>inner</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_href'>href</span><span class='comma'>,</span> <span class='id identifier rubyid_label'>label</span> <span class='op'>=</span> <span class='id identifier rubyid_split_ref'>split_ref</span><span class='lparen'>(</span><span class='id identifier rubyid_inner'>inner</span><span class='rparen'>)</span>
@@ -476,7 +476,7 @@ so ![[Page]] renders as &quot;!&quot; followed by a link to Page.
 128</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 117</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 117</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_build_elements'>build_elements</span><span class='lparen'>(</span><span class='id identifier rubyid_document'>document</span><span class='comma'>,</span> <span class='id identifier rubyid_match'>match</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_inner'>inner</span> <span class='op'>=</span> <span class='id identifier rubyid_match'>match</span><span class='lbracket'>[</span><span class='int'>1</span><span class='rbracket'>]</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='period'>.</span><span class='id identifier rubyid_strip'>strip</span>
@@ -529,7 +529,7 @@ so ![[Page]] renders as &quot;!&quot; followed by a link to Page.
 147</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 140</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 140</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_build_image'>build_image</span><span class='lparen'>(</span><span class='id identifier rubyid_document'>document</span><span class='comma'>,</span> <span class='id identifier rubyid_inner'>inner</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_target'>target</span><span class='comma'>,</span> <span class='id identifier rubyid_alt'>alt</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Tags.html" title="Wikinder::GitHub::Wiki::Tags (module)">Tags</a></span></span><span class='period'>.</span><span class='id identifier rubyid_image_parts'><span class='object_link'><a href="../Tags.html#image_parts-class_method" title="Wikinder::GitHub::Wiki::Tags.image_parts (method)">image_parts</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_inner'>inner</span><span class='rparen'>)</span>
@@ -581,7 +581,7 @@ as written.
 234</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 227</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 227</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_canonical_file_name'>canonical_file_name</span><span class='lparen'>(</span><span class='id identifier rubyid_target'>target</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_link_index'>link_index</span> <span class='op'>=</span> <span class='ivar'>@link_index</span>
@@ -628,7 +628,7 @@ as written.
 163</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 158</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 158</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_render_image'>render_image</span><span class='lparen'>(</span><span class='id identifier rubyid_ref'>ref</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_target'>target</span><span class='comma'>,</span> <span class='id identifier rubyid_alt'>alt</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Tags.html" title="Wikinder::GitHub::Wiki::Tags (module)">Tags</a></span></span><span class='period'>.</span><span class='id identifier rubyid_image_parts'><span class='object_link'><a href="../Tags.html#image_parts-class_method" title="Wikinder::GitHub::Wiki::Tags.image_parts (method)">image_parts</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_ref'>ref</span><span class='rparen'>)</span>
@@ -671,7 +671,7 @@ as written.
 155</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 152</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 152</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_render_markdown_anchor'>render_markdown_anchor</span><span class='lparen'>(</span><span class='id identifier rubyid_ref'>ref</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_href'>href</span><span class='comma'>,</span> <span class='id identifier rubyid_label'>label</span> <span class='op'>=</span> <span class='id identifier rubyid_split_ref'>split_ref</span><span class='lparen'>(</span><span class='id identifier rubyid_ref'>ref</span><span class='rparen'>)</span>
@@ -741,7 +741,7 @@ routes, the historical root-relative form is kept.
 221</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 206</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 206</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_resolve_link_target'>resolve_link_target</span><span class='lparen'>(</span><span class='id identifier rubyid_target'>target</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='id identifier rubyid_target'>target</span> <span class='kw'>if</span> <span class='id identifier rubyid_target'>target</span> <span class='op'>=~</span> <span class='tstring'><span class='regexp_beg'>%r{</span><span class='tstring_content'>\A[a-z][a-z0-9+.-]*://</span><span class='regexp_end'>}i</span></span>
@@ -809,7 +809,7 @@ trailing empty segment disappears with the split, so
 184</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki/tags.rb', line 170</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki/tags.rb', line 170</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_split_ref'>split_ref</span><span class='lparen'>(</span><span class='id identifier rubyid_ref'>ref</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_parts'>parts</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Tags.html" title="Wikinder::GitHub::Wiki::Tags (module)">Tags</a></span></span><span class='period'>.</span><span class='id identifier rubyid_pipe_parts'><span class='object_link'><a href="../Tags.html#pipe_parts-class_method" title="Wikinder::GitHub::Wiki::Tags.pipe_parts (method)">pipe_parts</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_ref'>ref</span><span class='rparen'>)</span>

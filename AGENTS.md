@@ -12,7 +12,7 @@ See `README.md` (Usage) for the commands themselves; this section only adds what
 - Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `github-wiki-to-md/docs/` tree and bloats the diff. Keep diffs concise.
 - Do not use raw `npm run build` as the project-level build command. Use the Rake task so its scope is explicit.
 
-The standard verification sequence is `bundle exec rake check && bundle exec rake test && bundle exec rake build`.
+The standard verification sequence is `bundle exec rake check test build`.
 
 Gotchas:
 
@@ -35,7 +35,7 @@ In order of precedence:
 
 - Verification is primarily local: reading source code such as gollum-lib and gollum-rugged_adapter and running commands. Verification against the live GitHub Wiki is done by Yuuki, not by agents. A search-engine summary is not evidence.
 - Wiki editors are an uncontrolled general public, so all realistic and reasonable syntax must basically be supported.
-- A test wiki, including `yuukinder.wiki`, is only a test corpus. Never use the presence or absence of a construct in it as grounds for scope or severity.
+- The test wiki (`github-wiki-to-html.wiki`, the `test-wiki` submodule at `data/wiki`) is only a test corpus. Never use the presence or absence of a construct in it as grounds for scope or severity.
 
 Settled questions — do not re-litigate:
 

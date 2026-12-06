@@ -98,7 +98,7 @@
   
   <dl>
     <dt>Defined in:</dt>
-    <dd>lib/wikinder/github/wiki.rb
+    <dd>github-wiki-to-md/lib/wikinder/github/wiki.rb
 </dd>
   </dl>
   
@@ -121,33 +121,6 @@ mutating it.</p>
 
   <h2>Instance Attribute Summary <small><a href="#" class="summary_toggle">collapse</a></small></h2>
   <ul class="summary">
-    
-      <li class="public ">
-  <span class="summary_signature">
-    
-      <a href="#aliases-instance_method" title="#aliases (instance method)">#<strong>aliases</strong>  &#x21d2; Object </a>
-    
-
-    
-  </span>
-  
-  
-  
-    
-      <span class="note title readonly">readonly</span>
-    
-    
-  
-  
-  
-  
-  
-
-  
-    <span class="summary_desc"><div class='inline'><p>Returns the value of attribute aliases.</p></div></span>
-  
-</li>
-
     
       <li class="public ">
   <span class="summary_signature">
@@ -260,6 +233,33 @@ mutating it.</p>
       <li class="public ">
   <span class="summary_signature">
     
+      <a href="#redirect_to-instance_method" title="#redirect_to (instance method)">#<strong>redirect_to</strong>  &#x21d2; Object </a>
+    
+
+    
+  </span>
+  
+  
+  
+    
+      <span class="note title readonly">readonly</span>
+    
+    
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Returns the value of attribute redirect_to.</p></div></span>
+  
+</li>
+
+    
+      <li class="public ">
+  <span class="summary_signature">
+    
       <a href="#slug-instance_method" title="#slug (instance method)">#<strong>slug</strong>  &#x21d2; Object </a>
     
 
@@ -324,64 +324,7 @@ mutating it.</p>
       
       <span id=""></span>
       <div class="method_details first">
-  <h3 class="signature first" id="aliases-instance_method">
-  
-    #<strong>aliases</strong>  &#x21d2; <tt>Object</tt>  <span class="extras">(readonly)</span>
-  
-
-  
-
-  
-</h3><div class="docstring">
-  <div class="discussion">
-    <p>Returns the value of attribute aliases</p>
-
-  </div>
-</div>
-<div class="tags">
-  
-<p class="tag_title">Returns:</p>
-<ul class="return">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>Object</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the current value of aliases</p></div>
-      
-    </li>
-  
-</ul>
-
-</div><table class="source_code">
-  <tr>
-    <td>
-      <pre class="lines">
-
-
-39
-40
-41</pre>
-    </td>
-    <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
-
-<span class='kw'>def</span> <span class='id identifier rubyid_aliases'>aliases</span>
-  <span class='ivar'>@aliases</span>
-<span class='kw'>end</span></pre>
-    </td>
-  </tr>
-</table>
-</div>
-    
-      
-      <span id=""></span>
-      <div class="method_details ">
-  <h3 class="signature " id="author-instance_method">
+  <h3 class="signature first" id="author-instance_method">
   
     #<strong>author</strong>  &#x21d2; <tt>Object</tt>  <span class="extras">(readonly)</span>
   
@@ -425,7 +368,7 @@ mutating it.</p>
 41</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_author'>author</span>
   <span class='ivar'>@author</span>
@@ -482,7 +425,7 @@ mutating it.</p>
 41</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_creation_date'>creation_date</span>
   <span class='ivar'>@creation_date</span>
@@ -539,7 +482,7 @@ mutating it.</p>
 41</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_language'>language</span>
   <span class='ivar'>@language</span>
@@ -596,10 +539,67 @@ mutating it.</p>
 41</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_modified_date'>modified_date</span>
   <span class='ivar'>@modified_date</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      
+      <span id=""></span>
+      <div class="method_details ">
+  <h3 class="signature " id="redirect_to-instance_method">
+  
+    #<strong>redirect_to</strong>  &#x21d2; <tt>Object</tt>  <span class="extras">(readonly)</span>
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Returns the value of attribute redirect_to</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>Object</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the current value of redirect_to</p></div>
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+39
+40
+41</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_redirect_to'>redirect_to</span>
+  <span class='ivar'>@redirect_to</span>
 <span class='kw'>end</span></pre>
     </td>
   </tr>
@@ -653,7 +653,7 @@ mutating it.</p>
 41</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_slug'>slug</span>
   <span class='ivar'>@slug</span>
@@ -710,7 +710,7 @@ mutating it.</p>
 41</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/wikinder/github/wiki.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'github-wiki-to-md/lib/wikinder/github/wiki.rb', line 39</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_title'>title</span>
   <span class='ivar'>@title</span>
