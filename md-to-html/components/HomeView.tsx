@@ -21,7 +21,7 @@ export default async function HomeView({ lang }: { lang: string }) {
         <AiLauncher />
       </header>
 
-      <Typeset>
+      <Typeset hasMath={data.hasMath} articleKey={`${lang}/Home`}>
         <div className="article__main">{data.body}</div>
       </Typeset>
     </article>

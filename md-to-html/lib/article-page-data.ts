@@ -28,6 +28,7 @@ export type ArticlePageDataFull =
       footer: FooterData;
       body: ReactNode;
       headings: Heading[];
+      hasMath: boolean;
     };
 
 interface ArticlePageRelations {
@@ -167,6 +168,7 @@ async function computeArticlePageDataFull(
     footer: await footerData(entries, lang, entry.data.slug, editLabel),
     body: rendered.body,
     headings: rendered.headings,
+    hasMath: rendered.hasMath,
   };
 }
 

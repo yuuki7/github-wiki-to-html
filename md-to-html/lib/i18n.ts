@@ -191,6 +191,10 @@ export interface UiStrings {
   aiUnsupported: string;
   aiError: string;
   aiMessage: string;
+  aiFloat: string;
+  aiDock: string;
+  aiFullscreen: string;
+  aiMinimize: string;
 }
 
 // The lookup, language fallback, and interpolation are handled
@@ -222,6 +226,10 @@ export function uiFor(language: string): UiStrings {
     aiUnsupported: t("aiUnsupported"),
     aiError: t("aiError"),
     aiMessage: t("aiMessage"),
+    aiFloat: t("aiFloat"),
+    aiDock: t("aiDock"),
+    aiFullscreen: t("aiFullscreen"),
+    aiMinimize: t("aiMinimize"),
   };
 }
 
@@ -236,5 +244,9 @@ export function aiStringsFor(ui: UiStrings): AiStrings {
     unsupported: ui.aiUnsupported,
     error: ui.aiError,
     message: ui.aiMessage,
+    float: ui.aiFloat,
+    dock: ui.aiDock,
+    fullscreen: ui.aiFullscreen,
+    minimize: ui.aiMinimize,
   };
 }

@@ -78,7 +78,7 @@
   body.ai-fullscreen .ai-assistant__panel {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: var(--z-assistant);
     background-color: var(--surface-color);
   }
 }
@@ -186,7 +186,7 @@
   body.ai-fullscreen .ai-assistant__panel {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: var(--z-assistant);
     background-color: var(--surface-color);
   }
 }

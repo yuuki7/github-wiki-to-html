@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { resolveEffectivePlacement } from "../../lib/frame-placement";
 import {
   dragWindow,
   emptyArrangement,
@@ -29,10 +30,10 @@ export function useFloatingWindow(
     width: number;
     height: number;
   } | null>(null);
+  const [rtl, setRtl] = useState(false);
 
   const screenKind: ScreenKind = narrowScreen ? "narrow" : "wide";
-  const effectivePlacement =
-    placement === "docked" && narrowScreen ? "floating" : placement;
+  const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
 
   useEffect(() => {
     const update = () =>
@@ -42,15 +43,14 @@ export function useFloatingWindow(
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  useEffect(() => {
+    setRtl(document.documentElement.dir === "rtl");
+  }, [effectivePlacement]);
+
   const shownRect =
     viewport === null
       ? zeroRect
-      : standingRect(
-          arrangement,
-          viewport,
-          screenKind,
-          document.documentElement.dir === "rtl",
-        );
+      : standingRect(arrangement, viewport, screenKind, rtl);
 
   // Take the default size exactly once, when the window first stands.
   useEffect(() => {
@@ -89,10 +89,7 @@ export function useFloatingWindow(
       ) {
         return false;
       }
-      if (
-        window.matchMedia("(max-width: 60rem)").matches &&
-        !target.closest(".main, .header")
-      ) {
+      if (narrowScreen && !target.closest(".main, .header")) {
         return false;
       }
       return true;
@@ -135,7 +132,7 @@ export function useFloatingWindow(
       document.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("pointercancel", onPointerCancel);
     };
-  }, [effectivePlacement, setPlacement]);
+  }, [effectivePlacement, narrowScreen, setPlacement]);
 
   return {
     effectivePlacement,

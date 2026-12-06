@@ -51,7 +51,7 @@ export default async function ArticleView({
         </ArticleMeta>
       </header>
 
-      <Typeset>
+      <Typeset hasMath={data.hasMath} articleKey={`${lang}/${entry.id}`}>
         <div className="article__main">{data.body}</div>
       </Typeset>
     </article>

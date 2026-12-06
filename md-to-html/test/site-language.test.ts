@@ -1,0 +1,8 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { defaultLanguage } from "../lib/site-language.ts";
+import { site } from "../lib/site-config.ts";
+
+test("site-language exports the validated default language without pulling Zod", () => {
+  assert.equal(defaultLanguage, site.language);
+});

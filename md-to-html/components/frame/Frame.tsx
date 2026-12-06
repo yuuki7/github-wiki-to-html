@@ -5,11 +5,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useReducer,
   useState,
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { framePlacementReducer } from "../../lib/frame-placement";
 import type { AiPlacement, AiStrings, SidebarMenuData } from "../../lib/types";
 import Ai from "../ai/Ai";
 import TocDrawer from "../toc/TocDrawer";
@@ -25,21 +28,35 @@ import { useFrameLayout } from "./useFrameLayout";
 
 export type { AiPlacement } from "../../lib/types";
 
-interface FrameValue {
+interface FrameStateValue {
   placement: AiPlacement;
-  setPlacement: (placement: AiPlacement) => void;
-  toggleAi: () => void;
   drawerOpen: boolean;
-  setDrawerOpen: (open: boolean) => void;
   narrowScreen: boolean;
 }
 
-const FrameContext = createContext<FrameValue | null>(null);
+interface FrameActionsValue {
+  setPlacement: (placement: AiPlacement) => void;
+  toggleAi: () => void;
+  setDrawerOpen: (open: boolean) => void;
+}
 
-export function useFrame(): FrameValue {
-  const value = useContext(FrameContext);
-  if (!value) throw new Error("useFrame outside the frame");
+const FrameStateContext = createContext<FrameStateValue | null>(null);
+const FrameActionsContext = createContext<FrameActionsValue | null>(null);
+
+export function useFrameState(): FrameStateValue {
+  const value = useContext(FrameStateContext);
+  if (!value) throw new Error("useFrameState outside the frame");
   return value;
+}
+
+export function useFrameActions(): FrameActionsValue {
+  const value = useContext(FrameActionsContext);
+  if (!value) throw new Error("useFrameActions outside the frame");
+  return value;
+}
+
+export function useFrame(): FrameStateValue & FrameActionsValue {
+  return { ...useFrameState(), ...useFrameActions() };
 }
 
 interface FrameProps {
@@ -65,7 +82,10 @@ export default function Frame({
   footer,
   children,
 }: FrameProps) {
-  const [placement, setPlacement] = useState<AiPlacement>("minimized");
+  const [placement, dispatchPlacement] = useReducer(
+    framePlacementReducer,
+    "minimized",
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname();
   const {
@@ -102,38 +122,38 @@ export default function Frame({
     return () => document.body.classList.remove("ai-fullscreen");
   }, [effectivePlacement]);
 
-  const toggleAi = useCallback(() => {
-    setPlacement((current) =>
-      current === "minimized"
-        ? window.matchMedia("(max-width: 60rem)").matches
-          ? "floating"
-          : "docked"
-        : "minimized",
-    );
+  const setPlacement = useCallback((next: AiPlacement) => {
+    dispatchPlacement({ type: "set", placement: next });
   }, []);
 
-  const value: FrameValue = {
-    placement,
-    setPlacement,
-    toggleAi,
-    drawerOpen,
-    setDrawerOpen,
-    narrowScreen,
-  };
+  const toggleAi = useCallback(() => {
+    dispatchPlacement({ type: "toggle", narrowScreen });
+  }, [narrowScreen]);
+
+  const stateValue = useMemo<FrameStateValue>(
+    () => ({ placement, drawerOpen, narrowScreen }),
+    [placement, drawerOpen, narrowScreen],
+  );
+
+  const actionsValue = useMemo<FrameActionsValue>(
+    () => ({ setPlacement, toggleAi, setDrawerOpen }),
+    [setPlacement, toggleAi],
+  );
 
   return (
-    <FrameContext.Provider value={value}>
-      <div
-        className={
-          "page-root" +
-          (className ? ` ${className}` : "") +
-          (docked ? " page-root--docked" : "") +
-          (docked && sidebarFits ? " page-root--with-sidebar" : "")
-        }
-      >
-        {header}
-        <div ref={rowRef} className="dock-wrap">
-          {/* The panel library hides overflow on the group
+    <FrameStateContext.Provider value={stateValue}>
+      <FrameActionsContext.Provider value={actionsValue}>
+        <div
+          className={
+            "page-root" +
+            (className ? ` ${className}` : "") +
+            (docked ? " page-root--docked" : "") +
+            (docked && sidebarFits ? " page-root--with-sidebar" : "")
+          }
+        >
+          {header}
+          <div ref={rowRef} className="dock-wrap">
+            {/* The panel library hides overflow on the group
               and each panel, which would make the sidebars'
               sticky positioning inert — a sticky box sticks
               only inside a scrolling ancestor. In its place
@@ -144,52 +164,55 @@ export default function Frame({
               library's other gift — the panels can still
               shrink below their content, and wide content
               is still kept off the page. */}
-          <PanelGroup
-            className="dock-row"
-            direction="horizontal"
-            onLayout={onLayout}
-            style={{ overflow: "clip" }}
-          >
-            <Panel
-              className="dock-main"
-              minSize={0}
+            <PanelGroup
+              className="dock-row"
+              direction="horizontal"
+              onLayout={onLayout}
               style={{ overflow: "clip" }}
             >
-              <div className="middle-row">
-                <aside
-                  className="left-sidebar"
-                  data-contents-label={leftSidebarLabel}
-                  data-close-label={leftSidebarCloseLabel}
-                >
-                  {leftSidebar}
+              <Panel
+                className="dock-main"
+                minSize={0}
+                style={{ overflow: "clip" }}
+              >
+                <div className="middle-row">
+                  <aside
+                    className="left-sidebar"
+                    data-contents-label={leftSidebarLabel}
+                    data-close-label={leftSidebarCloseLabel}
+                  >
+                    {leftSidebar}
+                  </aside>
+                  <main className="main">{children}</main>
+                </div>
+              </Panel>
+              <PanelResizeHandle
+                className={
+                  docked
+                    ? "dock-separator"
+                    : "dock-separator dock-separator--off"
+                }
+              />
+              <Panel
+                className="dock-ai"
+                ref={aiPanelRef}
+                collapsible
+                collapsedSize={0}
+                defaultSize={0}
+                minSize={15}
+                maxSize={90}
+                style={{ overflow: "clip" }}
+              >
+                <aside className="right-sidebar">
+                  <Ai strings={aiStrings} />
                 </aside>
-                <main className="main">{children}</main>
-              </div>
-            </Panel>
-            <PanelResizeHandle
-              className={
-                docked ? "dock-separator" : "dock-separator dock-separator--off"
-              }
-            />
-            <Panel
-              className="dock-ai"
-              ref={aiPanelRef}
-              collapsible
-              collapsedSize={0}
-              defaultSize={0}
-              minSize={15}
-              maxSize={90}
-              style={{ overflow: "clip" }}
-            >
-              <aside className="right-sidebar">
-                <Ai strings={aiStrings} />
-              </aside>
-            </Panel>
-          </PanelGroup>
+              </Panel>
+            </PanelGroup>
+          </div>
+          {footer}
         </div>
-        {footer}
-      </div>
-      <TocDrawer data={sidebarMenu} />
-    </FrameContext.Provider>
+        <TocDrawer data={sidebarMenu} />
+      </FrameActionsContext.Provider>
+    </FrameStateContext.Provider>
   );
 }

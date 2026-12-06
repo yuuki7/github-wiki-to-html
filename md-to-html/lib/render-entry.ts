@@ -14,18 +14,22 @@ import type { PageEntry } from "./types.ts";
 
 const renderedCache = new Map<
   string,
-  Promise<{ body: ReactNode; headings: Heading[] }>
+  Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }>
 >();
 
 export function renderEntry(
   entry: PageEntry,
-): Promise<{ body: ReactNode; headings: Heading[] }> {
+): Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }> {
   let rendered = renderedCache.get(entry.id);
   if (!rendered) {
     rendered = processMarkdown(
       entry.body,
       path.join(mdDir, path.dirname(entry.filePath)),
-    ).then(({ tree, headings }) => ({ body: renderTree(tree), headings }));
+    ).then(({ tree, headings, hasMath }) => ({
+      body: renderTree(tree),
+      headings,
+      hasMath,
+    }));
     renderedCache.set(entry.id, rendered);
   }
   return rendered;
