@@ -89,7 +89,9 @@ body {
    its cursor names. Dragging it gives the panel its width;
    the keyboard works it too, and focus shows it. */
 .dock-separator {
-  flex: 0 0 0.75rem;
+  /* The panel library fixes the separator's flex basis at
+     auto, so the strip's width is its width. */
+  width: 0.75rem;
   cursor: ew-resize;
   touch-action: none;
   z-index: 3;

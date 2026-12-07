@@ -63,8 +63,8 @@ test("mathematics is typeset in the Euler font, code-math included", async ({
   const unserved: string[] = [];
   await page.route("https://cdn.jsdelivr.net/npm/**", async (route) => {
     const rel = new URL(route.request().url()).pathname.replace(/^\/npm\//, "");
-    // mathjax@4.1.2/startup.js -> node_modules/mathjax/startup.js
-    // @mathjax/<pkg>@4.1.2/<file> -> node_modules/@mathjax/<pkg>/<file>
+    // mathjax@4.1.3/startup.js -> node_modules/mathjax/startup.js
+    // @mathjax/<pkg>@4.1.3/<file> -> node_modules/@mathjax/<pkg>/<file>
     const match = rel.match(/^(@[^/]+\/[^@/]+|[^@/]+)@[^/]+\/(.+)$/);
     const file = match
       ? path.join(process.cwd(), "node_modules", match[1]!, match[2]!)

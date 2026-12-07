@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ImperativePanelHandle } from "react-resizable-panels";
+import type { Layout, PanelImperativeHandle } from "react-resizable-panels";
 import {
   ARTICLE_COLUMN_CH,
   computeTargetAiPanelWidth,
@@ -12,6 +12,11 @@ import { resolveEffectivePlacement } from "../../lib/frame/frame-placement";
 import { readLocalStorage, writeLocalStorage } from "../../lib/frame/storage";
 import type { AiPlacement } from "../../lib/types";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
+
+// The AI panel's id within its group: the layout the
+// library reports is a map by panel id, so the frame's
+// two files name the panel through this one constant.
+export const AI_PANEL_ID = "ai";
 
 const widthStorageKey = "ai-column-width";
 const measuredChCache = new Map<number, number>();
@@ -31,7 +36,7 @@ function measureCharacters(characters: number): number {
 export function useFrameLayout(placement: AiPlacement) {
   const narrowScreen = useMediaQuery(NARROW_SCREEN_QUERY);
   const [sidebarFits, setSidebarFits] = useState(false);
-  const aiPanelRef = useRef<ImperativePanelHandle>(null);
+  const aiPanelRef = useRef<PanelImperativeHandle>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
   const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
@@ -58,14 +63,14 @@ export function useFrameLayout(placement: AiPlacement) {
       window.innerWidth,
       measureCharacters(ARTICLE_COLUMN_CH),
     );
-    panel.resize((targetWidth / groupWidth) * 100);
+    panel.resize(`${(targetWidth / groupWidth) * 100}%`);
   }, [docked]);
 
-  const onLayout = useCallback((sizes: number[]) => {
+  const onLayout = useCallback((layout: Layout) => {
     const row = rowRef.current?.querySelector<HTMLElement>(".dock-row");
     if (!row) return;
 
-    const aiWidth = ((sizes[1] ?? 0) / 100) * row.offsetWidth;
+    const aiWidth = ((layout[AI_PANEL_ID] ?? 0) / 100) * row.offsetWidth;
     if (aiWidth > 0) {
       writeLocalStorage(widthStorageKey, String(aiWidth));
     }

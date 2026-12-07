@@ -5,15 +5,11 @@ import type { NextConfig } from "next";
 // directory of files that any static host can serve. No server
 // feature of the framework is used.
 
+// Linting is its own step (`npm run lint`, in `rake check`),
+// run from md-to-html against eslint.config.ts; the build
+// runs no lint pass of its own.
 const nextConfig: NextConfig = {
   output: "export",
-  // Linting is its own step (`npm run lint`, in `rake check`),
-  // run from md-to-html against eslint.config.ts. The build's
-  // own lint pass cannot be used for it: Next runs ESLint
-  // from the caller's working directory, and invoked from the
-  // repository root it finds no config there and reports
-  // "Could not find config file" on every build.
-  eslint: { ignoreDuringBuilds: true },
 };
 
 export default nextConfig;

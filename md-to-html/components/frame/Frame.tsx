@@ -11,12 +11,12 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { Group, Panel, Separator } from "react-resizable-panels";
 import { framePlacementReducer } from "../../lib/frame/frame-placement";
 import type { AiPlacement, AiStrings, SidebarMenuData } from "../../lib/types";
 import Ai from "../ai/Ai";
 import TocDrawer from "../toc/TocDrawer";
-import { useFrameLayout } from "./useFrameLayout";
+import { AI_PANEL_ID, useFrameLayout } from "./useFrameLayout";
 
 // The frame's shared state: the AI's placement and the
 // sidebar drawer's openness, in one context the frame's own
@@ -171,25 +171,26 @@ export default function Frame({
           {header}
           <div ref={rowRef} className="dock-wrap">
             {/* The panel library hides overflow on the group
-              and each panel, which would make the sidebars'
-              sticky positioning inert — a sticky box sticks
-              only inside a scrolling ancestor. In its place
-              the overflow is clipped, through the library's
-              own style prop, which it composes over its
-              defaults: a clip is not a scroll container, so
-              the sidebars still stick, and it keeps the
-              library's other gift — the panels can still
-              shrink below their content, and wide content
-              is still kept off the page. */}
-            <PanelGroup
+              and scrolls each panel's inner box, which would
+              make the sidebars' sticky positioning inert — a
+              sticky box sticks only inside a scrolling
+              ancestor. In its place the overflow is clipped,
+              through the library's own style prop, which it
+              composes over its defaults: a clip is not a
+              scroll container, so the sidebars still stick,
+              and it keeps the library's other gift — the
+              panels can still shrink below their content, and
+              wide content is still kept off the page. */}
+            <Group
               className="dock-row"
-              direction="horizontal"
-              onLayout={onLayout}
+              orientation="horizontal"
+              onLayoutChange={onLayout}
               style={{ overflow: "clip" }}
             >
               <Panel
                 className="dock-main"
-                minSize={0}
+                id="main"
+                minSize="0%"
                 style={{ overflow: "clip" }}
               >
                 <div className="middle-row">
@@ -203,7 +204,7 @@ export default function Frame({
                   <main className="main">{children}</main>
                 </div>
               </Panel>
-              <PanelResizeHandle
+              <Separator
                 className={
                   docked
                     ? "dock-separator"
@@ -212,19 +213,20 @@ export default function Frame({
               />
               <Panel
                 className="dock-ai"
-                ref={aiPanelRef}
+                id={AI_PANEL_ID}
+                panelRef={aiPanelRef}
                 collapsible
-                collapsedSize={0}
-                defaultSize={0}
-                minSize={15}
-                maxSize={90}
+                collapsedSize="0%"
+                defaultSize="0%"
+                minSize="15%"
+                maxSize="90%"
                 style={{ overflow: "clip" }}
               >
                 <aside className="right-sidebar">
                   <Ai strings={aiStrings} />
                 </aside>
               </Panel>
-            </PanelGroup>
+            </Group>
           </div>
           {footer}
         </div>

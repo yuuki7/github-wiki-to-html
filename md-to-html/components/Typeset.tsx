@@ -8,9 +8,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 const MATHJAX_CONFIG_SRC = "/assets/js/mathjax-config.js";
 const MATHJAX_STARTUP_SRC =
-  "https://cdn.jsdelivr.net/npm/mathjax@4.1.2/startup.js";
+  "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/startup.js";
 const MATHJAX_INTEGRITY =
-  "sha512-hWGDmsdTVDhEQ++tRfdduyZoXByJaAEMAGK3i/5dphjQrNplBhzLYHQIwR3ZqXH74uE1y5DNFpGNXQqWYhiUOQ==";
+  "sha512-tH/4ZNVagHI1V1PoNANgtQ6M0IWM0PG/xdCHUet+PksU0LDnja3MeVDWv7Xv12IrKykfqVqr9YePBYvzE4kBRA==";
 
 type MathJaxGlobal = {
   startup?: { promise?: Promise<unknown> };

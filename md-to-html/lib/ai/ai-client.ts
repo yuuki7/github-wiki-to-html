@@ -29,7 +29,7 @@ const historyStorageKey = "ai-assistant-history";
 
 // WebLLM itself, loaded on first use from the same CDN the
 // site already uses for MathJax. The version is pinned exactly.
-const libraryUrl = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm";
+const libraryUrl = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
 
 // The model reads at most this much of the article: its context
 // window must also hold the conversation and the answer.
