@@ -11,6 +11,7 @@
     "lint": "cd md-to-html && eslint --config eslint.config.ts .",
     "check:exports": "knip",
     "test": "node --test \"md-to-html/test/**/*.test.ts\"",
+    "test:mutation": "stryker run md-to-html/stryker.config.ts",
     "test:browser": "playwright test --config md-to-html/playwright.config.ts",
     "setup:browser": "playwright install chromium",
     "format": "prettier --config md-to-html/.prettierrc --ignore-path md-to-html/.prettierignore --log-level warn --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\"",
@@ -37,11 +38,15 @@
     "@mathjax/mathjax-newcm-font": "4.1.2",
     "@mlc-ai/web-llm": "0.2.88",
     "@playwright/test": "^1.65.1",
+    "@stryker-mutator/api": "^10.1.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fast-check": "^4.11.0",
     "gray-matter": "^4.0.3",
     "hast": "^0.0.2",
     "image-size": "^2.0.2",
@@ -77,6 +82,11 @@
       "mathjax",
       "@mathjax/mathjax-euler-font-extension",
       "@mathjax/mathjax-newcm-font"
-    ]
+    ],
+    "stryker": {
+      "config": [
+        "md-to-html/stryker.config.ts"
+      ]
+    }
   }
 }

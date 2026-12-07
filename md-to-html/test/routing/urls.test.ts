@@ -37,3 +37,14 @@ test("absoluteUrl joins the site URL, and the root is the bare site URL", () => 
   assert.equal(absoluteUrl("/Bear"), `${site.url}/Bear`);
   assert.equal(absoluteUrl("/ja/Bear"), `${site.url}/ja/Bear`);
 });
+
+test("escapeUrlPath escapes a slash: a slug is one segment, never two", () => {
+  assert.equal(escapeUrlPath("a/b"), "a%2Fb");
+  assert.equal(escapeUrlPath(""), "");
+  assert.equal(escapeUrlPath("100%"), "100%25");
+});
+
+test("pageHref escapes a translation's slug under its language", () => {
+  assert.equal(pageHref("de", "A B", true), "/de/A%20B");
+  assert.equal(pageHref("de", "A B"), "/A%20B");
+});

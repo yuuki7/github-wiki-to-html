@@ -11,6 +11,10 @@ All commands in this project run through Rake; the tasks are defined in the `Rak
 
 * `bundle exec rake`
 Installs Ruby & NPM dependencies and the RBS collection. This is a synonym for `bundle exec rake setup`; run it first, before the other commands, and again whenever the dependency files change.
+  * `bundle exec rake setup:ruby`
+  Installs the Ruby dependencies and the RBS collection only.
+  * `bundle exec rake setup:ts`
+  Installs the NPM dependencies and the browser only.
 * `bundle exec rake check`
 Runs linter and type checks.
   * `bundle exec rake check:ruby`
@@ -19,6 +23,8 @@ Runs linter and type checks.
   Runs the TypeScript type check only.
 * `bundle exec rake test`
 Runs the RSpec and TypeScript unit tests.
+  * `bundle exec rake test:ruby`
+  Runs the RSpec tests only.
   * `bundle exec rake test:ts`
   Runs the TypeScript unit tests only.
 * `bundle exec rake build`
@@ -32,7 +38,7 @@ Builds docs.
 * `bundle exec rake server`
 Starts preview server.
 
-For a change that only touches the frontend, `bundle exec rake check:ts test:ts build:site` runs just the check, the tests and the build for that side (but `bundle exec rake build:md` must have been run at least once beforehand).
+For a change that only touches the frontend, `bundle exec rake setup:ts check:ts test:ts build:site` runs just the setup, the check, the tests and the build for that side (but `bundle exec rake build:md` must have been run at least once beforehand).
 
 Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the `Gemfile` and `package.json`.
 

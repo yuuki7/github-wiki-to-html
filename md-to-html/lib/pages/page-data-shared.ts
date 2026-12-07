@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { defaultLanguage, site } from "../site-config.ts";
 import { specialPage } from "../pipeline/content.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
+import SiteLink from "../../components/SiteLink.ts";
 import { escapeUrlPath } from "../routing/urls.ts";
 import type { PageEntry } from "../types.ts";
 
@@ -20,7 +21,7 @@ export async function footerData(
 ): Promise<FooterData> {
   const fragment = specialPage(entries, "_Footer", lang, defaultLanguage);
   return {
-    body: fragment ? (await renderEntry(fragment)).body : undefined,
+    body: fragment ? (await renderEntry(fragment, SiteLink)).body : undefined,
     editHref: `${site.wikiUrl}/${escapeUrlPath(editSlug)}`,
     editLabel,
   };

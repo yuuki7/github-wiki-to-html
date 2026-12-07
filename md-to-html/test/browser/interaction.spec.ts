@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fixturePrecondition } from "./fixture-pages.ts";
 
 // The controls' behaviour in a real browser: the menus
 // and the drawer opening and closing the way their
@@ -51,6 +52,13 @@ test("a code block's copy button copies the code and says so in its pill", async
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/Bear-arithmetic");
+  // The page carrying a code block is the fixture's part
+  // of the bargain (see fixture-pages.ts).
+  fixturePrecondition(
+    (await page.locator(".expressive-code .copy button").count()) > 0,
+    "/Bear-arithmetic",
+    "carry an Expressive Code block with a copy button",
+  );
   const button = page.locator(".expressive-code .copy button").first();
   await button.scrollIntoViewIfNeeded();
   const code = await button.getAttribute("data-code");

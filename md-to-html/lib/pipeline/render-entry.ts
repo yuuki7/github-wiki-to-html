@@ -1,8 +1,8 @@
 import path from "node:path";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { mdDir } from "./content.ts";
 import { processMarkdown, type Heading } from "./markdown.ts";
-import { renderTree } from "./render-article.ts";
+import { renderTree, type AnchorProps } from "./render-article.ts";
 import type { PageEntry } from "../types.ts";
 
 // One entry rendered: its body as React elements and its
@@ -19,6 +19,7 @@ const renderedCache = new Map<
 
 export function renderEntry(
   entry: PageEntry,
+  Anchor: ComponentType<AnchorProps>,
 ): Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }> {
   let rendered = renderedCache.get(entry.id);
   if (!rendered) {
@@ -26,7 +27,7 @@ export function renderEntry(
       entry.body,
       path.join(mdDir, path.dirname(entry.filePath)),
     ).then(({ tree, headings, hasMath }) => ({
-      body: renderTree(tree),
+      body: renderTree(tree, Anchor),
       headings,
       hasMath,
     }));

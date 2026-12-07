@@ -1,6 +1,42 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { parse } from "parse5";
+import { fixturePrecondition } from "./fixture-pages.ts";
+
+type Node = {
+  tagName?: string;
+  nodeName?: string;
+  value?: string;
+  childNodes?: Node[];
+};
+
+// The served form of GitHub's code-math, $`...`$: the
+// backticks are spent by the Markdown code span, and what
+// reaches the page is a code element outside any pre with
+// a text "$" standing on each side of it — the exact shape
+// the configuration's findCodeMath looks for.
+const hasCodeMath = (node: Node, inPre = false): boolean => {
+  const children = node.childNodes ?? [];
+  const here = inPre || node.tagName === "pre";
+  if (!here) {
+    for (let i = 1; i + 1 < children.length; i += 1) {
+      const before = children[i - 1]!;
+      const code = children[i]!;
+      const after = children[i + 1]!;
+      if (
+        code.tagName === "code" &&
+        before.nodeName === "#text" &&
+        after.nodeName === "#text" &&
+        (before.value ?? "").endsWith("$") &&
+        (after.value ?? "").startsWith("$")
+      ) {
+        return true;
+      }
+    }
+  }
+  return children.some((child) => hasCodeMath(child, here));
+};
 
 // Mathematics typesetting, end to end: the shell's scripts,
 // the configuration, the typeset pass after hydration, and
@@ -47,7 +83,18 @@ test("mathematics is typeset in the Euler font, code-math included", async ({
 
   // A page written in the code form of GitHub's math
   // syntax, $`...`$: the form the shell's own configuration
-  // teaches MathJax to read.
+  // teaches MathJax to read. In the served HTML the form
+  // has become what findCodeMath looks for — a code element
+  // outside any pre, carrying TeX. That the page carries
+  // such mathematics is the fixture's part of the bargain
+  // (see fixture-pages.ts); check it on the served HTML
+  // before anything is typeset.
+  const served = await page.request.get("/Ultimate-math-formulas");
+  fixturePrecondition(
+    hasCodeMath(parse(await served.text())),
+    "/Ultimate-math-formulas",
+    "carry mathematics in GitHub's code form, $`...`$",
+  );
   await page.goto("/Ultimate-math-formulas");
   await page.waitForFunction(
     () => document.querySelectorAll("mjx-container").length > 0,

@@ -1,18 +1,28 @@
 import type { Root } from "hast";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import type { ReactNode } from "react";
-import SiteLink from "../../components/SiteLink.ts";
+import type { ComponentType, ReactNode } from "react";
 
 // A processed article tree becomes JSX: the one place the
-// tree meets React, where the anchor mapping lives — internal
-// links go through the framework's router (see SiteLink).
+// tree meets React. The caller names the component anchors
+// become — the app passes its router link (see SiteLink) —
+// so this module stays free of the framework, and the
+// pipeline's output shape can be pinned by the unit tests.
 
-export function renderTree(tree: Root): ReactNode {
+export interface AnchorProps {
+  href?: string;
+  children?: ReactNode;
+  [key: string]: unknown;
+}
+
+export function renderTree(
+  tree: Root,
+  Anchor: ComponentType<AnchorProps>,
+): ReactNode {
   return toJsxRuntime(tree, {
     Fragment,
     jsx,
     jsxs,
-    components: { a: SiteLink },
+    components: { a: Anchor },
   });
 }

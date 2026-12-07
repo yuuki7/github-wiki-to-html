@@ -3,13 +3,25 @@
 require 'rspec/core/rake_task'
 require 'yard'
 
-desc 'Install project dependencies'
-task :setup do
-  sh 'bundle install'
-  sh 'rbs --collection github-wiki-to-md/rbs_collection.yaml collection install'
-  sh 'npm install'
-  sh 'npm run setup:browser'
+namespace :setup do
+  desc 'Install the Ruby dependencies'
+  task :ruby do
+    # bundle check is the fast path: it answers in a second
+    # when the bundle is already installed, where bundle
+    # install resolves the whole Gemfile again.
+    sh 'bundle check || bundle install'
+    sh 'rbs --collection github-wiki-to-md/rbs_collection.yaml collection install'
+  end
+
+  desc "Install the TypeScript dependencies, for the site's side"
+  task :ts do
+    sh 'npm install'
+    sh 'npm run setup:browser'
+  end
 end
+
+desc 'Install project dependencies'
+multitask setup: ['setup:ruby', 'setup:ts']
 
 namespace :check do
   desc 'Run the Ruby linter and type checks'
@@ -31,17 +43,17 @@ namespace :check do
 end
 
 desc 'Run linter and type checks'
-task check: ['check:ruby', 'check:ts']
-
-RSpec::Core::RakeTask.new(:test) do |t|
-  # The pattern must live here: an unset pattern makes the task inject its
-  # built-in default (spec/**/*_spec.rb) ahead of anything in the options
-  # file, which wins the conflict and matches nothing.
-  t.pattern = 'github-wiki-to-md/test/**/*.rb'
-  t.rspec_opts = '--options github-wiki-to-md/.rspec'
-end
+multitask check: ['check:ruby', 'check:ts']
 
 namespace :test do
+  RSpec::Core::RakeTask.new(:ruby) do |t|
+    # The pattern must live here: an unset pattern makes the task inject its
+    # built-in default (spec/**/*_spec.rb) ahead of anything in the options
+    # file, which wins the conflict and matches nothing.
+    t.pattern = 'github-wiki-to-md/test/**/*.rb'
+    t.rspec_opts = '--options github-wiki-to-md/.rspec'
+  end
+
   desc 'Run the TypeScript unit tests'
   task :ts do
     sh 'npm run test'
@@ -52,7 +64,9 @@ namespace :test do
     sh 'npm run test:browser'
   end
 end
-Rake::Task[:test].enhance(['test:ts'])
+
+desc 'Run the Ruby and TypeScript tests'
+multitask test: ['test:ruby', 'test:ts']
 
 namespace :build do
   desc 'Convert the wiki to Markdown'

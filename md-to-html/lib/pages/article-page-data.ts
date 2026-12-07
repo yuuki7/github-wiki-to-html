@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
+import SiteLink from "../../components/SiteLink.ts";
 import {
   languageNameInNominative,
   uiFor,
@@ -60,7 +61,7 @@ async function buildArticlePageDataFull(
     };
   }
 
-  const rendered = await renderEntry(entry);
+  const rendered = await renderEntry(entry, SiteLink);
 
   // The footer's edit link: a translation's names the language
   // its original is written in.

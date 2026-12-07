@@ -14,7 +14,13 @@ export default defineConfig({
   testDir: "test/browser",
   outputDir: "test-results",
   timeout: 60_000,
-  workers: 1,
+  // Two workers: the suite is wait-bound more than
+  // CPU-bound, so this measured barely faster than one
+  // (65s against 67s, 2026-12-07) — it is kept because it
+  // costs nothing and a machine with more cores can use
+  // it. The budget that matters is the suite's two
+  // minutes (see AGENTS.md, Test design).
+  workers: 2,
   // Fails at once, before any test runs, when the built
   // site is incomplete — see test/browser/global-setup.ts.
   globalSetup: "test/browser/global-setup.ts",

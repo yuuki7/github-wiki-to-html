@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
+import SiteLink from "../../components/SiteLink.ts";
 import { uiFor, type UiStrings } from "../i18n/i18n.ts";
 import { homeListing } from "./home-listing.ts";
 import type { AlternateLink, ListedPage, PageEntry } from "../types.ts";
@@ -35,7 +36,7 @@ async function buildHomePageData(
       f.data.language === lang,
   );
 
-  const rendered = home ? await renderEntry(home) : undefined;
+  const rendered = home ? await renderEntry(home, SiteLink) : undefined;
   return {
     ui,
     languageLinks: listing.languageLinks,
