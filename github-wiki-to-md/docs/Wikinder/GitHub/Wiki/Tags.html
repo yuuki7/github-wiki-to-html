@@ -719,7 +719,7 @@ the scan linear, and a match can never span lines.</p>
   
 
   
-    <span class="summary_desc"><div class='inline'><p>GitHub Wiki leaves [[<em>TOC</em>]] and [[<strong>TOC</strong>]] unconverted — they render as literal brackets around emphasized text — so the converter passes them through untouched rather than turning them into links.</p></div></span>
+    <span class="summary_desc"><div class='inline'><p>GitHub Wiki leaves [[<em>TOC</em>]] and [[<strong>TOC</strong>]] unconverted — they render as literal brackets around emphasized text — so github-wiki-to-md passes them through untouched rather than turning them into links.</p></div></span>
   
 </li>
 
@@ -962,7 +962,7 @@ and case-insensitive lookups enabled. The name is composed
 (NFC) first — a name read from a macOS filesystem can be
 decomposed (NFD), and both forms must fold to the same
 key. Gollum does not normalize; this step exists because
-the converter also runs on macOS.
+github-wiki-to-md also runs on macOS.
 : (String) -&gt; String</p>
 
   </div>
@@ -1049,8 +1049,8 @@ blocks with it cannot collide with page content.
   <div class="discussion">
     <p>Gollum reads the part after the pipe as image options
 (width=100, frame, and so on). Standard Markdown cannot
-express them, so the converter uses that part as the
-image's alt text instead of dropping it. Segments past the
+express them, so github-wiki-to-md uses that part as
+the image's alt text instead of dropping it. Segments past the
 second are ignored, as in gollum's parse_tag_parts.
 : (String) -&gt; [String, String]</p>
 
@@ -1959,8 +1959,8 @@ survive in order.
   <div class="discussion">
     <p>GitHub Wiki leaves [[<em>TOC</em>]] and [[<strong>TOC</strong>]] unconverted —
 they render as literal brackets around emphasized text — so
-the converter passes them through untouched rather than
-turning them into links.
+github-wiki-to-md passes them through untouched
+rather than turning them into links.
 : (String) -&gt; bool</p>
 
   </div>

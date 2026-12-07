@@ -66,10 +66,18 @@
 This repository is a <strong>throwaway prototype</strong>; the production project begins in April 2027. We change direction or redesign from scratch at any time based on rational thinking grounded in new discoveries or experiments.</p>
 </blockquote>
 <h2 id="Usage">Usage</h2>
-<p>All commands in this project run through Rake; the tasks are defined in the <code>Rakefile</code>. Do not call the underlying tools, such as <code>bundle install</code> or <code>npm</code>, directly.</p>
+<p>All commands in this project run through Rake; the tasks are defined in the <code>Rakefile</code>. Do not call <code>bundle install</code> or <code>npm install</code> directly. Do not call commands directly through <code>bundle exec</code>, <code>npx</code> or <code>npm run</code> either.</p>
 <ul>
-<li><code>bundle exec rake</code>
-Installs Ruby &amp; NPM dependencies and the RBS collection. This is a synonym for <code>bundle exec rake setup</code>; run it first, before the other commands, and again whenever the dependency files change.</li>
+<li>
+<code>bundle exec rake setup</code>
+Installs Ruby &amp; NPM dependencies and the RBS collection; run it first, before the other commands, and again whenever the dependency files change. <code>bundle exec rake</code> on its own is a synonym for this task.
+<ul>
+<li><code>bundle exec rake setup:ruby</code>
+Installs the Ruby dependencies and the RBS collection only.</li>
+<li><code>bundle exec rake setup:ts</code>
+Installs the NPM dependencies and the browser only.</li>
+</ul>
+</li>
 <li>
 <code>bundle exec rake check</code>
 Runs linter and type checks.
@@ -84,8 +92,12 @@ Runs the TypeScript type check only.</li>
 <code>bundle exec rake test</code>
 Runs the RSpec and TypeScript unit tests.
 <ul>
+<li><code>bundle exec rake test:ruby</code>
+Runs the RSpec tests only.</li>
 <li><code>bundle exec rake test:ts</code>
 Runs the TypeScript unit tests only.</li>
+<li><code>bundle exec rake test:browser</code>
+Runs the browser tests only. They run against the built site, so <code>bundle exec rake build</code> must be run first.</li>
 </ul>
 </li>
 <li>
@@ -108,7 +120,7 @@ Starts preview server.</li>
 <h2 id="Directory_structure">Directory structure</h2>
 <ul>
 <li>
-<code>github-wiki-to-md/</code> — The converter, in Ruby
+<code>github-wiki-to-md/</code> — Converts the GitHub Wiki to Markdown, in Ruby
 <ul>
 <li><code>bin/convert.rb</code> — Ruby script to convert GitHub Wiki to GFM</li>
 <li><code>lib/</code> — Ruby modules</li>
@@ -121,7 +133,7 @@ Starts preview server.</li>
 <li>
 <code>data/</code> — The data the converters read and write
 <ul>
-<li><code>wiki/</code> — The GitHub Wiki repository, as a Git submodule; the converter's input</li>
+<li><code>wiki/</code> — The GitHub Wiki repository, as a Git submodule; <code>github-wiki-to-md</code>'s input</li>
 <li><code>md/</code> — Generated Markdown converted from GitHub Wiki</li>
 <li><code>translations/</code> — Hand-maintained translated GFM by coding agent</li>
 <li><code>site.json</code> — Site metadata</li>
@@ -155,6 +167,14 @@ Starts preview server.</li>
 <li>RBS &amp; Steep: Ruby type checking.</li>
 <li>Prettier: HTML/CSS/JS/TS formatter.</li>
 <li>TypeScript: Frontend type checking; its unit tests use Node's built-in test runner.</li>
+</ul>
+<h3 id="Test_design">Test design</h3>
+<ul>
+<li>Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.</li>
+<li>Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.</li>
+<li>Adequacy is measured, not judged. <code>npm run test:mutation</code> runs Stryker over the pure cores named in <code>md-to-html/stryker.config.ts</code> and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.</li>
+<li>Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.</li>
+<li>Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 9.5 seconds, 2026-12-07). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in <code>md-to-html/test/browser/export.spec.ts</code>, and the fixture pages named in <code>md-to-html/test/browser/fixture-pages.ts</code>, whose relied-upon properties the tests that rely on them assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code. A change that pushes a suite past its budget is a design question, not a nuisance.</li>
 </ul></div></div>
 
       <div id="footer">
