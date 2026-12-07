@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import test from "node:test";
+import { test } from "vitest";
 import type { Root } from "hast";
 import {
   renderTree,

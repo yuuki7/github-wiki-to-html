@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { uiResources } from "../../lib/i18n/ui-translations.ts";
 import { siteConfig } from "../../lib/site-config.ts";
 

@@ -10,8 +10,10 @@
     "check": "tsc -p md-to-html/tsconfig.json --noEmit",
     "lint": "cd md-to-html && eslint --config eslint.config.ts .",
     "check:exports": "knip",
-    "test": "node --test \"md-to-html/test/**/*.test.ts\"",
+    "test": "cd md-to-html && vitest run",
     "test:mutation": "stryker run md-to-html/stryker.config.ts",
+    "test:snapshot": "cd md-to-html && CI=true vitest run --config vitest.export.config.ts",
+    "test:snapshot:update": "cd md-to-html && vitest run --config vitest.export.config.ts --update",
     "test:browser": "playwright test --config md-to-html/playwright.config.ts",
     "setup:browser": "playwright install chromium",
     "format": "prettier --config md-to-html/.prettierrc --ignore-path md-to-html/.prettierignore --log-level warn --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\"",
@@ -41,6 +43,7 @@
     "@stryker-mutator/api": "^10.1.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/typescript-checker": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -64,6 +67,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "unified": "^11.0.5",
+    "vitest": "^5.1.2",
     "zod": "^4.1.0"
   },
   "knip": {
@@ -73,7 +77,9 @@
       "md-to-html/app/**/not-found.tsx",
       "md-to-html/scripts/*.ts",
       "md-to-html/test/**/*.ts",
-      "md-to-html/eslint.config.ts"
+      "md-to-html/eslint.config.ts",
+      "md-to-html/vitest.config.ts",
+      "md-to-html/vitest.export.config.ts"
     ],
     "project": [
       "md-to-html/**/*.{ts,tsx}"

@@ -29,6 +29,10 @@ Runs the RSpec and TypeScript unit tests.
   Runs the TypeScript unit tests only.
   * `bundle exec rake test:browser`
   Runs the browser tests only. They run against the built site, so `bundle exec rake build` must be run first.
+  * `bundle exec rake test:ts:mutation`
+  Runs mutation testing over the pure cores. Periodic only; not part of `bundle exec rake test`.
+  * `bundle exec rake test:ts:snapshot`
+  Compares every exported page of the built site with the stored snapshots in `md-to-html/test/snapshot/__snapshots__/`, for a change that must not change the output. Run `bundle exec rake build` first. When a change is meant to change the output, re-baseline with `bundle exec rake test:ts:snapshot:update` and review the snapshot diff.
 * `bundle exec rake build`
 Converts wiki to HTML site. This reads the wiki submodule, `data/translations/` and `data/site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `data/md/` and `.cache/head`; review those changes after building.
   * `bundle exec rake build:md`
@@ -102,6 +106,6 @@ This project uses the following tools for maintainability:
 
 - Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.
 - Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.
-- Adequacy is measured, not judged. `npm run test:mutation` runs Stryker over the pure cores named in `md-to-html/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
+- Adequacy is measured, not judged. `bundle exec rake test:ts:mutation` runs Stryker over the pure cores named in `md-to-html/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
 - Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.
 - Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 9.5 seconds, 2026-12-07). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `md-to-html/test/browser/export.spec.ts`, and the fixture pages named in `md-to-html/test/browser/fixture-pages.ts`, whose relied-upon properties the tests that rely on them assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code. A change that pushes a suite past its budget is a design question, not a nuisance.

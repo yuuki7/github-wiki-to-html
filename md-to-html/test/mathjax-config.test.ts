@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 
 // The MathJax configuration the shell loads before the
 // library: the contract the typesetting test exercises in

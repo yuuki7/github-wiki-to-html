@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { tocItems } from "../../lib/pipeline/toc.ts";
 
 test("tocItems includes h2-h4 headings and excludes h1, h5, h6, and footnote-label", () => {

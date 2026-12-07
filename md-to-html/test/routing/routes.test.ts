@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { assertComplete } from "../../lib/pipeline/content.ts";
 import { pageHref } from "../../lib/routing/urls.ts";
 import {

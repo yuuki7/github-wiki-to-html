@@ -63,6 +63,25 @@ namespace :test do
   task :browser do
     sh 'npm run test:browser'
   end
+
+  namespace :ts do
+    desc 'Run mutation testing over the pure cores (periodic; not part of test)'
+    task :mutation do
+      sh 'npm run test:mutation'
+    end
+
+    desc 'Compare every exported page of the built site with the stored snapshots'
+    task :snapshot do
+      sh 'npm run test:snapshot'
+    end
+
+    namespace :snapshot do
+      desc 'Rewrite the export snapshots from the current build'
+      task :update do
+        sh 'npm run test:snapshot:update'
+      end
+    end
+  end
 end
 
 desc 'Run the Ruby and TypeScript tests'

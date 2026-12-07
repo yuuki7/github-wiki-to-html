@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import site from "../../../data/site.json" with { type: "json" };
 import { absoluteUrl } from "../../lib/routing/urls.ts";
 import { articleJsonLd } from "../../lib/pages/article-metadata.ts";

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { defaultLanguage } from "../lib/site-language.ts";
 import { site } from "../lib/site-config.ts";
 
