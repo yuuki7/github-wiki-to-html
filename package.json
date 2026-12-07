@@ -11,6 +11,8 @@
     "lint": "cd md-to-html && eslint --config eslint.config.ts .",
     "check:exports": "knip",
     "test": "cd md-to-html && vitest run",
+ "test:changed": "cd md-to-html && vitest run --changed",
+ "test:browser:changed": "playwright test --config md-to-html/playwright.config.ts --only-changed",
     "test:mutation": "stryker run md-to-html/stryker.config.ts",
     "test:snapshot": "cd md-to-html && CI=true vitest run --config vitest.export.config.ts",
     "test:snapshot:update": "cd md-to-html && vitest run --config vitest.export.config.ts --update",

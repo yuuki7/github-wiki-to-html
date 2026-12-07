@@ -64,8 +64,20 @@ namespace :test do
     sh 'npm run test:browser'
   end
 
+  namespace :browser do
+    desc 'Run only the browser test files changed since HEAD (a loop accelerator, not a gate)'
+    task :changed do
+      sh 'npm run test:browser:changed'
+    end
+  end
+
   namespace :ts do
-    desc 'Run mutation testing over the pure cores (periodic; not part of test)'
+    desc 'Run only the unit tests affected by changed files (a loop accelerator, not a gate)'
+    task :changed do
+      sh 'npm run test:changed'
+    end
+
+    desc 'Run mutation testing over lib/ (periodic; not part of test)'
     task :mutation do
       sh 'npm run test:mutation'
     end

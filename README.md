@@ -27,10 +27,14 @@ Runs the RSpec and TypeScript unit tests.
   Runs the RSpec tests only.
   * `bundle exec rake test:ts`
   Runs the TypeScript unit tests only.
+  * `bundle exec rake test:ts:changed`
+  Runs only the unit tests affected by the files changed since HEAD, following the import graph. A loop accelerator for editing, not a gate: dependencies the graph cannot see (fixture data, `data/site.json`, tests that scan the whole tree) are missed, so the full `test:ts` still runs before a commit.
   * `bundle exec rake test:browser`
   Runs the browser tests only. They run against the built site, so `bundle exec rake build` must be run first.
+  * `bundle exec rake test:browser:changed`
+  Runs only the browser test files changed since HEAD. A loop accelerator, not a gate.
   * `bundle exec rake test:ts:mutation`
-  Runs mutation testing over the pure cores. Periodic only; not part of `bundle exec rake test`.
+  Runs mutation testing over `lib/` and the MathJax config script. Periodic only; not part of `bundle exec rake test`.
   * `bundle exec rake test:ts:snapshot`
   Compares every exported page of the built site with the snapshots in `md-to-html/test/snapshot/__snapshots__/`. The snapshots are a local baseline, not committed: for a change that must not change the output, run `bundle exec rake build` and `bundle exec rake test:ts:snapshot:update` on the clean tree first to capture the baseline, then build again after the change and run this task to compare. Capture the baseline before the change, never after it: do not capture or re-capture it after the change to make a failing comparison pass. The check is manual, for that class of change only; it is not part of `bundle exec rake test`.
 * `bundle exec rake build`
@@ -106,6 +110,6 @@ This project uses the following tools for maintainability:
 
 - Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.
 - Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.
-- Adequacy is measured, not judged. `bundle exec rake test:ts:mutation` runs Stryker over the pure cores named in `md-to-html/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
+- Adequacy is measured, not judged. `bundle exec rake test:ts:mutation` runs Stryker over the files named in `md-to-html/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
 - Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.
 - Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 9.5 seconds, 2026-12-07). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `md-to-html/test/browser/export.spec.ts`, and the fixture pages named in `md-to-html/test/browser/fixture-pages.ts`, whose relied-upon properties the tests that rely on them assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code. A change that pushes a suite past its budget is a design question, not a nuisance.
