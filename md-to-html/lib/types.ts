@@ -1,6 +1,6 @@
 // The data one content file carries, by the kind of page it
-// is. The converter writes these as YAML front matter; the
-// content layer (lib/content.ts) validates every file against
+// is. github-wiki-to-md writes these as YAML front matter;
+// the content layer (lib/content.ts) validates every file against
 // the same shapes.
 interface ArticleData {
   kind: "article";
@@ -21,7 +21,7 @@ interface RedirectData {
   slug: string;
   target_slug: string;
   // The language the target's body had under this old name,
-  // recorded on the name's META.md row by the converter.
+  // recorded on the name's META.md row by github-wiki-to-md.
   language: string;
 }
 
@@ -29,7 +29,7 @@ interface SpecialData {
   kind: "special";
   title: string;
   slug: string;
-  // The converter omits the key when the site has no language;
+  // github-wiki-to-md omits the key when the site has no language;
   // missingVersions in i18n.ts treats such a page the same way.
   language?: string | undefined;
 }

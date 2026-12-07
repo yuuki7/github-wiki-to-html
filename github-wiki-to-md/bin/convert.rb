@@ -36,8 +36,8 @@ OptionParser.new do |opts|
 end.parse!
 
 Dir.chdir(__dir__) do
-  # Site metadata is read here; the converter receives the
-  # values, never the file. The file is required, and the keys
+  # Site metadata is read here; github-wiki-to-md receives
+  # the values, never the file. The file is required, and the keys
   # passed on are checked: inventing defaults would produce a
   # wrong site silently, so a missing or malformed value fails
   # the build at once.

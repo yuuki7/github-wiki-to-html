@@ -148,7 +148,7 @@ test("a redirect parses as stated, with no defaults added", () => {
 
 test("a redirect's language may be empty, the elided form", () => {
   // The redirect row's language is empty when it is the
-  // same as the target's (see the converter's META rules).
+  // same as the target's (see github-wiki-to-md's META rules).
   assert.deepEqual(
     parsePageData({ ...redirect, language: "" }, "ja/Old-name.md"),
     { ...redirect, language: "" },

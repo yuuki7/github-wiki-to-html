@@ -5,20 +5,18 @@
 See `README.md` (Usage) for the commands themselves; this section only adds what the README does not say.
 
 - With no task, `bundle exec rake` runs the default setup task; it is not a build.
-- `bundle exec rake check` also regenerates `github-wiki-to-md/sig/generated/` from the inline annotations in `github-wiki-to-md/lib/`; commit the regeneration together with the `github-wiki-to-md/lib/` change.
+- `bundle exec rake check:ruby` also regenerates `github-wiki-to-md/sig/generated/` from the inline annotations in `github-wiki-to-md/lib/`; commit the regeneration together with the `github-wiki-to-md/lib/` change.
 - Temporarily ignore RuboCop Metrics offenses; do not ignore any other offenses.
-- After `bundle exec rake build`, inspect its source-side effects: the wiki's `META.md`, `data/md/` and `.cache/head`.
+- After `bundle exec rake build:md`, inspect its source-side effects: the wiki's `META.md`, `data/md/` and `.cache/head`.
 - A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `data/md/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
 - Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `github-wiki-to-md/docs/` tree and bloats the diff. Keep diffs concise.
 - Do not use raw `npm run build` as the project-level build command. Use the Rake task so its scope is explicit.
 
-The standard verification sequence is `bundle exec rake check test build`.
-
-Verification runs where the change was made: whoever produces a change runs the sequence in their own environment and reports what ran and the counts. The Mac is the acceptance seat, not a second verification seat: there, `bundle exec rake build` and a visual check of the preview server are the acceptance step, and re-running `check` and `test` on the Mac adds nothing the producing environment did not already establish. Run `check` and `test` on the Mac only when the change originated on the Mac itself (a local edit, a merge conflict resolution), when the producing environment could not run the full sequence, or when the build or the preview looks wrong.
+Verification runs where the change was made: whoever produces a change runs the checks and tests for the side they changed (`bundle exec rake check:ruby` or `check:ts`; `test:ruby` or `test:ts`) in their own environment and reports what ran and the counts. The Mac is the acceptance seat, not a second verification seat: there, `bundle exec rake build` and a visual check of the preview server are the acceptance step, and re-running the checks and tests on the Mac adds nothing the producing environment did not already establish. Run the checks and tests on the Mac only when the change originated on the Mac itself (a local edit, a merge conflict resolution), when the producing environment could not run them in full, or when the build or the preview looks wrong.
 
 Gotchas:
 
-- Type information lives in `# rbs_inline:` annotations inside `github-wiki-to-md/lib/*.rb`, not in separate RBS files; keep them in sync with the code or `rake check` fails.
+- Type information lives in `# rbs_inline:` annotations inside `github-wiki-to-md/lib/*.rb`, not in separate RBS files; keep them in sync with the code or `rake check:ruby` fails.
 - Avoid `untyped` as much as possible.
 - Keep inline type declarations from becoming verbose by defining type aliases in `github-wiki-to-md/sig/wikinder.rbs`.
 - Signatures in `github-wiki-to-md/sig/` for a library (for example `rugged.rbs`) must match the library's actual API, independently of how this project uses it. Do not narrow a type to what the current call sites happen to need.
@@ -27,13 +25,7 @@ Gotchas:
 - TypeScript tests live in `md-to-html/test/` and use Node's built-in test runner. Keep the test command in `package.json` and its Rake entry in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `md-to-html/out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
-Test design — the settled criteria:
-
-- Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.
-- Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.
-- Adequacy is measured, not judged. `npm run test:mutation` runs Stryker over the pure cores named in `md-to-html/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
-- Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.
-- Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 9.5 seconds, 2026-12-07). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `md-to-html/test/browser/export.spec.ts`, and the fixture pages named in `md-to-html/test/browser/fixture-pages.ts`, whose relied-upon properties the tests that rely on them assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code. A change that pushes a suite past its budget is a design question, not a nuisance.
+The test design criteria are in the README (Development — Test design).
 
 ## How to judge behaviour
 

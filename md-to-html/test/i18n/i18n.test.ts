@@ -201,7 +201,7 @@ test("escapeUrlPath is exactly encodeURIComponent", () => {
   assert.equal(escapeUrlPath("a/b"), "a%2Fb");
   assert.equal(escapeUrlPath("a?b"), "a%3Fb");
   // The characters encodeURIComponent leaves stay as they
-  // are — the converter's escape implements the same rule.
+  // are — github-wiki-to-md's escape implements the same rule.
   assert.equal(escapeUrlPath("it's"), "it's");
   assert.equal(
     escapeUrlPath("2次方程式が嫌い"),

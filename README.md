@@ -7,10 +7,10 @@
 
 ## Usage
 
-All commands in this project run through Rake; the tasks are defined in the `Rakefile`. Do not call the underlying tools, such as `bundle install` or `npm`, directly.
+All commands in this project run through Rake; the tasks are defined in the `Rakefile`. Do not call `bundle install` or `npm install` directly. Do not call commands directly through `bundle exec`, `npx` or `npm run` either.
 
-* `bundle exec rake`
-Installs Ruby & NPM dependencies and the RBS collection. This is a synonym for `bundle exec rake setup`; run it first, before the other commands, and again whenever the dependency files change.
+* `bundle exec rake setup`
+Installs Ruby & NPM dependencies and the RBS collection; run it first, before the other commands, and again whenever the dependency files change. `bundle exec rake` on its own is a synonym for this task.
   * `bundle exec rake setup:ruby`
   Installs the Ruby dependencies and the RBS collection only.
   * `bundle exec rake setup:ts`
@@ -27,6 +27,8 @@ Runs the RSpec and TypeScript unit tests.
   Runs the RSpec tests only.
   * `bundle exec rake test:ts`
   Runs the TypeScript unit tests only.
+  * `bundle exec rake test:browser`
+  Runs the browser tests only. They run against the built site, so `bundle exec rake build` must be run first.
 * `bundle exec rake build`
 Converts wiki to HTML site. This reads the wiki submodule, `data/translations/` and `data/site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `data/md/` and `.cache/head`; review those changes after building.
   * `bundle exec rake build:md`
@@ -38,13 +40,13 @@ Builds docs.
 * `bundle exec rake server`
 Starts preview server.
 
-For a change that only touches the frontend, `bundle exec rake setup:ts check:ts test:ts build:site` runs just the setup, the check, the tests and the build for that side (but `bundle exec rake build:md` must have been run at least once beforehand).
+For a change that only touches the frontend, `bundle exec rake check:ts test:ts build:site` runs just the check, the tests and the build for that side (but `bundle exec rake build:md` must have been run at least once beforehand).
 
 Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the `Gemfile` and `package.json`.
 
 ## Directory structure
 
-- `github-wiki-to-md/` — The converter, in Ruby
+- `github-wiki-to-md/` — Converts the GitHub Wiki to Markdown, in Ruby
   - `bin/convert.rb` — Ruby script to convert GitHub Wiki to GFM
   - `lib/` — Ruby modules
   - `test/` — RSpec tests
@@ -52,7 +54,7 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
   - `docs/` — YARD documentation
 - `md-to-html/` — The site builder, in TypeScript: Next.js (React) frontend: source, configuration and static assets, with the built static site in `md-to-html/out/`; the TypeScript tests live in `md-to-html/test/`
 - `data/` — The data the converters read and write
-  - `wiki/` — The GitHub Wiki repository, as a Git submodule; the converter's input
+  - `wiki/` — The GitHub Wiki repository, as a Git submodule; `github-wiki-to-md`'s input
   - `md/` — Generated Markdown converted from GitHub Wiki
   - `translations/` — Hand-maintained translated GFM by coding agent
   - `site.json` — Site metadata
@@ -95,3 +97,11 @@ This project uses the following tools for maintainability:
 - RBS & Steep: Ruby type checking.
 - Prettier: HTML/CSS/JS/TS formatter.
 - TypeScript: Frontend type checking; its unit tests use Node's built-in test runner.
+
+### Test design
+
+- Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.
+- Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.
+- Adequacy is measured, not judged. `npm run test:mutation` runs Stryker over the pure cores named in `md-to-html/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
+- Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.
+- Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 9.5 seconds, 2026-12-07). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `md-to-html/test/browser/export.spec.ts`, and the fixture pages named in `md-to-html/test/browser/fixture-pages.ts`, whose relied-upon properties the tests that rely on them assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code. A change that pushes a suite past its budget is a design question, not a nuisance.

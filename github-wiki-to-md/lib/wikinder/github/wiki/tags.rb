@@ -80,7 +80,7 @@ module Wikinder
         # (NFC) first — a name read from a macOS filesystem can be
         # decomposed (NFD), and both forms must fold to the same
         # key. Gollum does not normalize; this step exists because
-        # the converter also runs on macOS.
+        # github-wiki-to-md also runs on macOS.
         #: (String) -> String
         def self.fold_key(name)
           name.unicode_normalize(:nfc).gsub(' ', '-').downcase
@@ -385,8 +385,8 @@ module Wikinder
 
         # GitHub Wiki leaves [[_TOC_]] and [[__TOC__]] unconverted —
         # they render as literal brackets around emphasized text — so
-        # the converter passes them through untouched rather than
-        # turning them into links.
+        # github-wiki-to-md passes them through untouched
+        # rather than turning them into links.
         #: (String) -> bool
         def self.toc_literal?(inner)
           TOC_LITERALS.include?(inner)
@@ -450,8 +450,8 @@ module Wikinder
 
         # Gollum reads the part after the pipe as image options
         # (width=100, frame, and so on). Standard Markdown cannot
-        # express them, so the converter uses that part as the
-        # image's alt text instead of dropping it. Segments past the
+        # express them, so github-wiki-to-md uses that part as
+        # the image's alt text instead of dropping it. Segments past the
         # second are ignored, as in gollum's parse_tag_parts.
         #: (String) -> [String, String]
         def self.image_parts(ref)
