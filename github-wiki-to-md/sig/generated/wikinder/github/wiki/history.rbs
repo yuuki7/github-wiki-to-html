@@ -6,8 +6,8 @@ module Wikinder
       # Reads the wiki's git history: the HEAD tree, the commits
       # that touched each page (following renames), the rename map
       # across the whole history, and the paths changed between
-      # two refs. Everything the converter derives from git lives
-      # here, so Wiki itself only orchestrates the build. Results
+      # two refs. Everything github-wiki-to-md derives from git
+      # lives here, so Wiki itself only orchestrates the build. Results
       # are cached per instance: a build reads the same history
       # many times, and the repository does not move under it.
       class History

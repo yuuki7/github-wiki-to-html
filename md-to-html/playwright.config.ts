@@ -26,6 +26,15 @@ export default defineConfig({
   globalSetup: "test/browser/global-setup.ts",
   use: {
     baseURL: "http://127.0.0.1:4322",
+    // A failed test keeps its trace and a screenshot: the
+    // console messages and the network record are in the
+    // trace. Without them a failure leaves only a snapshot
+    // of the page's DOM, which shows that the page broke
+    // but never why — the client-side exceptions of
+    // 2026-12-07 stayed unexplained for exactly that
+    // reason.
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   webServer: {
     command: "npx serve -l tcp://127.0.0.1:4322 out",
