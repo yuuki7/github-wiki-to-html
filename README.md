@@ -32,7 +32,7 @@ Runs the RSpec and TypeScript unit tests.
   * `bundle exec rake test:ts:mutation`
   Runs mutation testing over the pure cores. Periodic only; not part of `bundle exec rake test`.
   * `bundle exec rake test:ts:snapshot`
-  Compares every exported page of the built site with the stored snapshots in `md-to-html/test/snapshot/__snapshots__/`, for a change that must not change the output. Run `bundle exec rake build` first. When a change is meant to change the output, re-baseline with `bundle exec rake test:ts:snapshot:update` and review the snapshot diff.
+  Compares every exported page of the built site with the snapshots in `md-to-html/test/snapshot/__snapshots__/`. The snapshots are a local baseline, not committed: for a change that must not change the output, run `bundle exec rake build` and `bundle exec rake test:ts:snapshot:update` on the clean tree first to capture the baseline, then build again after the change and run this task to compare. Capture the baseline before the change, never after it: do not capture or re-capture it after the change to make a failing comparison pass. The check is manual, for that class of change only; it is not part of `bundle exec rake test`.
 * `bundle exec rake build`
 Converts wiki to HTML site. This reads the wiki submodule, `data/translations/` and `data/site.json`. As side effects, the conversion synchronizes the wiki's `META.md` and regenerates `data/md/` and `.cache/head`; review those changes after building.
   * `bundle exec rake build:md`
@@ -100,7 +100,7 @@ This project uses the following tools for maintainability:
 - RuboCop: Ruby linter and formatter.
 - RBS & Steep: Ruby type checking.
 - Prettier: HTML/CSS/JS/TS formatter.
-- TypeScript: Frontend type checking; its unit tests use Node's built-in test runner.
+- TypeScript: Frontend type checking; its unit tests run on Vitest.
 
 ### Test design
 

@@ -4,14 +4,12 @@
 
 See `README.md` (Usage) for the commands themselves; this section only adds what the README does not say.
 
-- With no task, `bundle exec rake` runs the default setup task; it is not a build.
+- With no task, `bundle exec rake` runs setup, not a build.
 - `bundle exec rake check:ruby` also regenerates `github-wiki-to-md/sig/generated/` from the inline annotations in `github-wiki-to-md/lib/`; commit the regeneration together with the `github-wiki-to-md/lib/` change.
 - Temporarily ignore RuboCop Metrics offenses; do not ignore any other offenses.
-- After `bundle exec rake build:md`, inspect its source-side effects: the wiki's `META.md`, `data/md/` and `.cache/head`.
+- The side effects listed under `bundle exec rake build` in the README already happen at `bundle exec rake build:md`; inspect them then.
 - A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `data/md/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
 - Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `github-wiki-to-md/docs/` tree and bloats the diff. Keep diffs concise.
-- Do not use raw `npm run build` as the project-level build command. Use the Rake task so its scope is explicit.
-- For a change whose contract is that the output does not change (a refactor, a dependency update, a framework migration): build, then run `bundle exec rake test:ts:snapshot`; every exported page must match the canonical DOM stored in `md-to-html/test/snapshot/__snapshots__/`. When a change is meant to change the output, re-baseline with `bundle exec rake test:ts:snapshot:update` and review the snapshot diff like any other change; never update the snapshots to make a failing check pass without reading that diff. It is a manual check for that class of change only: not part of the test suites, and not a gate on changes that are meant to change the output.
 
 Verification runs where the change was made: whoever produces a change runs the checks and tests for the side they changed (`bundle exec rake check:ruby` or `check:ts`; `test:ruby` or `test:ts`) in their own environment and reports what ran and the counts. The Mac is the acceptance seat, not a second verification seat: there, `bundle exec rake build` and a visual check of the preview server are the acceptance step, and re-running the checks and tests on the Mac adds nothing the producing environment did not already establish. Run the checks and tests on the Mac only when the change originated on the Mac itself (a local edit, a merge conflict resolution), when the producing environment could not run them in full, or when the build or the preview looks wrong.
 
@@ -23,7 +21,7 @@ Gotchas:
 - Signatures in `github-wiki-to-md/sig/` for a library (for example `rugged.rbs`) must match the library's actual API, independently of how this project uses it. Do not narrow a type to what the current call sites happen to need.
 - Hand-written signatures in `github-wiki-to-md/sig/` for libraries that are not our own module (for example `gollum-lib.rbs` and `github/markup.rbs`) are kept even when nothing currently uses them. Do not remove them as dead code.
 - Frontend source is under `md-to-html/`; TypeScript type checking uses `md-to-html/tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
-- TypeScript tests live in `md-to-html/test/` and use Node's built-in test runner. Keep the test command in `package.json` and its Rake entry in sync.
+- TypeScript tests live in `md-to-html/test/` and run on Vitest. Keep the test command in `package.json` and its Rake entry in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `md-to-html/out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
 The test design criteria are in the README (Development — Test design).

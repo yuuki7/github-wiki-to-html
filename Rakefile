@@ -70,13 +70,13 @@ namespace :test do
       sh 'npm run test:mutation'
     end
 
-    desc 'Compare every exported page of the built site with the stored snapshots'
+    desc 'Compare every exported page of the built site with the local snapshot baseline'
     task :snapshot do
       sh 'npm run test:snapshot'
     end
 
     namespace :snapshot do
-      desc 'Rewrite the export snapshots from the current build'
+      desc 'Capture the export snapshot baseline from the current build'
       task :update do
         sh 'npm run test:snapshot:update'
       end

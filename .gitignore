@@ -8,6 +8,7 @@ vendor/bundle/
 *.tsbuildinfo
 next-env.d.ts
 test-results/
+md-to-html/test/snapshot/__snapshots__/
 
 md-to-html/out/**
 !md-to-html/out/**/
