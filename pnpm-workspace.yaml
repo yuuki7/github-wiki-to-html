@@ -8,3 +8,18 @@
 # a cold machine fails on the same file. Disabled so the
 # lockfile means the same thing everywhere.
 minimumReleaseAge: 0
+
+# The project compiles with TypeScript 7, whose release has
+# no classic compiler API. Stryker's TypeScript checker
+# still needs that API, so Stryker's own packages resolve
+# their own TypeScript 6 instead of the project's compiler:
+# the core gets it as an added dependency here, and the
+# checker gets it through .pnpmfile.mjs, because a peer
+# dependency is always satisfied by the installing project
+# and cannot be redirected by overrides. Nothing outside
+# Stryker sees this copy. Remove both once the checker
+# supports the project's own TypeScript.
+packageExtensions:
+  "@stryker-mutator/core@*":
+    dependencies:
+      typescript: "npm:@typescript/typescript6@^6.0.2"

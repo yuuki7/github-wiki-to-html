@@ -30,7 +30,7 @@ const outDir = path.join(rootDir, "md-to-html", "out");
 // escapeEncoded): the delimiters "/", "#", "?" and "\", plus
 // a literal percent sequence that already spells one of them.
 const escapeSegment = (segment: string): string =>
-  segment.replace(/[/\\#?]|\%(?:2f|23|3f|5c)/gi, (char: string) =>
+  segment.replace(/[/\\#?]|%(?:2f|23|3f|5c)/gi, (char: string) =>
     encodeURIComponent(char),
   );
 

@@ -1,0 +1,24 @@
+{
+  "entry": [
+    "md-to-html/app/**/page.tsx",
+    "md-to-html/app/**/layout.tsx",
+    "md-to-html/app/**/not-found.tsx",
+    "md-to-html/scripts/*.ts",
+    "md-to-html/test/**/*.ts",
+    "md-to-html/vitest.config.ts",
+    "md-to-html/vitest.export.config.ts"
+  ],
+  "project": [
+    "md-to-html/**/*.{ts,tsx}"
+  ],
+  "ignoreDependencies": [
+    "mathjax",
+    "@mathjax/mathjax-euler-font-extension",
+    "@mathjax/mathjax-newcm-font"
+  ],
+  "stryker": {
+    "config": [
+      "md-to-html/stryker.config.ts"
+    ]
+  }
+}

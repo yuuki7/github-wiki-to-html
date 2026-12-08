@@ -9,8 +9,8 @@
   "scripts": {
     "build": "tsc --project md-to-html/tsconfig.scripts.json && next build md-to-html && node md-to-html/scripts/copy-assets.ts && node md-to-html/scripts/normalize-export-filenames.ts",
     "check": "tsc -p md-to-html/tsconfig.json --noEmit",
-    "lint": "cd md-to-html && eslint --config eslint.config.ts .",
-    "check:exports": "knip",
+    "lint": "cd md-to-html && oxlint .",
+    "check:exports": "knip --config md-to-html/knip.json",
     "test": "cd md-to-html && vitest run",
  "test:changed": "cd md-to-html && vitest run --changed",
  "test:browser:changed": "playwright test --config md-to-html/playwright.config.ts --only-changed",
@@ -51,12 +51,11 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.16.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "fast-check": "^4.11.0",
     "gray-matter": "^4.0.3",
     "image-size": "^2.3.0",
     "knip": "^6.53.0",
+    "oxlint": "^1.97.0",
     "mathjax": "4.1.3",
     "parse5": "^8.1.1",
     "prettier": "^3.10.2",
@@ -67,35 +66,9 @@
     "remark-rehype": "^11.1.2",
     "serve": "^14.2.8",
     "shiki": "^4.6.1",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript": "^7.0.2",
     "unified": "^11.0.5",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"
-  },
-  "knip": {
-    "entry": [
-      "md-to-html/app/**/page.tsx",
-      "md-to-html/app/**/layout.tsx",
-      "md-to-html/app/**/not-found.tsx",
-      "md-to-html/scripts/*.ts",
-      "md-to-html/test/**/*.ts",
-      "md-to-html/eslint.config.ts",
-      "md-to-html/vitest.config.ts",
-      "md-to-html/vitest.export.config.ts"
-    ],
-    "project": [
-      "md-to-html/**/*.{ts,tsx}"
-    ],
-    "ignoreDependencies": [
-      "mathjax",
-      "@mathjax/mathjax-euler-font-extension",
-      "@mathjax/mathjax-newcm-font"
-    ],
-    "stryker": {
-      "config": [
-        "md-to-html/stryker.config.ts"
-      ]
-    }
   }
 }
