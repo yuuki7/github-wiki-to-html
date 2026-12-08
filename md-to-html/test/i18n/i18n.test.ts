@@ -132,7 +132,6 @@ const snapshot = (ui: UiStrings) => ({
   aiSummarize: ui.aiSummarize,
   aiLoading: ui.aiLoading,
   aiSend: ui.aiSend,
-  aiUnsupported: ui.aiUnsupported,
   aiError: ui.aiError,
   aiMessage: ui.aiMessage,
 });
@@ -167,7 +166,6 @@ test("aiStringsFor takes the AI's strings from the UI's", () => {
     summarize: "Summarize this article",
     loading: "Loading the model…",
     send: "Send",
-    unsupported: "This browser does not support WebGPU, so the assistant cannot run.",
     error: "Something went wrong. Please try again.",
     message: "Message",
     float: "Float",

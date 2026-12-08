@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
-import {
-  loadHistory,
-  saveHistory,
-  UnsupportedError,
-  WebLlmTransport,
-} from "../../lib/ai/ai-client";
+import { loadHistory, saveHistory, TransformersTransport } from "../../lib/ai/ai-client";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 
 // Owns the chat session, transport wiring, history persistence,
@@ -25,7 +20,7 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   const [draftText, setDraftText] = useState("");
   // One transport for the session's life, made once with the
   // state itself rather than written into a ref during render.
-  const [transport] = useState(() => new WebLlmTransport());
+  const [transport] = useState(() => new TransformersTransport());
 
   const {
     messages,
@@ -35,22 +30,16 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   } = useChat({
     transport,
     messages: [],
-    onError: (error) => {
-      setStatus(
-        error instanceof UnsupportedError || error.name === "UnsupportedError"
-          ? strings.unsupported
-          : strings.error,
-      );
+    onError: () => {
+      setStatus(strings.error);
     },
   });
   const busy = chatStatus === "submitted" || chatStatus === "streaming";
 
   useEffect(() => {
     transport.setHandlers({
-      onProgress: (progress, cached) => {
-        setStatus(
-          progress !== null && !cached ? `${strings.loading} ${Math.round(progress * 100)}%` : null,
-        );
+      onProgress: (progress) => {
+        setStatus(progress !== null ? `${strings.loading} ${Math.round(progress * 100)}%` : null);
       },
       articleText: () => document.querySelector<HTMLElement>(".article__main")?.innerText ?? "",
     });

@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import type { UIMessage, UIMessageChunk } from "ai";
+import { MockLanguageModelV4, simulateReadableStream } from "ai/test";
 import {
   articleTextLimit,
   historyLimit,
   loadHistory,
   messageText,
   saveHistory,
-  setEngine,
-  WebLlmTransport,
-  type Engine,
+  TransformersTransport,
 } from "../../lib/ai/ai-client.ts";
 
 // messageText is the one part of the AI client that is a
@@ -53,11 +52,11 @@ test("messageText of a message with no text is empty", () => {
   assert.equal(messageText(message([{ type: "step-start" }])), "");
 });
 
-// The transport, against a fixture engine: the model's
+// The transport, against a fixture model: the model's
 // side of the conversation — what it is sent, and how its
-// streamed reply becomes UI chunks — with no model, no
-// GPU, and no network. The engine is the fixture; the
-// transport under test is the real one.
+// streamed reply becomes UI chunks — with no real model,
+// no GPU, and no network. The model is the AI SDK's own
+// test double; the transport under test is the real one.
 
 const userMessage = (text: string): UIMessage => ({
   id: text,
@@ -65,24 +64,55 @@ const userMessage = (text: string): UIMessage => ({
   parts: [{ type: "text", text }],
 });
 
-const fixtureEngine = (
-  deltas: string[],
-  seen: { messages?: { role: string; content: string }[] },
-): Engine =>
-  ({
-    chat: {
-      completions: {
-        create: async (request: { messages: { role: string; content: string }[] }) => {
-          seen.messages = request.messages;
-          return (async function* () {
-            for (const delta of deltas) {
-              yield { choices: [{ delta: { content: delta } }] };
-            }
-          })();
+type PromptMessage = { role: string; content: unknown };
+
+// The stream parts the fixture model emits, taken from
+// the mock's own stream type.
+type ModelStreamPart =
+  Awaited<ReturnType<MockLanguageModelV4["doStream"]>>["stream"] extends ReadableStream<infer Part>
+    ? Part
+    : never;
+
+const fixtureModel = (deltas: string[], seen: { prompt?: PromptMessage[] }): MockLanguageModelV4 =>
+  new MockLanguageModelV4({
+    doStream: async (options) => {
+      seen.prompt = options.prompt as PromptMessage[];
+      const parts: ModelStreamPart[] = [
+        { type: "stream-start", warnings: [] },
+        { type: "text-start", id: "reply" },
+        ...deltas.map((delta): ModelStreamPart => ({ type: "text-delta", id: "reply", delta })),
+        { type: "text-end", id: "reply" },
+        {
+          type: "finish",
+          finishReason: { unified: "stop", raw: "stop" },
+          usage: {
+            inputTokens: {
+              total: 10,
+              noCache: undefined,
+              cacheRead: undefined,
+              cacheWrite: undefined,
+            },
+            outputTokens: { total: 3, text: undefined, reasoning: undefined },
+          },
         },
-      },
+      ];
+      return { stream: simulateReadableStream({ chunks: parts }) };
     },
-  }) as unknown as Engine;
+  });
+
+// A prompt message's text, whether the conversion kept it
+// as one string (the system message) or as text parts.
+const promptText = (content: unknown): string => {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter(
+      (part): part is { type: "text"; text: string } =>
+        typeof part === "object" && part !== null && (part as { type?: string }).type === "text",
+    )
+    .map((part) => part.text)
+    .join("");
+};
 
 const readChunks = async (stream: ReadableStream<UIMessageChunk>): Promise<UIMessageChunk[]> => {
   const chunks: UIMessageChunk[] = [];
@@ -94,79 +124,69 @@ const readChunks = async (stream: ReadableStream<UIMessageChunk>): Promise<UIMes
   }
 };
 
-test("the transport streams the engine's reply as UI chunks", async () => {
-  const seen: { messages?: { role: string; content: string }[] } = {};
-  setEngine(fixtureEngine(["Hello", "", " world"], seen));
-  try {
-    const transport = new WebLlmTransport();
-    transport.articleText = () => "The article body.";
-    const chunks = await readChunks(
-      await transport.sendMessages({ messages: [userMessage("Hi?")] }),
-    );
-    assert.deepEqual(chunks, [
-      { type: "text-start", id: "reply" },
-      { type: "text-delta", id: "reply", delta: "Hello" },
-      { type: "text-delta", id: "reply", delta: " world" },
-      { type: "text-end", id: "reply" },
-      { type: "finish", finishReason: "stop" },
-    ]);
-  } finally {
-    setEngine(null);
-  }
+test("the transport streams the model's reply as UI chunks", async () => {
+  const seen: { prompt?: PromptMessage[] } = {};
+  const transport = new TransformersTransport([fixtureModel(["Hello", " world"], seen)]);
+  transport.articleText = () => "The article body.";
+  const chunks = await readChunks(
+    await transport.sendMessages({ abortSignal: undefined, messages: [userMessage("Hi?")] }),
+  );
+  const deltas = chunks.filter((chunk) => chunk.type === "text-delta");
+  assert.deepEqual(deltas, [
+    { type: "text-delta", id: "reply", delta: "Hello" },
+    { type: "text-delta", id: "reply", delta: " world" },
+  ]);
+  assert.equal(chunks.at(-1)?.type, "finish");
 });
 
 test("the model is sent the article as its system message, then the conversation", async () => {
-  const seen: { messages?: { role: string; content: string }[] } = {};
-  setEngine(fixtureEngine(["ok"], seen));
-  try {
-    const transport = new WebLlmTransport();
-    transport.articleText = () => "The article body.";
-    await readChunks(
-      await transport.sendMessages({
-        messages: [
-          { id: "s", role: "system", parts: [{ type: "text", text: "x" }] },
-          userMessage("First?"),
-          {
-            id: "a",
-            role: "assistant",
-            parts: [{ type: "text", text: "First answer." }],
-          },
-          userMessage("Second?"),
-        ],
-      }),
-    );
-    assert.equal(seen.messages?.[0]?.role, "system");
-    assert.match(seen.messages?.[0]?.content ?? "", /The article body\./);
-    assert.deepEqual(seen.messages?.slice(1), [
+  const seen: { prompt?: PromptMessage[] } = {};
+  const transport = new TransformersTransport([fixtureModel(["ok"], seen)]);
+  transport.articleText = () => "The article body.";
+  await readChunks(
+    await transport.sendMessages({
+      abortSignal: undefined,
+      messages: [
+        { id: "s", role: "system", parts: [{ type: "text", text: "x" }] },
+        userMessage("First?"),
+        {
+          id: "a",
+          role: "assistant",
+          parts: [{ type: "text", text: "First answer." }],
+        },
+        userMessage("Second?"),
+      ],
+    }),
+  );
+  assert.equal(seen.prompt?.[0]?.role, "system");
+  assert.match(promptText(seen.prompt?.[0]?.content), /The article body\./);
+  assert.deepEqual(
+    seen.prompt
+      ?.slice(1)
+      .map((entry) => ({ role: entry.role, content: promptText(entry.content) })),
+    [
       { role: "user", content: "First?" },
       { role: "assistant", content: "First answer." },
       { role: "user", content: "Second?" },
-    ]);
-  } finally {
-    setEngine(null);
-  }
+    ],
+  );
 });
 
 test("the article and the history are cut to their limits", async () => {
-  const seen: { messages?: { role: string; content: string }[] } = {};
-  setEngine(fixtureEngine(["ok"], seen));
-  try {
-    const transport = new WebLlmTransport();
-    transport.articleText = () => "x".repeat(articleTextLimit + 500);
-    const many = Array.from({ length: historyLimit + 5 }, (_, i) => userMessage(`m${i}`));
-    await readChunks(await transport.sendMessages({ messages: many }));
-    const system = seen.messages?.[0]?.content ?? "";
-    assert.equal(system.endsWith("x".repeat(articleTextLimit)), true);
-    assert.equal(system.includes("x".repeat(articleTextLimit + 1)), false);
-    assert.equal(seen.messages?.length, 1 + historyLimit);
-    assert.equal(seen.messages?.[1]?.content, "m5");
-  } finally {
-    setEngine(null);
-  }
+  const seen: { prompt?: PromptMessage[] } = {};
+  const transport = new TransformersTransport([fixtureModel(["ok"], seen)]);
+  transport.articleText = () => "x".repeat(articleTextLimit + 500);
+  const many = Array.from({ length: historyLimit + 5 }, (_, i) => userMessage(`m${i}`));
+  await readChunks(await transport.sendMessages({ abortSignal: undefined, messages: many }));
+  const system = promptText(seen.prompt?.[0]?.content);
+  assert.equal(system.endsWith("x".repeat(articleTextLimit)), true);
+  assert.equal(system.includes("x".repeat(articleTextLimit + 1)), false);
+  assert.equal(seen.prompt?.length, 1 + historyLimit);
+  assert.equal(promptText(seen.prompt?.[1]?.content), "m5");
 });
 
 test("there is no stream to reconnect to", async () => {
-  assert.equal(await new WebLlmTransport().reconnectToStream(), null);
+  assert.equal(await new TransformersTransport([]).reconnectToStream(), null);
 });
 
 test("the conversation's mirror keeps the last exchanges, without the system", () => {

@@ -1,35 +1,31 @@
-import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
 import {
-  readLocalStorage,
-  readSessionStorage,
-  writeLocalStorage,
-  writeSessionStorage,
-} from "../frame/storage.ts";
+  convertToModelMessages,
+  streamText,
+  type ChatTransport,
+  type LanguageModel,
+  type UIMessage,
+  type UIMessageChunk,
+} from "ai";
+import { transformersJS, TransformersJSLanguageModel } from "@browser-ai/transformers-js";
+import { readSessionStorage, writeSessionStorage } from "../frame/storage.ts";
 
-// The WebLLM side of the AI (components/ai/Ai.tsx): the loaded
-// engine, the model's cache, the conversation's mirror in
-// session storage, and the chat transport that carries the
-// AI SDK's useChat to the engine. The engine and the
-// conversation live in this module, not in the component, so
-// they survive navigation.
+// The Transformers.js side of the AI (components/ai/Ai.tsx):
+// the conversation's mirror in session storage, and the
+// chat transport that carries the AI SDK's useChat to the
+// model. The conversation lives in this module, not in the
+// component, so it survives navigation. The model is the
+// provider's language model (@browser-ai/transformers-js),
+// and it runs in a worker (worker.ts), which the provider's
+// handler serves.
 
-// The library's own types, for the copy loaded from the CDN
-// below: package.json pins its @mlc-ai/web-llm devDependency
-// to the same version, so the types describe the code that runs.
-type WebLLM = typeof import("@mlc-ai/web-llm");
-export type Engine = Awaited<ReturnType<WebLLM["CreateMLCEngine"]>>;
+// The model: small, covered for the site's languages, and
+// a model whose Transformers.js v4 execution is proven in
+// production use. (Qwen2.5's was not: on the v4 runtime its
+// q4f16 WebGPU path produces NaN logits and its q4 path
+// dies in session creation, both measured in the field.)
+const modelId = "onnx-community/Qwen3.5-0.8B-ONNX";
 
-// The model: small, and covered for the site's languages. Its
-// answers are not checked for accuracy; the box is a reading
-// aid, not a source.
-const modelId = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
-
-const modelStorageKey = "ai-assistant-model";
 const historyStorageKey = "ai-assistant-history";
-
-// WebLLM itself, loaded on first use from the same CDN the
-// site already uses for MathJax. The version is pinned exactly.
-const libraryUrl = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
 
 // The model reads at most this much of the article: its context
 // window must also hold the conversation and the answer.
@@ -38,22 +34,6 @@ export const articleTextLimit = 6000;
 // How much of the conversation is kept, in messages. Older
 // exchanges are dropped, so a long chat still fits the window.
 export const historyLimit = 12;
-
-// The failure that means this browser cannot run the AI at
-// all, as a class of its own.
-export class UnsupportedError extends Error {}
-
-let engine: Engine | null = null;
-let enginePromise: Promise<Engine> | null = null;
-
-function getEngine(): Engine | null {
-  return engine;
-}
-
-export function setEngine(next: Engine | null): void {
-  engine = next;
-  enginePromise = null;
-}
 
 // The conversation as the model sees it: one message's text.
 export function messageText(message: UIMessage): string {
@@ -87,132 +67,133 @@ export function saveHistory(messages: UIMessage[]): void {
   writeSessionStorage(historyStorageKey, JSON.stringify(kept));
 }
 
-// Import the library and ask it whether the model is already
-// in the browser's cache. Null when the library itself cannot
-// be loaded.
-async function checkCache(): Promise<{
-  webllm: WebLLM;
-  cached: boolean;
-} | null> {
-  try {
-    const webllm = (await import(/* webpackIgnore: true */ libraryUrl)) as WebLLM;
-    let cached = false;
-    try {
-      cached = await webllm.hasModelInCache(modelId);
-    } catch {
-      cached = false;
-    }
-    return { webllm, cached };
-  } catch {
-    return null;
-  }
-}
-
-// Drop the previous model from the browser's cache, when the
-// site's model has changed since the last visit, and remember
-// the current one.
-async function dropPreviousModel(webllm: WebLLM): Promise<void> {
-  const previous = readLocalStorage(modelStorageKey);
-  if (previous !== null && previous !== modelId) {
-    try {
-      await webllm.deleteModelAllInfoInCache(previous);
-    } catch {
-      // The old cache stays.
-    }
-  }
-  writeLocalStorage(modelStorageKey, modelId);
-}
-
-// Load the engine on first use, reporting progress through the
-// callback the component gave the transport. Concurrent callers
-// share the single in-flight initialization so CreateMLCEngine is
-// never invoked twice.
-async function ensureEngine(
-  onProgress: (progress: number | null, cached: boolean) => void,
-): Promise<Engine> {
-  const existing = getEngine();
-  if (existing) return existing;
-  if (enginePromise) return enginePromise;
-
-  enginePromise = (async () => {
-    if (!navigator.gpu) throw new UnsupportedError("WebGPU unsupported");
-    const found = await checkCache();
-    if (!found) throw new Error("WebLLM failed to load");
-    await dropPreviousModel(found.webllm);
-    const created = await found.webllm.CreateMLCEngine(modelId, {
-      initProgressCallback: (report) => {
-        onProgress(report.progress, found.cached);
-      },
-    });
-    setEngine(created);
-    onProgress(null, found.cached);
-    return created;
-  })().catch((error) => {
-    enginePromise = null;
-    throw error;
-  });
-
-  return enginePromise;
-}
-
-// The chat transport: useChat's messages become the engine's,
+// The chat transport: useChat's messages become the model's,
 // with the article the reader is on as the system message,
-// and the engine's streamed reply becomes UI message chunks.
-export class WebLlmTransport implements ChatTransport<UIMessage> {
-  onProgress: (progress: number | null, cached: boolean) => void = () => {};
+// and the model's streamed reply becomes UI message chunks.
+export class TransformersTransport implements ChatTransport<UIMessage> {
+  onProgress: (progress: number | null) => void = () => {};
   articleText: () => string = () => "";
+
+  // The models to try, best first: on WebGPU at the
+  // precision that runs there, then on WASM, which every
+  // modern browser has. Each is made only when its turn
+  // comes, so the worker of a model that is never tried
+  // never starts.
+  private readonly makeModels: (() => LanguageModel)[];
+  private model: LanguageModel | null = null;
+
+  constructor(models?: LanguageModel[]) {
+    this.makeModels = models
+      ? models.map((model) => () => model)
+      : [
+          () =>
+            transformersJS(modelId, {
+              device: "webgpu",
+              dtype: "q4f16",
+              worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
+            }),
+          () =>
+            transformersJS(modelId, {
+              device: "wasm",
+              dtype: "q4",
+              worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
+            }),
+        ];
+  }
 
   // The chat hook's handlers, registered as the strings and
   // the page change under it. Registration is a method, so
   // the transport stays the one place its fields are written.
   setHandlers(handlers: {
-    onProgress: (progress: number | null, cached: boolean) => void;
+    onProgress: (progress: number | null) => void;
     articleText: () => string;
   }): void {
     this.onProgress = handlers.onProgress;
     this.articleText = handlers.articleText;
   }
 
+  // The first model whose session can be prepared. Preparing
+  // a session loads the model in its worker and warms it up,
+  // so a device that cannot run the model — no WebGPU
+  // adapter, a failed shader compile — fails here and the
+  // next model is tried: the assistant runs on either, and
+  // sendMessages fails only when neither can run it.
+  private async ensureModel(): Promise<LanguageModel> {
+    if (this.model) return this.model;
+    let failure: unknown = new Error("No model could be prepared");
+    for (const makeModel of this.makeModels) {
+      const candidate = makeModel();
+      try {
+        await this.prepare(candidate);
+        this.model = candidate;
+        return candidate;
+      } catch (error) {
+        failure = error;
+      }
+    }
+    throw failure;
+  }
+
+  // Create the model's session before its first generation,
+  // reporting the download through onProgress. A model that
+  // is not the provider's (a test's fixture) has no session
+  // to prepare. Preparation that stalls — no progress and
+  // no settlement for a minute, as a wedged WebGPU session
+  // creation does — counts as failure, so the next model
+  // is tried instead of the reader waiting forever.
+  private async prepare(model: LanguageModel): Promise<void> {
+    if (!(model instanceof TransformersJSLanguageModel)) return;
+    if ((await model.availability()) === "available") return;
+    await new Promise<void>((resolve, reject) => {
+      const stall = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => reject(new Error("Model preparation stalled")), 60_000);
+      };
+      let timer: ReturnType<typeof setTimeout>;
+      stall();
+      model
+        .createSessionWithProgress((progress) => {
+          this.onProgress(progress);
+          stall();
+        })
+        .then(() => {
+          clearTimeout(timer);
+          resolve();
+        }, reject);
+    });
+    this.onProgress(null);
+  }
+
   async sendMessages({
     messages,
+    abortSignal,
   }: {
     messages: UIMessage[];
+    abortSignal: AbortSignal | undefined;
   }): Promise<ReadableStream<UIMessageChunk>> {
-    const activeEngine = await ensureEngine(this.onProgress);
-    const modelMessages = [
-      {
-        role: "system" as const,
-        content:
-          "You are an assistant on a wiki article page. The article " +
-          "is below. Summarize it when asked, and answer questions " +
-          "about it. Always reply in the article's language.\n\n" +
-          this.articleText().slice(0, articleTextLimit),
-      },
-      ...messages
+    const model = await this.ensureModel();
+    const prompt = await convertToModelMessages(
+      messages
         .filter((message) => message.role === "user" || message.role === "assistant")
-        .slice(-historyLimit)
-        .map((message) => ({
-          role: message.role as "user" | "assistant",
-          content: messageText(message),
-        })),
-    ];
-    const chunks = await activeEngine.chat.completions.create({
-      messages: modelMessages,
-      stream: true,
+        .slice(-historyLimit),
+    );
+    const result = streamText({
+      model,
+      // An explicit bound: the provider's default is 4096,
+      // and a model whose generation degenerates must not
+      // be able to burn it all.
+      maxOutputTokens: 1024,
+      // The system message goes through the instructions
+      // option: the SDK no longer allows it inside messages.
+      instructions:
+        "You are an AI assistant on a wiki site. The article the " +
+        "reader is viewing is below; use it as context when it is " +
+        "relevant. Always reply in the article's language.\n\n" +
+        this.articleText().slice(0, articleTextLimit),
+      messages: prompt,
+      ...(abortSignal ? { abortSignal } : {}),
     });
-    const id = "reply";
-    return new ReadableStream<UIMessageChunk>({
-      async start(controller) {
-        controller.enqueue({ type: "text-start", id });
-        for await (const chunk of chunks) {
-          const delta = chunk.choices[0]?.delta?.content ?? "";
-          if (delta) controller.enqueue({ type: "text-delta", id, delta });
-        }
-        controller.enqueue({ type: "text-end", id });
-        controller.enqueue({ type: "finish", finishReason: "stop" });
-        controller.close();
-      },
-    });
+    return result.toUIMessageStream();
   }
 
   async reconnectToStream(): Promise<ReadableStream<UIMessageChunk> | null> {

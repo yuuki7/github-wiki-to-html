@@ -137,7 +137,6 @@ export interface AiStrings {
   summarize: string;
   loading: string;
   send: string;
-  unsupported: string;
   error: string;
   message: string;
   float: string;

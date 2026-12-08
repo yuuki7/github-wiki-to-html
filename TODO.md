@@ -1,6 +1,5 @@
 # TODO
 
-- Replace WebLLM with Transformers.js.
 - Adopt XState for the frame and AI window state machines.
 - Adopt Tailwind, as part of the UI/UX redesign.
 - Improve the UI/UX.

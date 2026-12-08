@@ -26,5 +26,12 @@ packageExtensions:
 
 # Nx's install script sets up its native binary; it is the
 # only dependency whose build script is approved.
+# @huggingface/transformers brings two more build scripts,
+# reviewed and declined: onnxruntime-node's native binding
+# is for Node, and the site runs the model in the browser
+# through onnxruntime-web; protobufjs's postinstall is not
+# needed by its runtime.
 allowBuilds:
   nx: true
+  onnxruntime-node: false
+  protobufjs: false

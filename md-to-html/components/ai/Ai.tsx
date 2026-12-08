@@ -8,7 +8,7 @@ import { useFrameActions, useFrameState } from "../frame/Frame";
 
 // The AI: one question form, answered by a small language
 // model that runs entirely in the reader's browser, through
-// WebLLM. Conversation state lives in useAiChat; placement
+// Transformers.js. Conversation state lives in useAiChat; placement
 // lives in the Frame so the box and its draft survive navigation.
 
 export default function Ai({ strings }: { strings: AiStrings }) {

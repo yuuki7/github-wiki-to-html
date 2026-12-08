@@ -175,7 +175,6 @@ export interface UiStrings {
   aiSummarize: string;
   aiLoading: string;
   aiSend: string;
-  aiUnsupported: string;
   aiError: string;
   aiMessage: string;
   aiFloat: string;
@@ -211,7 +210,6 @@ export function uiFor(language: string): UiStrings {
     aiSummarize: t("aiSummarize"),
     aiLoading: t("aiLoading"),
     aiSend: t("aiSend"),
-    aiUnsupported: t("aiUnsupported"),
     aiError: t("aiError"),
     aiMessage: t("aiMessage"),
     aiFloat: t("aiFloat"),
@@ -229,7 +227,6 @@ export function aiStringsFor(ui: UiStrings): AiStrings {
     summarize: ui.aiSummarize,
     loading: ui.aiLoading,
     send: ui.aiSend,
-    unsupported: ui.aiUnsupported,
     error: ui.aiError,
     message: ui.aiMessage,
     float: ui.aiFloat,
