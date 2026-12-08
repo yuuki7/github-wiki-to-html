@@ -1,7 +1,6 @@
 # TODO
 
 - Adopt XState for the frame and AI window state machines.
-- Adopt Tailwind, as part of the UI/UX redesign.
 - Improve the UI/UX.
 - Optimize the test suites.
     - Discuss what to do about the surviving mutants from the full-scope Stryker run.
