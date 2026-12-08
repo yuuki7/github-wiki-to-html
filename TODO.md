@@ -1,6 +1,5 @@
 # TODO
 
-- Replace the hand-written CodeCopy with Expressive Code's copy module (plugin-frames), and move the Expressive Code options out of `md-to-html/lib/pipeline/markdown.ts` into their own config file.
 - Unit-test the judgements that remain inside useFloatingWindow (PR #6, final review, item 9).
 - Finish moving the view-model types out of the components into lib (PR #6, final review, item 13).
 - Adopt Turborepo or Nx as the build's task runner.
