@@ -36,25 +36,39 @@ export default function Conversation({
 }: Props) {
   return (
     <>
-      <div className="ai-assistant__log">
-        <div className="ai-assistant__log-view" ref={logRef}>
-          {messages.map((message) => (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div data-ai-log className="flex min-h-0 flex-col overflow-y-auto touch-pan-y" ref={logRef}>
+          {messages.map((message, index) => (
             <p
               key={message.id}
-              className={`ai-assistant__message ai-assistant__message--${message.role}`}
+              data-role={message.role}
+              className={
+                "m-0 max-w-[85%] cursor-text rounded-3xl px-4 py-2.5 wrap-anywhere whitespace-pre-wrap " +
+                (message.role === "user"
+                  ? "self-end bg-sky-500 text-white"
+                  : "self-start bg-gray-100 text-black") +
+                // A change of speaker breathes: the gap before
+                // a message whose side differs from the one
+                // before it is wide, and a run on one side
+                // stays close.
+                (index === 0 ? "" : messages[index - 1]?.role === message.role ? " mt-1" : " mt-4")
+              }
             >
               {messageText(message)}
             </p>
           ))}
         </div>
       </div>
-      <p className="ai-assistant__status" hidden={status === null}>
+      <p data-ai-status className="text-sm" hidden={status === null}>
         {status}
       </p>
       {mounted && (
-        <form className="ai-assistant__form" onSubmit={onSubmit}>
+        <form
+          className="mt-2 flex touch-none items-end gap-2 rounded-3xl border border-gray-200 p-2 ps-4"
+          onSubmit={onSubmit}
+        >
           <textarea
-            className="ai-assistant__input"
+            className="max-h-[8lh] min-w-0 flex-1 cursor-text resize-none overflow-y-auto border-0 bg-transparent py-1.5 text-sm outline-none field-sizing-content"
             placeholder={placeholder}
             rows={1}
             value={draft}
@@ -62,12 +76,12 @@ export default function Conversation({
             onKeyDown={onInputKeyDown}
           />
           <button
-            className="ai-assistant__send"
+            className="size-8 flex-none cursor-pointer rounded-full bg-black/85 text-white disabled:cursor-default disabled:bg-gray-100 disabled:text-black/30"
             type="submit"
             disabled={busy || draft.trim() === ""}
             aria-label={sendLabel}
           >
-            <ArrowUp strokeWidth={2} aria-hidden />
+            <ArrowUp className="m-auto block size-4" strokeWidth={2} aria-hidden />
           </button>
         </form>
       )}

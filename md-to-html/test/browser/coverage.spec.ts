@@ -14,7 +14,7 @@ test("all six language home pages render with their own lang and dir", async ({ 
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveAttribute("dir", dir);
-    await expect(page.locator(".article__title")).toBeVisible();
+    await expect(page.locator("article header h1")).toBeVisible();
   }
 });
 
@@ -32,10 +32,10 @@ test("unknown path renders the not-found page, in the frame", async ({ page }) =
   // The page is framed like any other: the header and the
   // footer stand, the title states the fact, and there is
   // no language switcher — the path has no versions.
-  await expect(page.locator(".header")).toBeVisible();
-  await expect(page.locator(".footer")).toBeVisible();
-  await expect(page.locator(".article__title")).toHaveText("Page not found");
-  await expect(page.locator(".language-menu__button")).toHaveCount(0);
+  await expect(page.locator("header >> nth=0")).toBeVisible();
+  await expect(page.locator("footer")).toBeVisible();
+  await expect(page.locator("article header h1")).toHaveText("Page not found");
+  await expect(page.locator("header >> nth=0 >> button")).toHaveCount(0);
 });
 
 test("a redirect stub sends the reader to its target, bare", async ({ request }) => {
@@ -49,6 +49,6 @@ test("a redirect stub sends the reader to its target, bare", async ({ request })
   expect(body).toContain('content="0; url=/"');
   expect(body).toContain('rel="canonical"');
   // No frame: no header, no footer, no scripts of the app.
-  expect(body).not.toContain('class="header"');
-  expect(body).not.toContain('class="footer"');
+  expect(body).not.toContain("<header");
+  expect(body).not.toContain("<footer");
 });

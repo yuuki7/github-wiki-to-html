@@ -91,11 +91,11 @@ const stubGpu = async (page: Page): Promise<void> => {
 };
 
 const ask = async (page: Page, question: string): Promise<void> => {
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 700, height: 900 });
   await page.goto("/Wikinder");
-  await page.click(".ai-launcher");
-  await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
-  const input = page.locator(".ai-assistant__input");
+  await page.click('button[aria-label="AI"]');
+  await page.locator("[data-ai-frame] > div").waitFor({ state: "visible" });
+  const input = page.locator("textarea");
   await input.fill(question);
   await input.press("Enter");
 };
@@ -116,7 +116,7 @@ test("the assistant answers, asked with the article as its system message", asyn
   await installFixtureWorker(page, ANSWERING_LOAD);
   await ask(page, "What is this page about?");
 
-  const answer = page.locator(".ai-assistant__message--assistant", {
+  const answer = page.locator('[data-role="assistant"]', {
     hasText: "A canned answer.",
   });
   await answer.waitFor({ state: "visible" });
@@ -139,7 +139,7 @@ test("an engine that fails to load says so, in the page's language", async ({ pa
   await stubGpu(page);
   await installFixtureWorker(page, FAILING_LOAD);
   await ask(page, "What is this page about?");
-  const status = page.locator(".ai-assistant__status");
+  const status = page.locator("[data-ai-status]");
   await expect(status).toHaveText("Something went wrong. Please try again.");
   await expect(status).toBeVisible();
 });
@@ -153,7 +153,7 @@ test("a browser without WebGPU still gets an answer, from the WASM model", async
   });
   await installFixtureWorker(page, ANSWERING_LOAD);
   await ask(page, "What is this page about?");
-  const answer = page.locator(".ai-assistant__message--assistant", {
+  const answer = page.locator('[data-role="assistant"]', {
     hasText: "A canned answer.",
   });
   await answer.waitFor({ state: "visible" });

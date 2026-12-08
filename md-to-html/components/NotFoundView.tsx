@@ -12,13 +12,13 @@ import SiteLink from "./SiteLink";
 export default function NotFoundView() {
   const ui = uiFor(defaultLanguage);
   return (
-    <article className="article">
-      <header className="article__header">
-        <h1 className="article__title">{ui.notFound}</h1>
-        <AiLauncher />
+    <article>
+      <header className="relative">
+        <h1 className="pe-11 text-4xl font-extrabold">{ui.notFound}</h1>
+        <AiLauncher className="top-0" />
       </header>
 
-      <div className="article__main">
+      <div className="prose mx-auto mt-8 w-full">
         <p>
           <SiteLink href={homeHref(defaultLanguage)}>{site.name}</SiteLink>
         </p>

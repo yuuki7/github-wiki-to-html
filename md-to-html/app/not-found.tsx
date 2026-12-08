@@ -1,3 +1,4 @@
+import "./globals.css";
 import LanguageDocument from "../components/language/LanguageDocument";
 import NotFoundView from "../components/NotFoundView";
 import { NotFoundShell } from "../components/frame/RouteShell";

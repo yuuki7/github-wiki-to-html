@@ -12,17 +12,17 @@ import Typeset from "./Typeset";
 export default async function HomeView({ lang }: { lang: string }) {
   const data = await homePageData(lang);
   return (
-    <article className="article">
-      <header className="article__header">
-        <h1 className="article__title">
+    <article>
+      <header className="relative">
+        <h1 className="pe-11 text-4xl font-extrabold">
           <TocToggle label={data.ui.contents} />
           {site.name}
         </h1>
-        <AiLauncher />
+        <AiLauncher className="top-0" />
       </header>
 
       <Typeset hasMath={data.hasMath} articleKey={`${lang}/Home`}>
-        <div className="article__main">{data.body}</div>
+        <div className="prose mx-auto mt-8 w-full">{data.body}</div>
       </Typeset>
     </article>
   );

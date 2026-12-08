@@ -28,19 +28,19 @@ export default async function ArticleView({ entry, lang }: { entry: PageEntry; l
   }
 
   return (
-    <article className="article">
-      <header className="article__header">
-        <h1 className="article__title">
+    <article>
+      <header className="relative">
+        <h1 className="text-4xl font-extrabold">
           <TocToggle label={data.ui.contents} />
           {entry.data.title}
         </h1>
         <ArticleMeta {...data.meta}>
-          <AiLauncher />
+          <AiLauncher className="top-1/2 -translate-y-1/2" />
         </ArticleMeta>
       </header>
 
       <Typeset hasMath={data.hasMath} articleKey={`${lang}/${entry.id}`}>
-        <div className="article__main">{data.body}</div>
+        <div className="prose mx-auto mt-8 w-full">{data.body}</div>
       </Typeset>
     </article>
   );

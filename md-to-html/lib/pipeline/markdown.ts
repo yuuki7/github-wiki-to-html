@@ -80,7 +80,7 @@ const tableWrap = () => (tree: Root) => {
     (parent as Root | Element).children[index] = {
       type: "element",
       tagName: "div",
-      properties: { className: ["table-scroll"], tabIndex: 0 },
+      properties: { className: ["overflow-x-auto"], tabIndex: 0 },
       children: [node],
     };
   });

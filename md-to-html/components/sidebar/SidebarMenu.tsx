@@ -3,16 +3,23 @@ import SiteLink from "../SiteLink";
 
 // The same menu serves as the wide sidebar and the drawer's contents. Keeping
 // its two renderings here makes their link and indentation rules identical.
+
+// A contents item steps in by its depth: each level stands
+// one step further in than the one above it.
+const depthClass = (depth: number): string => (depth >= 4 ? "ms-12" : depth === 3 ? "ms-6" : "");
+
 export default function SidebarMenu({ data }: { data: SidebarMenuData }) {
   if (data.kind === "toc") {
     return (
-      <nav className="toc">
+      <nav>
         <ul>
           {data.items.map((item) => (
-            <li key={item.href} className={`toc__item toc__item--depth-${item.depth}`}>
-              <a className="toc__link" href={item.href}>
-                {item.text}
-              </a>
+            <li
+              key={item.href}
+              className={`py-1.5 ${depthClass(item.depth)}`}
+              data-depth={item.depth}
+            >
+              <a href={item.href}>{item.text}</a>
             </li>
           ))}
         </ul>
@@ -23,7 +30,7 @@ export default function SidebarMenu({ data }: { data: SidebarMenuData }) {
   return (
     <ul>
       {data.items.map((item) => (
-        <li key={item.href}>
+        <li key={item.href} className="py-1.5">
           <SiteLink href={item.href}>{item.text}</SiteLink>
         </li>
       ))}

@@ -97,19 +97,19 @@ export function useFloatingWindow(
 
     const eligible = (target: EventTarget | null): boolean => {
       if (!(target instanceof Element)) return false;
-      if (target.closest(".ai-assistant__window")) return false;
-      if (target.closest(".sidebar-drawer__popup")) return false;
+      if (target.closest("[data-ai-frame]")) return false;
+      if (target.closest("[data-drawer-popup]")) return false;
       if (target.closest("a[href], button, input, textarea, select, summary, label")) {
         return false;
       }
-      if (narrowScreen && !target.closest(".main, .header")) {
+      if (narrowScreen && !target.closest("main, header")) {
         return false;
       }
       return true;
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      menuStoodAtPress = !!document.querySelector(".sidebar-drawer__popup");
+      menuStoodAtPress = !!document.querySelector("[data-drawer-popup]");
       if (event.button !== 0 || !eligible(event.target)) {
         tapStart = null;
         return;

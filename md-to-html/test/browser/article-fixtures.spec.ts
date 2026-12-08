@@ -1,16 +1,50 @@
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { rgbOf } from "./layout-helpers";
+import { parse } from "parse5";
 
-// The article body's baseline, against fixtures. page.css
-// states the standard values for the elements Markdown
-// produces — the heading scale, the quotation's rule, the
-// thematic break, the image that must not overflow —
-// whether or not the test wiki happens to contain such an
-// element today. A corpus page is the wrong fixture for
-// these: the wiki is a test corpus, and the presence or
-// absence of a construct in it says nothing about the
-// stylesheet's contract. So each test stands the element
-// up itself, in a document that links the real stylesheet
-// and gives the element the article body's own nesting.
+// The article body's baseline, against fixtures. The
+// typography plugin states the standard values for the
+// elements Markdown produces — the heading scale, the
+// quotation's rule, the thematic break, the image that
+// must not overflow — whether or not the test wiki
+// happens to contain such an element today. A corpus page
+// is the wrong fixture for these: the wiki is a test
+// corpus, and the presence or absence of a construct in
+// it says nothing about the design's contract. So each
+// test stands the element up itself, in a document that
+// links the built stylesheet — found in a built page,
+// since the build names it — and gives the element the
+// article body's own nesting.
+
+const outDir = path.join(import.meta.dirname, "..", "..", "out");
+
+const stylesheetHref = (): string => {
+  const document = parse(fs.readFileSync(path.join(outDir, "Wikinder.html"), "utf8"));
+  const walk = function* (node: unknown): Generator<{
+    tagName?: string;
+    attrs?: { name: string; value: string }[];
+    childNodes?: unknown[];
+  }> {
+    if (typeof node !== "object" || node === null) return;
+    const element = node as {
+      tagName?: string;
+      attrs?: { name: string; value: string }[];
+      childNodes?: unknown[];
+    };
+    yield element;
+    for (const child of element.childNodes ?? []) yield* walk(child);
+  };
+  for (const element of walk(document)) {
+    if (element.tagName !== "link") continue;
+    const attrs = new Map((element.attrs ?? []).map((attr) => [attr.name, attr.value]));
+    if (attrs.get("rel") === "stylesheet" && attrs.get("href") !== undefined) {
+      return attrs.get("href")!;
+    }
+  }
+  throw new Error("the built site names no stylesheet");
+};
 
 const fixture = async (
   page: Page,
@@ -24,9 +58,9 @@ const fixture = async (
         "<!doctype html>",
         `<html lang="en" dir="${direction}">`,
         '<head><meta charset="utf-8">',
-        '<link rel="stylesheet" href="/assets/css/page.css">',
+        `<link rel="stylesheet" href="${stylesheetHref()}">`,
         "</head><body>",
-        `<div class="article__main">${body}</div>`,
+        `<div class="prose">${body}</div>`,
         "</body></html>",
       ].join(""),
     }),
@@ -44,44 +78,52 @@ const computed = async (page: Page, selector: string, property: string): Promise
     { selector, property },
   );
 
-test("the heading scale reaches the sixth level, all at a 1.25 line height", async ({ page }) => {
+test("the heading scale reaches the fourth level; the fifth and sixth stand at the body's size", async ({
+  page,
+}) => {
   await fixture(page, "<h4>Four</h4><h5>Five</h5><h6>Six</h6>");
-  // The root type is 18px; the scale is in em of it.
-  expect(await computed(page, "h4", "fontSize")).toBe("18px");
-  expect(await computed(page, "h4", "lineHeight")).toBe("22.5px");
-  expect(await computed(page, "h5", "fontSize")).toBe("15.75px");
-  expect(await computed(page, "h5", "lineHeight")).toBe("19.6875px");
-  expect(await computed(page, "h6", "fontSize")).toBe("15.3px");
-  expect(await computed(page, "h6", "lineHeight")).toBe("19.125px");
+  // The root type is 16px; the scale is in em of it. The
+  // plugin styles headings to the fourth level; below
+  // that a heading stands at the body's own size and
+  // weight, in the body's line height.
+  expect(await computed(page, "h4", "fontSize")).toBe("16px");
+  expect(await computed(page, "h4", "lineHeight")).toBe("24px");
+  expect(await computed(page, "h5", "fontSize")).toBe("16px");
+  expect(await computed(page, "h5", "lineHeight")).toBe("28px");
+  expect(await computed(page, "h6", "fontSize")).toBe("16px");
+  expect(await computed(page, "h6", "lineHeight")).toBe("28px");
   for (const heading of ["h4", "h5", "h6"]) {
     expect(await computed(page, heading, "marginTop")).toBe("0px");
   }
 });
 
 test("a quotation is ruled at its start edge, inset by a character", async ({ page }) => {
-  // The rule is a quarter of the type size and the inset
-  // one whole character; the fixture sets the type at
-  // 32px so both come out in whole pixels — at the root's
-  // 18px the quarter is 4.5px, which a browser snaps to 4
-  // and the test would pin the snapping, not the rule.
+  // The rule is a fixed quarter rem and the inset one
+  // whole character of the quotation's own type; the
+  // fixture sets the type at 32px so the inset comes out
+  // in whole pixels, while the rule stays its fixed size.
   await fixture(
     page,
     '<blockquote style="font-size: 32px"><p>quoted</p>' +
       "<blockquote><p>nested</p></blockquote></blockquote>",
   );
   for (const selector of ["blockquote", "blockquote blockquote"]) {
-    expect(await computed(page, selector, "borderLeftWidth")).toBe("8px");
+    expect(await computed(page, selector, "borderLeftWidth")).toBe("4px");
     expect(await computed(page, selector, "borderLeftStyle")).toBe("solid");
-    expect(await computed(page, selector, "borderLeftColor")).toBe("rgb(208, 215, 222)");
+    expect(await rgbOf(page, selector, "borderLeftColor")).toBe("rgb(229, 231, 235)");
     expect(await computed(page, selector, "paddingLeft")).toBe("32px");
-    expect(await computed(page, selector, "marginTop")).toBe("0px");
     expect(await computed(page, selector, "marginLeft")).toBe("0px");
   }
+  // The outer quotation opens the article body, so the
+  // plugin's first-child rule leaves it no top margin;
+  // the nested one keeps the plugin's own spacing.
+  expect(await computed(page, "blockquote", "marginTop")).toBe("0px");
+  expect(await computed(page, "blockquote blockquote", "marginTop")).toBe("51.2px");
 });
 
 test("in a right-to-left article the quotation's rule stands at the right", async ({ page }) => {
   await fixture(page, '<blockquote style="font-size: 32px"><p>quoted</p></blockquote>', "rtl");
-  expect(await computed(page, "blockquote", "borderRightWidth")).toBe("8px");
+  expect(await computed(page, "blockquote", "borderRightWidth")).toBe("4px");
   expect(await computed(page, "blockquote", "borderLeftWidth")).toBe("0px");
   expect(await computed(page, "blockquote", "paddingRight")).toBe("32px");
   expect(await computed(page, "blockquote", "paddingLeft")).toBe("0px");
@@ -91,9 +133,9 @@ test("a thematic break is one hairline in the border colour", async ({ page }) =
   await fixture(page, "<p>before</p><hr><p>after</p>");
   expect(await computed(page, "hr", "borderTopWidth")).toBe("1px");
   expect(await computed(page, "hr", "borderTopStyle")).toBe("solid");
-  expect(await computed(page, "hr", "borderTopColor")).toBe("rgb(208, 215, 222)");
+  expect(await rgbOf(page, "hr", "borderTopColor")).toBe("rgb(229, 231, 235)");
   expect(await computed(page, "hr", "borderBottomWidth")).toBe("0px");
-  expect(await computed(page, "hr", "marginTop")).toBe("0px");
+  expect(await computed(page, "hr", "marginTop")).toBe("48px");
 });
 
 test("an image wider than the column shrinks to it, keeping its shape", async ({ page }) => {
@@ -115,7 +157,7 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
       return { width: box.width, height: box.height };
     };
     return {
-      column: read(".article__main"),
+      column: read(".prose"),
       wide: read("#wide"),
       small: read("#small"),
     };
@@ -133,9 +175,10 @@ test("a disclosure's summary invites the press", async ({ page }) => {
   expect(await computed(page, "details", "marginTop")).toBe("0px");
 });
 
-test("a fourth-level contents item steps in three characters", async ({ page }) => {
+test("a fourth-level contents item steps in three steps", async ({ page }) => {
   // The second and third depths are pinned on a corpus page
-  // in layout.spec.ts; no corpus page reaches the fourth.
-  await fixture(page, '<ul><li class="toc__item--depth-4">deep</li></ul>');
-  expect(await computed(page, ".toc__item--depth-4", "marginLeft")).toBe("54px");
+  // in menus.spec.ts; no corpus page reaches the fourth.
+  // The item carries the class the menu itself renders.
+  await fixture(page, '<ul><li class="ms-12">deep</li></ul>');
+  expect(await computed(page, "li", "marginLeft")).toBe("48px");
 });

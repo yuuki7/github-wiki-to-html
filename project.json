@@ -9,6 +9,10 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
+        // The steps are a sequence, not a set: each consumes
+        // the previous step's output. run-commands runs a
+        // commands array in parallel unless told otherwise.
+        "parallel": false,
         "commands": [
           "node md-to-html/scripts/write-expressive-code-modules.ts",
           "next build md-to-html",

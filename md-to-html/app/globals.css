@@ -1,0 +1,29 @@
+/* The site's one stylesheet: Tailwind CSS, with the
+   typography plugin for the article body. Everything is
+   styled with utilities in the components; what stands
+   here is only what utilities cannot say. */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* A disclosure's summary is a control, and it should
+   invite the press. Neither Tailwind's preflight nor the
+   typography plugin says so — the browser's own cursor
+   for it is the text cursor — and the article body is
+   generated HTML, so no utility can reach it. */
+summary {
+  cursor: pointer;
+}
+
+@theme {
+  /* The floating AI window's entrance: a fade. Tailwind
+     ships no fade-in animation, so the keyframes are
+     declared here, in Tailwind's own theme mechanism,
+     and used as the animate-appear utility. */
+  --animate-appear: appear 0.18s ease-out;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}

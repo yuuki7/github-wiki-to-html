@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import "../globals.css";
 import RouteShell from "../../components/frame/RouteShell";
 import LanguageDocument from "../../components/language/LanguageDocument";
 import { pageMetadata } from "../../components/PathPage";

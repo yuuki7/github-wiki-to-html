@@ -21,7 +21,6 @@ function FramedRoute({
   language,
   languageLinks,
   isHome,
-  className,
   ui,
   sidebarMenu,
   footer,
@@ -31,7 +30,6 @@ function FramedRoute({
   language: string;
   languageLinks: AlternateLink[];
   isHome?: boolean;
-  className?: string;
   ui: UiStrings;
   sidebarMenu: SidebarMenuData | null;
   footer: FooterData;
@@ -45,7 +43,6 @@ function FramedRoute({
         language={language}
         languageLinks={languageLinks}
         {...(isHome ? { isHome: true } : {})}
-        {...(className ? { className } : {})}
         aiStrings={aiStringsFor(ui)}
         leftSidebarLabel={ui.contents}
         leftSidebarCloseLabel={ui.close}
@@ -123,7 +120,6 @@ export default async function RouteShell({
         language={route.lang}
         languageLinks={data.languageLinks}
         isHome
-        className="home"
         ui={ui}
         sidebarMenu={sidebarMenu}
         footer={data.footer}

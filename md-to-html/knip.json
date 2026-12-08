@@ -14,7 +14,10 @@
   "ignoreDependencies": [
     "mathjax",
     "@mathjax/mathjax-euler-font-extension",
-    "@mathjax/mathjax-newcm-font"
+    "@mathjax/mathjax-newcm-font",
+    "tailwindcss",
+    "@tailwindcss/postcss",
+    "@tailwindcss/typography"
   ],
   "stryker": {
     "config": [

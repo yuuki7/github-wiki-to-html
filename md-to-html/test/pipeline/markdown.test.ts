@@ -129,7 +129,7 @@ test("a table the Markdown makes is wrapped for sideways scrolling", async () =>
   const md = ["| A | B |", "| --- | --- |", "| 1 | 2 |"].join("\n");
   const { tree } = await processMarkdown(md, process.cwd());
   const wrappers = elements(tree, "div").filter((div) =>
-    (div.properties?.className as string[] | undefined)?.includes("table-scroll"),
+    (div.properties?.className as string[] | undefined)?.includes("overflow-x-auto"),
   );
   assert.equal(wrappers.length, 1);
   assert.equal(wrappers[0]!.properties?.tabIndex, 0);
@@ -140,7 +140,7 @@ test("a table written as HTML is left as written", async () => {
   const { tree } = await processMarkdown("<table><tr><td>x</td></tr></table>", process.cwd());
   assert.equal(elements(tree, "table").length, 1);
   const wrappers = elements(tree, "div").filter((div) =>
-    (div.properties?.className as string[] | undefined)?.includes("table-scroll"),
+    (div.properties?.className as string[] | undefined)?.includes("overflow-x-auto"),
   );
   assert.equal(wrappers.length, 0);
 });

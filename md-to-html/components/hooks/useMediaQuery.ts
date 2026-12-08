@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-export const NARROW_SCREEN_QUERY = "(max-width: 60rem)";
+// The narrow screen is Tailwind's own boundary: below the
+// md breakpoint (48rem) the layout stacks into one column,
+// in the stylesheet's variants and in this query alike.
+export const NARROW_SCREEN_QUERY = "(width < 48rem)";
 
 // Subscribes to a CSS media query and keeps the current match
 // state in sync across viewport changes.

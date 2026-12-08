@@ -18,7 +18,6 @@ export default function RedirectStub({ title, language = "en", targetHref }: Red
       <link rel="canonical" href={absoluteUrl(targetHref)} />
       <link rel="icon" type="image/jpeg" href="/assets/images/icon.jpg" />
       <link rel="license" href={licenseHref} />
-      <link rel="stylesheet" href="/assets/css/page.css" />
       <meta name="robots" content="noindex" />
       <meta httpEquiv="refresh" content={`0; url=${targetHref}`} />
 

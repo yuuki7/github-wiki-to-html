@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
+import { ChevronDown } from "lucide-react";
 import { languageName } from "../../lib/i18n/i18n";
 import type { AlternateLink } from "../../lib/types";
 import SiteLink from "../SiteLink";
@@ -30,26 +31,36 @@ export default function LanguageMenu({
   const [open, setOpen] = useState(false);
   if (languageLinks.length <= 1) return null;
   return (
-    <div className="language-menu">
+    <div>
       <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger className="language-menu__button">
+        <Popover.Trigger className="inline-flex cursor-pointer items-center gap-1.5">
           <span aria-hidden="true">🌐</span> {languageName(language)}
+          <ChevronDown className="size-4" aria-hidden />
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner
-            className="language-menu__positioner"
+            className="z-60"
             side="bottom"
             align={isHome ? "start" : "end"}
             sideOffset={4}
             positionMethod="absolute"
           >
-            <Popover.Popup className="language-menu__panel" render={<ul />}>
+            <Popover.Popup
+              data-language-panel
+              className="flex max-h-[60vh] min-w-40 flex-col gap-1 overflow-y-auto border border-gray-300 bg-white p-2 shadow-lg"
+              render={<ul />}
+            >
               {languageLinks.map((link) => (
                 <li key={link.language}>
                   {link.language === language ? (
                     <span aria-current="true">{languageName(link.language)}</span>
                   ) : (
-                    <SiteLink href={link.href} hrefLang={link.language} lang={link.language}>
+                    <SiteLink
+                      className="block"
+                      href={link.href}
+                      hrefLang={link.language}
+                      lang={link.language}
+                    >
                       {languageName(link.language)}
                     </SiteLink>
                   )}

@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { computed, measureCh, near } from "./layout-helpers";
 
-test("the article's measure is 66ch, and the header, title block and footer share it", async ({
+test("the article's measure is 65ch, and the header, title block and footer share it", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("/Wikinder");
-  const measure = await measureCh(page, ".article__main", 66);
+  const measure = await measureCh(page, ".prose", 65);
   const boxes = await page.evaluate(() => {
     const read = (selector: string) => {
       const box = document.querySelector(selector)?.getBoundingClientRect();
@@ -14,10 +14,10 @@ test("the article's measure is 66ch, and the header, title block and footer shar
       return { x: box.x, width: box.width };
     };
     return {
-      header: read(".header"),
-      articleHeader: read(".article__header"),
-      main: read(".article__main"),
-      footer: read(".footer"),
+      header: read("body > div header"),
+      articleHeader: read("article header"),
+      main: read(".prose"),
+      footer: read("footer"),
     };
   });
   for (const box of Object.values(boxes)) {
@@ -44,9 +44,9 @@ test("a table wider than the column scrolls inside its wrapper, not the page", a
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/Bear-arithmetic");
   const result = await page.evaluate(() => {
-    const wrapper = document.querySelector(".table-scroll");
-    const table = wrapper?.querySelector("table");
-    if (wrapper === null || table === undefined || table === null) {
+    const table = document.querySelector(".prose table");
+    const wrapper = table?.parentElement;
+    if (table === undefined || table === null || wrapper === undefined || wrapper === null) {
       throw new Error("the page has no wrapped table");
     }
     // No table in the corpus is wider than the narrow
@@ -64,15 +64,17 @@ test("a table wider than the column scrolls inside its wrapper, not the page", a
   expect(result.pageOverflow).toBeLessThanOrEqual(0);
 });
 
-test("the breakpoint: at 960px the sidebar folds away, at 961px it stands", async ({ page }) => {
-  await page.setViewportSize({ width: 960, height: 900 });
+test("the breakpoint: at 767px the sidebar folds away, at 768px it stands", async ({ page }) => {
+  await page.setViewportSize({ width: 767, height: 900 });
   await page.goto("/Wikinder");
-  expect(await computed(page, ".left-sidebar", "display")).toBe("none");
-  expect(await computed(page, ".toc-toggle", "display")).toBe("inline-flex");
-  await page.setViewportSize({ width: 961, height: 900 });
+  await expect.poll(() => computed(page, "aside", "display")).toBe("none");
+  await expect
+    .poll(() => computed(page, "article header h1 button", "display"))
+    .toBe("inline-flex");
+  await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/Wikinder");
-  expect(await computed(page, ".left-sidebar", "display")).toBe("block");
-  expect(await computed(page, ".toc-toggle", "display")).toBe("none");
+  await expect.poll(() => computed(page, "aside", "display")).toBe("block");
+  await expect.poll(() => computed(page, "article header h1 button", "display")).toBe("none");
 });
 
 test("below the breakpoint the article keeps its measure, centred in the single column", async ({
@@ -80,24 +82,16 @@ test("below the breakpoint the article keeps its measure, centred in the single 
 }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/Wikinder");
-  const measure = await measureCh(page, ".article__main", 66);
+  const measure = await measureCh(page, ".prose", 65);
   const boxes = await page.evaluate(() => {
-    const root = document.querySelector(".page-root")?.getBoundingClientRect();
-    const main = document.querySelector(".article__main")?.getBoundingClientRect();
-    if (root === undefined || main === undefined) {
-      throw new Error("the page has no boxes");
+    const main = document.querySelector(".prose")?.getBoundingClientRect();
+    if (main === undefined) {
+      throw new Error("the page has no article");
     }
-    return {
-      rootX: root.x,
-      rootW: root.width,
-      mainX: main.x,
-      mainW: main.width,
-    };
+    return { mainX: main.x, mainW: main.width, centre: main.x + main.width / 2 };
   });
   expect(near(boxes.mainW, measure, 1)).toBe(true);
-  const leftGap = boxes.mainX - boxes.rootX;
-  const rightGap = boxes.rootX + boxes.rootW - (boxes.mainX + boxes.mainW);
-  expect(near(leftGap, rightGap, 1)).toBe(true);
+  expect(near(boxes.centre, 400, 1)).toBe(true);
 });
 
 test("the sidebar's measure is half the article's, its list unmarked and its rows spaced", async ({
@@ -105,40 +99,37 @@ test("the sidebar's measure is half the article's, its list unmarked and its row
 }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("/Wikinder");
-  const half = await measureCh(page, ".left-sidebar", 33);
+  const half = await measureCh(page, "aside", 33);
   const sidebar = await page.evaluate(() => {
-    const box = document.querySelector(".left-sidebar")?.getBoundingClientRect();
+    const box = document.querySelector("aside")?.getBoundingClientRect();
     if (box === undefined) throw new Error("the sidebar has no box");
     return box.width;
   });
   expect(sidebar).toBeLessThanOrEqual(half + 1);
-  expect(await computed(page, ".left-sidebar ul", "listStyleType")).toBe("none");
-  const padding = parseFloat(await computed(page, ".left-sidebar li", "paddingTop"));
-  expect(near(padding, 6.3, 0.4)).toBe(true);
+  expect(await computed(page, "aside ul", "listStyleType")).toBe("none");
+  const padding = parseFloat(await computed(page, "aside li", "paddingTop"));
+  expect(near(padding, 6, 0.4)).toBe(true);
 });
 
-test("the sidebar sticks at the page's row gap as the article scrolls past", async ({ page }) => {
+test("the sidebar sticks at the layout's gap as the article scrolls past", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 700 });
   await page.goto("/LilyPond-sheet-music");
   const stuck = await page.evaluate(async () => {
     window.scrollTo(0, 1200);
     await new Promise((resolve) => setTimeout(resolve, 300));
-    const sidebar = document.querySelector(".left-sidebar");
+    const sidebar = document.querySelector("aside");
     if (sidebar === null) throw new Error("the page has no sidebar");
-    return {
-      top: sidebar.getBoundingClientRect().top,
-      lineHeight: parseFloat(getComputedStyle(document.documentElement).lineHeight),
-    };
+    return { top: sidebar.getBoundingClientRect().top };
   });
-  expect(near(stuck.top, stuck.lineHeight, 3)).toBe(true);
+  expect(near(stuck.top, 24, 3)).toBe(true);
 });
 
 test("in a right-to-left language the sidebar stands at the right", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("/ar/Wikinder");
   const layout = await page.evaluate(() => {
-    const sidebar = document.querySelector(".left-sidebar")?.getBoundingClientRect();
-    const main = document.querySelector(".article__main")?.getBoundingClientRect();
+    const sidebar = document.querySelector("aside")?.getBoundingClientRect();
+    const main = document.querySelector(".prose")?.getBoundingClientRect();
     if (sidebar === undefined || main === undefined) {
       throw new Error("the page has no boxes");
     }
@@ -167,9 +158,9 @@ test("on a narrow screen the header fits its column, and the launcher stands whe
       return { left: box.left, right: box.right, width: box.width };
     };
     return {
-      header: read(".article__header"),
-      meta: read(".article__meta"),
-      launcher: read(".article__meta .ai-launcher"),
+      header: read("article header"),
+      meta: read("article header p"),
+      launcher: read("article header p button"),
       innerWidth: window.innerWidth,
     };
   });

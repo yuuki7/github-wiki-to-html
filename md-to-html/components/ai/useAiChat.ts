@@ -41,7 +41,7 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
       onProgress: (progress) => {
         setStatus(progress !== null ? `${strings.loading} ${Math.round(progress * 100)}%` : null);
       },
-      articleText: () => document.querySelector<HTMLElement>(".article__main")?.innerText ?? "",
+      articleText: () => document.querySelector<HTMLElement>(".prose")?.innerText ?? "",
     });
   }, [transport, strings.loading]);
 

@@ -60,12 +60,7 @@ const isStub = (document: unknown): boolean =>
   );
 
 const isFramed = (document: unknown): boolean =>
-  [...walk(document)].some(
-    (element) =>
-      element.attrs?.some(
-        (attr) => attr.name === "class" && attr.value.split(" ").includes("header"),
-      ) ?? false,
-  );
+  [...walk(document)].some((element) => element.tagName === "header");
 
 test("every exported page is served, and framed unless it is a stub", async ({ request }) => {
   const files = [...htmlFiles(outDir)];

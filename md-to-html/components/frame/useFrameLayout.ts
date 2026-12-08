@@ -53,8 +53,7 @@ export function useFrameLayout(placement: AiPlacement) {
     }
     if (!panel.isCollapsed()) return;
 
-    const groupWidth =
-      rowRef.current?.querySelector<HTMLElement>(".dock-row")?.offsetWidth ?? window.innerWidth;
+    const groupWidth = rowRef.current?.offsetWidth ?? window.innerWidth;
     const rawSaved = readLocalStorage(widthStorageKey);
     const savedWidth = rawSaved !== null ? Number(rawSaved) : null;
     const targetWidth = computeTargetAiPanelWidth(
@@ -66,7 +65,7 @@ export function useFrameLayout(placement: AiPlacement) {
   }, [docked]);
 
   const onLayout = useCallback((layout: Layout) => {
-    const row = rowRef.current?.querySelector<HTMLElement>(".dock-row");
+    const row = rowRef.current;
     if (!row) return;
 
     const aiWidth = ((layout[AI_PANEL_ID] ?? 0) / 100) * row.offsetWidth;

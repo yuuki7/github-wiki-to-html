@@ -25,8 +25,8 @@ const boxOf = async (window_: Locator): Promise<Box> => {
 
 const openWindow = async (page: Page): Promise<Locator> => {
   await page.goto(articlePath);
-  await page.click(".ai-launcher");
-  const window_ = page.locator(".ai-assistant__window");
+  await page.click('button[aria-label="AI"]');
+  const window_ = page.locator("[data-ai-frame] > div");
   await window_.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   return window_;
@@ -50,10 +50,10 @@ const near = (a: number, b: number, by = 3) => Math.abs(a - b) <= by;
 test("an untouched window follows the corner as the browser widens through the crossing", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 700, height: 900 });
   const window_ = await openWindow(page);
   const born = await boxOf(window_);
-  expect(near(born.x + born.width, 800 - 24)).toBe(true);
+  expect(near(born.x + born.width, 700 - 24)).toBe(true);
   expect(near(born.y + born.height, 900 - 24)).toBe(true);
 
   // Through the crossing, step by step: the corner of
@@ -61,7 +61,7 @@ test("an untouched window follows the corner as the browser widens through the c
   // The corner's margin is one margin on either kind:
   // the gaps from the right and bottom edges are the
   // same before the crossing and after it.
-  for (const width of [900, 961, 1100, 1440]) {
+  for (const width of [750, 768, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(300);
     const box = await boxOf(window_);
@@ -72,7 +72,7 @@ test("an untouched window follows the corner as the browser widens through the c
   }
 
   // And back: the narrow corner again, exactly.
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 700, height: 900 });
   await page.waitForTimeout(300);
   const back = await boxOf(window_);
   expect(near(back.x, born.x)).toBe(true);
@@ -84,7 +84,7 @@ test("an untouched window follows the corner as the browser widens through the c
 test("a window dragged to the middle does not jump at the crossing, in either direction", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 700, height: 900 });
   const window_ = await openWindow(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
@@ -96,10 +96,10 @@ test("a window dragged to the middle does not jump at the crossing, in either di
   // Narrowing: the window is fitted where it stands —
   // its left edge drawn back only as far as the screen
   // forces — and not thrown to the narrow corner.
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 700, height: 900 });
   await page.waitForTimeout(300);
   const narrowed = await boxOf(window_);
-  expect(near(narrowed.x, 800 - dragged.width)).toBe(true);
+  expect(near(narrowed.x, 700 - dragged.width)).toBe(true);
   expect(near(narrowed.y, dragged.y)).toBe(true);
   expect(near(narrowed.width, dragged.width)).toBe(true);
   expect(near(narrowed.height, dragged.height)).toBe(true);
@@ -144,12 +144,12 @@ test("the default size keeps to a share of the screen, on screens only a little 
 }) => {
   // Narrow, and not tall: the ratio alone would cover
   // nearly the whole height.
-  await page.setViewportSize({ width: 950, height: 700 });
+  await page.setViewportSize({ width: 700, height: 700 });
   let window_ = await openWindow(page);
   let box = await boxOf(window_);
   expect(near(box.width, 378)).toBe(true);
   expect(near(box.height, 504)).toBe(true);
-  expect(box.width <= 950 * 0.73).toBe(true);
+  expect(box.width <= 700 * 0.73).toBe(true);
   expect(box.height <= 700 * 0.73).toBe(true);
 
   await page.setViewportSize({ width: 800, height: 900 });
@@ -164,10 +164,10 @@ test("the default size keeps to a share of the screen, on screens only a little 
   const page2 = await page.context().newPage();
   await page2.setViewportSize({ width: 1440, height: 500 });
   await page2.goto(articlePath);
-  await page2.click(".ai-launcher");
-  await page2.waitForSelector(".ai-assistant__panel", { state: "visible" });
-  await page2.click('.ai-assistant__panel button[aria-label="Float"]');
-  window_ = page2.locator(".ai-assistant__window");
+  await page2.click('button[aria-label="AI"]');
+  await page2.waitForSelector("[data-ai-panel]", { state: "visible" });
+  await page2.click('[data-ai-panel] button[aria-label="Float"]');
+  window_ = page2.locator("[data-ai-frame] > div");
   await window_.waitFor({ state: "visible" });
   await page2.waitForTimeout(400);
   box = await boxOf(window_);
@@ -183,7 +183,7 @@ test("the window is never stranded outside the screen, over a sweep of sizes", a
   for (const [width, height] of [
     [1440, 900],
     [500, 700],
-    [961, 600],
+    [768, 600],
     [390, 844],
     [1200, 500],
     [800, 900],
@@ -203,28 +203,23 @@ test("a docked box stands as the window on a narrow screen, and docks again when
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(articlePath);
-  await page.click(".ai-launcher");
-  const panel = page.locator(".ai-assistant__panel");
+  await page.click('button[aria-label="AI"]');
+  const panel = page.locator("[data-ai-panel]");
   await panel.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   await page.setViewportSize({ width: 500, height: 900 });
   await page.waitForTimeout(400);
   // Not the full screen: the floating window, standing
-  // over the page, which keeps its own layout.
-  await expect(page.locator(".ai-assistant__window")).toBeVisible();
-  const narrowed = await page.evaluate(() => document.body.className);
-  expect(narrowed).not.toContain("ai-fullscreen");
-  const rootNarrowed = await page.evaluate(
-    () => document.querySelector(".page-root")?.className ?? "",
-  );
-  expect(rootNarrowed).not.toContain("page-root--docked");
+  // over the page, which keeps its own layout — the page's
+  // header stands, and no panel stands in the layout.
+  await expect(page.locator("[data-ai-frame] > div")).toBeVisible();
+  await expect(page.locator("header").first()).toBeVisible();
+  await expect(panel).toBeHidden();
+  await expect(page.locator("[data-separator]")).toBeHidden();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(400);
   await expect(panel).toBeVisible();
-  const rootWidened = await page.evaluate(
-    () => document.querySelector(".page-root")?.className ?? "",
-  );
-  expect(rootWidened).toContain("page-root--docked");
+  await expect(page.locator("[data-separator]")).toBeVisible();
 });
 
 test("the sidebar stands again when the docked panel is drawn narrow enough to leave it room", async ({
@@ -232,11 +227,11 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
 }) => {
   await page.setViewportSize({ width: 2000, height: 1000 });
   await page.goto(articlePath);
-  await page.click(".ai-launcher");
-  const panel = page.locator(".ai-assistant__panel");
+  await page.click('button[aria-label="AI"]');
+  const panel = page.locator("[data-ai-panel]");
   await panel.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
-  const sidebar = page.locator(".left-sidebar");
+  const sidebar = page.locator("aside").first();
   // At the stylesheet's own width the panel takes all
   // the screen the article leaves: no room for the
   // sidebar, and it stays folded.
@@ -246,7 +241,7 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   // page's own gap, and narrowing the panel moves the
   // article with it, the gap unchanged — the space the
   // panel gives up gathers at the page's far edge.
-  const article = page.locator(".main");
+  const article = page.locator("main");
   const articleBefore = await article.boundingBox();
   const panelBefore = await panel.boundingBox();
   if (articleBefore === null || panelBefore === null) {
@@ -257,7 +252,7 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   // Draw the panel narrow — drag its divider toward the
   // screen's edge — and the sidebar stands again beside
   // the article.
-  const divider = page.locator(".dock-separator");
+  const divider = page.locator("[data-separator]");
   const dividerBox = await divider.boundingBox();
   if (dividerBox === null) throw new Error("the divider has no box");
   const grabY = Math.min(dividerBox.y + dividerBox.height / 2, 400);
@@ -297,9 +292,9 @@ test("minimising and reopening keeps the dragged place", async ({ page }) => {
   const window_ = await openWindow(page);
   await dragWindowTo(page, window_, 40, 80);
   const dragged = await boxOf(window_);
-  await page.click('.ai-assistant__window button[aria-label="Minimize"]');
+  await page.click('[data-ai-frame] > div button[aria-label="Minimize"]');
   await window_.waitFor({ state: "hidden" });
-  await page.click(".ai-launcher");
+  await page.click('button[aria-label="AI"]');
   await window_.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   const reopened = await boxOf(window_);

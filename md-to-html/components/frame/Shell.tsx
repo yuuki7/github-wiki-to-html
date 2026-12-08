@@ -29,7 +29,6 @@ type Props = {
   language: string;
   languageLinks?: AlternateLink[];
   isHome?: boolean;
-  className?: string;
   aiStrings: AiStrings;
   leftSidebar?: ReactNode;
   sidebarMenu?: SidebarMenuData | null;
@@ -43,7 +42,6 @@ export default function Shell({
   language,
   languageLinks,
   isHome,
-  className,
   aiStrings,
   leftSidebar,
   sidebarMenu,
@@ -55,14 +53,18 @@ export default function Shell({
   return (
     <>
       <Frame
-        className={className}
         aiStrings={aiStrings}
         sidebarMenu={sidebarMenu ?? null}
         leftSidebarLabel={leftSidebarLabel}
         leftSidebarCloseLabel={leftSidebarCloseLabel}
         header={
-          <header className="header">
-            <nav>
+          <header className="mx-auto w-full max-w-prose">
+            <nav
+              className={
+                "flex flex-wrap items-baseline gap-x-6 gap-y-1" +
+                (isHome ? " justify-start" : " justify-between")
+              }
+            >
               {!isHome && <SiteLink href={homeHref(language)}>{site.name}</SiteLink>}
               {languageLinks && languageLinks.length > 1 && (
                 <LanguageMenu
@@ -76,7 +78,7 @@ export default function Shell({
         }
         leftSidebar={leftSidebar}
         footer={
-          <footer className="footer">
+          <footer className="mx-auto w-full max-w-prose">
             {footer.body}
             <SiteLink href={footer.editHref}>{footer.editLabel}</SiteLink>
           </footer>

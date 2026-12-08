@@ -34,7 +34,7 @@ export default function AiSurface({
   const controlButton = (label: string, next: AiPlacement, icon: ReactNode) => (
     <button
       type="button"
-      className="ai-assistant__control"
+      className="cursor-pointer p-1 leading-none"
       aria-label={label}
       onClick={() => setPlacement(next)}
     >
@@ -43,50 +43,54 @@ export default function AiSurface({
   );
 
   const heading = (controls: ReactNode) => (
-    <div className="ai-assistant__heading">
-      <h2 className="ai-assistant__title">
-        <Panda {...iconProps} />
+    <div className="mb-3 grid touch-none grid-cols-[1fr_auto_1fr] items-center select-none">
+      <h2 className="col-start-2 leading-none">
+        <Panda className="block size-6" {...iconProps} />
       </h2>
-      <div className="ai-assistant__controls">{controls}</div>
+      <div className="col-start-3 flex gap-1 justify-self-end">{controls}</div>
     </div>
   );
 
-  const panel = (controls: ReactNode) => (
-    <div className="ai-assistant__panel">
+  const panel = (controls: ReactNode, className: string) => (
+    <div data-ai-panel className={className}>
       {heading(controls)}
       {children}
     </div>
   );
 
+  const control = (label: string, next: AiPlacement, Icon: typeof X) =>
+    controlButton(label, next, <Icon className="block size-4" {...iconProps} />);
+
   return (
-    <section className="ai-assistant">
+    <section>
       {effectivePlacement === "docked" ? (
         panel(
           <>
-            {controlButton(labels.float, "floating", <PictureInPicture2 {...iconProps} />)}
-            {controlButton(labels.fullscreen, "fullscreen", <Maximize {...iconProps} />)}
-            {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
+            {control(labels.float, "floating", PictureInPicture2)}
+            {control(labels.fullscreen, "fullscreen", Maximize)}
+            {control(labels.minimize, "minimized", X)}
           </>,
+          "flex h-full flex-col border-s border-gray-200 bg-white p-3",
         )
       ) : effectivePlacement === "fullscreen" ? (
         panel(
           <>
-            {controlButton(labels.float, "floating", <PictureInPicture2 {...iconProps} />)}
-            {!narrowScreen && controlButton(labels.dock, "docked", <PanelRight {...iconProps} />)}
-            {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
+            {control(labels.float, "floating", PictureInPicture2)}
+            {!narrowScreen && control(labels.dock, "docked", PanelRight)}
+            {control(labels.minimize, "minimized", X)}
           </>,
+          "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white px-[max(0.75rem,calc((100%-65ch)/2))] py-3",
         )
       ) : effectivePlacement === "floating" ? (
-        <div className="ai-assistant__window-frame">
+        <div data-ai-frame className="pointer-events-none fixed inset-0 z-50">
           <Rnd
-            className="ai-assistant__window"
-            style={{ display: "flex" }}
+            className="pointer-events-auto flex touch-none flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-2xl animate-appear motion-reduce:animate-none"
             size={{ width: shownRect.width, height: shownRect.height }}
             position={{ x: shownRect.left, y: shownRect.top }}
             minWidth={260}
             minHeight={200}
             bounds="window"
-            cancel="button, textarea, input, select, a, label, .ai-assistant__message"
+            cancel="button, textarea, input, select, a, label, [data-role]"
             onDrag={(_event, data) => {
               dragTo({ left: data.x, top: data.y });
             }}
@@ -101,10 +105,9 @@ export default function AiSurface({
           >
             {heading(
               <>
-                {!narrowScreen &&
-                  controlButton(labels.dock, "docked", <PanelRight {...iconProps} />)}
-                {controlButton(labels.fullscreen, "fullscreen", <Maximize {...iconProps} />)}
-                {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
+                {!narrowScreen && control(labels.dock, "docked", PanelRight)}
+                {control(labels.fullscreen, "fullscreen", Maximize)}
+                {control(labels.minimize, "minimized", X)}
               </>,
             )}
             {children}

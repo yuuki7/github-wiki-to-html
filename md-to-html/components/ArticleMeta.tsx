@@ -50,26 +50,18 @@ export default function ArticleMeta({
 
   return (
     <>
-      <p className="article__meta">
-        <span className="article__author">
+      <p className="relative mt-2 pe-11 text-sm text-gray-500">
+        <span>
           {uiFor(locale).byline} {author}
         </span>
         {" · "}
-        <time
-          className="article__date article__date--created"
-          dateTime={creationDate}
-          title={creationDate}
-        >
+        <time dateTime={creationDate} title={creationDate}>
           {format(creationDate)}
         </time>
         {showModified && (
           <>
             {" · "}
-            <time
-              className="article__date article__date--modified"
-              dateTime={modifiedDate}
-              title={modifiedDate}
-            >
+            <time data-modified dateTime={modifiedDate} title={modifiedDate}>
               {format(modifiedDate)}
             </time>
           </>
@@ -78,7 +70,7 @@ export default function ArticleMeta({
       </p>
 
       {translation && (
-        <p className="article__meta article__meta--translation">
+        <p className="mt-2 text-sm text-gray-500">
           {uiFor(locale).translationNotice(languageNameIn(locale, translation.originalLanguage))}{" "}
           <a href={translation.originalHref}>{uiFor(locale).originalArticle}</a>
         </p>

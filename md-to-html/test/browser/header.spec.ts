@@ -13,16 +13,14 @@ import { expect, test } from "@playwright/test";
 // text.
 
 const articlePath = "/Wikinder.html";
+const launcher = 'button[aria-label="AI"]';
 
 test("the launcher stands at the date row's right end on an article page", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto(articlePath);
-  const launcher = page.locator(".ai-launcher");
-  const meta = page.locator(".article__meta").first();
-  const header = page.locator(".article__header");
-  const launcherBox = await launcher.boundingBox();
-  const metaBox = await meta.boundingBox();
-  const headerBox = await header.boundingBox();
+  const launcherBox = await page.locator(launcher).boundingBox();
+  const metaBox = await page.locator("article header p").first().boundingBox();
+  const headerBox = await page.locator("article header").boundingBox();
   if (launcherBox === null || metaBox === null || headerBox === null) {
     throw new Error("the header's parts have no boxes");
   }
@@ -38,10 +36,8 @@ test("the launcher stands at the date row's right end on an article page", async
 test("the launcher stays at the title's right end on the home page", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/");
-  const launcher = page.locator(".ai-launcher");
-  const header = page.locator(".article__header");
-  const launcherBox = await launcher.boundingBox();
-  const headerBox = await header.boundingBox();
+  const launcherBox = await page.locator(launcher).boundingBox();
+  const headerBox = await page.locator("article header").boundingBox();
   if (launcherBox === null || headerBox === null) {
     throw new Error("the header's parts have no boxes");
   }
@@ -54,11 +50,11 @@ test("the launcher stays at the title's right end on the home page", async ({ pa
 test("the contents icon is 0.6em, centred on the title's text", async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 900 });
   await page.goto(articlePath);
-  const icon = page.locator(".toc-toggle__icon").first();
+  const icon = page.locator("article header h1 button svg").first();
   await icon.waitFor({ state: "visible" });
   const measured = await page.evaluate(() => {
-    const title = document.querySelector(".article__title");
-    const iconElement = document.querySelector(".toc-toggle__icon");
+    const title = document.querySelector("article header h1");
+    const iconElement = document.querySelector("article header h1 button svg");
     if (title === null || iconElement === null) {
       throw new Error("the title or the icon is gone");
     }

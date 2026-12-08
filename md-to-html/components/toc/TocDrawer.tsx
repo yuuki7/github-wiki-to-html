@@ -40,9 +40,10 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
       swipeDirection="left"
     >
       <Drawer.Portal>
-        <Drawer.Viewport className="sidebar-drawer__viewport">
+        <Drawer.Viewport className="pointer-events-none fixed inset-0 z-40">
           <Drawer.Popup
-            className="sidebar-drawer__popup"
+            data-drawer-popup
+            className="pointer-events-auto absolute inset-y-0 left-0 flex w-[85vw] max-w-80 flex-col bg-white shadow-2xl transition-transform duration-300 [&[data-ending-style]]:-translate-x-full [&[data-starting-style]]:-translate-x-full"
             onClick={(event) => {
               // A tap on a link inside the panel closes it
               // and follows the link, as a reader expects.
@@ -51,13 +52,16 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
               }
             }}
           >
-            <Drawer.Title className="sidebar-drawer__title">{data.label}</Drawer.Title>
-            <div className="sidebar-drawer__bar">
-              <Drawer.Close className="sidebar-drawer__close" aria-label={data.closeLabel}>
-                <X strokeWidth={1.75} aria-hidden />
+            <Drawer.Title className="sr-only">{data.label}</Drawer.Title>
+            <div className="flex justify-end px-2 pt-2">
+              <Drawer.Close
+                className="cursor-pointer p-1.5 leading-none"
+                aria-label={data.closeLabel}
+              >
+                <X className="block size-5" strokeWidth={1.75} aria-hidden />
               </Drawer.Close>
             </div>
-            <Drawer.Content className="sidebar-drawer__content">
+            <Drawer.Content className="overflow-y-auto px-4 pt-1 pb-4">
               <SidebarMenu data={data} />
             </Drawer.Content>
           </Drawer.Popup>

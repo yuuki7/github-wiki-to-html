@@ -99,7 +99,7 @@ test("mathematics is typeset in the Euler font, code-math included", async ({ pa
   await page.evaluate(() => document.fonts.ready);
 
   const result = await page.evaluate(() => {
-    const article = document.querySelector(".article__main");
+    const article = document.querySelector(".prose");
     const eulerGlyph = document.querySelector('mjx-container [class*="NE-"]');
     return {
       containers: document.querySelectorAll("mjx-container").length,

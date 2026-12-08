@@ -12,7 +12,6 @@ export default function LanguageDocument({
   return (
     <html lang={language} dir={directionFor(language)}>
       <head>
-        <link rel="stylesheet" href="/assets/css/page.css" />
         <link rel="license" href={licenseHref} />
       </head>
       <body>{children}</body>

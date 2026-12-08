@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useReducer,
   useState,
@@ -32,6 +31,11 @@ interface FrameStateValue {
   placement: AiPlacement;
   drawerOpen: boolean;
   narrowScreen: boolean;
+  // The contents toggle at the article's title stands only
+  // where the menu has no place in the layout: a page with
+  // no menu has nothing for it to open, and where the
+  // sidebar itself stands the menu needs no toggle.
+  tocToggleShown: boolean;
 }
 
 interface FrameActionsValue {
@@ -60,7 +64,6 @@ export function useFrame(): FrameStateValue & FrameActionsValue {
 }
 
 interface FrameProps {
-  className?: string | undefined;
   aiStrings: AiStrings;
   sidebarMenu: SidebarMenuData | null;
   leftSidebarLabel: string;
@@ -72,7 +75,6 @@ interface FrameProps {
 }
 
 export default function Frame({
-  className,
   aiStrings,
   sidebarMenu,
   leftSidebarLabel,
@@ -121,10 +123,13 @@ export default function Frame({
     }
   }
 
-  useEffect(() => {
-    document.body.classList.toggle("ai-fullscreen", effectivePlacement === "fullscreen");
-    return () => document.body.classList.remove("ai-fullscreen");
-  }, [effectivePlacement]);
+  const fullscreen = effectivePlacement === "fullscreen";
+  // The sidebar stands in the layout on a wide screen, and
+  // beside a docked panel only while the panel leaves it
+  // room; everywhere else the menu is the frame's drawer,
+  // and the article title's toggle is its control.
+  const sidebarStands = !narrowScreen && (!docked || sidebarFits);
+  const tocToggleShown = sidebarMenu !== null && !sidebarStands;
 
   const setPlacement = useCallback((next: AiPlacement) => {
     dispatchPlacement({ type: "set", placement: next });
@@ -135,8 +140,8 @@ export default function Frame({
   }, [narrowScreen]);
 
   const stateValue = useMemo<FrameStateValue>(
-    () => ({ placement, drawerOpen, narrowScreen }),
-    [placement, drawerOpen, narrowScreen],
+    () => ({ placement, drawerOpen, narrowScreen, tocToggleShown }),
+    [placement, drawerOpen, narrowScreen, tocToggleShown],
   );
 
   const actionsValue = useMemo<FrameActionsValue>(
@@ -147,16 +152,12 @@ export default function Frame({
   return (
     <FrameStateContext.Provider value={stateValue}>
       <FrameActionsContext.Provider value={actionsValue}>
-        <div
-          className={
-            "page-root" +
-            (className ? ` ${className}` : "") +
-            (docked ? " page-root--docked" : "") +
-            (docked && sidebarFits ? " page-root--with-sidebar" : "")
-          }
-        >
-          {header}
-          <div ref={rowRef} className="dock-wrap">
+        <div className="flex min-h-dvh flex-col gap-6 px-4">
+          {/* While the assistant fills the screen the page's
+              own regions go; the wrappers carry that as a
+              class, so the regions themselves stay mounted. */}
+          <div className={fullscreen ? "hidden" : "contents"}>{header}</div>
+          <div ref={rowRef} className="flex min-h-0 min-w-0 flex-1">
             {/* The panel library hides overflow on the group
               and scrolls each panel's inner box, which would
               make the sidebars' sticky positioning inert — a
@@ -169,28 +170,54 @@ export default function Frame({
               panels can still shrink below their content, and
               wide content is still kept off the page. */}
             <Group
-              className="dock-row"
+              className="min-w-0 flex-1"
               orientation="horizontal"
               onLayoutChange={onLayout}
               style={{ overflow: "clip" }}
             >
-              <Panel className="dock-main" id="main" minSize="0%" style={{ overflow: "clip" }}>
-                <div className="middle-row">
+              <Panel id="main" minSize="0%" style={{ overflow: "clip" }}>
+                {/* The row's three columns: the sidebar's, the
+                    article's own measure, and a third that
+                    balances the first, so the article stands
+                    centred on the page. While the panel
+                    stands the third column goes — the article
+                    stands against the panel instead — and the
+                    first is the sidebar's measure when the
+                    sidebar fits, a share of what is left when
+                    it does not. On a narrow screen the row is
+                    one column and the sidebar is the drawer. */}
+                <div
+                  className={
+                    "grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] " +
+                    (docked
+                      ? sidebarFits
+                        ? "grid-cols-[minmax(33ch,1fr)_minmax(0,65ch)_0px]"
+                        : "grid-cols-[1fr_minmax(0,65ch)_0px]"
+                      : "grid-cols-[1fr_minmax(0,65ch)_1fr]") +
+                    (fullscreen ? " hidden" : "")
+                  }
+                >
                   <aside
-                    className="left-sidebar"
+                    className={
+                      "sticky top-6 w-fit max-w-[33ch] self-start justify-self-end max-md:hidden" +
+                      (docked && !sidebarFits ? " hidden" : "")
+                    }
                     data-contents-label={leftSidebarLabel}
                     data-close-label={leftSidebarCloseLabel}
                   >
                     {leftSidebar}
                   </aside>
-                  <main className="main">{children}</main>
+                  <main className="col-start-2 min-w-0 max-md:col-start-1">{children}</main>
                 </div>
               </Panel>
               <Separator
-                className={docked ? "dock-separator" : "dock-separator dock-separator--off"}
+                className={
+                  docked
+                    ? "w-3 shrink-0 cursor-ew-resize touch-none hover:bg-black/10 focus-visible:bg-black/10 focus-visible:outline-none"
+                    : "hidden"
+                }
               />
               <Panel
-                className="dock-ai"
                 id={AI_PANEL_ID}
                 panelRef={aiPanelRef}
                 collapsible
@@ -200,13 +227,13 @@ export default function Frame({
                 maxSize="90%"
                 style={{ overflow: "clip" }}
               >
-                <aside className="right-sidebar">
+                <aside className="sticky top-0 h-dvh">
                   <Ai strings={aiStrings} />
                 </aside>
               </Panel>
             </Group>
           </div>
-          {footer}
+          <div className={fullscreen ? "hidden" : "contents"}>{footer}</div>
         </div>
         <TocDrawer data={sidebarMenu} />
       </FrameActionsContext.Provider>
