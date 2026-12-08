@@ -1,0 +1,118 @@
+{
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "name": "github-wiki-to-html",
+  "targets": {
+    // The build is not cached: its main input, data/md/, is
+    // generated and gitignored, and Nx hashes only the files
+    // git tracks, so a cached build could restore a stale
+    // output after the Markdown was regenerated.
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "node md-to-html/scripts/write-expressive-code-modules.ts",
+          "next build md-to-html",
+          "node md-to-html/scripts/copy-assets.ts",
+          "node md-to-html/scripts/normalize-export-filenames.ts"
+        ]
+      }
+    },
+    "check": {
+      "dependsOn": [
+        "typecheck",
+        "lint",
+        "check-exports",
+        "check-format"
+      ]
+    },
+    "check-exports": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "knip --config md-to-html/knip.json"
+      }
+    },
+    "check-format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path md-to-html/.oxfmtignore --check \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\""
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path md-to-html/.oxfmtignore --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\""
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxlint .",
+        "cwd": "md-to-html"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-browser": {
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "playwright test --config md-to-html/playwright.config.ts"
+      }
+    },
+    "test-browser-changed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "playwright test --config md-to-html/playwright.config.ts --only-changed"
+      }
+    },
+    "test-changed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --changed",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-mutation": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "stryker run md-to-html/stryker.config.ts"
+      }
+    },
+    "test-snapshot": {
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config vitest.export.config.ts",
+        "cwd": "md-to-html",
+        "env": {
+          "CI": "true"
+        }
+      }
+    },
+    "test-snapshot-update": {
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config vitest.export.config.ts --update",
+        "cwd": "md-to-html"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p md-to-html/tsconfig.json --noEmit"
+      }
+    }
+  }
+}

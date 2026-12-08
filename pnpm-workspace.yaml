@@ -23,3 +23,8 @@ packageExtensions:
   "@stryker-mutator/core@*":
     dependencies:
       typescript: "npm:@typescript/typescript6@^6.0.2"
+
+# Nx's install script sets up its native binary; it is the
+# only dependency whose build script is approved.
+allowBuilds:
+  nx: true

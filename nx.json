@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "sharedGlobals": [
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/pnpm-lock.yaml",
+      "{workspaceRoot}/nx.json",
+      "{workspaceRoot}/project.json"
+    ],
+    "siteSources": [
+      "{projectRoot}/md-to-html/app/**/*",
+      "{projectRoot}/md-to-html/components/**/*",
+      "{projectRoot}/md-to-html/lib/**/*",
+      "{projectRoot}/md-to-html/scripts/**/*",
+      "{projectRoot}/md-to-html/public/**/*",
+      "{projectRoot}/md-to-html/next.config.ts",
+      "{projectRoot}/md-to-html/tsconfig.json",
+      "{projectRoot}/data/**/*",
+      "sharedGlobals",
+      "!{projectRoot}/md-to-html/public/assets/js/expressive-code.js"
+    ],
+    "tsSources": [
+      "{projectRoot}/md-to-html/app/**/*",
+      "{projectRoot}/md-to-html/components/**/*",
+      "{projectRoot}/md-to-html/lib/**/*",
+      "{projectRoot}/md-to-html/scripts/**/*",
+      "{projectRoot}/md-to-html/test/**/*",
+      "{projectRoot}/md-to-html/public/**/*",
+      "{projectRoot}/md-to-html/*.json",
+      "{projectRoot}/md-to-html/*.ts",
+      "{projectRoot}/data/site.json",
+      "sharedGlobals",
+      "!{projectRoot}/md-to-html/test/snapshot/__snapshots__/**/*"
+    ]
+  },
+  "targetDefaults": {
+    "check-exports": {
+      "cache": true,
+      "inputs": ["tsSources"]
+    },
+    "check-format": {
+      "cache": true,
+      "inputs": ["tsSources"]
+    },
+    "lint": {
+      "cache": true,
+      "inputs": ["tsSources"]
+    },
+    "test": {
+      "cache": true,
+      "inputs": ["tsSources"]
+    },
+    "typecheck": {
+      "cache": true,
+      "inputs": ["tsSources"]
+    }
+  },
+  "analytics": true
+}

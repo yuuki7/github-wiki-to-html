@@ -70,8 +70,10 @@ Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the
 - `Gemfile` — Ruby dependencies
 - `Gemfile.lock` — Locked Ruby dependency versions
 - `package.json` — NPM dependencies
-- `package-lock.json` — Locked NPM dependency versions
+- `pnpm-lock.yaml` — Locked NPM dependency versions
 - `LICENSE` — License file
+- `nx.json` — Nx workspace settings
+- `project.json` — Nx targets for the TypeScript side
 - `README.md` — This file
 - `Rakefile` — Rake tasks
 
@@ -104,6 +106,7 @@ This project uses the following tools for maintainability:
 - RuboCop: Ruby linter and formatter.
 - RBS & Steep: Ruby type checking.
 - Oxfmt: HTML/CSS/JS/TS formatter.
+- Nx: Task runner for the TypeScript side; its targets are in `project.json`.
 - TypeScript: Frontend type checking; its unit tests run on Vitest.
 
 ### Test design

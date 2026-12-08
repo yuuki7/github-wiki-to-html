@@ -16,7 +16,7 @@ namespace :setup do
   desc "Install the TypeScript dependencies, for the site's side"
   task :ts do
     sh 'pnpm install'
-    sh 'pnpm run setup:browser'
+    sh 'pnpm exec playwright install chromium'
   end
 end
 
@@ -36,10 +36,7 @@ namespace :check do
 
   desc "Run the TypeScript checks, for the site's side"
   task :ts do
-    sh 'pnpm run check'
-    sh 'pnpm run lint'
-    sh 'pnpm run check:exports'
-    sh 'pnpm run check:format'
+    sh 'pnpm exec nx run github-wiki-to-html:check'
   end
 end
 
@@ -57,41 +54,41 @@ namespace :test do
 
   desc 'Run the TypeScript unit tests'
   task :ts do
-    sh 'pnpm run test'
+    sh 'pnpm exec nx run github-wiki-to-html:test'
   end
 
   desc 'Run the browser tests, against the built site'
   task :browser do
-    sh 'pnpm run test:browser'
+    sh 'pnpm exec nx run github-wiki-to-html:test-browser'
   end
 
   namespace :browser do
     desc 'Run only the browser test files changed since HEAD (a loop accelerator, not a gate)'
     task :changed do
-      sh 'pnpm run test:browser:changed'
+      sh 'pnpm exec nx run github-wiki-to-html:test-browser-changed'
     end
   end
 
   namespace :ts do
     desc 'Run only the unit tests affected by changed files (a loop accelerator, not a gate)'
     task :changed do
-      sh 'pnpm run test:changed'
+      sh 'pnpm exec nx run github-wiki-to-html:test-changed'
     end
 
     desc 'Run mutation testing over lib/ (periodic; not part of test)'
     task :mutation do
-      sh 'pnpm run test:mutation'
+      sh 'pnpm exec nx run github-wiki-to-html:test-mutation'
     end
 
     desc 'Compare every exported page of the built site with the local snapshot baseline'
     task :snapshot do
-      sh 'pnpm run test:snapshot'
+      sh 'pnpm exec nx run github-wiki-to-html:test-snapshot'
     end
 
     namespace :snapshot do
       desc 'Capture the export snapshot baseline from the current build'
       task :update do
-        sh 'pnpm run test:snapshot:update'
+        sh 'pnpm exec nx run github-wiki-to-html:test-snapshot-update'
       end
     end
   end
@@ -108,13 +105,11 @@ namespace :build do
 
   desc 'Build the site from the converted Markdown'
   task :site do
-    # Expressive Code's modules are written into public/
-    # first, so the build copies them into the output with
-    # the rest of public/ (see md-to-html/scripts/write-expressive-code-modules.ts).
-    sh 'pnpm run write-expressive-code-modules'
-    sh 'pnpm run build'
-    sh 'pnpm run copy-assets'
-    sh 'pnpm run normalize-export-filenames'
+    # The steps are the build target's commands in
+    # project.json: Expressive Code's modules are written
+    # into public/ first, so the build copies them into
+    # the output with the rest of public/.
+    sh 'pnpm exec nx run github-wiki-to-html:build'
   end
 end
 

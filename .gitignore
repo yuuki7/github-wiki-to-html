@@ -1,5 +1,6 @@
 .DS_Store
 .cache/
+.nx/
 github-wiki-to-md/.gem_rbs_collection/
 .next/
 .yardoc/
