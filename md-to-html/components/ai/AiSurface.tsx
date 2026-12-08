@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { Maximize, Panda, PanelRight, PictureInPicture2, X } from "lucide-react";
 import { Rnd } from "react-rnd";
+import type { ActorRefFrom } from "xstate";
+import type { frameMachine } from "../../lib/frame/frame-machine";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 import { useFloatingWindow } from "./useFloatingWindow";
 
@@ -12,6 +14,7 @@ type Props = {
   placement: AiPlacement;
   setPlacement: (placement: AiPlacement) => void;
   narrowScreen: boolean;
+  actorRef: ActorRefFrom<typeof frameMachine>;
   labels: Pick<AiStrings, "float" | "dock" | "fullscreen" | "minimize">;
   children: ReactNode;
 };
@@ -22,14 +25,20 @@ export default function AiSurface({
   placement,
   setPlacement,
   narrowScreen,
+  actorRef,
   labels,
   children,
 }: Props) {
-  const { effectivePlacement, shownRect, dragTo, resizeTo } = useFloatingWindow(
-    placement,
-    narrowScreen,
-    setPlacement,
-  );
+  const {
+    effectivePlacement,
+    shownRect,
+    dragStart,
+    dragTo,
+    dragStop,
+    resizeStart,
+    resizeTo,
+    resizeStop,
+  } = useFloatingWindow(actorRef, placement, narrowScreen);
 
   const controlButton = (label: string, next: AiPlacement, icon: ReactNode) => (
     <button
@@ -91,9 +100,12 @@ export default function AiSurface({
             minHeight={200}
             bounds="window"
             cancel="button, textarea, input, select, a, label, [data-role]"
+            onDragStart={dragStart}
             onDrag={(_event, data) => {
               dragTo({ left: data.x, top: data.y });
             }}
+            onDragStop={dragStop}
+            onResizeStart={resizeStart}
             onResize={(_event, _direction, ref, _delta, position) => {
               resizeTo({
                 left: position.x,
@@ -102,6 +114,7 @@ export default function AiSurface({
                 height: ref.offsetHeight,
               });
             }}
+            onResizeStop={resizeStop}
           >
             {heading(
               <>

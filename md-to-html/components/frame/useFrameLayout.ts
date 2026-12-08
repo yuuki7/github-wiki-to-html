@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { useSelector } from "@xstate/react";
+import type { ActorRefFrom } from "xstate";
 import type { Layout, PanelImperativeHandle } from "react-resizable-panels";
 import {
   ARTICLE_COLUMN_CH,
@@ -8,9 +10,13 @@ import {
   doesSidebarFit,
   SIDEBAR_PLUS_ARTICLE_CH,
 } from "../../lib/frame/frame-layout";
-import { resolveEffectivePlacement } from "../../lib/frame/frame-placement";
+import {
+  effectivePlacementOf,
+  frameMachine,
+  placementOf,
+  type FrameEvent,
+} from "../../lib/frame/frame-machine";
 import { readLocalStorage, writeLocalStorage } from "../../lib/frame/storage";
-import type { AiPlacement } from "../../lib/types";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 
 // The AI panel's id within its group: the layout the
@@ -33,13 +39,31 @@ function measureCharacters(characters: number): number {
   return width;
 }
 
-export function useFrameLayout(placement: AiPlacement) {
-  const narrowScreen = useMediaQuery(NARROW_SCREEN_QUERY);
-  const [sidebarFits, setSidebarFits] = useState(false);
+// The frame layout's binding to its machine: the screen's
+// narrowness and the sidebar's fit are the machine's
+// environment, reported here as they change; the panel's
+// size follows the placement the machine settles, and the
+// reader's column width is kept in storage as it moves.
+export function useFrameLayout(actorRef: ActorRefFrom<typeof frameMachine>) {
+  const send = useCallback(
+    (event: FrameEvent) => {
+      actorRef.send(event);
+    },
+    [actorRef],
+  );
+
+  const narrowQuery = useMediaQuery(NARROW_SCREEN_QUERY);
+  useEffect(() => {
+    send({ type: "screen.narrowChanged", narrowScreen: narrowQuery });
+  }, [narrowQuery, send]);
+
+  const placement = useSelector(actorRef, (snapshot) => placementOf(snapshot.value));
+  const narrowScreen = useSelector(actorRef, (snapshot) => snapshot.context.narrowScreen);
+  const sidebarFits = useSelector(actorRef, (snapshot) => snapshot.context.sidebarFits);
   const aiPanelRef = useRef<PanelImperativeHandle>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
+  const effectivePlacement = effectivePlacementOf(placement, narrowScreen);
   const docked = effectivePlacement === "docked";
 
   // Keep the panel's size in step with its placement. On its first opening,
@@ -64,18 +88,26 @@ export function useFrameLayout(placement: AiPlacement) {
     panel.resize(`${(targetWidth / groupWidth) * 100}%`);
   }, [docked]);
 
-  const onLayout = useCallback((layout: Layout) => {
-    const row = rowRef.current;
-    if (!row) return;
+  const stoodFits = useRef<boolean | null>(null);
+  const onLayout = useCallback(
+    (layout: Layout) => {
+      const row = rowRef.current;
+      if (!row) return;
 
-    const aiWidth = ((layout[AI_PANEL_ID] ?? 0) / 100) * row.offsetWidth;
-    if (aiWidth > 0) {
-      writeLocalStorage(widthStorageKey, String(aiWidth));
-    }
+      const aiWidth = ((layout[AI_PANEL_ID] ?? 0) / 100) * row.offsetWidth;
+      if (aiWidth > 0) {
+        writeLocalStorage(widthStorageKey, String(aiWidth));
+      }
 
-    const fixedWidth = measureCharacters(SIDEBAR_PLUS_ARTICLE_CH);
-    setSidebarFits(doesSidebarFit(aiWidth, window.innerWidth, fixedWidth));
-  }, []);
+      const fixedWidth = measureCharacters(SIDEBAR_PLUS_ARTICLE_CH);
+      const fits = doesSidebarFit(aiWidth, window.innerWidth, fixedWidth);
+      if (stoodFits.current !== fits) {
+        stoodFits.current = fits;
+        send({ type: "sidebar.fitChanged", fits });
+      }
+    },
+    [send],
+  );
 
   return {
     aiPanelRef,

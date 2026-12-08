@@ -12,7 +12,7 @@ import { useFrameActions, useFrameState } from "../frame/Frame";
 // lives in the Frame so the box and its draft survive navigation.
 
 export default function Ai({ strings }: { strings: AiStrings }) {
-  const { placement, narrowScreen } = useFrameState();
+  const { placement, narrowScreen, actorRef } = useFrameState();
   const { setPlacement } = useFrameActions();
   const {
     mounted,
@@ -31,6 +31,7 @@ export default function Ai({ strings }: { strings: AiStrings }) {
       placement={placement}
       setPlacement={setPlacement}
       narrowScreen={narrowScreen}
+      actorRef={actorRef}
       labels={strings}
     >
       <Conversation

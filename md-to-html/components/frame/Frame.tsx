@@ -4,14 +4,16 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useReducer,
-  useState,
+  useRef,
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
+import { useMachine } from "@xstate/react";
+import type { ActorRefFrom } from "xstate";
 import { Group, Panel, Separator } from "react-resizable-panels";
-import { framePlacementReducer } from "../../lib/frame/frame-placement";
+import { frameMachine, placementOf } from "../../lib/frame/frame-machine";
 import type { AiPlacement, AiStrings, SidebarMenuData } from "../../lib/types";
 import Ai from "../ai/Ai";
 import TocDrawer from "../toc/TocDrawer";
@@ -21,9 +23,15 @@ import { AI_PANEL_ID, useFrameLayout } from "./useFrameLayout";
 // sidebar drawer's openness, in one context the frame's own
 // controls read — the article header's launcher and title
 // button among them, which stand in the page the frame
-// surrounds. The layouts render the frame once, and the
-// framework's navigation keeps it standing while pages
-// change, so this state is the reader's across pages.
+// surrounds. The state itself lives in the frame's machine
+// (lib/frame/frame-machine); the context carries its
+// readings, its actions, and the actor itself, for the
+// bindings that feed the machine events the actions don't
+// name — the floating window's gestures — and read the
+// context the readings don't carry — its arrangement. The
+// layouts render the frame once, and the framework's
+// navigation keeps it standing while pages change, so
+// this state is the reader's across pages.
 
 export type { AiPlacement } from "../../lib/types";
 
@@ -31,6 +39,7 @@ interface FrameStateValue {
   placement: AiPlacement;
   drawerOpen: boolean;
   narrowScreen: boolean;
+  actorRef: ActorRefFrom<typeof frameMachine>;
   // The contents toggle at the article's title stands only
   // where the menu has no place in the layout: a page with
   // no menu has nothing for it to open, and where the
@@ -84,44 +93,29 @@ export default function Frame({
   footer,
   children,
 }: FrameProps) {
-  const [placement, dispatchPlacement] = useReducer(framePlacementReducer, "minimized");
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [snapshot, send, actorRef] = useMachine(frameMachine);
+  const placement = placementOf(snapshot.value);
+  const drawerOpen = snapshot.context.drawerOpen;
   const pathname = usePathname();
   const { aiPanelRef, docked, effectivePlacement, narrowScreen, onLayout, rowRef, sidebarFits } =
-    useFrameLayout(placement);
+    useFrameLayout(actorRef);
 
   // A navigation closes the drawer, as a full load would
-  // leave it closed. The adjustment is made during render,
-  // in the shape React prescribes for state that follows a
-  // value from outside: the remembered path is the state,
-  // and a path that differs from it closes the drawer as
-  // the new page is drawn.
-  const [stoodPathname, setStoodPathname] = useState(pathname);
-  if (pathname !== stoodPathname) {
-    setStoodPathname(pathname);
-    setDrawerOpen(false);
-  }
-
-  // Leaving the dock on a wide screen takes the drawer with
-  // it: the drawer's control stands only while the panel
-  // does. On a narrow screen the drawer is that screen's own
-  // furniture and is left alone. The same render adjustment
-  // as above, keyed on the three values the rule reads.
-  const [stoodDock, setStoodDock] = useState({
-    docked,
-    effectivePlacement,
-    narrowScreen,
-  });
-  if (
-    stoodDock.docked !== docked ||
-    stoodDock.effectivePlacement !== effectivePlacement ||
-    stoodDock.narrowScreen !== narrowScreen
-  ) {
-    setStoodDock({ docked, effectivePlacement, narrowScreen });
-    if (!docked && effectivePlacement !== "fullscreen" && !narrowScreen) {
-      setDrawerOpen(false);
+  // leave it closed; the machine is told as the path
+  // changes. The path last told of is remembered here, so
+  // the frame's first standing tells it nothing. The rules
+  // that keyed on the dock's standing — leaving it on a
+  // wide screen takes the drawer with it, fullscreen
+  // leaves it, a narrow screen's drawer is its own
+  // furniture — are the machine's, on its transitions.
+  const stoodPathname = useRef(pathname);
+  useEffect(() => {
+    if (stoodPathname.current === pathname) {
+      return;
     }
-  }
+    stoodPathname.current = pathname;
+    send({ type: "navigation" });
+  }, [pathname, send]);
 
   const fullscreen = effectivePlacement === "fullscreen";
   // The sidebar stands in the layout on a wide screen, and
@@ -131,22 +125,32 @@ export default function Frame({
   const sidebarStands = !narrowScreen && (!docked || sidebarFits);
   const tocToggleShown = sidebarMenu !== null && !sidebarStands;
 
-  const setPlacement = useCallback((next: AiPlacement) => {
-    dispatchPlacement({ type: "set", placement: next });
-  }, []);
+  const setPlacement = useCallback(
+    (next: AiPlacement) => {
+      send({ type: "placement.set", placement: next });
+    },
+    [send],
+  );
 
   const toggleAi = useCallback(() => {
-    dispatchPlacement({ type: "toggle", narrowScreen });
-  }, [narrowScreen]);
+    send({ type: "placement.toggle" });
+  }, [send]);
+
+  const setDrawerOpen = useCallback(
+    (open: boolean) => {
+      send({ type: "drawer.set", open });
+    },
+    [send],
+  );
 
   const stateValue = useMemo<FrameStateValue>(
-    () => ({ placement, drawerOpen, narrowScreen, tocToggleShown }),
-    [placement, drawerOpen, narrowScreen, tocToggleShown],
+    () => ({ placement, drawerOpen, narrowScreen, actorRef, tocToggleShown }),
+    [placement, drawerOpen, narrowScreen, actorRef, tocToggleShown],
   );
 
   const actionsValue = useMemo<FrameActionsValue>(
     () => ({ setPlacement, toggleAi, setDrawerOpen }),
-    [setPlacement, toggleAi],
+    [setPlacement, toggleAi, setDrawerOpen],
   );
 
   return (

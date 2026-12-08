@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { resolveEffectivePlacement } from "../../lib/frame/frame-placement";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useSelector } from "@xstate/react";
+import type { ActorRefFrom } from "xstate";
+import { effectivePlacementOf, frameMachine, type FrameEvent } from "../../lib/frame/frame-machine";
 import {
-  dragWindow,
-  emptyArrangement,
-  isTap,
-  resizeWindow,
   standingRect,
-  takeSize,
   type ScreenKind,
-  type TapPoint,
-  type WindowArrangement,
+  type ScreenSize,
   type WindowPlace,
   type WindowRect,
 } from "../../lib/frame/window-arrangement";
@@ -37,14 +33,25 @@ function subscribeToDir(onStoreChange: () => void): () => void {
   return () => observer.disconnect();
 }
 
-// Owns the floating window's geometry and the gesture that puts it away.
-// Chat state and the docked panel stay outside this hook.
+// The floating window's binding to the frame's machine:
+// the arrangement the window stands at is the machine's
+// context, and its gestures — the drag and resize the
+// surface reports, the presses on the page — are the
+// machine's events. The geometry itself is the pure
+// window-arrangement the machine calls. Chat state and
+// the docked panel stay outside this hook.
 export function useFloatingWindow(
+  actorRef: ActorRefFrom<typeof frameMachine>,
   placement: AiPlacement,
   narrowScreen: boolean,
-  setPlacement: (placement: AiPlacement) => void,
 ) {
-  const [arrangement, setArrangement] = useState<WindowArrangement>(emptyArrangement);
+  const send = useCallback(
+    (event: FrameEvent) => {
+      actorRef.send(event);
+    },
+    [actorRef],
+  );
+
   // The document's direction, watched where it is written:
   // the language the layout serves sets it, and a change of
   // language is a change of the attribute, which the store
@@ -58,42 +65,41 @@ export function useFloatingWindow(
   const rtl = dir === "rtl";
 
   const screenKind: ScreenKind = narrowScreen ? "narrow" : "wide";
-  const effectivePlacement = resolveEffectivePlacement(placement, narrowScreen);
+  const effectivePlacement = effectivePlacementOf(placement, narrowScreen);
 
   // The viewport, kept by the browser itself and read as an
   // external store: the snapshot is the size as a string, so
   // an unchanged size is the same snapshot. The server's
   // snapshot is null — the window does not stand there.
   const viewportSize = useSyncExternalStore(subscribeToViewport, viewportSnapshot, () => null);
-  const viewportParts = viewportSize?.split("x");
-  const viewport =
-    viewportParts === undefined
-      ? null
-      : {
-          width: Number(viewportParts[0]),
-          height: Number(viewportParts[1]),
-        };
+  const viewport = useMemo<ScreenSize | null>(() => {
+    if (viewportSize === null) return null;
+    const parts = viewportSize.split("x");
+    return { width: Number(parts[0]), height: Number(parts[1]) };
+  }, [viewportSize]);
 
-  // Take the default size exactly once, when the window
-  // first stands: an adjustment during render, in the shape
-  // React prescribes for state that follows a prop. takeSize
-  // keeps a size already taken, so the adjustment settles on
-  // the next drawing and writes nothing more.
-  if (effectivePlacement === "floating" && arrangement.size === null && viewport !== null) {
-    setArrangement(takeSize(arrangement, viewport, screenKind));
-  }
+  // The viewport is the machine's environment too: the
+  // window takes its default size from it when it first
+  // stands, which is the machine's to judge.
+  useEffect(() => {
+    if (viewport !== null) {
+      send({ type: "viewport.changed", viewport });
+    }
+  }, [viewport, send]);
+
+  const arrangement = useSelector(actorRef, (snapshot) => snapshot.context.arrangement);
 
   const shownRect =
     viewport === null ? zeroRect : standingRect(arrangement, viewport, screenKind, rtl);
 
   // A quick, stationary press on the page puts the floating window away.
   // Interactive controls, the window itself, and an already-open drawer own
-  // their presses and are never treated as a page tap.
+  // their presses and are never treated as a page tap. Which presses
+  // begin and end a tap is judged here, where the targets are; whether
+  // the press in flight is one is the machine's judgement, from the
+  // points it is given.
   useEffect(() => {
     if (effectivePlacement !== "floating") return;
-
-    let tapStart: TapPoint | null = null;
-    let menuStoodAtPress = false;
 
     const eligible = (target: EventTarget | null): boolean => {
       if (!(target instanceof Element)) return false;
@@ -109,35 +115,38 @@ export function useFloatingWindow(
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      menuStoodAtPress = !!document.querySelector("[data-drawer-popup]");
+      const menuStood = !!document.querySelector("[data-drawer-popup]");
       if (event.button !== 0 || !eligible(event.target)) {
-        tapStart = null;
+        send({ type: "page.pressCancelled" });
         return;
       }
-      tapStart = {
-        x: event.clientX,
-        y: event.clientY,
-        scrollY: window.scrollY,
-        time: Date.now(),
-      };
+      send({
+        type: "page.pressStarted",
+        point: {
+          x: event.clientX,
+          y: event.clientY,
+          scrollY: window.scrollY,
+          time: Date.now(),
+        },
+        menuStood,
+      });
     };
 
     const onPointerUp = (event: PointerEvent) => {
-      const start = tapStart;
-      tapStart = null;
-      if (!start || !eligible(event.target)) return;
-      const end: TapPoint = {
-        x: event.clientX,
-        y: event.clientY,
-        scrollY: window.scrollY,
-        time: Date.now(),
-      };
-      if (!isTap(start, end) || menuStoodAtPress) return;
-      setPlacement("minimized");
+      send({
+        type: "page.pressEnded",
+        point: {
+          x: event.clientX,
+          y: event.clientY,
+          scrollY: window.scrollY,
+          time: Date.now(),
+        },
+        eligible: eligible(event.target),
+      });
     };
 
     const onPointerCancel = () => {
-      tapStart = null;
+      send({ type: "page.pressCancelled" });
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -148,16 +157,28 @@ export function useFloatingWindow(
       document.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("pointercancel", onPointerCancel);
     };
-  }, [effectivePlacement, narrowScreen, setPlacement]);
+  }, [effectivePlacement, narrowScreen, send]);
 
   return {
     effectivePlacement,
     shownRect,
+    dragStart() {
+      send({ type: "window.dragStarted" });
+    },
     dragTo(place: WindowPlace) {
-      setArrangement((previous) => dragWindow(previous, place));
+      send({ type: "window.dragMoved", place });
+    },
+    dragStop() {
+      send({ type: "window.dragStopped" });
+    },
+    resizeStart() {
+      send({ type: "window.resizeStarted" });
     },
     resizeTo(rect: WindowRect) {
-      setArrangement((previous) => resizeWindow(previous, rect));
+      send({ type: "window.resized", rect });
+    },
+    resizeStop() {
+      send({ type: "window.resizeStopped" });
     },
   };
 }
