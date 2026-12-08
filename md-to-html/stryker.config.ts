@@ -26,11 +26,14 @@
  * `store?.setItem` changes nothing, because with the
  * store absent the direct call throws into the same
  * try/catch that already swallows it. Under per-test
- * coverage, mathjax-config.ts scores 0.00 with every
- * mutant uncovered: its test pins the compiled script's
- * output, not the source lines, so no test is mapped to
- * it. That figure is a coverage-mapping artifact, not an
- * absence of tests.
+ * coverage, mathjax-config.ts scored 0.00 with every
+ * mutant uncovered: its test loaded the configuration as
+ * a classic script by URL, outside the instrumented
+ * module graph, so no test was mapped to it. That figure
+ * is a coverage-mapping artifact, not an absence of
+ * tests. The configuration has since become a lib module
+ * its test imports directly; the score above stands as
+ * the recorded baseline until the next periodic run.
  *
  * The plugins are named explicitly because the default
  * glob discovery locates them as siblings of the core
@@ -61,10 +64,14 @@ const config: PartialStrykerOptions = {
   tsconfigFile: "md-to-html/tsconfig.json",
   mutate: [
     "md-to-html/lib/**/*.ts",
-    "md-to-html/scripts/mathjax-config.ts",
   ],
-  files: ["md-to-html/**", "data/site.json", "package.json"],
-  ignorePatterns: ["md-to-html/.next/**"],
+  ignorePatterns: [
+    "**",
+    "!md-to-html/**",
+    "!data/site.json",
+    "!package.json",
+    "md-to-html/.next/**",
+  ],
 };
 
 export default config;

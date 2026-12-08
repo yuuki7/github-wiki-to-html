@@ -103,7 +103,7 @@ This project uses the following tools for maintainability:
 
 - RuboCop: Ruby linter and formatter.
 - RBS & Steep: Ruby type checking.
-- Prettier: HTML/CSS/JS/TS formatter.
+- Oxfmt: HTML/CSS/JS/TS formatter.
 - TypeScript: Frontend type checking; its unit tests run on Vitest.
 
 ### Test design

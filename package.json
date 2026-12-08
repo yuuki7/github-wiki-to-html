@@ -7,10 +7,11 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "tsc --project md-to-html/tsconfig.scripts.json && next build md-to-html && node md-to-html/scripts/copy-assets.ts && node md-to-html/scripts/normalize-export-filenames.ts",
+    "build": "next build md-to-html && node md-to-html/scripts/copy-assets.ts && node md-to-html/scripts/normalize-export-filenames.ts",
     "check": "tsc -p md-to-html/tsconfig.json --noEmit",
     "lint": "cd md-to-html && oxlint .",
     "check:exports": "knip --config md-to-html/knip.json",
+    "check:format": "oxfmt --ignore-path md-to-html/.oxfmtignore --check \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\"",
     "test": "cd md-to-html && vitest run",
  "test:changed": "cd md-to-html && vitest run --changed",
  "test:browser:changed": "playwright test --config md-to-html/playwright.config.ts --only-changed",

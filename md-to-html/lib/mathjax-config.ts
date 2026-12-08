@@ -1,5 +1,6 @@
-// The MathJax configuration. This script must run before the
-// MathJax startup script, so that window.MathJax is in place
+// The MathJax configuration. Typeset (components/Typeset.tsx)
+// puts this object on window.MathJax before it loads the
+// MathJax startup script, so the configuration is in place
 // when MathJax loads.
 
 // A math item, in the shape the code below builds: its start
@@ -22,7 +23,7 @@ interface MathDocument {
 
 // The configuration itself, as MathJax reads it from
 // window.MathJax.
-interface MathJaxConfig {
+export interface MathJaxConfig {
   startup: { typeset: boolean };
   loader: { load: string[] };
   tex: { inlineMath: [string, string][] };
@@ -34,15 +35,7 @@ interface MathJaxConfig {
   };
 }
 
-// This file is a global script: the interface merges into the
-// global Window type, which is how the assignment below is
-// typed. No local binding refers to it by name.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-interface Window {
-  MathJax: MathJaxConfig;
-}
-
-window.MathJax = {
+export const mathJaxConfig: MathJaxConfig = {
   startup: {
     // MathJax does not typeset on its own. On a full load its
     // typesetting races the framework's hydration of the same

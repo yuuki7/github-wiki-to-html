@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { mathJaxConfig } from "../lib/mathjax-config";
 
 // MathJax's typesetting for one article body: loaded on demand
 // only on pages whose content contains mathematics, so math-free
 // pages never download MathJax or its fonts.
 
-const MATHJAX_CONFIG_SRC = "/assets/js/mathjax-config.js";
 const MATHJAX_STARTUP_SRC = "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/startup.js";
 const MATHJAX_INTEGRITY =
   "sha512-tH/4ZNVagHI1V1PoNANgtQ6M0IWM0PG/xdCHUet+PksU0LDnja3MeVDWv7Xv12IrKykfqVqr9YePBYvzE4kBRA==";
@@ -40,7 +40,7 @@ function ensureMathJax(): Promise<MathJaxGlobal | null> {
 
   mathJaxLoadPromise = (async () => {
     try {
-      await loadScript(MATHJAX_CONFIG_SRC);
+      (window as unknown as { MathJax?: unknown }).MathJax = mathJaxConfig;
       await loadScript(MATHJAX_STARTUP_SRC, MATHJAX_INTEGRITY);
       return (window as unknown as { MathJax?: MathJaxGlobal }).MathJax ?? null;
     } catch {

@@ -39,6 +39,7 @@ namespace :check do
     sh 'pnpm run check'
     sh 'pnpm run lint'
     sh 'pnpm run check:exports'
+    sh 'pnpm run check:format'
   end
 end
 
@@ -108,7 +109,6 @@ namespace :build do
   desc 'Build the site from the converted Markdown'
   task :site do
     sh 'pnpm run build'
-    sh 'pnpm run format'
   end
 end
 

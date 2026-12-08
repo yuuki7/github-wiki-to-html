@@ -5,9 +5,8 @@ import type { NextConfig } from "next";
 // directory of files that any static host can serve. No server
 // feature of the framework is used.
 
-// Linting is its own step (`npm run lint`, in `rake check`),
-// run from md-to-html against eslint.config.ts; the build
-// runs no lint pass of its own.
+// Linting is its own step (`pnpm run lint`, in
+// `rake check:ts`); the build runs no lint pass of its own.
 const nextConfig: NextConfig = {
   output: "export",
 };
