@@ -10,11 +10,7 @@ import SiteLink from "./SiteLink";
 // the link it shows. The head elements are rendered here, as
 // React lifts them into the document's head.
 
-export default function RedirectStub({
-  title,
-  language = "en",
-  targetHref,
-}: RedirectProps) {
+export default function RedirectStub({ title, language = "en", targetHref }: RedirectProps) {
   const ui = uiFor(language);
   return (
     <>

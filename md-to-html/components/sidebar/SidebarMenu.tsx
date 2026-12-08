@@ -9,10 +9,7 @@ export default function SidebarMenu({ data }: { data: SidebarMenuData }) {
       <nav className="toc">
         <ul>
           {data.items.map((item) => (
-            <li
-              key={item.href}
-              className={`toc__item toc__item--depth-${item.depth}`}
-            >
+            <li key={item.href} className={`toc__item toc__item--depth-${item.depth}`}>
               <a className="toc__link" href={item.href}>
                 {item.text}
               </a>

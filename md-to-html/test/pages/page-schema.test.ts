@@ -90,20 +90,13 @@ test("a date given as a Date is normalized to the canonical string", () => {
     "en/Example.md",
   );
   assert.equal(parsed.kind, "article");
-  assert.equal(
-    parsed.kind === "article" ? parsed.creation_date : null,
-    "2025-01-01T00:00:00Z",
-  );
+  assert.equal(parsed.kind === "article" ? parsed.creation_date : null, "2025-01-01T00:00:00Z");
 });
 
 test("rejects dates outside the strict ISO form", () => {
   // Fractional seconds have no canonical form.
   assert.throws(
-    () =>
-      parsePageData(
-        { ...article, creation_date: "2025-01-01T00:00:00.500Z" },
-        "en/Example.md",
-      ),
+    () => parsePageData({ ...article, creation_date: "2025-01-01T00:00:00.500Z" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter: creation_date:/,
   );
   assert.throws(
@@ -117,19 +110,12 @@ test("rejects dates outside the strict ISO form", () => {
   // An offset other than Z is not the canonical form.
   assert.throws(
     () =>
-      parsePageData(
-        { ...article, creation_date: "2025-01-01T00:00:00+09:00" },
-        "en/Example.md",
-      ),
+      parsePageData({ ...article, creation_date: "2025-01-01T00:00:00+09:00" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter: creation_date:/,
   );
   // Not a date at all.
   assert.throws(
-    () =>
-      parsePageData(
-        { ...article, creation_date: "yesterday" },
-        "en/Example.md",
-      ),
+    () => parsePageData({ ...article, creation_date: "yesterday" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter: creation_date:/,
   );
 });
@@ -149,10 +135,10 @@ test("a redirect parses as stated, with no defaults added", () => {
 test("a redirect's language may be empty, the elided form", () => {
   // The redirect row's language is empty when it is the
   // same as the target's (see github-wiki-to-md's META rules).
-  assert.deepEqual(
-    parsePageData({ ...redirect, language: "" }, "ja/Old-name.md"),
-    { ...redirect, language: "" },
-  );
+  assert.deepEqual(parsePageData({ ...redirect, language: "" }, "ja/Old-name.md"), {
+    ...redirect,
+    language: "",
+  });
 });
 
 test("rejects a redirect without a target, or with extra keys", () => {
@@ -170,10 +156,10 @@ test("rejects a redirect without a target, or with extra keys", () => {
 test("a special page parses with or without a language", () => {
   const special = { kind: "special", title: "About", slug: "About" };
   assert.deepEqual(parsePageData(special, "en/About.md"), special);
-  assert.deepEqual(
-    parsePageData({ ...special, language: "en" }, "en/About.md"),
-    { ...special, language: "en" },
-  );
+  assert.deepEqual(parsePageData({ ...special, language: "en" }, "en/About.md"), {
+    ...special,
+    language: "en",
+  });
   assert.throws(
     () => parsePageData({ ...special, listed: true }, "en/About.md"),
     /Unrecognized key/,

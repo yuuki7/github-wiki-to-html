@@ -34,10 +34,7 @@ function* referencedFiles(node: unknown): Generator<string> {
   };
   if (element.tagName === "script" || element.tagName === "link") {
     for (const attr of element.attrs ?? []) {
-      if (
-        (attr.name === "src" || attr.name === "href") &&
-        attr.value.startsWith("/")
-      ) {
+      if ((attr.name === "src" || attr.name === "href") && attr.value.startsWith("/")) {
         yield attr.value;
       }
     }
@@ -84,8 +81,7 @@ export default function globalSetup(): void {
   if (missing.size > 0) {
     const list = [...missing].map(
       ([file, { pages, firstPage }]) =>
-        `${file} (named by ${pages} ${pages === 1 ? "page" : "pages"}, ` +
-        `e.g. ${firstPage})`,
+        `${file} (named by ${pages} ${pages === 1 ? "page" : "pages"}, ` + `e.g. ${firstPage})`,
     );
     throw new Error(
       "the built site in md-to-html/out is incomplete: " +

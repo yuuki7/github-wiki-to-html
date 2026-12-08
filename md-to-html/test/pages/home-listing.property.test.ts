@@ -63,20 +63,14 @@ test("the listing is exactly the language's listed articles, newest first", () =
       );
       for (const page of listedPages) {
         const entry = expected.find((e) => e.data.title === page.title)!;
-        assert.equal(
-          page.href,
-          pageHref(lang, entry.data.slug, entry.data.translation ?? false),
-        );
+        assert.equal(page.href, pageHref(lang, entry.data.slug, entry.data.translation ?? false));
       }
       // Newest first: the creation dates never rise.
       const listedDates = listedPages.map(
-        (page) =>
-          expected.find((e) => e.data.title === page.title)!.data.creation_date,
+        (page) => expected.find((e) => e.data.title === page.title)!.data.creation_date,
       );
       for (let i = 1; i < listedDates.length; i += 1) {
-        assert.ok(
-          Temporal.Instant.compare(listedDates[i - 1]!, listedDates[i]!) >= 0,
-        );
+        assert.ok(Temporal.Instant.compare(listedDates[i - 1]!, listedDates[i]!) >= 0);
       }
     }),
   );

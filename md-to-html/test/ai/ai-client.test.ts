@@ -72,9 +72,7 @@ const fixtureEngine = (
   ({
     chat: {
       completions: {
-        create: async (request: {
-          messages: { role: string; content: string }[];
-        }) => {
+        create: async (request: { messages: { role: string; content: string }[] }) => {
           seen.messages = request.messages;
           return (async function* () {
             for (const delta of deltas) {
@@ -86,9 +84,7 @@ const fixtureEngine = (
     },
   }) as unknown as Engine;
 
-const readChunks = async (
-  stream: ReadableStream<UIMessageChunk>,
-): Promise<UIMessageChunk[]> => {
+const readChunks = async (stream: ReadableStream<UIMessageChunk>): Promise<UIMessageChunk[]> => {
   const chunks: UIMessageChunk[] = [];
   const reader = stream.getReader();
   for (;;) {
@@ -157,9 +153,7 @@ test("the article and the history are cut to their limits", async () => {
   try {
     const transport = new WebLlmTransport();
     transport.articleText = () => "x".repeat(articleTextLimit + 500);
-    const many = Array.from({ length: historyLimit + 5 }, (_, i) =>
-      userMessage(`m${i}`),
-    );
+    const many = Array.from({ length: historyLimit + 5 }, (_, i) => userMessage(`m${i}`));
     await readChunks(await transport.sendMessages({ messages: many }));
     const system = seen.messages?.[0]?.content ?? "";
     assert.equal(system.endsWith("x".repeat(articleTextLimit)), true);
@@ -193,9 +187,7 @@ test("the conversation's mirror keeps the last exchanges, without the system", (
   try {
     const messages: UIMessage[] = [
       { id: "s", role: "system", parts: [{ type: "text", text: "x" }] },
-      ...Array.from({ length: historyLimit + 3 }, (_, i) =>
-        userMessage(`m${i}`),
-      ),
+      ...Array.from({ length: historyLimit + 3 }, (_, i) => userMessage(`m${i}`)),
     ];
     saveHistory(messages);
     const restored = loadHistory();

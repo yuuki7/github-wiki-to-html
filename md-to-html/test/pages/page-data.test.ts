@@ -78,15 +78,7 @@ const oldBear = entry("en/Old-bear", {
   language: "en",
 });
 
-const entries: PageEntry[] = [
-  bearEn,
-  bearJa,
-  appleEn,
-  hiddenEn,
-  homeEn,
-  homeJa,
-  oldBear,
-];
+const entries: PageEntry[] = [bearEn, bearJa, appleEn, hiddenEn, homeEn, homeJa, oldBear];
 
 test("the home listing names its language's listed articles, newest first", () => {
   const listing = homeListing(entries, "en");

@@ -1,13 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  Maximize,
-  Panda,
-  PanelRight,
-  PictureInPicture2,
-  X,
-} from "lucide-react";
+import { Maximize, Panda, PanelRight, PictureInPicture2, X } from "lucide-react";
 import { Rnd } from "react-rnd";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 import { useFloatingWindow } from "./useFloatingWindow";
@@ -69,33 +63,16 @@ export default function AiSurface({
       {effectivePlacement === "docked" ? (
         panel(
           <>
-            {controlButton(
-              labels.float,
-              "floating",
-              <PictureInPicture2 {...iconProps} />,
-            )}
-            {controlButton(
-              labels.fullscreen,
-              "fullscreen",
-              <Maximize {...iconProps} />,
-            )}
+            {controlButton(labels.float, "floating", <PictureInPicture2 {...iconProps} />)}
+            {controlButton(labels.fullscreen, "fullscreen", <Maximize {...iconProps} />)}
             {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
           </>,
         )
       ) : effectivePlacement === "fullscreen" ? (
         panel(
           <>
-            {controlButton(
-              labels.float,
-              "floating",
-              <PictureInPicture2 {...iconProps} />,
-            )}
-            {!narrowScreen &&
-              controlButton(
-                labels.dock,
-                "docked",
-                <PanelRight {...iconProps} />,
-              )}
+            {controlButton(labels.float, "floating", <PictureInPicture2 {...iconProps} />)}
+            {!narrowScreen && controlButton(labels.dock, "docked", <PanelRight {...iconProps} />)}
             {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
           </>,
         )
@@ -125,21 +102,9 @@ export default function AiSurface({
             {heading(
               <>
                 {!narrowScreen &&
-                  controlButton(
-                    labels.dock,
-                    "docked",
-                    <PanelRight {...iconProps} />,
-                  )}
-                {controlButton(
-                  labels.fullscreen,
-                  "fullscreen",
-                  <Maximize {...iconProps} />,
-                )}
-                {controlButton(
-                  labels.minimize,
-                  "minimized",
-                  <X {...iconProps} />,
-                )}
+                  controlButton(labels.dock, "docked", <PanelRight {...iconProps} />)}
+                {controlButton(labels.fullscreen, "fullscreen", <Maximize {...iconProps} />)}
+                {controlButton(labels.minimize, "minimized", <X {...iconProps} />)}
               </>,
             )}
             {children}

@@ -16,13 +16,7 @@ import Typeset from "./Typeset";
 // (lib/page-data.ts). A redirect renders its stub, which the
 // layout leaves bare.
 
-export default async function ArticleView({
-  entry,
-  lang,
-}: {
-  entry: PageEntry;
-  lang: string;
-}) {
+export default async function ArticleView({ entry, lang }: { entry: PageEntry; lang: string }) {
   if (entry.data.kind !== "article" && entry.data.kind !== "redirect") {
     throw new Error(`${entry.id}: not an article or a redirect`);
   }
@@ -30,13 +24,7 @@ export default async function ArticleView({
   const data = await articlePageDataFull(entry, lang);
 
   if (data.isRedirect) {
-    return (
-      <RedirectStub
-        title={entry.data.title}
-        language={lang}
-        targetHref={data.targetHref}
-      />
-    );
+    return <RedirectStub title={entry.data.title} language={lang} targetHref={data.targetHref} />;
   }
 
   return (

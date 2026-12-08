@@ -1,12 +1,7 @@
 import { languageNameInNominative, uiFor } from "../i18n/i18n.ts";
 import { defaultLanguage, site, supportedLanguages } from "../site-config.ts";
 import { absoluteUrl, homeHref, pageHref } from "../routing/urls.ts";
-import type {
-  AlternateLink,
-  ArticleEntry,
-  ListedPage,
-  PageEntry,
-} from "../types.ts";
+import type { AlternateLink, ArticleEntry, ListedPage, PageEntry } from "../types.ts";
 
 export interface HomeListing {
   listedPages: ListedPage[];
@@ -27,13 +22,9 @@ export function homeListing(entries: PageEntry[], lang: string): HomeListing {
   const listedPages = entries
     .filter(
       (p): p is ArticleEntry =>
-        p.data.kind === "article" &&
-        p.data.language === lang &&
-        (p.data.listed ?? true),
+        p.data.kind === "article" && p.data.language === lang && (p.data.listed ?? true),
     )
-    .sort((a, b) =>
-      Temporal.Instant.compare(b.data.creation_date, a.data.creation_date),
-    )
+    .sort((a, b) => Temporal.Instant.compare(b.data.creation_date, a.data.creation_date))
     .map((entry) => ({
       title: entry.data.title,
       href: pageHref(lang, entry.data.slug, entry.data.translation ?? false),

@@ -2,11 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "../../lib/site-config";
 import { homeHref } from "../../lib/routing/urls";
 import type { FooterData } from "../../lib/pages/page-data";
-import type {
-  AiStrings,
-  AlternateLink,
-  SidebarMenuData,
-} from "../../lib/types";
+import type { AiStrings, AlternateLink, SidebarMenuData } from "../../lib/types";
 import LanguageMenu from "../language/LanguageMenu";
 import SiteLink from "../SiteLink";
 import CodeCopy from "../CodeCopy";
@@ -67,9 +63,7 @@ export default function Shell({
         header={
           <header className="header">
             <nav>
-              {!isHome && (
-                <SiteLink href={homeHref(language)}>{site.name}</SiteLink>
-              )}
+              {!isHome && <SiteLink href={homeHref(language)}>{site.name}</SiteLink>}
               {languageLinks && languageLinks.length > 1 && (
                 <LanguageMenu
                   language={language}

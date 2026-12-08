@@ -87,10 +87,7 @@ test("defaultSize never passes its shares, over a sweep of screens", () => {
     for (let width = firstWidth; width <= 2600; width += 137) {
       for (let height = 400; height <= 1600; height += 149) {
         const size = defaultSize({ width, height }, kind);
-        assert.ok(
-          size.width <= width * 0.73,
-          `${kind} ${width}x${height}: width ${size.width}`,
-        );
+        assert.ok(size.width <= width * 0.73, `${kind} ${width}x${height}: width ${size.width}`);
         assert.ok(
           size.height <= height * 0.73,
           `${kind} ${width}x${height}: height ${size.height}`,
@@ -107,11 +104,7 @@ test("defaultSize never passes its shares, over a sweep of screens", () => {
 });
 
 test("takeSize writes the size once, from the screen it stands on", () => {
-  const taken = takeSize(
-    emptyArrangement,
-    { width: 800, height: 900 },
-    "narrow",
-  );
+  const taken = takeSize(emptyArrangement, { width: 800, height: 900 }, "narrow");
   assert.deepEqual(taken.size, { width: 486, height: 648 });
   // Taken is taken: no later screen, of either kind,
   // writes it again.
@@ -120,25 +113,11 @@ test("takeSize writes the size once, from the screen it stands on", () => {
 });
 
 test("a size taken on one kind of screen is the size on the other", () => {
-  const taken = takeSize(
-    emptyArrangement,
-    { width: 800, height: 900 },
-    "narrow",
-  );
-  const onWide = standingRect(
-    taken,
-    { width: 1440, height: 900 },
-    "wide",
-    false,
-  );
+  const taken = takeSize(emptyArrangement, { width: 800, height: 900 }, "narrow");
+  const onWide = standingRect(taken, { width: 1440, height: 900 }, "wide", false);
   assert.equal(onWide.width, 486);
   assert.equal(onWide.height, 648);
-  const onNarrow = standingRect(
-    taken,
-    { width: 390, height: 844 },
-    "narrow",
-    false,
-  );
+  const onNarrow = standingRect(taken, { width: 390, height: 844 }, "narrow", false);
   // Fitted to the smaller screen for standing, but the
   // arrangement's size is untouched by the reading.
   assert.equal(onNarrow.width, 390);

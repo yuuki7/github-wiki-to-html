@@ -19,9 +19,7 @@ test("the language menu closes on Escape", async ({ page }) => {
   await expect(panel).toBeHidden();
 });
 
-test("Escape closes the language menu and focus returns to its button", async ({
-  page,
-}) => {
+test("Escape closes the language menu and focus returns to its button", async ({ page }) => {
   await page.goto("/Wikinder");
   const button = page.locator(".language-menu__button");
   await button.click();
@@ -32,9 +30,7 @@ test("Escape closes the language menu and focus returns to its button", async ({
   await expect(button).toBeFocused();
 });
 
-test("Escape closes the drawer and focus returns to the contents toggle", async ({
-  page,
-}) => {
+test("Escape closes the drawer and focus returns to the contents toggle", async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 800 });
   await page.goto("/Wikinder");
   const toggle = page.locator(".toc-toggle");
@@ -96,9 +92,7 @@ test("the contents toggle opens the drawer, and the drawer's own close button cl
   await expect(popup).toBeHidden();
 });
 
-test("a link in the drawer navigates, and the drawer is closed on arrival", async ({
-  page,
-}) => {
+test("a link in the drawer navigates, and the drawer is closed on arrival", async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 800 });
   await page.goto("/");
   await page.locator(".toc-toggle").click();
@@ -112,9 +106,7 @@ test("a link in the drawer navigates, and the drawer is closed on arrival", asyn
   await expect(popup).toBeHidden();
 });
 
-test("each form of the assistant offers the moves that form allows", async ({
-  page,
-}) => {
+test("each form of the assistant offers the moves that form allows", async ({ page }) => {
   const labels = async (scope: string) =>
     page.evaluate((scope) => {
       const root = document.querySelector(scope);

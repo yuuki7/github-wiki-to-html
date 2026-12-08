@@ -56,23 +56,18 @@ const isStub = (document: unknown): boolean =>
   [...walk(document)].some(
     (element) =>
       element.tagName === "meta" &&
-      element.attrs?.some(
-        (attr) => attr.name === "http-equiv" && attr.value === "refresh",
-      ),
+      element.attrs?.some((attr) => attr.name === "http-equiv" && attr.value === "refresh"),
   );
 
 const isFramed = (document: unknown): boolean =>
   [...walk(document)].some(
     (element) =>
       element.attrs?.some(
-        (attr) =>
-          attr.name === "class" && attr.value.split(" ").includes("header"),
+        (attr) => attr.name === "class" && attr.value.split(" ").includes("header"),
       ) ?? false,
   );
 
-test("every exported page is served, and framed unless it is a stub", async ({
-  request,
-}) => {
+test("every exported page is served, and framed unless it is a stub", async ({ request }) => {
   const files = [...htmlFiles(outDir)];
   expect(files.length).toBeGreaterThan(200);
 

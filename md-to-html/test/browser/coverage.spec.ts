@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("all six language home pages render with their own lang and dir", async ({
-  page,
-}) => {
+test("all six language home pages render with their own lang and dir", async ({ page }) => {
   const cases = [
     { path: "/", lang: "en", dir: "ltr" },
     { path: "/ja", lang: "ja", dir: "ltr" },
@@ -20,9 +18,7 @@ test("all six language home pages render with their own lang and dir", async ({
   }
 });
 
-test("sitemap.xml is served as valid XML listing the home and articles", async ({
-  request,
-}) => {
+test("sitemap.xml is served as valid XML listing the home and articles", async ({ request }) => {
   const response = await request.get("/sitemap.xml");
   expect(response.status()).toBe(200);
   const body = await response.text();
@@ -30,9 +26,7 @@ test("sitemap.xml is served as valid XML listing the home and articles", async (
   expect(body).toContain("<loc>");
 });
 
-test("unknown path renders the not-found page, in the frame", async ({
-  page,
-}) => {
+test("unknown path renders the not-found page, in the frame", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist-12345");
   expect(response?.status()).toBe(404);
   // The page is framed like any other: the header and the
@@ -44,9 +38,7 @@ test("unknown path renders the not-found page, in the frame", async ({
   await expect(page.locator(".language-menu__button")).toHaveCount(0);
 });
 
-test("a redirect stub sends the reader to its target, bare", async ({
-  request,
-}) => {
+test("a redirect stub sends the reader to its target, bare", async ({ request }) => {
   // The default language's code at the root is a stub for
   // the root itself. The stub is read as served HTML: its
   // meta refresh would take a browser away at once.

@@ -18,11 +18,7 @@ export const near = (a: number, b: number, by = 2) => Math.abs(a - b) <= by;
 // stood inside it: a ch is the width of the type it is
 // measured in, so every measure in this file is taken in
 // the type it belongs to.
-export const measureCh = async (
-  page: Page,
-  selector: string,
-  chs: number,
-): Promise<number> =>
+export const measureCh = async (page: Page, selector: string, chs: number): Promise<number> =>
   page.evaluate(
     ({ selector, chs }) => {
       const host = document.querySelector(selector);
@@ -73,10 +69,7 @@ export const computed = async (
   selector: string,
   property: StyleProperty,
 ): Promise<string> => {
-  const cssProperty = property.replace(
-    /[A-Z]/g,
-    (letter) => `-${letter.toLowerCase()}`,
-  );
+  const cssProperty = property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
   return page.evaluate(
     ({ selector, cssProperty }) => {
       const element = document.querySelector(selector);

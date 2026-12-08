@@ -115,37 +115,21 @@ test("the footnotes section's heading is collected as footnote-label", async () 
   // is that the heading arrives under this slug.
   const md = ["A note[^1].", "", "[^1]: the note"].join("\n");
   const { headings } = await processMarkdown(md, process.cwd());
-  assert.deepEqual(headings, [
-    { depth: 2, slug: "footnote-label", text: "Footnotes" },
-  ]);
+  assert.deepEqual(headings, [{ depth: 2, slug: "footnote-label", text: "Footnotes" }]);
 });
 
 test("processMarkdown detects math only outside code blocks", async () => {
-  assert.equal(
-    (await processMarkdown("Plain prose.", process.cwd())).hasMath,
-    false,
-  );
-  assert.equal(
-    (await processMarkdown("`const x = $a$;`", process.cwd())).hasMath,
-    false,
-  );
-  assert.equal(
-    (await processMarkdown("Inline $x^2$ math.", process.cwd())).hasMath,
-    true,
-  );
-  assert.equal(
-    (await processMarkdown("Code math $`x^2`$.", process.cwd())).hasMath,
-    true,
-  );
+  assert.equal((await processMarkdown("Plain prose.", process.cwd())).hasMath, false);
+  assert.equal((await processMarkdown("`const x = $a$;`", process.cwd())).hasMath, false);
+  assert.equal((await processMarkdown("Inline $x^2$ math.", process.cwd())).hasMath, true);
+  assert.equal((await processMarkdown("Code math $`x^2`$.", process.cwd())).hasMath, true);
 });
 
 test("a table the Markdown makes is wrapped for sideways scrolling", async () => {
   const md = ["| A | B |", "| --- | --- |", "| 1 | 2 |"].join("\n");
   const { tree } = await processMarkdown(md, process.cwd());
   const wrappers = elements(tree, "div").filter((div) =>
-    (div.properties?.className as string[] | undefined)?.includes(
-      "table-scroll",
-    ),
+    (div.properties?.className as string[] | undefined)?.includes("table-scroll"),
   );
   assert.equal(wrappers.length, 1);
   assert.equal(wrappers[0]!.properties?.tabIndex, 0);
@@ -153,15 +137,10 @@ test("a table the Markdown makes is wrapped for sideways scrolling", async () =>
 });
 
 test("a table written as HTML is left as written", async () => {
-  const { tree } = await processMarkdown(
-    "<table><tr><td>x</td></tr></table>",
-    process.cwd(),
-  );
+  const { tree } = await processMarkdown("<table><tr><td>x</td></tr></table>", process.cwd());
   assert.equal(elements(tree, "table").length, 1);
   const wrappers = elements(tree, "div").filter((div) =>
-    (div.properties?.className as string[] | undefined)?.includes(
-      "table-scroll",
-    ),
+    (div.properties?.className as string[] | undefined)?.includes("table-scroll"),
   );
   assert.equal(wrappers.length, 0);
 });
@@ -189,9 +168,7 @@ test("a missing image is still rewritten, without dimensions", async () => {
 });
 
 test("absolute and remote images are left as written", async () => {
-  const md = ["![a](/rooted.png)", "", "![b](https://example.com/x.png)"].join(
-    "\n",
-  );
+  const md = ["![a](/rooted.png)", "", "![b](https://example.com/x.png)"].join("\n");
   const { tree } = await processMarkdown(md, process.cwd());
   const [rooted, remote] = elements(tree, "img");
   assert.equal(rooted!.properties?.src, "/rooted.png");
@@ -224,10 +201,7 @@ test("a code block's own title wins over the language's name", async () => {
 
 test("a plaintext block gets no title, and its code is exact", async () => {
   const body = 'plain -- "as written"';
-  const { tree } = await processMarkdown(
-    ["```plaintext", body, "```"].join("\n"),
-    process.cwd(),
-  );
+  const { tree } = await processMarkdown(["```plaintext", body, "```"].join("\n"), process.cwd());
   const figures = elements(tree, "figure");
   assert.equal(figures.length, 1);
   const classes = figures[0]!.properties?.className as string[];
@@ -257,10 +231,7 @@ test("a code block in an unknown language is kept as written, unhighlighted", as
 });
 
 test("raw HTML in the Markdown survives as elements", async () => {
-  const { tree } = await processMarkdown(
-    '<div class="note">hi</div>',
-    process.cwd(),
-  );
+  const { tree } = await processMarkdown('<div class="note">hi</div>', process.cwd());
   const [div] = elements(tree, "div");
   assert.equal(textOf(div!), "hi");
 });

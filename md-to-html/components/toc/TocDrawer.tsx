@@ -51,14 +51,9 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
               }
             }}
           >
-            <Drawer.Title className="sidebar-drawer__title">
-              {data.label}
-            </Drawer.Title>
+            <Drawer.Title className="sidebar-drawer__title">{data.label}</Drawer.Title>
             <div className="sidebar-drawer__bar">
-              <Drawer.Close
-                className="sidebar-drawer__close"
-                aria-label={data.closeLabel}
-              >
+              <Drawer.Close className="sidebar-drawer__close" aria-label={data.closeLabel}>
                 <X strokeWidth={1.75} aria-hidden />
               </Drawer.Close>
             </div>

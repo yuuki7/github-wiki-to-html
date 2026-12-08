@@ -53,10 +53,7 @@ export function parsePageData(data: unknown, filePath: string) {
   const parsed = pageSchema.safeParse(data);
   if (!parsed.success) {
     const issues = parsed.error.issues
-      .map(
-        (issue) =>
-          `${issue.path.join(".") || "front matter"}: ${issue.message}`,
-      )
+      .map((issue) => `${issue.path.join(".") || "front matter"}: ${issue.message}`)
       .join("; ");
     throw new Error(`${filePath}: invalid front matter: ${issues}`);
   }

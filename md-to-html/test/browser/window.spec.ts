@@ -34,12 +34,7 @@ const openWindow = async (page: Page): Promise<Locator> => {
 
 // Drag the window by an empty part of it — the middle
 // of the conversation's ground — to the place given.
-const dragWindowTo = async (
-  page: Page,
-  window_: Locator,
-  left: number,
-  top: number,
-) => {
+const dragWindowTo = async (page: Page, window_: Locator, left: number, top: number) => {
   const box = await boxOf(window_);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.35);
   await page.mouse.down();
@@ -181,9 +176,7 @@ test("the default size keeps to a share of the screen, on screens only a little 
   expect(box.height <= 500 * 0.73).toBe(true);
 });
 
-test("the window is never stranded outside the screen, over a sweep of sizes", async ({
-  page,
-}) => {
+test("the window is never stranded outside the screen, over a sweep of sizes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const window_ = await openWindow(page);
   await dragWindowTo(page, window_, 50, 100);

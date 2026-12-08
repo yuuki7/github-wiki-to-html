@@ -29,11 +29,7 @@
 //   /, /ja, /de, /zh, /zh-hant, /ar — the six language
 //     home pages (coverage.spec).
 
-export function fixturePrecondition(
-  holds: boolean,
-  page: string,
-  property: string,
-): void {
+export function fixturePrecondition(holds: boolean, page: string, property: string): void {
   if (!holds) {
     throw new Error(
       `fixture broken: ${page} must ${property}. The test wiki is the ` +

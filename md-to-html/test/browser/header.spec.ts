@@ -14,9 +14,7 @@ import { expect, test } from "@playwright/test";
 
 const articlePath = "/Wikinder.html";
 
-test("the launcher stands at the date row's right end on an article page", async ({
-  page,
-}) => {
+test("the launcher stands at the date row's right end on an article page", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto(articlePath);
   const launcher = page.locator(".ai-launcher");
@@ -33,15 +31,11 @@ test("the launcher stands at the date row's right end on an article page", async
   const metaCentre = metaBox.y + metaBox.height / 2;
   expect(Math.abs(launcherCentre - metaCentre)).toBeLessThanOrEqual(3);
   expect(
-    Math.abs(
-      launcherBox.x + launcherBox.width - (headerBox.x + headerBox.width),
-    ),
+    Math.abs(launcherBox.x + launcherBox.width - (headerBox.x + headerBox.width)),
   ).toBeLessThanOrEqual(2);
 });
 
-test("the launcher stays at the title's right end on the home page", async ({
-  page,
-}) => {
+test("the launcher stays at the title's right end on the home page", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/");
   const launcher = page.locator(".ai-launcher");
@@ -53,15 +47,11 @@ test("the launcher stays at the title's right end on the home page", async ({
   }
   expect(Math.abs(launcherBox.y - headerBox.y)).toBeLessThanOrEqual(2);
   expect(
-    Math.abs(
-      launcherBox.x + launcherBox.width - (headerBox.x + headerBox.width),
-    ),
+    Math.abs(launcherBox.x + launcherBox.width - (headerBox.x + headerBox.width)),
   ).toBeLessThanOrEqual(2);
 });
 
-test("the contents icon is 0.6em, centred on the title's text", async ({
-  page,
-}) => {
+test("the contents icon is 0.6em, centred on the title's text", async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 900 });
   await page.goto(articlePath);
   const icon = page.locator(".toc-toggle__icon").first();
@@ -87,10 +77,6 @@ test("the contents icon is 0.6em, centred on the title's text", async ({
       textCentre: textRect.top + textRect.height / 2,
     };
   });
-  expect(
-    Math.abs(measured.iconWidth / measured.fontSize - 0.6),
-  ).toBeLessThanOrEqual(0.02);
-  expect(
-    Math.abs(measured.iconCentre - measured.textCentre),
-  ).toBeLessThanOrEqual(4);
+  expect(Math.abs(measured.iconWidth / measured.fontSize - 0.6)).toBeLessThanOrEqual(0.02);
+  expect(Math.abs(measured.iconCentre - measured.textCentre)).toBeLessThanOrEqual(4);
 });

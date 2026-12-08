@@ -4,19 +4,12 @@ import path from "node:path";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 
-const mdToHtmlDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
+const mdToHtmlDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function collectTsFiles(dir: string): string[] {
   const files: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (
-      entry.name === "node_modules" ||
-      entry.name === ".next" ||
-      entry.name === "out"
-    ) {
+    if (entry.name === "node_modules" || entry.name === ".next" || entry.name === "out") {
       continue;
     }
     const full = path.join(dir, entry.name);
@@ -29,9 +22,7 @@ function collectTsFiles(dir: string): string[] {
   return files;
 }
 
-const sourceDirs = ["app", "components", "lib", "scripts"].map((d) =>
-  path.join(mdToHtmlDir, d),
-);
+const sourceDirs = ["app", "components", "lib", "scripts"].map((d) => path.join(mdToHtmlDir, d));
 const allSourceFiles = sourceDirs.flatMap(collectTsFiles);
 
 test("only lib/site-language.ts imports data/site.json directly", () => {

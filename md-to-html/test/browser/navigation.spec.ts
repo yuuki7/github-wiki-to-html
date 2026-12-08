@@ -18,9 +18,7 @@ const markWindow = async (page: import("@playwright/test").Page) => {
 const windowMark = async (page: import("@playwright/test").Page) =>
   page.evaluate(() => (window as unknown as { frameMark?: string }).frameMark);
 
-test("moving between articles in one language keeps the frame", async ({
-  page,
-}) => {
+test("moving between articles in one language keeps the frame", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/Wikinder.html");
   await markWindow(page);
@@ -43,9 +41,7 @@ test("moving between articles in one language keeps the frame", async ({
   expect(await windowMark(page)).toBe("kept");
 });
 
-test("moving across languages keeps the frame and changes the language", async ({
-  page,
-}) => {
+test("moving across languages keeps the frame and changes the language", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/ja");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
@@ -58,9 +54,7 @@ test("moving across languages keeps the frame and changes the language", async (
   expect(await windowMark(page)).toBe("kept");
 });
 
-test("moving to a root-level original keeps the frame and its language", async ({
-  page,
-}) => {
+test("moving to a root-level original keeps the frame and its language", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/");
   await markWindow(page);
@@ -79,9 +73,7 @@ test("moving to a root-level original keeps the frame and its language", async (
   expect(await windowMark(page)).toBe("kept");
 });
 
-test("the language menu offers the page's other languages, not its own", async ({
-  page,
-}) => {
+test("the language menu offers the page's other languages, not its own", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/Wikinder.html");
   await page.locator(".language-menu__button").click();
@@ -89,9 +81,7 @@ test("the language menu offers the page's other languages, not its own", async (
   const panel = page.locator(".language-menu__panel");
   const hrefs = await panel
     .locator("a")
-    .evaluateAll((anchors) =>
-      anchors.map((anchor) => anchor.getAttribute("href")),
-    );
+    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
   expect(hrefs.sort()).toEqual([
     "/ar/Wikinder",
     "/de/Wikinder",

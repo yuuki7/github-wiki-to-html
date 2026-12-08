@@ -2,10 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Element, Root } from "hast";
 import { imageSize } from "image-size";
-import rehypeExpressiveCode, {
-  createRenderer,
-  definePlugin,
-} from "rehype-expressive-code";
+import rehypeExpressiveCode, { createRenderer, definePlugin } from "rehype-expressive-code";
 import { bundledLanguagesInfo } from "shiki";
 import { unified } from "unified";
 import remarkSmartypants from "remark-smartypants";
@@ -63,8 +60,7 @@ const languageTitle = definePlugin({
       // Plain text blocks have no language worth showing.
       if (codeBlock.props.title || !codeBlock.language) return;
       if (codeBlock.language === "plaintext") return;
-      codeBlock.props.title =
-        languageNames.get(codeBlock.language) ?? codeBlock.language;
+      codeBlock.props.title = languageNames.get(codeBlock.language) ?? codeBlock.language;
     },
   },
 });
@@ -94,9 +90,7 @@ const images = (assetDir: string) => (tree: Root) => {
       size = imageSize(fs.readFileSync(assetPath));
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
-      console.warn(
-        `cannot resolve local image ${src} from ${assetDir}: ${detail}`,
-      );
+      console.warn(`cannot resolve local image ${src} from ${assetDir}: ${detail}`);
       return;
     }
     if (size.width === undefined || size.height === undefined) {
@@ -183,11 +177,7 @@ function treeHasMath(tree: Root): boolean {
           }
         }
         if (child.type === "text") {
-          if (
-            /\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/.test(
-              child.value,
-            )
-          ) {
+          if (/\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/.test(child.value)) {
             found = true;
             return;
           }

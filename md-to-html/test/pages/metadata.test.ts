@@ -73,9 +73,7 @@ test("an article's card carries its dates and author", () => {
     graph && "modifiedTime" in graph ? graph.modifiedTime : null,
     "2025-01-02T00:00:00Z",
   );
-  assert.deepEqual(graph && "authors" in graph ? graph.authors : null, [
-    "Yuuki",
-  ]);
+  assert.deepEqual(graph && "authors" in graph ? graph.authors : null, ["Yuuki"]);
   assert.deepEqual(metadata.twitter, {
     card: "summary",
     images: [`${site.url}/assets/images/icon.jpg`],

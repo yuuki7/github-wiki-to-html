@@ -20,10 +20,7 @@ test("a valid saved width is the target, exactly", () => {
       fc.integer({ min: 0, max: 10_000 }),
       fc.integer({ min: 0, max: 10_000 }),
       (saved, viewport, article) => {
-        assert.equal(
-          computeTargetAiPanelWidth(saved, viewport, article),
-          saved,
-        );
+        assert.equal(computeTargetAiPanelWidth(saved, viewport, article), saved);
       },
     ),
   );
@@ -38,9 +35,7 @@ test("without a valid saved width the target is the room beside the article, flo
       (saved, viewport, article) => {
         const target = computeTargetAiPanelWidth(saved, viewport, article);
         assert.ok(target >= MIN_AI_PANEL_WIDTH);
-        assert.ok(
-          target === MIN_AI_PANEL_WIDTH || target === viewport - article,
-        );
+        assert.ok(target === MIN_AI_PANEL_WIDTH || target === viewport - article);
       },
     ),
   );

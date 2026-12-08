@@ -44,8 +44,7 @@ export function useFloatingWindow(
   narrowScreen: boolean,
   setPlacement: (placement: AiPlacement) => void,
 ) {
-  const [arrangement, setArrangement] =
-    useState<WindowArrangement>(emptyArrangement);
+  const [arrangement, setArrangement] = useState<WindowArrangement>(emptyArrangement);
   // The document's direction, watched where it is written:
   // the language the layout serves sets it, and a change of
   // language is a change of the attribute, which the store
@@ -65,11 +64,7 @@ export function useFloatingWindow(
   // external store: the snapshot is the size as a string, so
   // an unchanged size is the same snapshot. The server's
   // snapshot is null — the window does not stand there.
-  const viewportSize = useSyncExternalStore(
-    subscribeToViewport,
-    viewportSnapshot,
-    () => null,
-  );
+  const viewportSize = useSyncExternalStore(subscribeToViewport, viewportSnapshot, () => null);
   const viewportParts = viewportSize?.split("x");
   const viewport =
     viewportParts === undefined
@@ -84,18 +79,12 @@ export function useFloatingWindow(
   // React prescribes for state that follows a prop. takeSize
   // keeps a size already taken, so the adjustment settles on
   // the next drawing and writes nothing more.
-  if (
-    effectivePlacement === "floating" &&
-    arrangement.size === null &&
-    viewport !== null
-  ) {
+  if (effectivePlacement === "floating" && arrangement.size === null && viewport !== null) {
     setArrangement(takeSize(arrangement, viewport, screenKind));
   }
 
   const shownRect =
-    viewport === null
-      ? zeroRect
-      : standingRect(arrangement, viewport, screenKind, rtl);
+    viewport === null ? zeroRect : standingRect(arrangement, viewport, screenKind, rtl);
 
   // A quick, stationary press on the page puts the floating window away.
   // Interactive controls, the window itself, and an already-open drawer own
@@ -110,11 +99,7 @@ export function useFloatingWindow(
       if (!(target instanceof Element)) return false;
       if (target.closest(".ai-assistant__window")) return false;
       if (target.closest(".sidebar-drawer__popup")) return false;
-      if (
-        target.closest(
-          "a[href], button, input, textarea, select, summary, label",
-        )
-      ) {
+      if (target.closest("a[href], button, input, textarea, select, summary, label")) {
         return false;
       }
       if (narrowScreen && !target.closest(".main, .header")) {

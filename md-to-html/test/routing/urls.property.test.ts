@@ -35,10 +35,7 @@ test("a page href's last segment decodes back to the slug, under its language fo
       assert.equal(original, `/${escapeUrlPath(slug)}`);
       const translation = pageHref(lang, slug, true);
       assert.ok(translation.startsWith(`/${lang}/`));
-      assert.equal(
-        decodeURIComponent(translation.slice(lang.length + 2)),
-        slug,
-      );
+      assert.equal(decodeURIComponent(translation.slice(lang.length + 2)), slug);
     }),
   );
 });

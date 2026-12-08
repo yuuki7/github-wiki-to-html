@@ -54,8 +54,7 @@ export function useFrameLayout(placement: AiPlacement) {
     if (!panel.isCollapsed()) return;
 
     const groupWidth =
-      rowRef.current?.querySelector<HTMLElement>(".dock-row")?.offsetWidth ??
-      window.innerWidth;
+      rowRef.current?.querySelector<HTMLElement>(".dock-row")?.offsetWidth ?? window.innerWidth;
     const rawSaved = readLocalStorage(widthStorageKey);
     const savedWidth = rawSaved !== null ? Number(rawSaved) : null;
     const targetWidth = computeTargetAiPanelWidth(

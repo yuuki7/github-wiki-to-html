@@ -34,11 +34,7 @@ const fixture = async (
   await page.goto("/article-fixture");
 };
 
-const computed = async (
-  page: Page,
-  selector: string,
-  property: string,
-): Promise<string> =>
+const computed = async (page: Page, selector: string, property: string): Promise<string> =>
   page.evaluate(
     ({ selector, property }) => {
       const element = document.querySelector(selector);
@@ -48,9 +44,7 @@ const computed = async (
     { selector, property },
   );
 
-test("the heading scale reaches the sixth level, all at a 1.25 line height", async ({
-  page,
-}) => {
+test("the heading scale reaches the sixth level, all at a 1.25 line height", async ({ page }) => {
   await fixture(page, "<h4>Four</h4><h5>Five</h5><h6>Six</h6>");
   // The root type is 18px; the scale is in em of it.
   expect(await computed(page, "h4", "fontSize")).toBe("18px");
@@ -64,9 +58,7 @@ test("the heading scale reaches the sixth level, all at a 1.25 line height", asy
   }
 });
 
-test("a quotation is ruled at its start edge, inset by a character", async ({
-  page,
-}) => {
+test("a quotation is ruled at its start edge, inset by a character", async ({ page }) => {
   // The rule is a quarter of the type size and the inset
   // one whole character; the fixture sets the type at
   // 32px so both come out in whole pixels — at the root's
@@ -80,45 +72,31 @@ test("a quotation is ruled at its start edge, inset by a character", async ({
   for (const selector of ["blockquote", "blockquote blockquote"]) {
     expect(await computed(page, selector, "borderLeftWidth")).toBe("8px");
     expect(await computed(page, selector, "borderLeftStyle")).toBe("solid");
-    expect(await computed(page, selector, "borderLeftColor")).toBe(
-      "rgb(208, 215, 222)",
-    );
+    expect(await computed(page, selector, "borderLeftColor")).toBe("rgb(208, 215, 222)");
     expect(await computed(page, selector, "paddingLeft")).toBe("32px");
     expect(await computed(page, selector, "marginTop")).toBe("0px");
     expect(await computed(page, selector, "marginLeft")).toBe("0px");
   }
 });
 
-test("in a right-to-left article the quotation's rule stands at the right", async ({
-  page,
-}) => {
-  await fixture(
-    page,
-    '<blockquote style="font-size: 32px"><p>quoted</p></blockquote>',
-    "rtl",
-  );
+test("in a right-to-left article the quotation's rule stands at the right", async ({ page }) => {
+  await fixture(page, '<blockquote style="font-size: 32px"><p>quoted</p></blockquote>', "rtl");
   expect(await computed(page, "blockquote", "borderRightWidth")).toBe("8px");
   expect(await computed(page, "blockquote", "borderLeftWidth")).toBe("0px");
   expect(await computed(page, "blockquote", "paddingRight")).toBe("32px");
   expect(await computed(page, "blockquote", "paddingLeft")).toBe("0px");
 });
 
-test("a thematic break is one hairline in the border colour", async ({
-  page,
-}) => {
+test("a thematic break is one hairline in the border colour", async ({ page }) => {
   await fixture(page, "<p>before</p><hr><p>after</p>");
   expect(await computed(page, "hr", "borderTopWidth")).toBe("1px");
   expect(await computed(page, "hr", "borderTopStyle")).toBe("solid");
-  expect(await computed(page, "hr", "borderTopColor")).toBe(
-    "rgb(208, 215, 222)",
-  );
+  expect(await computed(page, "hr", "borderTopColor")).toBe("rgb(208, 215, 222)");
   expect(await computed(page, "hr", "borderBottomWidth")).toBe("0px");
   expect(await computed(page, "hr", "marginTop")).toBe("0px");
 });
 
-test("an image wider than the column shrinks to it, keeping its shape", async ({
-  page,
-}) => {
+test("an image wider than the column shrinks to it, keeping its shape", async ({ page }) => {
   const wide = `data:image/svg+xml;utf8,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000"></svg>',
   )}`;
@@ -128,8 +106,7 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
   await page.setViewportSize({ width: 800, height: 900 });
   await fixture(
     page,
-    `<p><img id="wide" src="${wide}" alt=""></p>` +
-      `<p><img id="small" src="${small}" alt=""></p>`,
+    `<p><img id="wide" src="${wide}" alt=""></p>` + `<p><img id="small" src="${small}" alt=""></p>`,
   );
   const boxes = await page.evaluate(() => {
     const read = (selector: string) => {
@@ -143,22 +120,15 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
       small: read("#small"),
     };
   });
-  expect(Math.abs(boxes.wide.width - boxes.column.width)).toBeLessThanOrEqual(
-    1,
-  );
-  expect(
-    Math.abs(boxes.wide.height - boxes.wide.width / 2),
-  ).toBeLessThanOrEqual(1);
+  expect(Math.abs(boxes.wide.width - boxes.column.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(boxes.wide.height - boxes.wide.width / 2)).toBeLessThanOrEqual(1);
   // A small image stands at its own size, unstretched.
   expect(boxes.small.width).toBe(100);
   expect(boxes.small.height).toBe(50);
 });
 
 test("a disclosure's summary invites the press", async ({ page }) => {
-  await fixture(
-    page,
-    "<details><summary>More</summary><p>Hidden words.</p></details>",
-  );
+  await fixture(page, "<details><summary>More</summary><p>Hidden words.</p></details>");
   expect(await computed(page, "summary", "cursor")).toBe("pointer");
   expect(await computed(page, "details", "marginTop")).toBe("0px");
 });
@@ -171,22 +141,16 @@ test("the copied word shows as a green pill, then goes", async ({ page }) => {
   );
   const selector = ".expressive-code .copy [aria-live]";
   expect(await computed(page, selector, "opacity")).toBe("0");
-  expect(await computed(page, selector, "backgroundColor")).toBe(
-    "rgb(32, 134, 56)",
-  );
+  expect(await computed(page, selector, "backgroundColor")).toBe("rgb(32, 134, 56)");
   await page.evaluate((selector) => {
     document.querySelector(selector)?.classList.add("show");
   }, selector);
   await expect.poll(() => computed(page, selector, "opacity")).toBe("1");
 });
 
-test("a fourth-level contents item steps in three characters", async ({
-  page,
-}) => {
+test("a fourth-level contents item steps in three characters", async ({ page }) => {
   // The second and third depths are pinned on a corpus page
   // in layout.spec.ts; no corpus page reaches the fourth.
   await fixture(page, '<ul><li class="toc__item--depth-4">deep</li></ul>');
-  expect(await computed(page, ".toc__item--depth-4", "marginLeft")).toBe(
-    "54px",
-  );
+  expect(await computed(page, ".toc__item--depth-4", "marginLeft")).toBe("54px");
 });

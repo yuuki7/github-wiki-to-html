@@ -22,10 +22,7 @@ type DomNode = {
 
 function normalize(value: string, buildId: string): string {
   let result = buildId ? value.replaceAll(buildId, "BUILDID") : value;
-  result = result.replace(
-    /\/(page|layout|webpack|main-app|framework)-[a-f0-9]+\.js/g,
-    "/CHUNK.js",
-  );
+  result = result.replace(/\/(page|layout|webpack|main-app|framework)-[a-f0-9]+\.js/g, "/CHUNK.js");
   result = result.replace(/\/\d+-[a-f0-9]+\.js/g, "/CHUNK.js");
   result = result.replace(/_R_[A-Za-z0-9]+_/g, "_R_ID_");
   return result;
@@ -47,10 +44,7 @@ function canonical(node: DomNode, buildId: string): string {
     if (attribute(node, "type") !== "application/ld+json") return "";
   }
   if (node.tagName === "link") {
-    if (
-      attribute(node, "rel") === "preload" &&
-      attribute(node, "as") === "image"
-    ) {
+    if (attribute(node, "rel") === "preload" && attribute(node, "as") === "image") {
       return "";
     }
   }

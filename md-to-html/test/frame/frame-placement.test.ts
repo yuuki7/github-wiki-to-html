@@ -22,10 +22,7 @@ test("toggle minimizes from any open placement", () => {
       framePlacementReducer(state, { type: "toggle", narrowScreen: false }),
       "minimized",
     );
-    assert.equal(
-      framePlacementReducer(state, { type: "toggle", narrowScreen: true }),
-      "minimized",
-    );
+    assert.equal(framePlacementReducer(state, { type: "toggle", narrowScreen: true }), "minimized");
   }
 });
 

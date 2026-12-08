@@ -75,9 +75,7 @@ export function buildMetadata({
             ...(ogType === "article" && meta
               ? {
                   publishedTime: meta.creationDate,
-                  ...(meta.modifiedDate
-                    ? { modifiedTime: meta.modifiedDate }
-                    : {}),
+                  ...(meta.modifiedDate ? { modifiedTime: meta.modifiedDate } : {}),
                   authors: [meta.author],
                 }
               : {}),

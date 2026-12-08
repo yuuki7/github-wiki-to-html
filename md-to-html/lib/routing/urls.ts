@@ -6,14 +6,8 @@ export function escapeUrlPath(path: string): string {
   return encodeURIComponent(path);
 }
 
-export function pageHref(
-  language: string,
-  slug: string,
-  translation = false,
-): string {
-  return translation
-    ? `/${language}/${escapeUrlPath(slug)}`
-    : `/${escapeUrlPath(slug)}`;
+export function pageHref(language: string, slug: string, translation = false): string {
+  return translation ? `/${language}/${escapeUrlPath(slug)}` : `/${escapeUrlPath(slug)}`;
 }
 
 export function absoluteUrl(href: string): string {

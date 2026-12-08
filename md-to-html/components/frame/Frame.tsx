@@ -82,21 +82,11 @@ export default function Frame({
   footer,
   children,
 }: FrameProps) {
-  const [placement, dispatchPlacement] = useReducer(
-    framePlacementReducer,
-    "minimized",
-  );
+  const [placement, dispatchPlacement] = useReducer(framePlacementReducer, "minimized");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname();
-  const {
-    aiPanelRef,
-    docked,
-    effectivePlacement,
-    narrowScreen,
-    onLayout,
-    rowRef,
-    sidebarFits,
-  } = useFrameLayout(placement);
+  const { aiPanelRef, docked, effectivePlacement, narrowScreen, onLayout, rowRef, sidebarFits } =
+    useFrameLayout(placement);
 
   // A navigation closes the drawer, as a full load would
   // leave it closed. The adjustment is made during render,
@@ -132,10 +122,7 @@ export default function Frame({
   }
 
   useEffect(() => {
-    document.body.classList.toggle(
-      "ai-fullscreen",
-      effectivePlacement === "fullscreen",
-    );
+    document.body.classList.toggle("ai-fullscreen", effectivePlacement === "fullscreen");
     return () => document.body.classList.remove("ai-fullscreen");
   }, [effectivePlacement]);
 
@@ -187,12 +174,7 @@ export default function Frame({
               onLayoutChange={onLayout}
               style={{ overflow: "clip" }}
             >
-              <Panel
-                className="dock-main"
-                id="main"
-                minSize="0%"
-                style={{ overflow: "clip" }}
-              >
+              <Panel className="dock-main" id="main" minSize="0%" style={{ overflow: "clip" }}>
                 <div className="middle-row">
                   <aside
                     className="left-sidebar"
@@ -205,11 +187,7 @@ export default function Frame({
                 </div>
               </Panel>
               <Separator
-                className={
-                  docked
-                    ? "dock-separator"
-                    : "dock-separator dock-separator--off"
-                }
+                className={docked ? "dock-separator" : "dock-separator dock-separator--off"}
               />
               <Panel
                 className="dock-ai"

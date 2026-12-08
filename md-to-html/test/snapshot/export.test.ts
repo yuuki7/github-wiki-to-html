@@ -42,16 +42,12 @@ const pages = filesUnder(outDir, ".html");
 for (const page of pages) {
   test(`exported page ${page}`, async () => {
     const raw = fs.readFileSync(path.join(outDir, page), "utf8");
-    await expect(canonicalPage(raw)).toMatchFileSnapshot(
-      path.join(snapshotDir, `${page}.txt`),
-    );
+    await expect(canonicalPage(raw)).toMatchFileSnapshot(path.join(snapshotDir, `${page}.txt`));
   });
 }
 
 test("no snapshot outlives the page it belongs to", () => {
-  const stored = fs.existsSync(snapshotDir)
-    ? filesUnder(snapshotDir, ".txt")
-    : [];
+  const stored = fs.existsSync(snapshotDir) ? filesUnder(snapshotDir, ".txt") : [];
   const expected = new Set(pages.map((page) => `${page}.txt`));
   const stale = stored.filter((file) => !expected.has(file));
   expect(stale).toEqual([]);

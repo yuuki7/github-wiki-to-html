@@ -29,10 +29,7 @@ test("readEntries validates front matter and carries the body", () => {
   const hello = entries.find((entry) => entry.id === "en/Hello");
   assert.ok(hello);
   assert.equal(hello.data.kind, "article");
-  assert.equal(
-    hello.data.kind === "article" ? hello.data.title : null,
-    "Hello",
-  );
+  assert.equal(hello.data.kind === "article" ? hello.data.title : null, "Hello");
   // A YAML date arrives as a Date and is written in the
   // project's one form; a quoted string passes as written.
   assert.equal(
@@ -46,14 +43,9 @@ test("readEntries validates front matter and carries the body", () => {
   assert.match(hello.body, /Hello, fixture\./);
 
   const translation = entries.find((entry) => entry.id === "ja/Hello");
+  assert.equal(translation?.data.kind === "article" ? translation.data.translation : null, true);
   assert.equal(
-    translation?.data.kind === "article" ? translation.data.translation : null,
-    true,
-  );
-  assert.equal(
-    translation?.data.kind === "article"
-      ? translation.data.original_language
-      : null,
+    translation?.data.kind === "article" ? translation.data.original_language : null,
     "en",
   );
 });

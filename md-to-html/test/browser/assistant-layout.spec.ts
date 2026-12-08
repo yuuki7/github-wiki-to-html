@@ -5,33 +5,23 @@ test("the home title keeps its corner clear for the launcher; an article's title
   page,
 }) => {
   await page.goto("/");
-  const homePadding = parseFloat(
-    await computed(page, ".article__title", "paddingRight"),
-  );
+  const homePadding = parseFloat(await computed(page, ".article__title", "paddingRight"));
   expect(near(homePadding, 49.5, 0.6)).toBe(true);
   await page.goto("/Wikinder");
   expect(await computed(page, ".article__title", "paddingRight")).toBe("0px");
   // The article's launcher stands in its date row instead,
   // and the row keeps its dates clear of it.
-  const metaPadding = parseFloat(
-    await computed(page, ".article__meta", "paddingRight"),
-  );
+  const metaPadding = parseFloat(await computed(page, ".article__meta", "paddingRight"));
   expect(near(metaPadding, 49.5, 0.6)).toBe(true);
 });
 
-test("the floating window's frame is fixed, over the drawer's layer", async ({
-  page,
-}) => {
+test("the floating window's frame is fixed, over the drawer's layer", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(".ai-launcher");
   await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
-  expect(await computed(page, ".ai-assistant__window-frame", "position")).toBe(
-    "fixed",
-  );
-  expect(await computed(page, ".ai-assistant__window-frame", "zIndex")).toBe(
-    "50",
-  );
+  expect(await computed(page, ".ai-assistant__window-frame", "position")).toBe("fixed");
+  expect(await computed(page, ".ai-assistant__window-frame", "zIndex")).toBe("50");
 });
 
 test("the docked conversation stands at the screen's full height while the article scrolls", async ({
@@ -74,9 +64,7 @@ test("the separator between the article and the panel is a slim strip with the r
   expect(separator.cursor).toBe("ew-resize");
 });
 
-test("the full screen's column is 66ch in the conversation's own type", async ({
-  page,
-}) => {
+test("the full screen's column is 66ch in the conversation's own type", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/Wikinder");
   await page.click(".ai-launcher");
@@ -96,17 +84,13 @@ test("the full screen's column is 66ch in the conversation's own type", async ({
   expect(near(logWidth, measure, 3)).toBe(true);
 });
 
-test("with reduced motion the window does not fade in; without it, it does", async ({
-  page,
-}) => {
+test("with reduced motion the window does not fade in; without it, it does", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(".ai-launcher");
   await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
-  expect(await computed(page, ".ai-assistant__window", "animationName")).toBe(
-    "none",
-  );
+  expect(await computed(page, ".ai-assistant__window", "animationName")).toBe("none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/LilyPond-sheet-music");
   await page.click(".ai-launcher");
@@ -123,30 +107,20 @@ test("the floating window is a rounded card with a hairline edge and a shadow", 
   await page.goto("/LilyPond-sheet-music");
   await page.click(".ai-launcher");
   await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
-  expect(await computed(page, ".ai-assistant__window", "borderRadius")).toBe(
-    "18px",
-  );
-  expect(await computed(page, ".ai-assistant__window", "borderTopWidth")).toBe(
-    "1px",
-  );
-  expect(await computed(page, ".ai-assistant__window", "boxShadow")).not.toBe(
-    "none",
-  );
+  expect(await computed(page, ".ai-assistant__window", "borderRadius")).toBe("18px");
+  expect(await computed(page, ".ai-assistant__window", "borderTopWidth")).toBe("1px");
+  expect(await computed(page, ".ai-assistant__window", "boxShadow")).not.toBe("none");
 });
 
-test("the docked panel is ruled off from the article at its start edge", async ({
-  page,
-}) => {
+test("the docked panel is ruled off from the article at its start edge", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/Wikinder");
   await page.click(".ai-launcher");
   await page.locator(".ai-assistant__panel").waitFor({ state: "visible" });
-  expect(
-    await computed(page, ".dock-ai .ai-assistant__panel", "borderLeftWidth"),
-  ).toBe("1px");
-  expect(
-    await computed(page, ".dock-ai .ai-assistant__panel", "borderLeftColor"),
-  ).toBe("rgb(208, 215, 222)");
+  expect(await computed(page, ".dock-ai .ai-assistant__panel", "borderLeftWidth")).toBe("1px");
+  expect(await computed(page, ".dock-ai .ai-assistant__panel", "borderLeftColor")).toBe(
+    "rgb(208, 215, 222)",
+  );
 });
 
 test("in the full screen the heading keeps the page's serif while the conversation is sans", async ({
@@ -158,12 +132,8 @@ test("in the full screen the heading keeps the page's serif while the conversati
   await page.locator(".ai-assistant__panel").waitFor({ state: "visible" });
   await page.click('.ai-assistant__panel button[aria-label="Full screen"]');
   await page.waitForTimeout(500);
-  expect(await computed(page, ".ai-assistant__panel", "fontFamily")).toBe(
-    "sans-serif",
-  );
-  expect(await computed(page, ".ai-assistant__title", "fontFamily")).toContain(
-    "Palatino",
-  );
+  expect(await computed(page, ".ai-assistant__panel", "fontFamily")).toBe("sans-serif");
+  expect(await computed(page, ".ai-assistant__title", "fontFamily")).toContain("Palatino");
 });
 
 // A conversation restored from the session's stored
@@ -199,9 +169,7 @@ test("the conversation's bubbles stand on their sides, in their colours, breathi
       .nth(index)
       .evaluate(
         (element, property) =>
-          (getComputedStyle(element) as unknown as Record<string, string>)[
-            property
-          ],
+          (getComputedStyle(element) as unknown as Record<string, string>)[property],
         property,
       );
   expect(await read(0, "backgroundColor")).toBe("rgb(30, 156, 241)");
@@ -218,9 +186,7 @@ test("the conversation's bubbles stand on their sides, in their colours, breathi
   expect(await read(2, "alignSelf")).toBe("flow-start");
   expect(await read(2, "marginTop")).toBe("18px");
   expect(await read(3, "marginTop")).toBe("18px");
-  expect(await computed(page, ".ai-assistant__log", "fontFamily")).toBe(
-    "sans-serif",
-  );
+  expect(await computed(page, ".ai-assistant__log", "fontFamily")).toBe("sans-serif");
 });
 
 test("the send button is a disc: faint and idle while the field is empty, dark once there is something to send", async ({
@@ -232,12 +198,8 @@ test("the send button is a disc: faint and idle while the field is empty, dark o
   await page.locator(".ai-assistant__window").waitFor({ state: "visible" });
   const send = page.locator(".ai-assistant__send");
   await expect(send).toBeDisabled();
-  expect(await computed(page, ".ai-assistant__send", "backgroundColor")).toBe(
-    "rgb(246, 248, 250)",
-  );
-  expect(await computed(page, ".ai-assistant__send", "borderRadius")).toBe(
-    "50%",
-  );
+  expect(await computed(page, ".ai-assistant__send", "backgroundColor")).toBe("rgb(246, 248, 250)");
+  expect(await computed(page, ".ai-assistant__send", "borderRadius")).toBe("50%");
   const box = await send.boundingBox();
   if (box === null) throw new Error("the send button has no box");
   expect(near(box.width, 36, 1)).toBe(true);

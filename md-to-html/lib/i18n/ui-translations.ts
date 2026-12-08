@@ -1,8 +1,5 @@
 // UI translation resources used by i18next. Kept separate from language and URL logic.
-export const uiResources: Record<
-  string,
-  { translation: Record<string, string> }
-> = {
+export const uiResources: Record<string, { translation: Record<string, string> }> = {
   en: {
     translation: {
       editPage: "Edit this page",
@@ -17,8 +14,7 @@ export const uiResources: Record<
       aiSummarize: "Summarize this article",
       aiLoading: "Loading the model…",
       aiSend: "Send",
-      aiUnsupported:
-        "This browser does not support WebGPU, so the assistant cannot run.",
+      aiUnsupported: "This browser does not support WebGPU, so the assistant cannot run.",
       aiError: "Something went wrong. Please try again.",
       aiMessage: "Message",
       aiFloat: "Float",
@@ -41,8 +37,7 @@ export const uiResources: Record<
       aiSummarize: "この記事を要約",
       aiLoading: "モデルを読み込んでいます…",
       aiSend: "送信",
-      aiUnsupported:
-        "このブラウザはWebGPUに対応していないため、AIアシスタントは動作しません。",
+      aiUnsupported: "このブラウザはWebGPUに対応していないため、AIアシスタントは動作しません。",
       aiError: "問題が発生しました。もう一度お試しください。",
       aiMessage: "メッセージ",
       aiFloat: "フロート",

@@ -6,10 +6,7 @@ import type { SidebarTocItem } from "../types.ts";
 export function tocItems(headings: Heading[]): SidebarTocItem[] {
   return headings
     .filter(
-      (heading) =>
-        heading.depth >= 2 &&
-        heading.depth <= 4 &&
-        heading.slug !== "footnote-label",
+      (heading) => heading.depth >= 2 && heading.depth <= 4 && heading.slug !== "footnote-label",
     )
     .map((heading) => ({
       href: `#${heading.slug}`,

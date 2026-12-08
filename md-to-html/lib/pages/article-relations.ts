@@ -37,23 +37,16 @@ export function articleRelations(
     ? []
     : supportedLanguages.map((language) => ({
         language,
-        href: pageHref(
-          language,
-          entry.data.slug,
-          language !== originalLanguage,
-        ),
+        href: pageHref(language, entry.data.slug, language !== originalLanguage),
       }));
 
-  const targetSlug =
-    entry.data.kind === "redirect" ? entry.data.target_slug : undefined;
+  const targetSlug = entry.data.kind === "redirect" ? entry.data.target_slug : undefined;
   const targetOriginal =
     targetSlug === undefined
       ? undefined
       : entries.find(
           (e): e is ArticleEntry =>
-            e.data.kind === "article" &&
-            e.data.slug === targetSlug &&
-            !e.data.translation,
+            e.data.kind === "article" && e.data.slug === targetSlug && !e.data.translation,
         );
   const targetHref =
     targetSlug === undefined
@@ -65,7 +58,6 @@ export function articleRelations(
     originalLanguage,
     articleLinks,
     targetHref,
-    isTranslation:
-      entry.data.kind === "article" && (entry.data.translation ?? false),
+    isTranslation: entry.data.kind === "article" && (entry.data.translation ?? false),
   };
 }

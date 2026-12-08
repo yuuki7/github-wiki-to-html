@@ -138,11 +138,7 @@ export function buildRouteTable(
         ? own
         : original.data.language;
     if (!table.has(key([slug]))) {
-      addRoute(
-        [slug],
-        { type: "article", entry, lang: rootLang },
-        entry.filePath,
-      );
+      addRoute([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
     }
     if (!table.has(key([rootLang, slug]))) {
       // The old name addressed with its own language's code
@@ -161,11 +157,7 @@ export function buildRouteTable(
     for (const lang of config.supportedLanguages) {
       if (lang === rootLang) continue;
       if (!table.has(key([lang, slug]))) {
-        addRoute(
-          [lang, slug],
-          { type: "article", entry, lang },
-          entry.filePath,
-        );
+        addRoute([lang, slug], { type: "article", entry, lang }, entry.filePath);
       }
     }
   }
@@ -195,10 +187,7 @@ export function routeTable(): ReadonlyMap<string, Route> {
 
 // The paths served in one language, as segment lists: the
 // generateStaticParams of that language's pages.
-export function pathsForLanguage(
-  table: ReadonlyMap<string, Route>,
-  lang: string,
-): string[][] {
+export function pathsForLanguage(table: ReadonlyMap<string, Route>, lang: string): string[][] {
   return [...table.entries()]
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
@@ -210,10 +199,7 @@ export function pathsForLanguage(
 // language's paths under its prefix, and the root-level
 // originals in other languages — the union the separate
 // per-language pages used to enumerate between them.
-export function servedPaths(
-  table: ReadonlyMap<string, Route>,
-  config: SiteConfig,
-): string[][] {
+export function servedPaths(table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] {
   const seen = new Set<string>();
   const paths: string[][] = [];
   const add = (segments: string[]): void => {
@@ -254,9 +240,7 @@ export function routeFor(
   table: ReadonlyMap<string, Route>,
   encodedSegments: string[],
 ): Route | undefined {
-  const segments = encodedSegments.map((segment) =>
-    decodeURIComponent(segment),
-  );
+  const segments = encodedSegments.map((segment) => decodeURIComponent(segment));
   return table.get(segments.join("/"));
 }
 

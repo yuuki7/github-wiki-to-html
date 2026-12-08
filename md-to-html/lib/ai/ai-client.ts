@@ -74,8 +74,7 @@ export function loadHistory(): UIMessage[] {
       (message): message is UIMessage =>
         typeof message === "object" &&
         message !== null &&
-        ((message as UIMessage).role === "user" ||
-          (message as UIMessage).role === "assistant") &&
+        ((message as UIMessage).role === "user" || (message as UIMessage).role === "assistant") &&
         Array.isArray((message as UIMessage).parts),
     );
   } catch {
@@ -84,9 +83,7 @@ export function loadHistory(): UIMessage[] {
 }
 
 export function saveHistory(messages: UIMessage[]): void {
-  const kept = messages
-    .filter((message) => message.role !== "system")
-    .slice(-historyLimit);
+  const kept = messages.filter((message) => message.role !== "system").slice(-historyLimit);
   writeSessionStorage(historyStorageKey, JSON.stringify(kept));
 }
 
@@ -98,9 +95,7 @@ async function checkCache(): Promise<{
   cached: boolean;
 } | null> {
   try {
-    const webllm = (await import(
-      /* webpackIgnore: true */ libraryUrl
-    )) as WebLLM;
+    const webllm = (await import(/* webpackIgnore: true */ libraryUrl)) as WebLLM;
     let cached = false;
     try {
       cached = await webllm.hasModelInCache(modelId);
@@ -194,9 +189,7 @@ export class WebLlmTransport implements ChatTransport<UIMessage> {
           this.articleText().slice(0, articleTextLimit),
       },
       ...messages
-        .filter(
-          (message) => message.role === "user" || message.role === "assistant",
-        )
+        .filter((message) => message.role === "user" || message.role === "assistant")
         .slice(-historyLimit)
         .map((message) => ({
           role: message.role as "user" | "assistant",

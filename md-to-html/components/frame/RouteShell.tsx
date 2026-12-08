@@ -14,12 +14,7 @@ import type { UiStrings } from "../../lib/i18n/i18n";
 
 function JsonLdScript({ data }: { data: string | null }) {
   if (!data) return null;
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: data }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />;
 }
 
 function FramedRoute({
@@ -55,9 +50,7 @@ function FramedRoute({
         leftSidebarLabel={ui.contents}
         leftSidebarCloseLabel={ui.close}
         sidebarMenu={sidebarMenu}
-        leftSidebar={
-          sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined
-        }
+        leftSidebar={sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined}
         footer={footer}
       >
         {children}

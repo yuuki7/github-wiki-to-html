@@ -20,29 +20,21 @@ export interface PageVersion {
 // language — must exist in every supported language: pages link
 // to every language's version unconditionally, so a missing
 // version would leave dead links. The build refuses instead.
-export function missingVersions(
-  entries: { data: PageVersion }[],
-  config: SiteConfig,
-): string[] {
+export function missingVersions(entries: { data: PageVersion }[], config: SiteConfig): string[] {
   const present = new Set<string>();
   const originals: { slug: string; language: string }[] = [];
   for (const entry of entries) {
     const { kind, slug, language, translation } = entry.data;
     if ((kind !== "article" && kind !== "special") || !language) continue;
     present.add(`${language}/${slug}`);
-    if (
-      kind === "article" ? !translation : language === config.defaultLanguage
-    ) {
+    if (kind === "article" ? !translation : language === config.defaultLanguage) {
       originals.push({ slug, language });
     }
   }
   const missing: string[] = [];
   for (const original of originals) {
     for (const language of config.supportedLanguages) {
-      if (
-        language !== original.language &&
-        !present.has(`${language}/${original.slug}`)
-      ) {
+      if (language !== original.language && !present.has(`${language}/${original.slug}`)) {
         missing.push(`${original.slug} (${language})`);
       }
     }
@@ -166,14 +158,8 @@ const LANGUAGE_NAMES_NOMINATIVE: Record<string, Record<string, string>> = {
 
 // The name of the target language in the nominative, as written
 // in the given language.
-export function languageNameInNominative(
-  language: string,
-  target: string,
-): string {
-  return (
-    LANGUAGE_NAMES_NOMINATIVE[language]?.[target] ??
-    languageNameIn(language, target)
-  );
+export function languageNameInNominative(language: string, target: string): string {
+  return LANGUAGE_NAMES_NOMINATIVE[language]?.[target] ?? languageNameIn(language, target);
 }
 
 export interface UiStrings {

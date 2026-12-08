@@ -15,10 +15,7 @@ export interface AnchorProps {
   [key: string]: unknown;
 }
 
-export function renderTree(
-  tree: Root,
-  Anchor: ComponentType<AnchorProps>,
-): ReactNode {
+export function renderTree(tree: Root, Anchor: ComponentType<AnchorProps>): ReactNode {
   return toJsxRuntime(tree, {
     Fragment,
     jsx,

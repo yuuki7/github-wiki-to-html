@@ -17,11 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const rootDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-);
+const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const mdDir = path.join(rootDir, "data", "md");
 const outDir = path.join(rootDir, "md-to-html", "out");
 
@@ -30,9 +26,7 @@ const outDir = path.join(rootDir, "md-to-html", "out");
 // escapeEncoded): the delimiters "/", "#", "?" and "\", plus
 // a literal percent sequence that already spells one of them.
 const escapeSegment = (segment: string): string =>
-  segment.replace(/[/\\#?]|%(?:2f|23|3f|5c)/gi, (char: string) =>
-    encodeURIComponent(char),
-  );
+  segment.replace(/[/\\#?]|%(?:2f|23|3f|5c)/gi, (char: string) => encodeURIComponent(char));
 
 // Every slug the site serves, from the converted Markdown.
 const slugs = new Set<string>();
@@ -71,9 +65,7 @@ walk(outDir);
 const sources = new Set(moves.map((move) => move.from));
 for (const move of moves) {
   if (fs.existsSync(move.to) && !sources.has(move.to)) {
-    throw new Error(
-      `${move.to}: a file this pass does not rename is in the way`,
-    );
+    throw new Error(`${move.to}: a file this pass does not rename is in the way`);
   }
 }
 

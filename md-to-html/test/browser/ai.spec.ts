@@ -43,10 +43,7 @@ const FAILING_ENGINE = `
   throw new Error("the fixture engine refuses");
 `;
 
-const serveFixtureLibrary = async (
-  page: Page,
-  createEngine: string,
-): Promise<void> => {
+const serveFixtureLibrary = async (page: Page, createEngine: string): Promise<void> => {
   await page.route(LIBRARY_URL, (route) =>
     route.fulfill({
       contentType: "text/javascript",
@@ -66,9 +63,7 @@ const ask = async (page: Page, question: string): Promise<void> => {
   await input.press("Enter");
 };
 
-test("the assistant answers, asked with the article as its system message", async ({
-  page,
-}) => {
+test("the assistant answers, asked with the article as its system message", async ({ page }) => {
   await page.addInitScript(() => {
     if (!("gpu" in navigator)) {
       Object.defineProperty(navigator, "gpu", { value: {} });
@@ -95,8 +90,7 @@ test("the assistant answers, asked with the article as its system message", asyn
       ? {
           modelId: fixture.modelId,
           roles: fixture.messages.map((message) => message.role),
-          systemMentionsArticle:
-            fixture.messages[0]?.content.includes("Wiki hosts") ?? false,
+          systemMentionsArticle: fixture.messages[0]?.content.includes("Wiki hosts") ?? false,
           question: fixture.messages.at(-1)?.content,
         }
       : null;
@@ -108,15 +102,11 @@ test("the assistant answers, asked with the article as its system message", asyn
 
   // The settled exchange is mirrored for the next load.
   await expect
-    .poll(() =>
-      page.evaluate(() => sessionStorage.getItem("ai-assistant-history")),
-    )
+    .poll(() => page.evaluate(() => sessionStorage.getItem("ai-assistant-history")))
     .toContain("A canned answer.");
 });
 
-test("an engine that fails to load says so, in the page's language", async ({
-  page,
-}) => {
+test("an engine that fails to load says so, in the page's language", async ({ page }) => {
   await page.addInitScript(() => {
     if (!("gpu" in navigator)) {
       Object.defineProperty(navigator, "gpu", { value: {} });
@@ -129,9 +119,7 @@ test("an engine that fails to load says so, in the page's language", async ({
   await expect(status).toBeVisible();
 });
 
-test("a browser without WebGPU is told the assistant cannot run", async ({
-  page,
-}) => {
+test("a browser without WebGPU is told the assistant cannot run", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "gpu", {
       value: undefined,

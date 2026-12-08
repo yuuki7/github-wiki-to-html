@@ -2,11 +2,7 @@ import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../../components/SiteLink.ts";
-import {
-  languageNameInNominative,
-  uiFor,
-  type UiStrings,
-} from "../i18n/i18n.ts";
+import { languageNameInNominative, uiFor, type UiStrings } from "../i18n/i18n.ts";
 import { articleRelations } from "./article-relations.ts";
 import { absoluteUrl, pageHref } from "../routing/urls.ts";
 import type { Heading } from "../pipeline/markdown.ts";
@@ -51,9 +47,7 @@ async function buildArticlePageDataFull(
     // for the reader.
     const targetHref = base.targetHref;
     if (targetHref === undefined) {
-      throw new Error(
-        `${entry.id}: non-article entry without a redirect target`,
-      );
+      throw new Error(`${entry.id}: non-article entry without a redirect target`);
     }
     return {
       isRedirect: true,
@@ -66,18 +60,14 @@ async function buildArticlePageDataFull(
   // The footer's edit link: a translation's names the language
   // its original is written in.
   const editLabel = base.isTranslation
-    ? ui.editPageFrom(
-        languageNameInNominative(lang, base.originalLanguage ?? lang),
-      )
+    ? ui.editPageFrom(languageNameInNominative(lang, base.originalLanguage ?? lang))
     : ui.editPage;
 
   return {
     ui,
     isRedirect: false,
     articleLinks: base.articleLinks,
-    canonical: absoluteUrl(
-      pageHref(lang, entry.data.slug, entry.data.translation ?? false),
-    ),
+    canonical: absoluteUrl(pageHref(lang, entry.data.slug, entry.data.translation ?? false)),
     meta: {
       author: entry.data.author,
       creationDate: entry.data.creation_date,
@@ -87,10 +77,7 @@ async function buildArticlePageDataFull(
         ? {
             translation: {
               originalLanguage: base.originalLanguage ?? lang,
-              originalHref: pageHref(
-                base.originalLanguage ?? lang,
-                entry.data.slug,
-              ),
+              originalHref: pageHref(base.originalLanguage ?? lang, entry.data.slug),
             },
           }
         : {}),
@@ -107,10 +94,7 @@ async function buildArticlePageDataFull(
 
 const articleCache = new Map<string, Promise<ArticlePageDataFull>>();
 
-export function articlePageDataFull(
-  entry: PageEntry,
-  lang: string,
-): Promise<ArticlePageDataFull> {
+export function articlePageDataFull(entry: PageEntry, lang: string): Promise<ArticlePageDataFull> {
   const key = `${lang}/${entry.id}`;
   let data = articleCache.get(key);
   if (!data) {

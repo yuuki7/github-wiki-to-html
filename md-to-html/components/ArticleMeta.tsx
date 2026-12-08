@@ -41,8 +41,7 @@ export default function ArticleMeta({
     const d = new Date(iso);
     return `${d.getUTCFullYear()}-${d.getUTCMonth()}-${d.getUTCDate()}`;
   };
-  const showModified =
-    modifiedDate !== undefined && modifiedDate !== creationDate;
+  const showModified = modifiedDate !== undefined && modifiedDate !== creationDate;
   const sameDay = showModified && utcDay(modifiedDate) === utcDay(creationDate);
   const formatDate = (iso: string) => dateFmt.format(new Date(iso));
   const formatFull = (iso: string) =>
@@ -80,9 +79,7 @@ export default function ArticleMeta({
 
       {translation && (
         <p className="article__meta article__meta--translation">
-          {uiFor(locale).translationNotice(
-            languageNameIn(locale, translation.originalLanguage),
-          )}{" "}
+          {uiFor(locale).translationNotice(languageNameIn(locale, translation.originalLanguage))}{" "}
           <a href={translation.originalHref}>{uiFor(locale).originalArticle}</a>
         </p>
       )}

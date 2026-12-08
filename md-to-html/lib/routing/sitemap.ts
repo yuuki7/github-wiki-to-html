@@ -30,10 +30,7 @@ export function buildSitemap(
 
   // Group article routes by slug. Each route in the table whose entry
   // is a real article (not a redirect) contributes one language version.
-  const versionsBySlug = new Map<
-    string,
-    { lang: string; entry: ArticleEntry; path: string }[]
-  >();
+  const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry; path: string }[]>();
   for (const [path, route] of table) {
     if (route.type !== "article" || route.entry.data.kind !== "article") {
       continue;
@@ -47,11 +44,7 @@ export function buildSitemap(
   const groups = [...versionsBySlug.entries()].map(([slug, versions]) => {
     const hrefOf = (version: { entry: ArticleEntry }): string =>
       absoluteUrl(
-        pageHref(
-          version.entry.data.language,
-          slug,
-          version.entry.data.translation ?? false,
-        ),
+        pageHref(version.entry.data.language, slug, version.entry.data.translation ?? false),
       );
 
     const original = versions.find((v) => !v.entry.data.translation);
@@ -59,8 +52,7 @@ export function buildSitemap(
     if (!base) throw new Error(`article ${slug} has no language versions`);
 
     const ordered = [...versions].sort(
-      (a, b) =>
-        supportedLanguages.indexOf(a.lang) - supportedLanguages.indexOf(b.lang),
+      (a, b) => supportedLanguages.indexOf(a.lang) - supportedLanguages.indexOf(b.lang),
     );
     const languages: Record<string, string> = {};
     for (const version of ordered) {

@@ -49,13 +49,10 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
     transport.setHandlers({
       onProgress: (progress, cached) => {
         setStatus(
-          progress !== null && !cached
-            ? `${strings.loading} ${Math.round(progress * 100)}%`
-            : null,
+          progress !== null && !cached ? `${strings.loading} ${Math.round(progress * 100)}%` : null,
         );
       },
-      articleText: () =>
-        document.querySelector<HTMLElement>(".article__main")?.innerText ?? "",
+      articleText: () => document.querySelector<HTMLElement>(".article__main")?.innerText ?? "",
     });
   }, [transport, strings.loading]);
 

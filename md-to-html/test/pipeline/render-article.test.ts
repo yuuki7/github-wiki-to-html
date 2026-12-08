@@ -3,10 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { test } from "vitest";
 import type { Root } from "hast";
-import {
-  renderTree,
-  type AnchorProps,
-} from "../../lib/pipeline/render-article.ts";
+import { renderTree, type AnchorProps } from "../../lib/pipeline/render-article.ts";
 import { renderEntry } from "../../lib/pipeline/render-entry.ts";
 import type { PageEntry } from "../../lib/types.ts";
 
@@ -19,11 +16,7 @@ import type { PageEntry } from "../../lib/types.ts";
 // mapping is applied is the pipeline's.
 
 const StubAnchor = (props: AnchorProps): ReactNode =>
-  createElement(
-    "a",
-    { href: props.href, "data-anchor": "stub" },
-    props.children,
-  );
+  createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);
 
 const tree: Root = {
   type: "root",
@@ -54,9 +47,7 @@ const tree: Root = {
 
 test("renderTree renders anchors through the named component and the rest as themselves", () => {
   const html = renderToStaticMarkup(renderTree(tree, StubAnchor));
-  assert.ok(
-    html.includes('<a href="/Some-page" data-anchor="stub">a link</a>'),
-  );
+  assert.ok(html.includes('<a href="/Some-page" data-anchor="stub">a link</a>'));
   assert.ok(html.includes("<p>before "));
   assert.ok(html.includes("<strong>bold</strong>"));
 });

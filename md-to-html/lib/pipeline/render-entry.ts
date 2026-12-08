@@ -23,14 +23,13 @@ export function renderEntry(
 ): Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }> {
   let rendered = renderedCache.get(entry.id);
   if (!rendered) {
-    rendered = processMarkdown(
-      entry.body,
-      path.join(mdDir, path.dirname(entry.filePath)),
-    ).then(({ tree, headings, hasMath }) => ({
-      body: renderTree(tree, Anchor),
-      headings,
-      hasMath,
-    }));
+    rendered = processMarkdown(entry.body, path.join(mdDir, path.dirname(entry.filePath))).then(
+      ({ tree, headings, hasMath }) => ({
+        body: renderTree(tree, Anchor),
+        headings,
+        hasMath,
+      }),
+    );
     renderedCache.set(entry.id, rendered);
   }
   return rendered;

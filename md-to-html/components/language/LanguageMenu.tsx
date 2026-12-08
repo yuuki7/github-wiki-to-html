@@ -47,15 +47,9 @@ export default function LanguageMenu({
               {languageLinks.map((link) => (
                 <li key={link.language}>
                   {link.language === language ? (
-                    <span aria-current="true">
-                      {languageName(link.language)}
-                    </span>
+                    <span aria-current="true">{languageName(link.language)}</span>
                   ) : (
-                    <SiteLink
-                      href={link.href}
-                      hrefLang={link.language}
-                      lang={link.language}
-                    >
+                    <SiteLink href={link.href} hrefLang={link.language} lang={link.language}>
                       {languageName(link.language)}
                     </SiteLink>
                   )}

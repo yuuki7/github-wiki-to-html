@@ -3,21 +3,12 @@ import path from "node:path";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { readEntries } from "../../lib/pipeline/content.ts";
-import {
-  buildRouteTable,
-  servedPaths,
-  type Route,
-} from "../../lib/routing/routes.ts";
+import { buildRouteTable, servedPaths, type Route } from "../../lib/routing/routes.ts";
 import type { ArticleEntry, SiteConfig } from "../../lib/types.ts";
 import { site, siteConfig } from "../../lib/site-config.ts";
 import { buildSitemap } from "../../lib/routing/sitemap.ts";
 
-const fixturesDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "fixtures",
-  "md",
-);
+const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "md");
 
 test("every sitemap URL and alternate resolves to a served path in the route table", () => {
   const entries = readEntries(fixturesDir);
@@ -34,10 +25,7 @@ test("every sitemap URL and alternate resolves to a served path in the route tab
 
   for (const item of items) {
     const pathname = new URL(item.url).pathname;
-    assert.ok(
-      served.has(pathname),
-      `sitemap url ${item.url} not in servedPaths`,
-    );
+    assert.ok(served.has(pathname), `sitemap url ${item.url} not in servedPaths`);
     assert.ok(item.url.startsWith(baseUrl));
 
     const languages = item.alternates?.languages;
@@ -45,10 +33,7 @@ test("every sitemap URL and alternate resolves to a served path in the route tab
     for (const [lang, href] of Object.entries(languages)) {
       assert.ok(href, `alternate ${lang} missing href`);
       const altPath = new URL(href).pathname;
-      assert.ok(
-        served.has(altPath),
-        `alternate ${lang} (${href}) not in servedPaths`,
-      );
+      assert.ok(served.has(altPath), `alternate ${lang} (${href}) not in servedPaths`);
     }
   }
 });
@@ -80,9 +65,7 @@ const fabricatedConfig: SiteConfig = {
   supportedLanguages: ["en", "de", "ja"],
 };
 
-const fabricatedTable = (
-  routes: [string, Route][],
-): ReadonlyMap<string, Route> => new Map(routes);
+const fabricatedTable = (routes: [string, Route][]): ReadonlyMap<string, Route> => new Map(routes);
 
 test("the sitemap's first entry is the default home, with every home as alternates", () => {
   const table = fabricatedTable([
@@ -209,10 +192,7 @@ test("sitemap excludes redirect stubs", () => {
       (route.type === "article" && route.entry.data.kind === "redirect")
     ) {
       const encoded = `/${routePath.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`;
-      assert.ok(
-        !urls.has(encoded),
-        `redirect path ${encoded} leaked into sitemap`,
-      );
+      assert.ok(!urls.has(encoded), `redirect path ${encoded} leaked into sitemap`);
     }
   }
 });

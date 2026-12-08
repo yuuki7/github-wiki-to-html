@@ -44,11 +44,7 @@ const article = (
   body: "",
 });
 
-const translation = (
-  slug: string,
-  language: string,
-  originalLanguage: string,
-): PageEntry =>
+const translation = (slug: string, language: string, originalLanguage: string): PageEntry =>
   article(slug, language, {
     translation: true,
     original_language: originalLanguage,
@@ -70,11 +66,7 @@ const special = (slug: string, language: string): PageEntry => ({
   body: "",
 });
 
-const redirect = (
-  slug: string,
-  targetSlug: string,
-  language: string,
-): PageEntry => ({
+const redirect = (slug: string, targetSlug: string, language: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
   data: {
@@ -111,9 +103,7 @@ test("the fixture corpus is complete", () => {
 test("every declared language has a home route", () => {
   for (const language of config.supportedLanguages) {
     const route =
-      language === config.defaultLanguage
-        ? routeFor(table, [])
-        : routeFor(table, [language]);
+      language === config.defaultLanguage ? routeFor(table, []) : routeFor(table, [language]);
     assert.deepEqual(route, { type: "home", lang: language });
   }
 });
@@ -135,10 +125,7 @@ test("routeFor finds nothing outside the table", () => {
 test("routeFor decodes percent-encoded segments exactly once", () => {
   const encoded = encodeURIComponent("日本語の記事");
   assert.equal(routeFor(table, [encoded]), routeFor(table, ["日本語の記事"]));
-  assert.equal(
-    routeFor(table, ["ja", encoded]),
-    routeFor(table, ["ja", "日本語の記事"]),
-  );
+  assert.equal(routeFor(table, ["ja", encoded]), routeFor(table, ["ja", "日本語の記事"]));
   // Twice-encoded is a different, unknown slug: the decode
   // happens once, at this boundary, and no more.
   assert.equal(routeFor(table, [encodeURIComponent(encoded)]), undefined);
@@ -221,10 +208,7 @@ test("a redirect's root form serves its own language's version", () => {
   const english = routeFor(table, ["Old-hello"]);
   assert.equal(english?.type, "article");
   assert.equal(english?.lang, "en");
-  assert.equal(
-    english?.type === "article" ? english.entry.data.kind : null,
-    "redirect",
-  );
+  assert.equal(english?.type === "article" ? english.entry.data.kind : null, "redirect");
   const japanese = routeFor(table, ["旧挨拶"]);
   assert.equal(japanese?.type, "article");
   assert.equal(japanese?.lang, "ja");
@@ -233,10 +217,7 @@ test("a redirect's root form serves its own language's version", () => {
 test("a redirect's prefixed own-language form redirects to the root form", () => {
   const stub = routeFor(table, ["ja", "旧挨拶"]);
   assert.equal(stub?.type, "stub");
-  assert.equal(
-    stub?.type === "stub" ? stub.redirectTo : null,
-    pageHref("ja", "旧挨拶"),
-  );
+  assert.equal(stub?.type === "stub" ? stub.redirectTo : null, pageHref("ja", "旧挨拶"));
 });
 
 test("a redirect's other languages serve those languages' versions", () => {
@@ -276,9 +257,7 @@ test("pathsForLanguage partitions the whole table by language", () => {
 });
 
 test("servedPaths serves every route in the table", () => {
-  const served = servedPaths(table, config).map((segments) =>
-    segments.join("/"),
-  );
+  const served = servedPaths(table, config).map((segments) => segments.join("/"));
   assert.equal(new Set(served).size, served.length, "no path served twice");
   assert.deepEqual([...served].sort(), [...table.keys()].sort());
 });
@@ -300,9 +279,7 @@ test("a redirect whose target has no original fails, naming the file", () => {
 });
 
 test("assertComplete refuses a missing translation, naming every one", () => {
-  const entries = fixtureEntries.filter(
-    (entry) => entry.filePath !== "ja/Hello.md",
-  );
+  const entries = fixtureEntries.filter((entry) => entry.filePath !== "ja/Hello.md");
   assert.throws(
     () => assertComplete(entries, config),
     /^Error: missing translations: Hello \(ja\)$/,
@@ -338,9 +315,7 @@ test("assertComplete warns about a language that is not a code, and does not fai
 // re-derived from the code under test.
 test("the fixture table is exactly these routes", () => {
   const shape = [...table.entries()]
-    .map(
-      ([path, route]: [string, Route]) => `${path} ${route.type} ${route.lang}`,
-    )
+    .map(([path, route]: [string, Route]) => `${path} ${route.type} ${route.lang}`)
     .sort();
   assert.deepEqual(shape, [
     " home en",

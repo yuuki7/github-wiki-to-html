@@ -11,17 +11,8 @@ import {
   uiFor,
   type UiStrings,
 } from "../../lib/i18n/i18n.ts";
-import {
-  absoluteUrl,
-  escapeUrlPath,
-  homeHref,
-  pageHref,
-} from "../../lib/routing/urls.ts";
-import {
-  defaultLanguage,
-  siteUrl,
-  supportedLanguages,
-} from "../../lib/site-config.ts";
+import { absoluteUrl, escapeUrlPath, homeHref, pageHref } from "../../lib/routing/urls.ts";
+import { defaultLanguage, siteUrl, supportedLanguages } from "../../lib/site-config.ts";
 
 test("directionFor returns rtl for RTL base languages and ltr otherwise", () => {
   assert.equal(directionFor("ar"), "rtl");
@@ -112,14 +103,9 @@ test("missingVersions is empty for a complete set of versions", () => {
 });
 
 test("missingVersions treats a default-language special as an original", () => {
-  const entries = [{ kind: "special", slug: "About", language: "en" }].map(
-    (data) => ({ data }),
-  );
+  const entries = [{ kind: "special", slug: "About", language: "en" }].map((data) => ({ data }));
 
-  assert.deepEqual(missingVersions(entries, fixtureConfig), [
-    "About (de)",
-    "About (ja)",
-  ]);
+  assert.deepEqual(missingVersions(entries, fixtureConfig), ["About (de)", "About (ja)"]);
 });
 
 test("missingVersions makes no originals of translations, redirects, or languageless entries", () => {
@@ -168,10 +154,7 @@ test("uiFor reads the language's own strings", () => {
   assert.equal(uiFor("en").contents, "Contents");
   assert.equal(uiFor("ja").contents, "目次");
   assert.equal(uiFor("de").contents, "Inhalt");
-  assert.equal(
-    uiFor("en").editPageFrom("Japanese"),
-    "Edit this page (Japanese)",
-  );
+  assert.equal(uiFor("en").editPageFrom("Japanese"), "Edit this page (Japanese)");
   assert.equal(uiFor("ja").translationNotice("英語"), "英語からの翻訳");
 });
 
@@ -184,8 +167,7 @@ test("aiStringsFor takes the AI's strings from the UI's", () => {
     summarize: "Summarize this article",
     loading: "Loading the model…",
     send: "Send",
-    unsupported:
-      "This browser does not support WebGPU, so the assistant cannot run.",
+    unsupported: "This browser does not support WebGPU, so the assistant cannot run.",
     error: "Something went wrong. Please try again.",
     message: "Message",
     float: "Float",
@@ -203,20 +185,14 @@ test("escapeUrlPath is exactly encodeURIComponent", () => {
   // The characters encodeURIComponent leaves stay as they
   // are — github-wiki-to-md's escape implements the same rule.
   assert.equal(escapeUrlPath("it's"), "it's");
-  assert.equal(
-    escapeUrlPath("2次方程式が嫌い"),
-    encodeURIComponent("2次方程式が嫌い"),
-  );
+  assert.equal(escapeUrlPath("2次方程式が嫌い"), encodeURIComponent("2次方程式が嫌い"));
 });
 
 test("pageHref roots originals and prefixes translations", () => {
   assert.equal(pageHref("en", "Hello"), "/Hello");
   assert.equal(pageHref("ja", "Hello"), "/Hello");
   assert.equal(pageHref("ja", "Hello", true), "/ja/Hello");
-  assert.equal(
-    pageHref("en", "2次方程式が嫌い"),
-    `/${encodeURIComponent("2次方程式が嫌い")}`,
-  );
+  assert.equal(pageHref("en", "2次方程式が嫌い"), `/${encodeURIComponent("2次方程式が嫌い")}`);
 });
 
 test("homeHref is the root for the default language only", () => {

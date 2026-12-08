@@ -97,11 +97,7 @@ window.MathJax = {
             before.textContent = before.textContent.slice(0, -1);
             after.textContent = after.textContent.slice(1);
 
-            const math = new doc.options.MathItem(
-              code.textContent ?? "",
-              doc.inputJax.tex,
-              false,
-            );
+            const math = new doc.options.MathItem(code.textContent ?? "", doc.inputJax.tex, false);
             const text = document.createTextNode("");
             const parent = code.parentNode;
             if (!parent) continue;

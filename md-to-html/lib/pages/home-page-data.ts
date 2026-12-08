@@ -22,18 +22,12 @@ interface HomePageData {
 // its own body (the Home special page), and its footer — its
 // edit link names the original's language when the home page
 // is itself a translation.
-async function buildHomePageData(
-  entries: PageEntry[],
-  lang: string,
-): Promise<HomePageData> {
+async function buildHomePageData(entries: PageEntry[], lang: string): Promise<HomePageData> {
   const ui = uiFor(lang);
   const listing = homeListing(entries, lang);
 
   const home = entries.find(
-    (f) =>
-      f.data.kind === "special" &&
-      f.data.slug === "Home" &&
-      f.data.language === lang,
+    (f) => f.data.kind === "special" && f.data.slug === "Home" && f.data.language === lang,
   );
 
   const rendered = home ? await renderEntry(home, SiteLink) : undefined;

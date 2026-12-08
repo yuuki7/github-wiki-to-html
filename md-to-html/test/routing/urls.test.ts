@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import site from "../../../data/site.json" with { type: "json" };
-import {
-  absoluteUrl,
-  escapeUrlPath,
-  homeHref,
-  pageHref,
-} from "../../lib/routing/urls.ts";
+import { absoluteUrl, escapeUrlPath, homeHref, pageHref } from "../../lib/routing/urls.ts";
 
 // The URL builders are the one spelling every link, canonical
 // URL and sitemap entry shares, so their rules are pinned

@@ -11,11 +11,7 @@ export function framePlacementReducer(
 ): AiPlacement {
   switch (action.type) {
     case "toggle":
-      return state === "minimized"
-        ? action.narrowScreen
-          ? "floating"
-          : "docked"
-        : "minimized";
+      return state === "minimized" ? (action.narrowScreen ? "floating" : "docked") : "minimized";
     case "set":
       return action.placement;
   }

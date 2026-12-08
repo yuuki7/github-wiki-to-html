@@ -22,8 +22,5 @@ export function doesSidebarFit(
   viewportWidth: number,
   sidebarPlusArticleWidthPx: number,
 ): boolean {
-  return (
-    aiPanelWidthPx > 0 &&
-    aiPanelWidthPx + sidebarPlusArticleWidthPx <= viewportWidth
-  );
+  return aiPanelWidthPx > 0 && aiPanelWidthPx + sidebarPlusArticleWidthPx <= viewportWidth;
 }

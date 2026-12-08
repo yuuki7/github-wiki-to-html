@@ -12,11 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const rootDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-);
+const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const mdDir = path.join(rootDir, "data", "md");
 const assetsDir = path.join(rootDir, "md-to-html", "out", "assets");
 

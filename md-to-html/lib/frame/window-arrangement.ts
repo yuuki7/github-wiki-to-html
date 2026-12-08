@@ -113,11 +113,7 @@ export function defaultSize(screen: ScreenSize, kind: ScreenKind): WindowSize {
 // the bottom left in a right-to-left language — a
 // margin in from the edges, holding a window of the
 // size given, whatever that size is.
-export function cornerPlace(
-  screen: ScreenSize,
-  size: WindowSize,
-  rtl: boolean,
-): WindowPlace {
+export function cornerPlace(screen: ScreenSize, size: WindowSize, rtl: boolean): WindowPlace {
   return {
     left: rtl ? windowMargin : screen.width - size.width - windowMargin,
     top: screen.height - size.height - windowMargin,
@@ -166,19 +162,13 @@ export function isTap(start: TapPoint, end: TapPoint): boolean {
 
 // The reader drags the window: the one place is
 // written.
-export function dragWindow(
-  arrangement: WindowArrangement,
-  place: WindowPlace,
-): WindowArrangement {
+export function dragWindow(arrangement: WindowArrangement, place: WindowPlace): WindowArrangement {
   return { ...arrangement, place };
 }
 
 // The reader resizes the window: the one size is
 // written, and the place it ends at.
-export function resizeWindow(
-  arrangement: WindowArrangement,
-  rect: WindowRect,
-): WindowArrangement {
+export function resizeWindow(arrangement: WindowArrangement, rect: WindowRect): WindowArrangement {
   return {
     place: { left: rect.left, top: rect.top },
     size: { width: rect.width, height: rect.height },
