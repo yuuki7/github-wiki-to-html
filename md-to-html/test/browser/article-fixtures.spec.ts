@@ -133,21 +133,6 @@ test("a disclosure's summary invites the press", async ({ page }) => {
   expect(await computed(page, "details", "marginTop")).toBe("0px");
 });
 
-test("the copied word shows as a green pill, then goes", async ({ page }) => {
-  await fixture(
-    page,
-    '<div class="expressive-code"><div class="copy">' +
-      '<span aria-live="polite">Copied</span></div></div>',
-  );
-  const selector = ".expressive-code .copy [aria-live]";
-  expect(await computed(page, selector, "opacity")).toBe("0");
-  expect(await computed(page, selector, "backgroundColor")).toBe("rgb(32, 134, 56)");
-  await page.evaluate((selector) => {
-    document.querySelector(selector)?.classList.add("show");
-  }, selector);
-  await expect.poll(() => computed(page, selector, "opacity")).toBe("1");
-});
-
 test("a fourth-level contents item steps in three characters", async ({ page }) => {
   // The second and third depths are pinned on a corpus page
   // in layout.spec.ts; no corpus page reaches the fourth.

@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Element, Root } from "hast";
 import { imageSize } from "image-size";
-import rehypeExpressiveCode, { createRenderer, definePlugin } from "rehype-expressive-code";
-import { bundledLanguagesInfo } from "shiki";
+import rehypeExpressiveCode from "rehype-expressive-code";
 import { unified } from "unified";
+import { expressiveCodeOptions } from "./expressive-code";
 import remarkSmartypants from "remark-smartypants";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
@@ -20,50 +20,6 @@ export interface Heading {
   slug: string;
   text: string;
 }
-
-// The display name of each language Shiki knows, by its ID and
-// by each of its aliases: py is an alias of Python, for example.
-// A language Shiki does not know is missing here, and the
-// language title plugin below falls back to the ID itself.
-const languageNames = new Map<string, string>();
-for (const info of bundledLanguagesInfo) {
-  languageNames.set(info.id, info.name);
-  for (const alias of info.aliases ?? []) {
-    languageNames.set(alias, info.name);
-  }
-}
-
-// Smart punctuation: prose is set with typographic marks —
-// quotes curl, an apostrophe is a right single quote, three
-// dots are an ellipsis, and hyphen runs are en and em dashes.
-// The transform works on the parsed text, so it reaches
-// everything a reader reads as text (a $...$ formula is text
-// until the browser's MathJax renders it) and nothing else:
-// code, whose characters are exact, and raw HTML are not
-// text nodes and keep the characters they were written with.
-
-// An Expressive Code plugin that titles every code block
-// with its language. Expressive Code shows a frame title
-// only when the block itself sets one, so a block without
-// a title would show nothing. Setting the title here, from
-// the language's display name, keeps the language visible
-// on every block through the title display Expressive Code
-// already has.
-const languageTitle = definePlugin({
-  name: "Language title",
-  hooks: {
-    // Runs after the frames plugin has had its chance to
-    // find a title in the block's meta string or a file name
-    // comment, and fills in the language only when neither
-    // gave one.
-    preprocessCode: ({ codeBlock }) => {
-      // Plain text blocks have no language worth showing.
-      if (codeBlock.props.title || !codeBlock.language) return;
-      if (codeBlock.language === "plaintext") return;
-      codeBlock.props.title = languageNames.get(codeBlock.language) ?? codeBlock.language;
-    },
-  },
-});
 
 // Images written with a relative path live beside the article's
 // file and are served as site assets: the build copies them
@@ -213,35 +169,7 @@ export async function processMarkdown(
     .use(remarkSmartypants, { dashes: "oldschool" })
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(tableWrap)
-    .use(rehypeExpressiveCode, {
-      themes: ["github-light"],
-      // The code background is GitHub's code block grey instead
-      // of the theme's white, so a block reads as a block on
-      // the page.
-      styleOverrides: {
-        codeBackground: "#f6f8fa",
-        frames: { editorBackground: "#f6f8fa" },
-      },
-      // Code is preserved as written: Expressive Code's own
-      // default replaces tabs with spaces.
-      tabWidth: 0,
-      // A block in a language Shiki does not know falls back
-      // to plain text by design — the wiki's authors write
-      // whatever languages they write — so the warning that
-      // comes with the fallback is not news and is not logged.
-      logger: { warn: () => {} },
-      plugins: [languageTitle],
-      // Expressive Code's own scripts are not emitted. A page
-      // reached by the shell's in-place navigation cannot run
-      // the scripts its document carries, so behaviour that
-      // must work on every page — the copy buttons, keyboard
-      // access to wide blocks — is the shell's, and the scripts
-      // would only duplicate it on pages loaded in full.
-      customCreateRenderer: async (options) => {
-        const renderer = await createRenderer(options);
-        return { ...renderer, jsModules: [] };
-      },
-    })
+    .use(rehypeExpressiveCode, expressiveCodeOptions)
     .use(rehypeRaw)
     .use(rehypeSlug)
     .use(images, assetDir);

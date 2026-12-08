@@ -22,8 +22,10 @@ type DomNode = {
 
 function normalize(value: string, buildId: string): string {
   let result = buildId ? value.replaceAll(buildId, "BUILDID") : value;
-  result = result.replace(/\/(page|layout|webpack|main-app|framework)-[a-f0-9]+\.js/g, "/CHUNK.js");
-  result = result.replace(/\/\d+-[a-f0-9]+\.js/g, "/CHUNK.js");
+  result = result.replace(
+    /\/_next\/static\/chunks\/[^/\s"']+\.js/g,
+    "/_next/static/chunks/CHUNK.js",
+  );
   result = result.replace(/_R_[A-Za-z0-9]+_/g, "_R_ID_");
   return result;
 }

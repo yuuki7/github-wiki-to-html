@@ -108,7 +108,13 @@ namespace :build do
 
   desc 'Build the site from the converted Markdown'
   task :site do
+    # Expressive Code's modules are written into public/
+    # first, so the build copies them into the output with
+    # the rest of public/ (see md-to-html/scripts/write-expressive-code-modules.ts).
+    sh 'pnpm run write-expressive-code-modules'
     sh 'pnpm run build'
+    sh 'pnpm run copy-assets'
+    sh 'pnpm run normalize-export-filenames'
   end
 end
 

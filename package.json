@@ -7,7 +7,10 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "next build md-to-html && node md-to-html/scripts/copy-assets.ts && node md-to-html/scripts/normalize-export-filenames.ts",
+    "build": "next build md-to-html",
+    "write-expressive-code-modules": "node md-to-html/scripts/write-expressive-code-modules.ts",
+    "copy-assets": "node md-to-html/scripts/copy-assets.ts",
+    "normalize-export-filenames": "node md-to-html/scripts/normalize-export-filenames.ts",
     "check": "tsc -p md-to-html/tsconfig.json --noEmit",
     "lint": "cd md-to-html && oxlint .",
     "check:exports": "knip --config md-to-html/knip.json",

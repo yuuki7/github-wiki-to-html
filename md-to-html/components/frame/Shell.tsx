@@ -5,7 +5,7 @@ import type { FooterData } from "../../lib/pages/page-data";
 import type { AiStrings, AlternateLink, SidebarMenuData } from "../../lib/types";
 import LanguageMenu from "../language/LanguageMenu";
 import SiteLink from "../SiteLink";
-import CodeCopy from "../CodeCopy";
+import ExpressiveCodeScripts from "../ExpressiveCodeScripts";
 import Frame from "./Frame";
 
 // The shell of the app: everything around the article — the
@@ -85,7 +85,7 @@ export default function Shell({
         {children}
       </Frame>
 
-      <CodeCopy />
+      <ExpressiveCodeScripts />
     </>
   );
 }

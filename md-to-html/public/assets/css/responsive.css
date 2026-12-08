@@ -83,37 +83,6 @@
   }
 }
 
-/* Code blocks are rendered by Expressive Code (see
-   lib/markdown.ts), which frames them, titles them with
-   their language, and styles all of it itself. What is
-   left here is the one piece that is the shell's own:
-   the word shown when a block's code is copied. The
-   shell's script puts the word in the copy button's live
-   region and shows it there for a moment, as a green
-   pill beside the button. */
-.expressive-code .copy [aria-live] {
-  padding: 0.25rem 0.65rem;
-  border-radius: 0.2rem;
-  background-color: #208638;
-  color: #fff;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-  font-size: 0.9rem;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.expressive-code .copy [aria-live].show {
-  opacity: 1;
-}
 
 /* Wide screens with the AI panel standing (the frame's
    page-root--docked class): the page lays itself out again

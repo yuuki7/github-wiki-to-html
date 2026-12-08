@@ -60,9 +60,11 @@ test("a code block's copy button copies the code and says so in its pill", async
   const code = await button.getAttribute("data-code");
   if (code === null) throw new Error("the copy button carries no code");
   await button.click();
-  const live = page.locator(".expressive-code .copy [aria-live]").first();
-  await expect(live).toHaveText("Copied!");
-  await expect(live).toHaveClass(/show/);
+  // The feedback is Expressive Code's own: its module puts a
+  // .feedback pill in the button's live region and shows it.
+  const feedback = page.locator(".expressive-code .copy .feedback").first();
+  await expect(feedback).toHaveText("Copied!");
+  await expect(feedback).toHaveClass(/show/);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   // The button carries the code with its line breaks encoded
   // as DEL characters; the clipboard holds them as breaks.
