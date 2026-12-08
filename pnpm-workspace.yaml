@@ -1,0 +1,10 @@
+# pnpm settings for this project.
+#
+# The default minimumReleaseAge (1440 minutes) quarantines
+# versions published within the last day. This project
+# deliberately runs the latest versions, so the quarantine
+# only makes installs depend on each machine's verification
+# cache: the machine that generated the lockfile passes,
+# a cold machine fails on the same file. Disabled so the
+# lockfile means the same thing everywhere.
+minimumReleaseAge: 0

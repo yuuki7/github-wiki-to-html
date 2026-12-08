@@ -15,8 +15,8 @@ namespace :setup do
 
   desc "Install the TypeScript dependencies, for the site's side"
   task :ts do
-    sh 'npm install'
-    sh 'npm run setup:browser'
+    sh 'pnpm install'
+    sh 'pnpm run setup:browser'
   end
 end
 
@@ -36,9 +36,9 @@ namespace :check do
 
   desc "Run the TypeScript checks, for the site's side"
   task :ts do
-    sh 'npm run check'
-    sh 'npm run lint'
-    sh 'npm run check:exports'
+    sh 'pnpm run check'
+    sh 'pnpm run lint'
+    sh 'pnpm run check:exports'
   end
 end
 
@@ -56,41 +56,41 @@ namespace :test do
 
   desc 'Run the TypeScript unit tests'
   task :ts do
-    sh 'npm run test'
+    sh 'pnpm run test'
   end
 
   desc 'Run the browser tests, against the built site'
   task :browser do
-    sh 'npm run test:browser'
+    sh 'pnpm run test:browser'
   end
 
   namespace :browser do
     desc 'Run only the browser test files changed since HEAD (a loop accelerator, not a gate)'
     task :changed do
-      sh 'npm run test:browser:changed'
+      sh 'pnpm run test:browser:changed'
     end
   end
 
   namespace :ts do
     desc 'Run only the unit tests affected by changed files (a loop accelerator, not a gate)'
     task :changed do
-      sh 'npm run test:changed'
+      sh 'pnpm run test:changed'
     end
 
     desc 'Run mutation testing over lib/ (periodic; not part of test)'
     task :mutation do
-      sh 'npm run test:mutation'
+      sh 'pnpm run test:mutation'
     end
 
     desc 'Compare every exported page of the built site with the local snapshot baseline'
     task :snapshot do
-      sh 'npm run test:snapshot'
+      sh 'pnpm run test:snapshot'
     end
 
     namespace :snapshot do
       desc 'Capture the export snapshot baseline from the current build'
       task :update do
-        sh 'npm run test:snapshot:update'
+        sh 'pnpm run test:snapshot:update'
       end
     end
   end
@@ -107,8 +107,8 @@ namespace :build do
 
   desc 'Build the site from the converted Markdown'
   task :site do
-    sh 'npm run build'
-    sh 'npm run format'
+    sh 'pnpm run build'
+    sh 'pnpm run format'
   end
 end
 
@@ -137,7 +137,7 @@ task docs: 'docs:build'
 
 desc 'Start the preview server'
 task :server do
-  sh 'npm run preview'
+  sh 'pnpm run preview'
 end
 
 task default: :setup

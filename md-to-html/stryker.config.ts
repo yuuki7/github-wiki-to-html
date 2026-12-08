@@ -12,12 +12,14 @@
  * Concurrency is left unset, so each machine uses its own
  * cores.
  *
- * Baseline, measured 2026-12-08 on the full scope in the
- * VM (45 minutes, concurrency 2; the standing seat for
- * this measurement is the Mac, so the first Mac run
- * re-baselines): 69.64% overall — 688 killed, 202
- * survived, 98 without coverage, 571 rejected by the
- * TypeScript checker. The first scoped baseline (four
+ * Baseline, measured 2026-12-08 on the full scope on
+ * the Mac (the standing seat for this measurement):
+ * 69.84% overall — 688 killed, 2 timed out, 200
+ * survived, 98 without coverage, 571 rejected or
+ * errored (557 by the TypeScript checker, 14 at
+ * runtime). The VM measured 69.64% the same day; the
+ * difference is two mutants that timed out on the Mac
+ * instead of surviving. The first scoped baseline (four
  * pure cores, 2026-12-07) was 96.49%; its two survivors,
  * both in storage.ts, are equivalent mutants — removing
  * the optional chain from `store?.getItem` /
@@ -29,11 +31,23 @@
  * output, not the source lines, so no test is mapped to
  * it. That figure is a coverage-mapping artifact, not an
  * absence of tests.
+ *
+ * The plugins are named explicitly because the default
+ * glob discovery locates them as siblings of the core
+ * package, which pnpm's isolated node_modules layout
+ * does not provide. The .next directory is excluded
+ * from the sandbox copy: its internal node_modules
+ * layout cannot be copied file by file, and nothing in
+ * it is mutated or tested.
  */
 import type { PartialStrykerOptions } from "@stryker-mutator/api/core";
 
 const config: PartialStrykerOptions = {
-  packageManager: "npm",
+  packageManager: "pnpm",
+  plugins: [
+    "@stryker-mutator/typescript-checker",
+    "@stryker-mutator/vitest-runner",
+  ],
   reporters: ["progress", "clear-text"],
   testRunner: "vitest",
   coverageAnalysis: "perTest",
@@ -50,6 +64,7 @@ const config: PartialStrykerOptions = {
     "md-to-html/scripts/mathjax-config.ts",
   ],
   files: ["md-to-html/**", "data/site.json", "package.json"],
+  ignorePatterns: ["md-to-html/.next/**"],
 };
 
 export default config;

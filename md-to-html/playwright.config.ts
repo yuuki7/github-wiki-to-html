@@ -37,7 +37,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "npx serve -l tcp://127.0.0.1:4322 out",
+    command: "pnpm exec serve -l tcp://127.0.0.1:4322 out",
     url: "http://127.0.0.1:4322",
     // Never reuse a server already on the port: in a tree
     // of worktrees, that server may be serving another

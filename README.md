@@ -7,7 +7,7 @@
 
 ## Usage
 
-All commands in this project run through Rake; the tasks are defined in the `Rakefile`. Do not call `bundle install` or `npm install` directly. Do not call commands directly through `bundle exec`, `npx` or `npm run` either.
+All commands in this project run through Rake; the tasks are defined in the `Rakefile`. Do not call `bundle install` or `pnpm install` directly. Do not call commands directly through `bundle exec`, `pnpm dlx` or `pnpm run` either.
 
 * `bundle exec rake setup`
 Installs Ruby & NPM dependencies and the RBS collection; run it first, before the other commands, and again whenever the dependency files change. `bundle exec rake` on its own is a synonym for this task.
