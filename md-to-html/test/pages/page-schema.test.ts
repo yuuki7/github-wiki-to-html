@@ -6,7 +6,7 @@ const article = {
   kind: "article",
   title: "Example",
   slug: "Example",
-  author: "Yuuki",
+  author: "yuuki",
   creation_date: "2025-01-01T00:00:00Z",
   modified_date: "2025-01-02T00:00:00Z",
   language: "en",
@@ -148,7 +148,7 @@ test("rejects a redirect without a target, or with extra keys", () => {
     /ja\/Old-name\.md: invalid front matter: target_slug:/,
   );
   assert.throws(
-    () => parsePageData({ ...redirect, author: "Yuuki" }, "ja/Old-name.md"),
+    () => parsePageData({ ...redirect, author: "yuuki" }, "ja/Old-name.md"),
     /Unrecognized key/,
   );
 });

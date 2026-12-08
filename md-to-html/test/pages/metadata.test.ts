@@ -57,12 +57,12 @@ test("an article's card carries its dates and author", () => {
     canonical: `${site.url}/Example`,
     ogType: "article",
     meta: {
-      author: "Yuuki",
+      author: "yuuki",
       creationDate: "2025-01-01T00:00:00Z",
       modifiedDate: "2025-01-02T00:00:00Z",
     },
   });
-  assert.deepEqual(metadata.authors, [{ name: "Yuuki" }]);
+  assert.deepEqual(metadata.authors, [{ name: "yuuki" }]);
   const graph = metadata.openGraph;
   assert.equal(graph && "type" in graph ? graph.type : null, "article");
   assert.equal(
@@ -73,7 +73,7 @@ test("an article's card carries its dates and author", () => {
     graph && "modifiedTime" in graph ? graph.modifiedTime : null,
     "2025-01-02T00:00:00Z",
   );
-  assert.deepEqual(graph && "authors" in graph ? graph.authors : null, ["Yuuki"]);
+  assert.deepEqual(graph && "authors" in graph ? graph.authors : null, ["yuuki"]);
   assert.deepEqual(metadata.twitter, {
     card: "summary",
     images: [`${site.url}/assets/images/icon.jpg`],
@@ -85,7 +85,7 @@ test("an article never modified has no modifiedTime", () => {
     title: "Example",
     canonical: `${site.url}/Example`,
     ogType: "article",
-    meta: { author: "Yuuki", creationDate: "2025-01-01T00:00:00Z" },
+    meta: { author: "yuuki", creationDate: "2025-01-01T00:00:00Z" },
   });
   const graph = metadata.openGraph;
   assert.ok(graph);
@@ -105,7 +105,7 @@ test("articleJsonLd declares an Article for an article page", () => {
     title: "Example",
     language: "ja",
     canonical: absoluteUrl("/Example"),
-    meta: { author: "Yuuki", creationDate: "2025-01-01T00:00:00Z" },
+    meta: { author: "yuuki", creationDate: "2025-01-01T00:00:00Z" },
   });
   const data = JSON.parse(text) as Record<string, unknown>;
   assert.equal(data["@type"], "Article");
@@ -120,7 +120,7 @@ test("articleJsonLd escapes a literal < so a title cannot close the script", () 
     title: "a </script> b",
     language: "en",
     canonical: absoluteUrl("/Example"),
-    meta: { author: "Yuuki", creationDate: "2025-01-01T00:00:00Z" },
+    meta: { author: "yuuki", creationDate: "2025-01-01T00:00:00Z" },
   });
   assert.ok(!text.includes("</script>"));
   const data = JSON.parse(text) as Record<string, unknown>;

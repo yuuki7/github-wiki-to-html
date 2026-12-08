@@ -30,11 +30,11 @@ The test design criteria are in the README (Development — Test design).
 
 In order of precedence:
 
-1. Behaviour Yuuki has empirically verified on the real GitHub Wiki
+1. Behaviour yuuki has empirically verified on the real GitHub Wiki
 2. Local verification: running the code and reading sources such as the gollum-lib 6.1.0 and gollum-rugged_adapter 3.0 source code, vendored locally under `vendor/bundle/ruby/4.0.0/gems/` in each worktree
 3. Our own reasonable behaviour, as an exception, where the GitHub Wiki or gollum-lib behaviour appears to be a bug or an edge case
 
-- Verification is primarily local: reading source code such as gollum-lib and gollum-rugged_adapter and running commands. Verification against the live GitHub Wiki is done by Yuuki, not by agents. A search-engine summary is not evidence.
+- Verification is primarily local: reading source code such as gollum-lib and gollum-rugged_adapter and running commands. Verification against the live GitHub Wiki is done by yuuki, not by agents. A search-engine summary is not evidence.
 - Wiki editors are an uncontrolled general public, so all realistic and reasonable syntax must basically be supported.
 - The test wiki (`github-wiki-to-html.wiki`, the `test-wiki` submodule at `data/wiki`) is only a test corpus. Never use the presence or absence of a construct in it as grounds for scope or severity.
 
@@ -77,8 +77,8 @@ Settled questions — do not re-litigate:
 - For Markdown-to-Markdown conversion, judge the result after re-parsing it downstream, not from the output string alone.
 - Review broadly first, deeply second. Tunnel vision on a single interesting point is the failure mode to guard against.
 - Cite the source of every conclusion.
-- Do not dismiss a point as mere design judgment; raise it as a design problem and consult Yuuki. Design is an important part of this project.
+- Do not dismiss a point as mere design judgment; raise it as a design problem and consult yuuki. Design is an important part of this project.
 - When an answer contained an error, skip the apology and reconstruct the correct answer.
 - Keep generated files and build side effects only when they are relevant to the requested change; inspect `git status` after Rake tasks.
-- Commit and push only when Yuuki explicitly instructs it, and do not create a PR unless Yuuki explicitly asks. Until then, leave changes uncommitted so that everything lands in a single commit.
-- Reports and consultation with Yuuki are in Japanese.
+- Commit and push only when yuuki explicitly instructs it, and do not create a PR unless yuuki explicitly asks. Until then, leave changes uncommitted so that everything lands in a single commit.
+- Reports and consultation with yuuki are in Japanese.
