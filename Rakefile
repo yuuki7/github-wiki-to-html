@@ -100,7 +100,7 @@ multitask test: ['test:ruby', 'test:ts']
 namespace :build do
   desc 'Convert the wiki to Markdown'
   task :md do
-    sh 'ruby github-wiki-to-md/bin/convert.rb'
+    sh 'ruby github-wiki-to-md/bin/github-wiki-to-md.rb'
   end
 
   desc 'Build the site from the converted Markdown'

@@ -5,6 +5,44 @@
 > [!NOTE]
 > This repository is a **throwaway prototype**; the production project begins in April 2027. We change direction or redesign from scratch at any time based on rational thinking grounded in new discoveries or experiments.
 
+## Directory structure
+
+- `.bundle/config` — Bundler config for project-local gem installation
+- `data/`
+  - `md/` — GFM converted from wiki; `github-wiki-to-md`'s output and `md-to-html`'s input
+  - `translations/` — Translated GFM by agents
+  - `wiki/` — Test wiki repo as submodule; `github-wiki-to-md`'s input
+  - `site.json` — Site metadata
+- `github-wiki-to-md/` — Wiki to GFM converter (Ruby)
+  - `bin/github-wiki-to-md.rb` — Converter
+  - `docs/` — YARD docs
+  - `lib/` — Ruby modules
+  - `sig/` — RBS signatures
+  - `test/` — RSpec tests
+- `md-to-html/` — GFM to HTML converter (TypeScript)
+  - `app/` — Next.js app router
+  - `components/` — React components
+  - `lib/` — TS modules
+  - `out/` — Built static site
+  - `public/` — Static assets
+  - `scripts/` — Build scripts
+  - `test/` — Vitest and Playwright tests
+- `.gitignore` — Paths excluded from Git
+- `.gitmodules` — Submodule definition for `data/wiki/`
+- `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to 6
+- `AGENTS.md` — Guidance for agents
+- `Gemfile` — Ruby dependencies
+- `Gemfile.lock` — Locked Ruby dependency versions
+- `LICENSE` — License file
+- `README.md` — This file
+- `Rakefile` — Rake tasks
+- `TODO.md` — TODO list
+- `nx.json` — Nx workspace settings
+- `package.json` — NPM dependencies
+- `pnpm-lock.yaml` — Locked NPM dependency versions
+- `pnpm-workspace.yaml` — pnpm workspace settings
+- `project.json` — Nx targets for TS
+
 ## Usage
 
 All commands in this project run through Rake; the tasks are defined in the `Rakefile`. Do not call `bundle install` or `pnpm install` directly. Do not call commands directly through `bundle exec`, `pnpm dlx` or `pnpm run` either.
@@ -51,31 +89,6 @@ Starts preview server.
 For a change that only touches the frontend, `bundle exec rake check:ts test:ts build:site` runs just the check, the tests and the build for that side (but `bundle exec rake build:md` must have been run at least once beforehand).
 
 Ruby ~> 4.0 and Node.js >= 26 are required; the requirements are recorded in the `Gemfile` and `package.json`.
-
-## Directory structure
-
-- `github-wiki-to-md/` — Converts the GitHub Wiki to Markdown, in Ruby
-  - `bin/convert.rb` — Ruby script to convert GitHub Wiki to GFM
-  - `lib/` — Ruby modules
-  - `test/` — RSpec tests
-  - `sig/` — RBS signatures
-  - `docs/` — YARD documentation
-- `md-to-html/` — The site builder, in TypeScript: Next.js (React) frontend: source, configuration and static assets, with the built static site in `md-to-html/out/`; the TypeScript tests live in `md-to-html/test/`
-- `data/` — The data the converters read and write
-  - `wiki/` — The GitHub Wiki repository, as a Git submodule; `github-wiki-to-md`'s input
-  - `md/` — Generated Markdown converted from GitHub Wiki
-  - `translations/` — Hand-maintained translated GFM by coding agent
-  - `site.json` — Site metadata
-- `AGENTS.md` — Guidance for coding agents
-- `Gemfile` — Ruby dependencies
-- `Gemfile.lock` — Locked Ruby dependency versions
-- `package.json` — NPM dependencies
-- `pnpm-lock.yaml` — Locked NPM dependency versions
-- `LICENSE` — License file
-- `nx.json` — Nx workspace settings
-- `project.json` — Nx targets for the TypeScript side
-- `README.md` — This file
-- `Rakefile` — Rake tasks
 
 ## Overview
 
