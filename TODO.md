@@ -8,6 +8,7 @@
 - Adopt Tailwind, as part of the UI/UX redesign.
 - Improve the UI/UX.
 - Discuss what to do about the surviving mutants from the full-scope Stryker run.
+- Optimize the test suites.
 - Refactor the codebase as a whole, beyond the individual replacements listed here.
 - Reconsider fumadocs and similar frameworks as the site's foundation.
 - Deploy the test wiki (to GitHub Pages or similar) once the UI/UX has matured.
