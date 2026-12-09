@@ -111,13 +111,11 @@ export interface AiStrings {
   minimize: string;
 }
 
-// The one redirect stub: its title, the language its link is
-// written in, and the target URL already resolved to the
-// version's own URL form. The stub has no canonical page of
-// its own and no page-specific head tags; the target's URL is
-// its canonical instead.
+// The one redirect stub's body: the language its link is written
+// in, and the target URL already resolved to the version's own URL
+// form. The rest of the stub's page is its metadata, built from the
+// same route view (lib/pages/route-metadata.ts).
 export interface RedirectProps {
-  title: string;
   // The version the stub stands in for. The component's default
   // only covers a caller that does not know the language.
   language?: string;

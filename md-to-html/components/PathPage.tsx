@@ -21,17 +21,9 @@ export default async function PathPage({ segments }: { segments: string[] }) {
     case "article":
       return <ArticleView entry={view.entry} data={view.data} />;
     case "redirect":
-      return (
-        <RedirectStub
-          title={view.entry.data.title}
-          language={view.language}
-          targetHref={view.targetHref}
-        />
-      );
+      return <RedirectStub language={view.language} targetHref={view.targetHref} />;
     case "stub":
-      return (
-        <RedirectStub title={view.title} language={view.language} targetHref={view.targetHref} />
-      );
+      return <RedirectStub language={view.language} targetHref={view.targetHref} />;
     case "notFound":
       notFound();
     default:
