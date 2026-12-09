@@ -57,11 +57,14 @@ export default function LanguageMenu({
                   {link.language === language ? (
                     <span aria-current="true">{languageName(link.language)}</span>
                   ) : (
+                    // The panel survives the navigation (the frame
+                    // does), so the choice closes it by hand.
                     <SiteLink
                       className="block"
                       href={link.href}
                       hrefLang={link.language}
                       lang={link.language}
+                      onClick={() => setOpen(false)}
                     >
                       {languageName(link.language)}
                     </SiteLink>

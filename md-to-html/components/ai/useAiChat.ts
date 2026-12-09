@@ -24,6 +24,14 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   // create-once idiom, not state that ever changes.
   const [transport] = useState(() => new TransformersTransport());
 
+  // The error text, read at the moment of the error: the frame
+  // outlives a navigation to another language, so the strings the
+  // hook was created with are not necessarily the current ones.
+  const errorText = useRef(strings.error);
+  useEffect(() => {
+    errorText.current = strings.error;
+  }, [strings.error]);
+
   const {
     messages,
     sendMessage,
@@ -33,7 +41,7 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     transport,
     messages: [],
     onError: () => {
-      setStatus(strings.error);
+      setStatus(errorText.current);
     },
   });
   const busy = chatStatus === "submitted" || chatStatus === "streaming";
