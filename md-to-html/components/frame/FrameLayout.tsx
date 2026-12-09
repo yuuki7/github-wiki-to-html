@@ -30,6 +30,21 @@ interface FrameLayoutProps {
   sidebarFits: boolean;
 }
 
+// The row's three columns: the sidebar's, the article's own measure,
+// and a third that balances the first, so the article stands centred
+// on the page. While the AI panel stands the third column goes — the
+// article stands against the panel instead — and the first is the
+// sidebar's measure when the sidebar fits, a share of what is left
+// when it does not. On a narrow screen the row is one column.
+const rowColumns = (docked: boolean, sidebarFits: boolean): string => {
+  if (!docked) {
+    return "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)]";
+  }
+  return sidebarFits
+    ? "grid-cols-[minmax(33ch,1fr)_minmax(0,65ch)_0px]"
+    : "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_0px]";
+};
+
 // The frame controller owns machine state and the context that
 // consumers read. This component owns only the concrete panel
 // and grid arrangement, keeping layout markup out of that controller.
@@ -49,12 +64,6 @@ export default function FrameLayout({
   rowRef,
   sidebarFits,
 }: FrameLayoutProps) {
-  const rowColumns = docked
-    ? sidebarFits
-      ? "grid-cols-[minmax(33ch,1fr)_minmax(0,65ch)_0px]"
-      : "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_0px]"
-    : "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)]";
-
   return (
     <>
       <div className="flex min-h-dvh flex-col gap-6 px-4">
@@ -81,18 +90,8 @@ export default function FrameLayout({
             style={{ overflow: "clip" }}
           >
             <Panel id="main" minSize="0%" style={{ overflow: "clip" }}>
-              {/* The row's three columns: the sidebar's, the
-                  article's own measure, and a third that
-                  balances the first, so the article stands
-                  centred on the page. While the panel
-                  stands the third column goes — the article
-                  stands against the panel instead — and the
-                  first is the sidebar's measure when the
-                  sidebar fits, a share of what is left when
-                  it does not. On a narrow screen the row is
-                  one column and the sidebar is the drawer. */}
               <div
-                className={`grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] ${rowColumns}${fullscreen ? " hidden" : ""}`}
+                className={`grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] ${rowColumns(docked, sidebarFits)}${fullscreen ? " hidden" : ""}`}
               >
                 <aside
                   className={[
