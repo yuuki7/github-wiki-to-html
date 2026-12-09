@@ -22,7 +22,6 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   // state itself rather than written into a ref during render.
   // The setter is deliberately absent: the slot is the
   // create-once idiom, not state that ever changes.
-  // oxlint-disable-next-line react/hook-use-state
   const [transport] = useState(() => new TransformersTransport());
 
   const {
@@ -72,7 +71,7 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     if (element) {
       element.scrollTop = element.scrollHeight;
     }
-    // messages and placement are deliberate re-run triggers:
+    // Messages and placement are deliberate re-run triggers:
     // the body reads neither, but a new message or a placement
     // change is exactly when the log scrolls to its end.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies

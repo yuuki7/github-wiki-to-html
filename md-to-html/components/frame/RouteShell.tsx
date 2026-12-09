@@ -10,11 +10,6 @@ import { tocItems } from "../../lib/pipeline/toc";
 import SidebarMenu from "../sidebar/SidebarMenu";
 import type { AlternateLink, SidebarMenuData } from "../../lib/types";
 
-// Component definitions keep the declaration form in this
-// file: react/function-component-definition requires it for
-// components, and func-style's expression form cannot hold
-// at the same time.
-// oxlint-disable-next-line func-style
 function JsonLdScript({ data }: { data: string | null }) {
   if (!data) {
     return null;
@@ -22,7 +17,6 @@ function JsonLdScript({ data }: { data: string | null }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />;
 }
 
-// oxlint-disable-next-line func-style
 function FramedRoute({
   language,
   languageLinks,
@@ -51,7 +45,6 @@ function FramedRoute({
         // The conditional spread is how an optional prop is
         // omitted under exactOptionalPropertyTypes: passing
         // isHome={undefined} explicitly would not type-check.
-        // oxlint-disable-next-line react/jsx-props-no-spreading
         {...(isHome ? { isHome: true } : {})}
         aiStrings={aiStringsFor(ui)}
         leftSidebarLabel={ui.contents}
@@ -71,7 +64,6 @@ function FramedRoute({
 // inside the app reaches a path the table does not serve,
 // and the app root's own not-found page, which a static
 // host serves for a path nothing else answers.
-// oxlint-disable-next-line func-style
 export async function NotFoundShell({ children }: { children: ReactNode }) {
   const data = await homePageData(defaultLanguage);
   return (

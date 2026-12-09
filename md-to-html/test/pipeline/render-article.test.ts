@@ -15,10 +15,6 @@ import type { PageEntry } from "../../lib/types.ts";
 // the app passes is the app's business (SiteLink), that the
 // mapping is applied is the pipeline's.
 
-// A component stub: react/function-component-definition
-// requires the declaration form for components, which
-// func-style's expression form cannot also satisfy.
-// oxlint-disable-next-line func-style
 function StubAnchor(props: AnchorProps): ReactNode {
   return createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);
 }

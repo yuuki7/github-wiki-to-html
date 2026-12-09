@@ -93,7 +93,7 @@ export default function Typeset({
     return () => {
       cancelled = true;
     };
-    // articleKey is a deliberate re-run trigger, not a value
+    // ArticleKey is a deliberate re-run trigger, not a value
     // the body reads: a new article re-typesets even when
     // hasMath is unchanged.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies

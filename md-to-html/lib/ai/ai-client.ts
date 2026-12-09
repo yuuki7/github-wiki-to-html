@@ -150,7 +150,6 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
       try {
         // Sequential by design: a candidate is prepared only
         // after the one before it has failed.
-        // oxlint-disable-next-line no-await-in-loop
         await this.prepare(candidate);
         this.model = candidate;
         return candidate;

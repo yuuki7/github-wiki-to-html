@@ -38,7 +38,6 @@ export default async function ArticleView({ entry, lang }: { entry: PageEntry; l
             enumerating its optional fields would pass explicit
             undefined values, which exactOptionalPropertyTypes
             rejects. */}
-        {/* oxlint-disable-next-line react/jsx-props-no-spreading */}
         <ArticleMeta {...data.meta}>
           <AiLauncher className="top-1/2 -translate-y-1/2" />
         </ArticleMeta>
