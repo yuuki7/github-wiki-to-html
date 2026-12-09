@@ -23,7 +23,7 @@
   },
   "postcss": {
     "config": [
-      "md-to-html/postcss.config.mjs"
+      "md-to-html/postcss.config.ts"
     ]
   }
 }
