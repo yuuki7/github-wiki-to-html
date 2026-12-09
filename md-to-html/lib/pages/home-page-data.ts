@@ -7,7 +7,7 @@ import { homeListing } from "./home-listing.ts";
 import type { AlternateLink, ListedPage, PageEntry } from "../types.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
-interface HomePageData {
+export interface HomePageData {
   ui: UiStrings;
   languageLinks: AlternateLink[];
   canonical: string;

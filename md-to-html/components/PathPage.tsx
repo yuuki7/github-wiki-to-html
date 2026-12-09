@@ -1,55 +1,40 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articlePageDataFull, homePageData } from "../lib/pages/page-data";
-import { articleMetadata } from "../lib/pages/article-metadata";
-import { homeMetadata } from "../lib/pages/home-metadata";
-import { routeForSegments } from "../lib/routing/routes";
+import { assertNever } from "../lib/assert";
+import { routeView } from "../lib/pages/route-view";
 import ArticleView from "./ArticleView";
 import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";
 
 // The one page component behind every route: it asks the
-// route table (lib/routes.ts) what a path serves and renders
-// that. The app directory is a single optional catch-all over
-// this component, so the table alone decides which paths
-// exist and what language each is served in.
-
-export default function PathPage({ segments }: { segments: string[] }) {
+// route view (lib/pages/route-view.ts) what a path serves and
+// renders that. The app directory is a single optional
+// catch-all over this component, so the route table alone
+// decides which paths exist and what language each is served
+// in.
+export default async function PathPage({ segments }: { segments: string[] }) {
   // The segments are the route params as Next.js delivered
-  // them, still percent-encoded; routeFor decodes them.
-  const route = routeForSegments(segments);
-  if (!route) {
-    notFound();
-  }
-  switch (route.type) {
+  // them, still percent-encoded; the route table decodes them.
+  const view = await routeView(segments);
+  switch (view.kind) {
     case "home":
-      return <HomeView lang={route.lang} />;
+      return <HomeView language={view.language} data={view.data} />;
     case "article":
-      return <ArticleView entry={route.entry} lang={route.lang} />;
+      return <ArticleView entry={view.entry} data={view.data} />;
+    case "redirect":
+      return (
+        <RedirectStub
+          title={view.entry.data.title}
+          language={view.language}
+          targetHref={view.targetHref}
+        />
+      );
     case "stub":
       return (
-        <RedirectStub title={route.title} language={route.lang} targetHref={route.redirectTo} />
+        <RedirectStub title={view.title} language={view.language} targetHref={view.targetHref} />
       );
+    case "notFound":
+      notFound();
+    default:
+      return assertNever(view);
   }
 }
-
-// The route's head, as the framework's Metadata, resolved
-// from the same segments the shell frames (see RouteShell).
-export const pageMetadata = async (segments: string[]): Promise<Metadata> => {
-  const route = routeForSegments(segments);
-  if (!route || route.type === "stub") {
-    return {};
-  }
-  if (route.type === "home") {
-    const data = await homePageData(route.lang);
-    return homeMetadata(data);
-  }
-  if (route.entry.data.kind !== "article") {
-    return {};
-  }
-  const data = await articlePageDataFull(route.entry, route.lang);
-  if (data.isRedirect) {
-    return {};
-  }
-  return articleMetadata(route.entry.data.title, data);
-};

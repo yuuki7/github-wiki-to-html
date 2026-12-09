@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { site } from "../../lib/site-config";
 import { homeHref } from "../../lib/routing/urls";
-import type { FooterData } from "../../lib/pages/page-data";
+import type { FooterData } from "../../lib/pages/page-data-shared";
 import type { AiStrings, AlternateLink, SidebarMenuData } from "../../lib/types";
 import LanguageMenu from "../language/LanguageMenu";
 import SiteLink from "../SiteLink";

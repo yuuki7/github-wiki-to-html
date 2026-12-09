@@ -10,7 +10,7 @@ import type { Heading } from "../pipeline/markdown.ts";
 import type { AlternateLink, ArticleMetaProps, PageEntry } from "../types.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
-type ArticlePageDataFull =
+export type ArticlePageDataFull =
   | {
       isRedirect: true;
       targetHref: string;
