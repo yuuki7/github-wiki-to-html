@@ -271,8 +271,14 @@ export const routeFor = (
   table: ReadonlyMap<string, Route>,
   encodedSegments: string[],
 ): Route | undefined => {
-  const segments = encodedSegments.map((segment) => decodeURIComponent(segment));
-  return table.get(pathKey(segments));
+  try {
+    const segments = encodedSegments.map((segment) => decodeURIComponent(segment));
+    return table.get(pathKey(segments));
+  } catch {
+    // A segment that is not a valid percent-encoding (`/a%`) names
+    // no page: it is the not-found answer, not a crash.
+    return undefined;
+  }
 };
 
 // The route for a path's segments against the site's own table.
