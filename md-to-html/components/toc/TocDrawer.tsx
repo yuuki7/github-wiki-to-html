@@ -3,7 +3,7 @@
 import { Drawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
 import type { SidebarMenuData } from "../../lib/types";
-import { useFrame } from "../frame/Frame";
+import { useFrame } from "../frame/FrameContext";
 import SidebarMenu from "../sidebar/SidebarMenu";
 
 // The left sidebar's menu as a drawer: the panel that stands

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { createActor } from "xstate";
+import { createActor, type StateValue } from "xstate";
 import {
   type FrameEvent,
   effectivePlacementOf,
@@ -23,6 +23,16 @@ const started = () => {
   actor.start();
   return actor;
 };
+
+test("placementOf accepts only a single known top-level frame placement", () => {
+  assert.equal(placementOf({ docked: "idle" }), "docked");
+  assert.throws(() => placementOf("unknown" as StateValue), /Unexpected frame placement/u);
+  assert.throws(() => placementOf({}), /Unexpected frame state shape/u);
+  assert.throws(
+    () => placementOf({ docked: "idle", floating: "idle" }),
+    /Unexpected frame state shape/u,
+  );
+});
 
 const send = (actor: Actor, event: FrameEvent) => {
   actor.send(event);

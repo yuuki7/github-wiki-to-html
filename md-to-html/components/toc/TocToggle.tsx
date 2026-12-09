@@ -1,7 +1,7 @@
 "use client";
 
 import { TableOfContents, X } from "lucide-react";
-import { useFrame } from "../frame/Frame";
+import { useFrame } from "../frame/FrameContext";
 
 // The menu's control at the head of the article's title. The
 // menu itself, as a panel over the page, is the frame's

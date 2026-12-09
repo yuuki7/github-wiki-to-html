@@ -40,6 +40,13 @@ namespace :check do
   end
 end
 
+namespace :format do
+  desc "Format the TypeScript source"
+  task :ts do
+    sh 'pnpm exec nx run github-wiki-to-html:format'
+  end
+end
+
 desc 'Run linter and type checks'
 multitask check: ['check:ruby', 'check:ts']
 
