@@ -47,7 +47,16 @@ export default function Conversation({
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col">
-        <div data-ai-log className="flex min-h-0 flex-col overflow-y-auto touch-pan-y" ref={logRef}>
+        {/* A log, not a live region of its own: additions are
+            announced politely, while the streamed text of an
+            answer arriving in pieces is not re-announced. */}
+        <div
+          data-ai-log
+          role="log"
+          aria-relevant="additions"
+          className="flex min-h-0 flex-col overflow-y-auto touch-pan-y"
+          ref={logRef}
+        >
           {messages.map((message, index) => (
             <p
               key={message.id}
@@ -63,7 +72,7 @@ export default function Conversation({
           ))}
         </div>
       </div>
-      <p data-ai-status className="text-sm" hidden={status === null}>
+      <p data-ai-status role="status" className="text-sm" hidden={status === null}>
         {status}
       </p>
       {mounted && (
@@ -74,6 +83,7 @@ export default function Conversation({
           <textarea
             className="max-h-[8lh] min-w-0 flex-1 cursor-text resize-none overflow-y-auto border-0 bg-transparent py-1.5 text-sm outline-none field-sizing-content"
             placeholder={placeholder}
+            aria-label={placeholder}
             rows={1}
             value={draft}
             onChange={(event) => onDraftChange(event.target.value)}

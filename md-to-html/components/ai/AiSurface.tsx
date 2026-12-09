@@ -52,6 +52,7 @@ export default function AiSurface({
   const heading = (controls: ReactNode) => (
     <div className="mb-3 grid touch-none grid-cols-[1fr_auto_1fr] items-center select-none">
       <h2 className="col-start-2 leading-none">
+        <span className="sr-only">AI</span>
         <Panda className="block size-6" strokeWidth={1.75} aria-hidden />
       </h2>
       <div className="col-start-3 flex gap-1 justify-self-end">{controls}</div>
