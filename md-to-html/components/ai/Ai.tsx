@@ -22,6 +22,7 @@ export default function Ai({ strings }: { strings: AiStrings }) {
     draftText,
     setDraftText,
     logRef,
+    inputRef,
     onSubmit,
     onInputKeyDown,
   } = useAiChat(strings, placement);
@@ -43,6 +44,7 @@ export default function Ai({ strings }: { strings: AiStrings }) {
         placeholder={strings.message}
         sendLabel={strings.send}
         logRef={logRef}
+        inputRef={inputRef}
         onDraftChange={setDraftText}
         onSubmit={onSubmit}
         onInputKeyDown={onInputKeyDown}

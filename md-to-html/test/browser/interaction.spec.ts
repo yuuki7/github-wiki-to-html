@@ -174,3 +174,11 @@ test("Enter sends the typed message into the conversation; an empty field sends 
   await bubble.waitFor({ state: "visible" });
   await expect(input).toHaveValue("");
 });
+
+test("opening the assistant puts the cursor in the composer", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto("/Wikinder");
+  await page.click('button[aria-label="AI"]');
+  await page.locator("[data-ai-panel]").waitFor({ state: "visible" });
+  await expect(page.locator("textarea")).toBeFocused();
+});

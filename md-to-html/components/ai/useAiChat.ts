@@ -73,6 +73,19 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     }
   }, [messages, chatStatus]);
 
+  // Opening the assistant puts the cursor in the composer: the
+  // reader opened it to type. Only the opening (minimized to
+  // anything) does it; a move between open forms keeps the focus
+  // where the reader put it.
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const previousPlacement = useRef<AiPlacement>(placement);
+  useEffect(() => {
+    if (previousPlacement.current === "minimized" && placement !== "minimized") {
+      inputRef.current?.focus();
+    }
+    previousPlacement.current = placement;
+  }, [placement]);
+
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = logRef.current;
@@ -118,6 +131,7 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     draftText,
     setDraftText,
     logRef,
+    inputRef,
     onSubmit,
     onInputKeyDown,
   };

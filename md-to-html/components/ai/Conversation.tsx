@@ -14,6 +14,7 @@ interface Props {
   placeholder: string;
   sendLabel: string;
   logRef: RefObject<HTMLDivElement | null>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
   onDraftChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onInputKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -30,6 +31,7 @@ export default function Conversation({
   placeholder,
   sendLabel,
   logRef,
+  inputRef,
   onDraftChange,
   onSubmit,
   onInputKeyDown,
@@ -81,6 +83,7 @@ export default function Conversation({
           onSubmit={onSubmit}
         >
           <textarea
+            ref={inputRef}
             className="max-h-[8lh] min-w-0 flex-1 cursor-text resize-none overflow-y-auto border-0 bg-transparent py-1.5 text-sm outline-none field-sizing-content"
             placeholder={placeholder}
             aria-label={placeholder}
