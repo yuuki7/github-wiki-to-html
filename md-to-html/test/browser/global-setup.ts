@@ -17,16 +17,21 @@ import { parse } from "parse5";
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
-function* htmlFiles(dir: string): Generator<string> {
+const htmlFiles = function* htmlFiles(dir: string): Generator<string> {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* htmlFiles(full);
-    else if (entry.name.endsWith(".html")) yield full;
+    if (entry.isDirectory()) {
+      yield* htmlFiles(full);
+    } else if (entry.name.endsWith(".html")) {
+      yield full;
+    }
   }
-}
+};
 
-function* referencedFiles(node: unknown): Generator<string> {
-  if (typeof node !== "object" || node === null) return;
+const referencedFiles = function* referencedFiles(node: unknown): Generator<string> {
+  if (typeof node !== "object" || node === null) {
+    return;
+  }
   const element = node as {
     tagName?: string;
     attrs?: { name: string; value: string }[];
@@ -42,7 +47,7 @@ function* referencedFiles(node: unknown): Generator<string> {
   for (const child of element.childNodes ?? []) {
     yield* referencedFiles(child);
   }
-}
+};
 
 export default function globalSetup(): void {
   const indexPath = path.join(outDir, "index.html");

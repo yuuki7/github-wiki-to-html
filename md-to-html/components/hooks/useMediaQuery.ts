@@ -9,7 +9,7 @@ export const NARROW_SCREEN_QUERY = "(width < 48rem)";
 
 // Subscribes to a CSS media query and keeps the current match
 // state in sync across viewport changes.
-export function useMediaQuery(queryString: string): boolean {
+export const useMediaQuery = (queryString: string): boolean => {
   const [matches, setMatches] = useState(false);
 
   useEffect(() => {
@@ -21,4 +21,4 @@ export function useMediaQuery(queryString: string): boolean {
   }, [queryString]);
 
   return matches;
-}
+};

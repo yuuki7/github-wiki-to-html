@@ -16,11 +16,13 @@ export const near = (a: number, b: number, by = 2) => Math.abs(a - b) <= by;
 // stood inside it: a ch is the width of the type it is
 // measured in, so every measure in this file is taken in
 // the type it belongs to.
-export const measureCh = async (page: Page, selector: string, chs: number): Promise<number> =>
+export const measureCh = (page: Page, targetSelector: string, chCount: number): Promise<number> =>
   page.evaluate(
     ({ selector, chs }) => {
       const host = document.querySelector(selector);
-      if (host === null) throw new Error(`no element matches ${selector}`);
+      if (host === null) {
+        throw new Error(`no element matches ${selector}`);
+      }
       const probe = document.createElement("div");
       probe.style.width = `${chs}ch`;
       probe.style.visibility = "hidden";
@@ -29,7 +31,7 @@ export const measureCh = async (page: Page, selector: string, chs: number): Prom
       probe.remove();
       return width;
     },
-    { selector, chs },
+    { selector: targetSelector, chs: chCount },
   );
 
 type StyleProperty =
@@ -64,19 +66,21 @@ type StyleProperty =
   | "width"
   | "zIndex";
 
-export const computed = async (
+export const computed = (
   page: Page,
-  selector: string,
+  targetSelector: string,
   property: StyleProperty,
 ): Promise<string> => {
-  const cssProperty = property.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+  const cssPropertyName = property.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
   return page.evaluate(
     ({ selector, cssProperty }) => {
       const element = document.querySelector(selector);
-      if (element === null) throw new Error(`no element matches ${selector}`);
+      if (element === null) {
+        throw new Error(`no element matches ${selector}`);
+      }
       return getComputedStyle(element).getPropertyValue(cssProperty);
     },
-    { selector, cssProperty },
+    { selector: targetSelector, cssProperty: cssPropertyName },
   );
 };
 
@@ -86,26 +90,30 @@ export const computed = async (
 // pin the serialization, not the colour. Drawing the
 // computed colour through a canvas reads it back in
 // sRGB, the terms the expectations are stated in.
-export const rgbOf = async (
+export const rgbOf = (
   page: Page,
-  selector: string,
-  property: StyleProperty,
+  targetSelector: string,
+  styleProperty: StyleProperty,
 ): Promise<string> =>
   page.evaluate(
     ({ selector, property }) => {
       const element = document.querySelector(selector);
-      if (element === null) throw new Error(`no element matches ${selector}`);
+      if (element === null) {
+        throw new Error(`no element matches ${selector}`);
+      }
       const cssProperty = property.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
       const canvas = document.createElement("canvas");
       canvas.width = 1;
       canvas.height = 1;
       const context = canvas.getContext("2d");
-      if (context === null) throw new Error("no 2d context");
+      if (context === null) {
+        throw new Error("no 2d context");
+      }
       context.fillStyle = getComputedStyle(element).getPropertyValue(cssProperty);
       context.fillRect(0, 0, 1, 1);
       const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
       const alpha = Math.round((a! / 255) * 100) / 100;
       return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`;
     },
-    { selector, property },
+    { selector: targetSelector, property: styleProperty },
   );

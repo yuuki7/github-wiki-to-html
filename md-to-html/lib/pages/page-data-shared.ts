@@ -13,16 +13,16 @@ export interface FooterData {
   editLabel: string;
 }
 
-export async function footerData(
+export const footerData = async (
   entries: PageEntry[],
   lang: string,
   editSlug: string,
   editLabel: string,
-): Promise<FooterData> {
+): Promise<FooterData> => {
   const fragment = specialPage(entries, "_Footer", lang, defaultLanguage);
   return {
     body: fragment ? (await renderEntry(fragment, SiteLink)).body : undefined,
     editHref: `${site.wikiUrl}/${escapeUrlPath(editSlug)}`,
     editLabel,
   };
-}
+};

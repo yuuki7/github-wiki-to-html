@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { rgbOf } from "./layout-helpers";
 import { parse } from "parse5";
 
@@ -22,25 +22,30 @@ const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
 const stylesheetHref = (): string => {
   const document = parse(fs.readFileSync(path.join(outDir, "Wikinder.html"), "utf8"));
-  function* walk(node: unknown): Generator<{
+  const walk = function* walk(node: unknown): Generator<{
     tagName?: string;
     attrs?: { name: string; value: string }[];
     childNodes?: unknown[];
   }> {
-    if (typeof node !== "object" || node === null) return;
+    if (typeof node !== "object" || node === null) {
+      return;
+    }
     const element = node as {
       tagName?: string;
       attrs?: { name: string; value: string }[];
       childNodes?: unknown[];
     };
     yield element;
-    for (const child of element.childNodes ?? []) yield* walk(child);
-  }
+    for (const child of element.childNodes ?? []) {
+      yield* walk(child);
+    }
+  };
   for (const element of walk(document)) {
-    if (element.tagName !== "link") continue;
-    const attrs = new Map((element.attrs ?? []).map((attr) => [attr.name, attr.value]));
-    if (attrs.get("rel") === "stylesheet" && attrs.get("href") !== undefined) {
-      return attrs.get("href")!;
+    if (element.tagName === "link") {
+      const attrs = new Map((element.attrs ?? []).map((attr) => [attr.name, attr.value]));
+      if (attrs.get("rel") === "stylesheet" && attrs.get("href") !== undefined) {
+        return attrs.get("href")!;
+      }
     }
   }
   throw new Error("the built site names no stylesheet");
@@ -68,14 +73,16 @@ const fixture = async (
   await page.goto("/article-fixture");
 };
 
-const computed = async (page: Page, selector: string, property: string): Promise<string> =>
+const computed = (page: Page, targetSelector: string, styleProperty: string): Promise<string> =>
   page.evaluate(
     ({ selector, property }) => {
       const element = document.querySelector(selector);
-      if (element === null) throw new Error(`no element matches ${selector}`);
+      if (element === null) {
+        throw new Error(`no element matches ${selector}`);
+      }
       return getComputedStyle(element)[property as never] as string;
     },
-    { selector, property },
+    { selector: targetSelector, property: styleProperty },
   );
 
 test("the heading scale reaches the fourth level; the fifth and sixth stand at the body's size", async ({
@@ -153,7 +160,9 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
   const boxes = await page.evaluate(() => {
     const read = (selector: string) => {
       const box = document.querySelector(selector)?.getBoundingClientRect();
-      if (box === undefined) throw new Error(`no box for ${selector}`);
+      if (box === undefined) {
+        throw new Error(`no box for ${selector}`);
+      }
       return { width: box.width, height: box.height };
     };
     return {

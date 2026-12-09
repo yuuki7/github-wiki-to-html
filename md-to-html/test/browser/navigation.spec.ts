@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 // Navigation in the built site: the frame — the header,
 // the sidebars, everything the root layout renders — is
@@ -15,7 +15,7 @@ const markWindow = async (page: Page) => {
   });
 };
 
-const windowMark = async (page: Page) =>
+const windowMark = (page: Page) =>
   page.evaluate(() => (window as unknown as { frameMark?: string }).frameMark);
 
 test("moving between articles in one language keeps the frame", async ({ page }) => {

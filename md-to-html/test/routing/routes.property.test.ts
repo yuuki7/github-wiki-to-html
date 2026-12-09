@@ -3,11 +3,11 @@ import { test } from "vitest";
 import fc from "fast-check";
 import { pageHref } from "../../lib/routing/urls.ts";
 import {
+  type Route,
   buildRouteTable,
   pathsForLanguage,
   routeFor,
   servedPaths,
-  type Route,
 } from "../../lib/routing/routes.ts";
 import type { PageEntry, SiteConfig } from "../../lib/types.ts";
 
@@ -167,7 +167,9 @@ test("in a generated table, two-segment routes carry their first segment's langu
       const table = buildRouteTable(entries, config);
       for (const [path, route] of table) {
         const segments = path === "" ? [] : path.split("/");
-        if (segments.length === 2) assert.equal(route.lang, segments[0], path);
+        if (segments.length === 2) {
+          assert.equal(route.lang, segments[0], path);
+        }
         if (route.type === "article") {
           assert.equal(segments[segments.length - 1], route.entry.data.slug, path);
         }
@@ -195,17 +197,18 @@ test("every declared language has its home, and the default's code redirects to 
       // And each original's own-language prefix is the stub
       // back to its code-less URL.
       for (const entry of entries) {
-        if (entry.data.kind !== "article" || entry.data.translation) continue;
-        const prefixed = routeFor(table, [
-          entry.data.language,
-          encodeURIComponent(entry.data.slug),
-        ]);
-        assert.equal(prefixed?.type, "stub", entry.filePath);
-        assert.equal(
-          prefixed?.type === "stub" ? prefixed.redirectTo : null,
-          pageHref(entry.data.language, entry.data.slug),
-          entry.filePath,
-        );
+        if (entry.data.kind === "article" && !entry.data.translation) {
+          const prefixed = routeFor(table, [
+            entry.data.language,
+            encodeURIComponent(entry.data.slug),
+          ]);
+          assert.equal(prefixed?.type, "stub", entry.filePath);
+          assert.equal(
+            prefixed?.type === "stub" ? prefixed.redirectTo : null,
+            pageHref(entry.data.language, entry.data.slug),
+            entry.filePath,
+          );
+        }
       }
     }),
   );

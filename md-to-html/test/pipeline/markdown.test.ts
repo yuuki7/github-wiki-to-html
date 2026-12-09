@@ -7,8 +7,12 @@ import type { Element, Root, RootContent } from "hast";
 import { processMarkdown } from "../../lib/pipeline/markdown.ts";
 
 const textOf = (node: Root | RootContent): string => {
-  if (node.type === "text") return node.value;
-  if ("children" in node) return node.children.map(textOf).join("");
+  if (node.type === "text") {
+    return node.value;
+  }
+  if ("children" in node) {
+    return node.children.map(textOf).join("");
+  }
   return "";
 };
 
@@ -18,7 +22,9 @@ const elements = (node: Root | RootContent, tagName: string): Element[] => {
     if (current.type === "element" && current.tagName === tagName) {
       found.push(current);
     }
-    if ("children" in current) current.children.forEach(walk);
+    if ("children" in current) {
+      current.children.forEach(walk);
+    }
   };
   walk(node);
   return found;
@@ -49,8 +55,8 @@ test("processMarkdown converts dashes, ellipsis, and quotes", async () => {
     ["a---b -- c...", "a—b – c…"],
     ['"hello"', "“hello”"],
     ["it's 'fine'", "it’s ‘fine’"],
-    // retext-smartypants reads a quote after a word character as a
-    // closing quote; Japanese prose has no spaces, so an opening
+    // A quote after a word character is read by retext-smartypants
+    // as a closing quote; Japanese prose has no spaces, so an opening
     // quote inside it is read as closing too. The old hand-written
     // implementation opened it. The standard library's known
     // difference, recorded here on purpose.

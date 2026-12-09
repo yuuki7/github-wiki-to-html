@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  MIN_AI_PANEL_WIDTH,
   computeTargetAiPanelWidth,
   doesSidebarFit,
-  MIN_AI_PANEL_WIDTH,
   parseSavedWidth,
 } from "../../lib/frame/frame-layout.ts";
 

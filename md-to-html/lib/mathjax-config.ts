@@ -77,15 +77,25 @@ export const mathJaxConfig: MathJaxConfig = {
       findCodeMath: [
         9,
         (doc) => {
-          for (const code of document.querySelectorAll("code")) {
-            if (code.closest("pre")) continue;
+          const convert = (code: Element): void => {
+            if (code.closest("pre")) {
+              return;
+            }
 
             const before = code.previousSibling;
             const after = code.nextSibling;
-            if (!(before instanceof Text)) continue;
-            if (!(after instanceof Text)) continue;
-            if (!before.textContent.endsWith("$")) continue;
-            if (!after.textContent.startsWith("$")) continue;
+            if (!(before instanceof Text)) {
+              return;
+            }
+            if (!(after instanceof Text)) {
+              return;
+            }
+            if (!before.textContent.endsWith("$")) {
+              return;
+            }
+            if (!after.textContent.startsWith("$")) {
+              return;
+            }
 
             before.textContent = before.textContent.slice(0, -1);
             after.textContent = after.textContent.slice(1);
@@ -93,11 +103,16 @@ export const mathJaxConfig: MathJaxConfig = {
             const math = new doc.options.MathItem(code.textContent ?? "", doc.inputJax.tex, false);
             const text = document.createTextNode("");
             const parent = code.parentNode;
-            if (!parent) continue;
+            if (!parent) {
+              return;
+            }
             parent.replaceChild(text, code);
             math.start = { node: text, delim: "", n: 0 };
             math.end = { node: text, delim: "", n: 0 };
             doc.math.push(math);
+          };
+          for (const code of document.querySelectorAll("code")) {
+            convert(code);
           }
         },
         "",

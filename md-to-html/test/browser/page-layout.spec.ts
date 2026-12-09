@@ -10,7 +10,9 @@ test("the article's measure is 65ch, and the header, title block and footer shar
   const boxes = await page.evaluate(() => {
     const read = (selector: string) => {
       const box = document.querySelector(selector)?.getBoundingClientRect();
-      if (box === undefined) throw new Error(`no box for ${selector}`);
+      if (box === undefined) {
+        throw new Error(`no box for ${selector}`);
+      }
       return { x: box.x, width: box.width };
     };
     return {
@@ -102,7 +104,9 @@ test("the sidebar's measure is half the article's, its list unmarked and its row
   const half = await measureCh(page, "aside", 33);
   const sidebar = await page.evaluate(() => {
     const box = document.querySelector("aside")?.getBoundingClientRect();
-    if (box === undefined) throw new Error("the sidebar has no box");
+    if (box === undefined) {
+      throw new Error("the sidebar has no box");
+    }
     return box.width;
   });
   expect(sidebar).toBeLessThanOrEqual(half + 1);
@@ -120,7 +124,9 @@ test("the sidebar sticks at the layout's gap as the article scrolls past", async
       setTimeout(resolve, 300);
     });
     const sidebar = document.querySelector("aside");
-    if (sidebar === null) throw new Error("the page has no sidebar");
+    if (sidebar === null) {
+      throw new Error("the page has no sidebar");
+    }
     return { top: sidebar.getBoundingClientRect().top };
   });
   expect(near(stuck.top, 24, 3)).toBe(true);
@@ -155,7 +161,9 @@ test("on a narrow screen the header fits its column, and the launcher stands whe
   const boxes = await page.evaluate(() => {
     const read = (selector: string) => {
       const element = document.querySelector(selector);
-      if (element === null) throw new Error(`no element matches ${selector}`);
+      if (element === null) {
+        throw new Error(`no element matches ${selector}`);
+      }
       const box = element.getBoundingClientRect();
       return { left: box.left, right: box.right, width: box.width };
     };

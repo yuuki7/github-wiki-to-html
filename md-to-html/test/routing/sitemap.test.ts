@@ -3,7 +3,7 @@ import path from "node:path";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { readEntries } from "../../lib/pipeline/content.ts";
-import { buildRouteTable, servedPaths, type Route } from "../../lib/routing/routes.ts";
+import { type Route, buildRouteTable, servedPaths } from "../../lib/routing/routes.ts";
 import type { ArticleEntry, SiteConfig } from "../../lib/types.ts";
 import { site, siteConfig } from "../../lib/site-config.ts";
 import { buildSitemap } from "../../lib/routing/sitemap.ts";

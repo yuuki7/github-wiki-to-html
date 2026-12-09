@@ -32,9 +32,12 @@ const escapeSegment = (segment: string): string =>
 const slugs = new Set<string>();
 for (const lang of fs.readdirSync(mdDir)) {
   const dir = path.join(mdDir, lang);
-  if (!fs.statSync(dir).isDirectory()) continue;
-  for (const name of fs.readdirSync(dir)) {
-    if (name.endsWith(".md")) slugs.add(name.slice(0, -".md".length));
+  if (fs.statSync(dir).isDirectory()) {
+    for (const name of fs.readdirSync(dir)) {
+      if (name.endsWith(".md")) {
+        slugs.add(name.slice(0, -".md".length));
+      }
+    }
   }
 }
 
@@ -42,7 +45,9 @@ for (const lang of fs.readdirSync(mdDir)) {
 const renames = new Map<string, string>();
 for (const slug of slugs) {
   const escaped = escapeSegment(slug);
-  if (escaped !== slug) renames.set(escaped, slug);
+  if (escaped !== slug) {
+    renames.set(escaped, slug);
+  }
 }
 
 // The page files under those names. _next and assets are not
@@ -52,11 +57,15 @@ const walk = (dir: string): void => {
   for (const name of fs.readdirSync(dir).sort()) {
     const full = path.join(dir, name);
     if (fs.statSync(full).isDirectory()) {
-      if (name !== "_next" && name !== "assets") walk(full);
+      if (name !== "_next" && name !== "assets") {
+        walk(full);
+      }
     } else if (name.endsWith(".html") || name.endsWith(".txt")) {
       const ext = name.endsWith(".html") ? ".html" : ".txt";
       const slug = renames.get(name.slice(0, -ext.length));
-      if (slug) moves.push({ from: full, to: path.join(dir, slug + ext) });
+      if (slug) {
+        moves.push({ from: full, to: path.join(dir, slug + ext) });
+      }
     }
   }
 };
@@ -77,5 +86,7 @@ for (const move of moves) {
   fs.renameSync(move.from, move.temp);
 }
 for (const move of moves) {
-  if (move.temp) fs.renameSync(move.temp, move.to);
+  if (move.temp) {
+    fs.renameSync(move.temp, move.to);
+  }
 }

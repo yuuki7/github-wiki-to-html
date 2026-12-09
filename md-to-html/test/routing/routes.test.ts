@@ -3,11 +3,11 @@ import { test } from "vitest";
 import { assertComplete } from "../../lib/pipeline/content.ts";
 import { pageHref } from "../../lib/routing/urls.ts";
 import {
+  type Route,
   buildRouteTable,
   pathsForLanguage,
   routeFor,
   servedPaths,
-  type Route,
 } from "../../lib/routing/routes.ts";
 import type { PageEntry, SiteConfig } from "../../lib/types.ts";
 
@@ -142,17 +142,19 @@ test("a two-segment route is in its first segment's language", () => {
 
 test("an article route's last segment is the page's own slug", () => {
   for (const [path, route] of table) {
-    if (route.type !== "article") continue;
-    const segments = path === "" ? [] : path.split("/");
-    assert.equal(segments[segments.length - 1], route.entry.data.slug, path);
+    if (route.type === "article") {
+      const segments = path === "" ? [] : path.split("/");
+      assert.equal(segments[segments.length - 1], route.entry.data.slug, path);
+    }
   }
 });
 
 test("every stub redirects to a root-relative path", () => {
   for (const [path, route] of table) {
-    if (route.type !== "stub") continue;
-    assert.ok(route.redirectTo.startsWith("/"), path);
-    assert.notEqual(route.redirectTo, `/${path}`, path);
+    if (route.type === "stub") {
+      assert.ok(route.redirectTo.startsWith("/"), path);
+      assert.notEqual(route.redirectTo, `/${path}`, path);
+    }
   }
 });
 
@@ -177,17 +179,18 @@ test("an original lives at the root, and its prefixed form redirects there", () 
 
 test("a translation lives under its language", () => {
   for (const language of config.supportedLanguages) {
-    if (language === "en") continue;
-    const route = routeFor(table, [language, "Hello"]);
-    assert.equal(route?.type, "article", language);
-    assert.equal(route?.lang, language);
-    assert.equal(
-      route?.type === "article" && route.entry.data.kind === "article"
-        ? route.entry.data.translation
-        : null,
-      true,
-      language,
-    );
+    if (language !== "en") {
+      const route = routeFor(table, [language, "Hello"]);
+      assert.equal(route?.type, "article", language);
+      assert.equal(route?.lang, language);
+      assert.equal(
+        route?.type === "article" && route.entry.data.kind === "article"
+          ? route.entry.data.translation
+          : null,
+        true,
+        language,
+      );
+    }
   }
 });
 

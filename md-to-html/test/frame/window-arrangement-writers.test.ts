@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  type WindowArrangement,
   dragWindow,
   emptyArrangement,
   fitRect,
@@ -8,7 +9,6 @@ import {
   resizeWindow,
   standingRect,
   takeSize,
-  type WindowArrangement,
 } from "../../lib/frame/window-arrangement.ts";
 
 // The arrangement's writers — dragging, resizing, and

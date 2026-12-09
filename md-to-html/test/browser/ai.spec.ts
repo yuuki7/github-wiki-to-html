@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 // The assistant's answer path, against a fixture worker.
 // In production the engine is Transformers.js, running a

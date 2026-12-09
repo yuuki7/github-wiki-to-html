@@ -29,8 +29,9 @@ interface SpecialData {
   kind: "special";
   title: string;
   slug: string;
-  // github-wiki-to-md omits the key when the site has no language;
-  // missingVersions in i18n.ts treats such a page the same way.
+  // The key is omitted by github-wiki-to-md when the site has
+  // no language; missingVersions in i18n.ts treats such a page
+  // the same way.
   language?: string | undefined;
 }
 

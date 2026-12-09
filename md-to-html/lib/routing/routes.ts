@@ -22,14 +22,13 @@ export type Route =
 
 export { siteConfig } from "../site-config.ts";
 
-function isOriginalArticle(entry: PageEntry): entry is ArticleEntry {
-  return entry.data.kind === "article" && !entry.data.translation;
-}
+const isOriginalArticle = (entry: PageEntry): entry is ArticleEntry =>
+  entry.data.kind === "article" && !entry.data.translation;
 
-export function buildRouteTable(
+export const buildRouteTable = (
   entries: PageEntry[],
   config: SiteConfig,
-): ReadonlyMap<string, Route> {
+): ReadonlyMap<string, Route> => {
   const table = new Map<string, Route>();
   const key = (segments: string[]): string => segments.join("/");
   const addRoute = (segments: string[], route: Route, source: string): void => {
@@ -45,7 +44,9 @@ export function buildRouteTable(
 
   const originalsBySlug = new Map<string, ArticleEntry>();
   for (const entry of entries) {
-    if (isOriginalArticle(entry)) originalsBySlug.set(entry.data.slug, entry);
+    if (isOriginalArticle(entry)) {
+      originalsBySlug.set(entry.data.slug, entry);
+    }
   }
 
   for (const entry of entries) {
@@ -125,51 +126,55 @@ export function buildRouteTable(
   // old page itself. The old name's forms in the other declared
   // languages serve those languages' versions.
   for (const entry of entries) {
-    if (entry.data.kind !== "redirect") continue;
-    const { slug, language: own } = entry.data;
-    const original = originalsBySlug.get(entry.data.target_slug);
-    if (!original) {
-      throw new Error(
-        `${entry.filePath}: redirect target ${entry.data.target_slug} has no original article`,
-      );
-    }
-    const rootLang =
-      own === original.data.language || config.supportedLanguages.includes(own)
-        ? own
-        : original.data.language;
-    if (!table.has(key([slug]))) {
-      addRoute([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
-    }
-    if (!table.has(key([rootLang, slug]))) {
-      // The old name addressed with its own language's code
-      // redirects to the code-less form.
-      addRoute(
-        [rootLang, slug],
-        {
-          type: "stub",
-          title: entry.data.title,
-          lang: rootLang,
-          redirectTo: pageHref(rootLang, slug),
-        },
-        `${entry.filePath} language redirect`,
-      );
-    }
-    for (const lang of config.supportedLanguages) {
-      if (lang === rootLang) continue;
-      if (!table.has(key([lang, slug]))) {
-        addRoute([lang, slug], { type: "article", entry, lang }, entry.filePath);
+    if (entry.data.kind === "redirect") {
+      const { slug, language: own } = entry.data;
+      const original = originalsBySlug.get(entry.data.target_slug);
+      if (!original) {
+        throw new Error(
+          `${entry.filePath}: redirect target ${entry.data.target_slug} has no original article`,
+        );
+      }
+      const rootLang =
+        own === original.data.language || config.supportedLanguages.includes(own)
+          ? own
+          : original.data.language;
+      if (!table.has(key([slug]))) {
+        addRoute([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
+      }
+      if (!table.has(key([rootLang, slug]))) {
+        // The old name addressed with its own language's code
+        // redirects to the code-less form.
+        addRoute(
+          [rootLang, slug],
+          {
+            type: "stub",
+            title: entry.data.title,
+            lang: rootLang,
+            redirectTo: pageHref(rootLang, slug),
+          },
+          `${entry.filePath} language redirect`,
+        );
+      }
+      for (const lang of config.supportedLanguages) {
+        if (lang !== rootLang && !table.has(key([lang, slug]))) {
+          addRoute([lang, slug], { type: "article", entry, lang }, entry.filePath);
+        }
       }
     }
   }
 
   return table;
-}
+};
 
-function describeRoute(route: Route): string {
-  if (route.type === "home") return `${route.lang} home`;
-  if (route.type === "article") return route.entry.filePath;
+const describeRoute = (route: Route): string => {
+  if (route.type === "home") {
+    return `${route.lang} home`;
+  }
+  if (route.type === "article") {
+    return route.entry.filePath;
+  }
   return `${route.title} redirect`;
-}
+};
 
 let tableCache: ReadonlyMap<string, Route> | null = null;
 
@@ -177,21 +182,22 @@ let tableCache: ReadonlyMap<string, Route> | null = null;
 // content. Building it refuses incomplete translations, so
 // the site build fails while any page lacks a version in
 // some language; missingVersions in i18n.ts states the rule.
-export function routeTable(): ReadonlyMap<string, Route> {
-  if (tableCache) return tableCache;
+export const routeTable = (): ReadonlyMap<string, Route> => {
+  if (tableCache) {
+    return tableCache;
+  }
   const entries = getEntries();
   assertComplete(entries, siteConfig);
   tableCache = buildRouteTable(entries, siteConfig);
   return tableCache;
-}
+};
 
 // The paths served in one language, as segment lists: the
 // generateStaticParams of that language's pages.
-export function pathsForLanguage(table: ReadonlyMap<string, Route>, lang: string): string[][] {
-  return [...table.entries()]
+export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string): string[][] =>
+  [...table.entries()]
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
-}
 
 // Every path the site serves, as segment lists: the
 // generateStaticParams of the app directory's one page.
@@ -199,12 +205,14 @@ export function pathsForLanguage(table: ReadonlyMap<string, Route>, lang: string
 // language's paths under its prefix, and the root-level
 // originals in other languages — the union the separate
 // per-language pages used to enumerate between them.
-export function servedPaths(table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] {
+export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] => {
   const seen = new Set<string>();
   const paths: string[][] = [];
   const add = (segments: string[]): void => {
     const key = segments.join("/");
-    if (seen.has(key)) return;
+    if (seen.has(key)) {
+      return;
+    }
     seen.add(key);
     paths.push(segments);
   };
@@ -212,9 +220,12 @@ export function servedPaths(table: ReadonlyMap<string, Route>, config: SiteConfi
     add(segments);
   }
   for (const language of config.supportedLanguages) {
-    if (language === config.defaultLanguage) continue;
-    for (const segments of pathsForLanguage(table, language)) {
-      if (segments[0] === language) add(segments);
+    if (language !== config.defaultLanguage) {
+      for (const segments of pathsForLanguage(table, language)) {
+        if (segments[0] === language) {
+          add(segments);
+        }
+      }
     }
   }
   for (const [path, route] of table) {
@@ -228,7 +239,7 @@ export function servedPaths(table: ReadonlyMap<string, Route>, config: SiteConfi
     }
   }
   return paths;
-}
+};
 
 // What one path serves, if anything: the one lookup into the
 // route table. The table is keyed by
@@ -236,19 +247,18 @@ export function servedPaths(table: ReadonlyMap<string, Route>, config: SiteConfi
 // layouts still percent-encoded, so decode each segment here —
 // exactly once, at this boundary. Callers pass the params as
 // they received them.
-export function routeFor(
+export const routeFor = (
   table: ReadonlyMap<string, Route>,
   encodedSegments: string[],
-): Route | undefined {
+): Route | undefined => {
   const segments = encodedSegments.map((segment) => decodeURIComponent(segment));
   return table.get(segments.join("/"));
-}
+};
 
 // The route for a path's segments against the site's own
 // table: the one resolution every layer reads — the layout
 // for the document's language, the shell for the frame, the
 // page for the body, the head for the metadata — so the
 // layers can never resolve the same path differently.
-export function routeForSegments(encodedSegments: string[]): Route | undefined {
-  return routeFor(routeTable(), encodedSegments);
-}
+export const routeForSegments = (encodedSegments: string[]): Route | undefined =>
+  routeFor(routeTable(), encodedSegments);

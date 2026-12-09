@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { mathJaxConfig } from "../lib/mathjax-config";
 
 // MathJax's typesetting for one article body: loaded on demand
@@ -18,8 +18,8 @@ interface MathJaxGlobal {
 
 let mathJaxLoadPromise: Promise<MathJaxGlobal | null> | null = null;
 
-function loadScript(src: string, integrity?: string): Promise<void> {
-  return new Promise((resolve, reject) => {
+const loadScript = (src: string, integrity?: string): Promise<void> =>
+  new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
     script.async = false;
@@ -31,12 +31,15 @@ function loadScript(src: string, integrity?: string): Promise<void> {
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
   });
-}
 
-function ensureMathJax(): Promise<MathJaxGlobal | null> {
+const ensureMathJax = (): Promise<MathJaxGlobal | null> => {
   const existing = (window as unknown as { MathJax?: MathJaxGlobal }).MathJax;
-  if (existing?.typesetPromise) return Promise.resolve(existing);
-  if (mathJaxLoadPromise) return mathJaxLoadPromise;
+  if (existing?.typesetPromise) {
+    return Promise.resolve(existing);
+  }
+  if (mathJaxLoadPromise) {
+    return mathJaxLoadPromise;
+  }
 
   mathJaxLoadPromise = (async () => {
     try {
@@ -49,7 +52,7 @@ function ensureMathJax(): Promise<MathJaxGlobal | null> {
     }
   })();
   return mathJaxLoadPromise;
-}
+};
 
 export default function Typeset({
   hasMath,
@@ -62,17 +65,25 @@ export default function Typeset({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!hasMath) return;
+    if (!hasMath) {
+      return;
+    }
     const element = ref.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     let cancelled = false;
     void (async () => {
       try {
         const mathJax = await ensureMathJax();
-        if (cancelled || !mathJax) return;
+        if (cancelled || !mathJax) {
+          return;
+        }
         if (mathJax.startup?.promise) {
           await mathJax.startup.promise;
-          if (cancelled) return;
+          if (cancelled) {
+            return;
+          }
         }
         await mathJax.typesetPromise?.([element]);
       } catch {
@@ -82,6 +93,10 @@ export default function Typeset({
     return () => {
       cancelled = true;
     };
+    // articleKey is a deliberate re-run trigger, not a value
+    // the body reads: a new article re-typesets even when
+    // hasMath is unchanged.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [hasMath, articleKey]);
   return <div ref={ref}>{children}</div>;
 }

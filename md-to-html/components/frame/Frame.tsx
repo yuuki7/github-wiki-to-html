@@ -1,13 +1,13 @@
 "use client";
 
 import {
+  type ReactNode,
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
-  type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
 import { useMachine } from "@xstate/react";
@@ -56,21 +56,26 @@ interface FrameActionsValue {
 const FrameStateContext = createContext<FrameStateValue | null>(null);
 const FrameActionsContext = createContext<FrameActionsValue | null>(null);
 
-export function useFrameState(): FrameStateValue {
+export const useFrameState = (): FrameStateValue => {
   const value = useContext(FrameStateContext);
-  if (!value) throw new Error("useFrameState outside the frame");
+  if (!value) {
+    throw new Error("useFrameState outside the frame");
+  }
   return value;
-}
+};
 
-export function useFrameActions(): FrameActionsValue {
+export const useFrameActions = (): FrameActionsValue => {
   const value = useContext(FrameActionsContext);
-  if (!value) throw new Error("useFrameActions outside the frame");
+  if (!value) {
+    throw new Error("useFrameActions outside the frame");
+  }
   return value;
-}
+};
 
-export function useFrame(): FrameStateValue & FrameActionsValue {
-  return { ...useFrameState(), ...useFrameActions() };
-}
+export const useFrame = (): FrameStateValue & FrameActionsValue => ({
+  ...useFrameState(),
+  ...useFrameActions(),
+});
 
 interface FrameProps {
   aiStrings: AiStrings;
@@ -153,6 +158,13 @@ export default function Frame({
     [setPlacement, toggleAi, setDrawerOpen],
   );
 
+  let rowColumns = "grid-cols-[1fr_minmax(0,65ch)_1fr]";
+  if (docked) {
+    rowColumns = sidebarFits
+      ? "grid-cols-[minmax(33ch,1fr)_minmax(0,65ch)_0px]"
+      : "grid-cols-[1fr_minmax(0,65ch)_0px]";
+  }
+
   return (
     <FrameStateContext.Provider value={stateValue}>
       <FrameActionsContext.Provider value={actionsValue}>
@@ -191,13 +203,7 @@ export default function Frame({
                     it does not. On a narrow screen the row is
                     one column and the sidebar is the drawer. */}
                 <div
-                  className={`grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] ${
-                    docked
-                      ? sidebarFits
-                        ? "grid-cols-[minmax(33ch,1fr)_minmax(0,65ch)_0px]"
-                        : "grid-cols-[1fr_minmax(0,65ch)_0px]"
-                      : "grid-cols-[1fr_minmax(0,65ch)_1fr]"
-                  }${fullscreen ? " hidden" : ""}`}
+                  className={`grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] ${rowColumns}${fullscreen ? " hidden" : ""}`}
                 >
                   <aside
                     className={[

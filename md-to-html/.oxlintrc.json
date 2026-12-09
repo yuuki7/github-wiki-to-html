@@ -1,16 +1,16 @@
 {
   "plugins": ["typescript", "react"],
   // The scope is a decision, not an inheritance: every stable
-  // category is on, and a rule is off only where it conflicts
-  // with an idiom this codebase follows deliberately — each such
-  // rule below carries its reason. The restriction category is
-  // not enabled: it is a menu of bans on idioms strict TypeScript
-  // already disciplines (undefined as a value, non-null
-  // assertions at proven invariants, inferred return types), not
-  // a coherence set. The nursery category is not enabled: its
-  // rules are unstable by definition, and its one firing rule
-  // (no-undef) cannot see TypeScript's declarations — the type
-  // checker performs that check soundly.
+  // category is on, and a rule is off only on grounds re-derived
+  // by forcing the rule on and counting what it finds — each
+  // surviving off below states those grounds. The restriction
+  // category is not enabled: it is a menu of bans on idioms
+  // strict TypeScript already disciplines (undefined as a value,
+  // non-null assertions at proven invariants, inferred return
+  // types), not a coherence set. The nursery category is not
+  // enabled: its rules are unstable by definition, and its one
+  // firing rule (no-undef) cannot see TypeScript's declarations
+  // — the type checker performs that check soundly.
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -30,71 +30,87 @@
     ],
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
+    // Declaration order stays as authored — imports group by
+    // origin (node:, packages, relative) in every file — while
+    // the members inside braces are sorted.
+    "sort-imports": ["error", { "ignoreDeclarationSort": true }],
+    // The ceiling stands just above the largest coherent unit
+    // (the frame statechart, 386 lines): the rule guards
+    // growth, it does not split single definitions.
+    "max-lines": ["error", { "max": 400 }],
+    // The frame's measured structural depth: any deeper
+    // nesting than the layout itself uses is flagged.
+    "react/jsx-max-depth": ["error", { "max": 7 }],
     // tsconfig sets "jsx": "react-jsx": the automatic runtime
     // puts React in scope, so importing it would be dead code.
+    // All 147 findings are that import demand.
     "react/react-in-jsx-scope": "off",
-    // Two effects deliberately re-run on identity/placement
-    // triggers their bodies do not read; react/exhaustive-deps
-    // above covers genuinely missing dependencies.
-    "react/exhaustive-effect-dependencies": "off",
-    // Every flagged loop is inherently sequential: the ordered
-    // model fallback, stream reading, ordered page interactions.
-    "no-await-in-loop": "off",
-    // Async is often imposed by an interface signature (the AI
-    // SDK, the chat transport, Playwright); promise-returning
-    // helpers keep the uniform async spelling.
-    "require-await": "off",
-    // Size follows domain decomposition; a numeric ceiling on
-    // lines or statements would be arbitrary.
-    "max-lines": "off",
-    "max-lines-per-function": "off",
-    "max-statements": "off",
-    "max-params": "off",
-    // Comments are prose paragraphs, frequently continuing
-    // mid-sentence across lines.
+    // 1092 of 1096 findings are continuation lines of prose
+    // paragraphs: the rule judges each // line on its own, so
+    // compliance means capitalising mid-sentence lines and
+    // falsifying the prose. The 4 genuine paragraph starts
+    // were reworded in the code.
     "capitalized-comments": "off",
-    // Object key order is semantic or comment-driven.
+    // Key order is a semantic and presentational channel:
+    // JSON-LD objects are serialised as written (sorting
+    // changes shipped bytes), the state machine definition
+    // reads in authored order, and schema and expectation
+    // objects mirror their subjects. 638 findings.
     "sort-keys": "off",
-    // Import grouping is semantic; the formatter does not sort.
-    "sort-imports": "off",
-    // Declaration grouping is the code's own formatting idiom.
+    // The category default demands combining consecutive
+    // declarations into comma statements (481 findings) — a
+    // var-era idiom. In block-scoped TypeScript the binding
+    // is the declaration unit, each with its own annotation,
+    // and 64 of the flagged declarations carry an attached
+    // comment that combining would detach.
     "one-var": "off",
-    // Numbers in tests are expectations; policy numbers in
-    // layout code are already named constants.
+    // 370 of 431 findings are in tests, where the literal is
+    // the assertion: naming it would make the assertion
+    // circular. The rest are positional 0/1/-1 in index,
+    // slice and comparison roles, zod .min(1) arguments,
+    // JSON.stringify's indent, and the MathJax renderAction
+    // ordinal, which the API defines. Genuine policy numbers
+    // are named constants in the code.
     "no-magic-numbers": "off",
-    // The brace-less guard clause is a pervasive, deliberate
-    // idiom here.
-    "curly": "off",
-    // Ternaries are the idiom for value selection, nested ones
-    // included (the placement selector reads as a table).
+    // None of the 122 findings is a statement-position
+    // side-effect ternary; all are expression-position value
+    // selections. Compliance would force statement blocks
+    // with mutable temporaries throughout, against the
+    // const-only idiom and TypeScript narrowing.
     "no-ternary": "off",
-    "no-nested-ternary": "off",
-    // Short names are idiomatic in geometry and comparators.
+    // The non-test findings are role-fixed names: TapPoint's
+    // x/y coordinate fields (a public data shape), the
+    // MathJax config's n (the upstream field's own name), a
+    // hast tag-name key, comparator and predicate parameters,
+    // and loop indices. The one free local was renamed.
     "id-length": "off",
-    // Declarations and arrow consts are assigned by role.
-    "func-style": "off",
-    // The frame's composition depth is what the layout is.
-    "react/jsx-max-depth": "off",
-    // Continue is the idiomatic guard in the loop builders.
-    "no-continue": "off",
-    // The flagged sites declare, then assign in a branch or
-    // closure, where an initialiser cannot be written.
-    "init-declarations": "off",
-    // The one site is the deliberate lazy-init-once useState
-    // slot; the missing setter is the point.
-    "react/hook-use-state": "off",
-    // Prop bundles are assembled as data in lib and spread by
-    // design; excess-property safety comes from TypeScript at
-    // the construction site.
-    "react/jsx-props-no-spreading": "off"
+    // The largest function bodies are the code's natural
+    // units — component and hook bodies and single-
+    // construction builders (the largest, Frame, is 161
+    // lines against the default ceiling of 50). A ceiling
+    // above them would guard nothing.
+    "max-lines-per-function": "off",
+    // The 50 findings are overwhelmingly sequential test
+    // scenarios whose statements are the scenario's steps,
+    // plus builders; the default of 10 is a third of the
+    // smallest real unit.
+    "max-statements": "off",
+    // The react-rnd resize callback's 5 parameters are the
+    // library's signature and cannot be narrowed; fast-check
+    // property callbacks' parameters are the arbitraries
+    // themselves, and restructuring them changes generation
+    // and shrinking; the remaining sites are helpers with 4
+    // fixed-role arguments.
+    "max-params": "off"
   },
   "overrides": [
     {
-      // Inside page.evaluate callbacks the destructured names
-      // are the interface to the data passed in; they must bear
-      // the names of what they carry.
-      "files": ["test/browser/**"],
-      "rules": { "no-shadow": "off" }
+      // Tests are sequential by nature: Playwright steps and
+      // stream reads run in order, and parallelising them
+      // would break the scenarios. The one production loop
+      // (the model fallback) carries a per-site disable.
+      "files": ["test/**"],
+      "rules": { "no-await-in-loop": "off" }
     }
   ]
 }

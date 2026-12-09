@@ -3,17 +3,17 @@ import { test } from "vitest";
 import type { UIMessage, UIMessageChunk } from "ai";
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test";
 import {
+  TransformersTransport,
   articleTextLimit,
   historyLimit,
   loadHistory,
   messageText,
   saveHistory,
-  TransformersTransport,
 } from "../../lib/ai/ai-client.ts";
 
-// messageText is the one part of the AI client that is a
-// pure reading of a message: the text the model is sent,
-// taken from the message's text parts alone.
+// The one part of the AI client that is a pure reading of a
+// message is messageText: the text the model is sent, taken
+// from the message's text parts alone.
 
 const message = (parts: UIMessage["parts"]): UIMessage => ({
   id: "1",
@@ -78,7 +78,7 @@ type ModelStreamPart =
 
 const fixtureModel = (deltas: string[], seen: { prompt?: PromptMessage[] }): MockLanguageModelV4 =>
   new MockLanguageModelV4({
-    doStream: async (options) => {
+    doStream: (options) => {
       seen.prompt = options.prompt as PromptMessage[];
       const parts: ModelStreamPart[] = [
         { type: "stream-start", warnings: [] },
@@ -99,15 +99,19 @@ const fixtureModel = (deltas: string[], seen: { prompt?: PromptMessage[] }): Moc
           },
         },
       ];
-      return { stream: simulateReadableStream({ chunks: parts }) };
+      return Promise.resolve({ stream: simulateReadableStream({ chunks: parts }) });
     },
   });
 
 // A prompt message's text, whether the conversion kept it
 // as one string (the system message) or as text parts.
 const promptText = (content: unknown): string => {
-  if (typeof content === "string") return content;
-  if (!Array.isArray(content)) return "";
+  if (typeof content === "string") {
+    return content;
+  }
+  if (!Array.isArray(content)) {
+    return "";
+  }
   return content
     .filter(
       (part): part is { type: "text"; text: string } =>
@@ -122,7 +126,9 @@ const readChunks = async (stream: ReadableStream<UIMessageChunk>): Promise<UIMes
   const reader = stream.getReader();
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) return chunks;
+    if (done) {
+      return chunks;
+    }
     chunks.push(value);
   }
 };

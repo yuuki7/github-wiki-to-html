@@ -16,11 +16,11 @@ export interface ArticleRelations {
 // the target in the language the stub serves. Pure data, so the
 // layout and the page can both use it without rendering first,
 // and the unit tests can pin it without the renderer.
-export function articleRelations(
+export const articleRelations = (
   entry: PageEntry,
   entries: PageEntry[],
   lang: string,
-): ArticleRelations {
+): ArticleRelations => {
   const isRedirect = entry.data.kind === "redirect";
 
   // An original's own language is the one it is written in; a
@@ -60,4 +60,4 @@ export function articleRelations(
     targetHref,
     isTranslation: entry.data.kind === "article" && (entry.data.translation ?? false),
   };
-}
+};

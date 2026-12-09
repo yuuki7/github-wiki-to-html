@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../../components/SiteLink.ts";
-import { languageNameInNominative, uiFor, type UiStrings } from "../i18n/i18n.ts";
+import { type UiStrings, languageNameInNominative, uiFor } from "../i18n/i18n.ts";
 import { articleRelations } from "./article-relations.ts";
 import { absoluteUrl, pageHref } from "../routing/urls.ts";
 import type { Heading } from "../pipeline/markdown.ts";
 import type { AlternateLink, ArticleMetaProps, PageEntry } from "../types.ts";
-import { footerData, type FooterData } from "./page-data-shared.ts";
+import { type FooterData, footerData } from "./page-data-shared.ts";
 
 type ArticlePageDataFull =
   | {
@@ -30,11 +30,11 @@ type ArticlePageDataFull =
 // One article page. A redirect entry carries no page of its
 // own — the caller renders the stub instead — so for one,
 // only the redirect's own fields are filled.
-async function buildArticlePageDataFull(
+const buildArticlePageDataFull = async (
   entry: PageEntry,
   entries: PageEntry[],
   lang: string,
-): Promise<ArticlePageDataFull> {
+): Promise<ArticlePageDataFull> => {
   const ui = uiFor(lang);
   const base = articleRelations(entry, entries, lang);
 
@@ -90,11 +90,14 @@ async function buildArticlePageDataFull(
     headings: rendered.headings,
     hasMath: rendered.hasMath,
   };
-}
+};
 
 const articleCache = new Map<string, Promise<ArticlePageDataFull>>();
 
-export function articlePageDataFull(entry: PageEntry, lang: string): Promise<ArticlePageDataFull> {
+export const articlePageDataFull = (
+  entry: PageEntry,
+  lang: string,
+): Promise<ArticlePageDataFull> => {
   const key = `${lang}/${entry.id}`;
   let data = articleCache.get(key);
   if (!data) {
@@ -102,4 +105,4 @@ export function articlePageDataFull(entry: PageEntry, lang: string): Promise<Art
     articleCache.set(key, data);
   }
   return data;
-}
+};

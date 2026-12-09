@@ -29,7 +29,9 @@ export default function LanguageMenu({
   isHome: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  if (languageLinks.length <= 1) return null;
+  if (languageLinks.length <= 1) {
+    return null;
+  }
   return (
     <div>
       <Popover.Root open={open} onOpenChange={setOpen}>

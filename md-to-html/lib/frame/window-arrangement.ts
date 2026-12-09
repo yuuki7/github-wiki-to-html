@@ -96,9 +96,14 @@ const windowMargin = 24;
 // the height would pass the height's share, the height
 // is the anchor instead and the width follows it back,
 // the ratio kept either way.
-export function defaultSize(screen: ScreenSize, kind: ScreenKind): WindowSize {
-  const widest = kind === "narrow" ? Math.round(screen.width * 0.72) : 384;
-  const tallest = Math.round(screen.height * 0.72);
+// The share of the screen a default window may cover, and
+// the widest a default window may be on a wide screen.
+const screenShare = 0.72;
+const maxDefaultWidth = 384;
+
+export const defaultSize = (screen: ScreenSize, kind: ScreenKind): WindowSize => {
+  const widest = kind === "narrow" ? Math.round(screen.width * screenShare) : maxDefaultWidth;
+  const tallest = Math.round(screen.height * screenShare);
   let width = Math.min(widest, screen.width - windowMargin * 2);
   let height = Math.round((width * 4) / 3);
   const maxHeight = Math.min(tallest, screen.height - windowMargin * 2);
@@ -107,31 +112,31 @@ export function defaultSize(screen: ScreenSize, kind: ScreenKind): WindowSize {
     width = Math.round((height * 3) / 4);
   }
   return { width, height };
-}
+};
 
 // The default place: the screen's bottom right corner —
 // the bottom left in a right-to-left language — a
 // margin in from the edges, holding a window of the
 // size given, whatever that size is.
-export function cornerPlace(screen: ScreenSize, size: WindowSize, rtl: boolean): WindowPlace {
-  return {
-    left: rtl ? windowMargin : screen.width - size.width - windowMargin,
-    top: screen.height - size.height - windowMargin,
-  };
-}
+export const cornerPlace = (screen: ScreenSize, size: WindowSize, rtl: boolean): WindowPlace => ({
+  left: rtl ? windowMargin : screen.width - size.width - windowMargin,
+  top: screen.height - size.height - windowMargin,
+});
 
 // Taking the size: the window writes its default size
 // into the arrangement, once, when it first stands. A
 // size already taken — by this, or by the reader's own
 // resizing of the window — is left exactly as it is.
-export function takeSize(
+export const takeSize = (
   arrangement: WindowArrangement,
   screen: ScreenSize,
   kind: ScreenKind,
-): WindowArrangement {
-  if (arrangement.size !== null) return arrangement;
+): WindowArrangement => {
+  if (arrangement.size !== null) {
+    return arrangement;
+  }
   return { ...arrangement, size: defaultSize(screen, kind) };
-}
+};
 
 // A tap, for the gesture that puts the floating window
 // away: one press, read at its start and its end. The
@@ -151,36 +156,35 @@ export interface TapPoint {
   time: number;
 }
 
-export function isTap(start: TapPoint, end: TapPoint): boolean {
-  return (
-    end.time - start.time <= tapMaxMilliseconds &&
-    Math.abs(end.x - start.x) <= tapMaxDistance &&
-    Math.abs(end.y - start.y) <= tapMaxDistance &&
-    end.scrollY === start.scrollY
-  );
-}
+export const isTap = (start: TapPoint, end: TapPoint): boolean =>
+  end.time - start.time <= tapMaxMilliseconds &&
+  Math.abs(end.x - start.x) <= tapMaxDistance &&
+  Math.abs(end.y - start.y) <= tapMaxDistance &&
+  end.scrollY === start.scrollY;
 
 // The reader drags the window: the one place is
 // written.
-export function dragWindow(arrangement: WindowArrangement, place: WindowPlace): WindowArrangement {
-  return { ...arrangement, place };
-}
+export const dragWindow = (
+  arrangement: WindowArrangement,
+  place: WindowPlace,
+): WindowArrangement => ({ ...arrangement, place });
 
 // The reader resizes the window: the one size is
 // written, and the place it ends at.
-export function resizeWindow(arrangement: WindowArrangement, rect: WindowRect): WindowArrangement {
-  return {
-    place: { left: rect.left, top: rect.top },
-    size: { width: rect.width, height: rect.height },
-  };
-}
+export const resizeWindow = (
+  arrangement: WindowArrangement,
+  rect: WindowRect,
+): WindowArrangement => ({
+  place: { left: rect.left, top: rect.top },
+  size: { width: rect.width, height: rect.height },
+});
 
 // The window's place, fitted to the screen as it stands
 // now, for standing: a window larger than the screen is
 // cut down to it, and one past an edge is drawn back
 // inside. A reading only — the arrangement it is read
 // from is never changed by it.
-export function fitRect(rect: WindowRect, screen: ScreenSize): WindowRect {
+export const fitRect = (rect: WindowRect, screen: ScreenSize): WindowRect => {
   const width = Math.min(rect.width, screen.width);
   const height = Math.min(rect.height, screen.height);
   return {
@@ -189,20 +193,20 @@ export function fitRect(rect: WindowRect, screen: ScreenSize): WindowRect {
     width,
     height,
   };
-}
+};
 
 // How the window stands on the screen as it is: the
 // arrangement's size — the default of this screen until
 // the size is taken — at the arrangement's place, or at
 // this screen's corner while the place is the reader's
 // to write, fitted to the screen for standing.
-export function standingRect(
+export const standingRect = (
   arrangement: WindowArrangement,
   screen: ScreenSize,
   kind: ScreenKind,
   rtl: boolean,
-): WindowRect {
+): WindowRect => {
   const size = arrangement.size ?? defaultSize(screen, kind);
   const place = arrangement.place ?? cornerPlace(screen, size, rtl);
   return fitRect({ ...place, ...size }, screen);
-}
+};

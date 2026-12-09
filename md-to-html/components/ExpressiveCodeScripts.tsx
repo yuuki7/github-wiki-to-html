@@ -15,7 +15,9 @@ const SRC = "/assets/js/expressive-code.js";
 
 export default function ExpressiveCodeScripts() {
   useEffect(() => {
-    if (document.querySelector(`script[src="${SRC}"]`)) return;
+    if (document.querySelector(`script[src="${SRC}"]`)) {
+      return;
+    }
     const script = document.createElement("script");
     script.src = SRC;
     document.head.appendChild(script);

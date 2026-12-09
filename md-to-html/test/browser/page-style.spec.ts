@@ -35,7 +35,9 @@ test("prose spaces its children with its own margins; the first child carries no
     const paragraph = [...document.querySelectorAll(".prose p")].find(
       (p) => p.previousElementSibling?.tagName === "P",
     );
-    if (paragraph === undefined) throw new Error("the page has no following paragraph");
+    if (paragraph === undefined) {
+      throw new Error("the page has no following paragraph");
+    }
     return getComputedStyle(paragraph).marginTop;
   });
   expect(following).toBe("20px");
@@ -60,10 +62,10 @@ test("inline code is set in the monospace face, a step smaller, between backtick
   // the first code on this page stands in a table cell, at
   // the table's 14px, so its own size is 12.25px — the
   // ratio is the contract, not either number alone.
-  const sizes = await page.evaluate((selector) => {
-    const element = document.querySelector(selector);
+  const sizes = await page.evaluate((selectorText) => {
+    const element = document.querySelector(selectorText);
     if (element === null || element.parentElement === null) {
-      throw new Error(`no element matches ${selector}`);
+      throw new Error(`no element matches ${selectorText}`);
     }
     return {
       code: parseFloat(getComputedStyle(element).fontSize),
@@ -134,7 +136,9 @@ test("the frame's rows keep the gap the layout gives them", async ({ page }) => 
       throw new Error("the page has no frame");
     }
     const [, row] = root.children;
-    if (row === undefined) throw new Error("the frame has no dock row");
+    if (row === undefined) {
+      throw new Error("the frame has no dock row");
+    }
     return {
       above: row.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
       below: footer.getBoundingClientRect().top - row.getBoundingClientRect().bottom,

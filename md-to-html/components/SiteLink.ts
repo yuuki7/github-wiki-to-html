@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, type ReactNode } from "react";
+import { type ReactNode, createElement } from "react";
 import Link from "next/link";
 
 // An internal link, navigated by the framework's router, so

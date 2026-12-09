@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
-import { loadHistory, saveHistory, TransformersTransport } from "../../lib/ai/ai-client";
+import { TransformersTransport, loadHistory, saveHistory } from "../../lib/ai/ai-client";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 
 // Owns the chat session, transport wiring, history persistence,
 // and input/scroll handlers for the AI assistant.
-export function useAiChat(strings: AiStrings, placement: AiPlacement) {
+export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   // False on the server and through hydration, true once the
   // page stands in the browser: the store's server snapshot is
   // what carries the difference, so no effect is needed.
@@ -20,6 +20,9 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   const [draftText, setDraftText] = useState("");
   // One transport for the session's life, made once with the
   // state itself rather than written into a ref during render.
+  // The setter is deliberately absent: the slot is the
+  // create-once idiom, not state that ever changes.
+  // oxlint-disable-next-line react/hook-use-state
   const [transport] = useState(() => new TransformersTransport());
 
   const {
@@ -47,10 +50,14 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
 
   const restoredRef = useRef(false);
   useEffect(() => {
-    if (restoredRef.current) return;
+    if (restoredRef.current) {
+      return;
+    }
     restoredRef.current = true;
     const stored = loadHistory();
-    if (stored.length > 0) setMessages(stored);
+    if (stored.length > 0) {
+      setMessages(stored);
+    }
   }, [setMessages]);
 
   useEffect(() => {
@@ -62,13 +69,21 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = logRef.current;
-    if (element) element.scrollTop = element.scrollHeight;
+    if (element) {
+      element.scrollTop = element.scrollHeight;
+    }
+    // messages and placement are deliberate re-run triggers:
+    // the body reads neither, but a new message or a placement
+    // change is exactly when the log scrolls to its end.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [messages, placement]);
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     const question = draftText.trim();
-    if (question === "" || busy) return;
+    if (question === "" || busy) {
+      return;
+    }
     setDraftText("");
     setStatus(null);
     void sendMessage({ text: question });
@@ -77,8 +92,12 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   // Enter sends; Shift+Enter makes a new line, and an Enter
   // that only confirms an input method conversion sends nothing.
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== "Enter" || event.shiftKey) return;
-    if (event.nativeEvent.isComposing) return;
+    if (event.key !== "Enter" || event.shiftKey) {
+      return;
+    }
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
     event.preventDefault();
     if (!busy && draftText.trim() !== "") {
       event.currentTarget.form?.requestSubmit();
@@ -96,4 +115,4 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
     onSubmit,
     onInputKeyDown,
   };
-}
+};

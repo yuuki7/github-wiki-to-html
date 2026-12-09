@@ -1,7 +1,7 @@
 import {
+  type RehypeExpressiveCodeOptions,
   createRenderer,
   definePlugin,
-  type RehypeExpressiveCodeOptions,
 } from "rehype-expressive-code";
 import { bundledLanguagesInfo } from "shiki";
 
@@ -33,8 +33,12 @@ const languageTitle = definePlugin({
     // gave one.
     preprocessCode: ({ codeBlock }) => {
       // Plain text blocks have no language worth showing.
-      if (codeBlock.props.title || !codeBlock.language) return;
-      if (codeBlock.language === "plaintext") return;
+      if (codeBlock.props.title || !codeBlock.language) {
+        return;
+      }
+      if (codeBlock.language === "plaintext") {
+        return;
+      }
       codeBlock.props.title = languageNames.get(codeBlock.language) ?? codeBlock.language;
     },
   },

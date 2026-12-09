@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  type UiStrings,
   aiStringsFor,
   directionFor,
   isLanguageCode,
@@ -9,7 +10,6 @@ import {
   languageNameInNominative,
   missingVersions,
   uiFor,
-  type UiStrings,
 } from "../../lib/i18n/i18n.ts";
 import { absoluteUrl, escapeUrlPath, homeHref, pageHref } from "../../lib/routing/urls.ts";
 import { defaultLanguage, siteUrl, supportedLanguages } from "../../lib/site-config.ts";

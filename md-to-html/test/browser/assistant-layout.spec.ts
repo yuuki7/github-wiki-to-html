@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { computed, measureCh, near, rgbOf } from "./layout-helpers";
 
 const launcher = 'button[aria-label="AI"]';
@@ -42,7 +42,9 @@ test("the docked conversation stands at the screen's full height while the artic
       setTimeout(resolve, 300);
     });
     const [, sidebar] = document.querySelectorAll("aside");
-    if (sidebar === undefined) throw new Error("the dock has no sidebar");
+    if (sidebar === undefined) {
+      throw new Error("the dock has no sidebar");
+    }
     const box = sidebar.getBoundingClientRect();
     return { top: box.top, height: box.height };
   });
@@ -60,7 +62,9 @@ test("the separator between the article and the panel is a slim strip with the r
   await page.waitForTimeout(400);
   const separator = await page.evaluate(() => {
     const element = document.querySelector("[data-separator]");
-    if (element === null) throw new Error("the dock has no separator");
+    if (element === null) {
+      throw new Error("the dock has no separator");
+    }
     return {
       width: element.getBoundingClientRect().width,
       cursor: getComputedStyle(element).cursor,
@@ -81,7 +85,9 @@ test("the full screen takes the whole viewport, and the page's regions go", asyn
   await expect(page.locator("main")).toBeHidden();
   await expect(page.locator("footer")).toBeHidden();
   const box = await page.locator(panel).boundingBox();
-  if (box === null) throw new Error("the panel has no box");
+  if (box === null) {
+    throw new Error("the panel has no box");
+  }
   expect(near(box.x, 0, 1)).toBe(true);
   expect(near(box.y, 0, 1)).toBe(true);
   expect(near(box.width, 1200, 1)).toBe(true);
@@ -91,7 +97,9 @@ test("the full screen takes the whole viewport, and the page's regions go", asyn
   const measure = await measureCh(page, panel, 65);
   const logWidth = await page.evaluate(() => {
     const log = document.querySelector("[data-ai-log]");
-    if (log === null) throw new Error("the panel has no conversation");
+    if (log === null) {
+      throw new Error("the panel has no conversation");
+    }
     return log.getBoundingClientRect().width;
   });
   expect(near(logWidth, measure, 3)).toBe(true);
@@ -160,22 +168,24 @@ test("the conversation's bubbles stand on their sides, in their colours, breathi
   const bubbles = page.locator("[data-role]");
   await bubbles.first().waitFor({ state: "visible" });
   expect(await bubbles.count()).toBe(4);
-  const read = async (index: number, property: string) =>
+  const read = (index: number, property: string) =>
     bubbles
       .nth(index)
       .evaluate(
-        (element, property) =>
-          (getComputedStyle(element) as unknown as Record<string, string>)[property],
+        (element, propertyName) =>
+          (getComputedStyle(element) as unknown as Record<string, string>)[propertyName],
         property,
       );
-  const colour = async (index: number, property: "backgroundColor" | "color") =>
-    bubbles.nth(index).evaluate((element, property) => {
+  const colour = (index: number, property: "backgroundColor" | "color") =>
+    bubbles.nth(index).evaluate((element, propertyName) => {
       const canvas = document.createElement("canvas");
       canvas.width = 1;
       canvas.height = 1;
       const context = canvas.getContext("2d");
-      if (context === null) throw new Error("no 2d context");
-      context.fillStyle = getComputedStyle(element)[property];
+      if (context === null) {
+        throw new Error("no 2d context");
+      }
+      context.fillStyle = getComputedStyle(element)[propertyName];
       context.fillRect(0, 0, 1, 1);
       const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
       return `rgb(${r!}, ${g!}, ${b!})`;
@@ -217,7 +227,9 @@ test("the send button is a disc: faint and idle while the field is empty, dark o
   const radius = parseFloat(await computed(page, 'form button[type="submit"]', "borderRadius"));
   expect(radius).toBeGreaterThanOrEqual(16);
   const box = await send.boundingBox();
-  if (box === null) throw new Error("the send button has no box");
+  if (box === null) {
+    throw new Error("the send button has no box");
+  }
   expect(near(box.width, 32, 1)).toBe(true);
   expect(near(box.height, 32, 1)).toBe(true);
   await page.locator("textarea").fill("hello");

@@ -49,7 +49,7 @@ const pageSchema = z.discriminatedUnion("kind", [
     .strict(),
 ]);
 
-export function parsePageData(data: unknown, filePath: string) {
+export const parsePageData = (data: unknown, filePath: string) => {
   const parsed = pageSchema.safeParse(data);
   if (!parsed.success) {
     const issues = parsed.error.issues
@@ -58,4 +58,4 @@ export function parsePageData(data: unknown, filePath: string) {
     throw new Error(`${filePath}: invalid front matter: ${issues}`);
   }
   return parsed.data;
-}
+};

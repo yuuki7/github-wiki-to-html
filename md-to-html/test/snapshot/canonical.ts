@@ -20,7 +20,7 @@ interface DomNode {
   childNodes?: DomNode[];
 }
 
-function normalize(value: string, buildId: string): string {
+const normalize = (value: string, buildId: string): string => {
   let result = buildId ? value.replaceAll(buildId, "BUILDID") : value;
   result = result.replace(
     /\/_next\/static\/chunks\/[^/\s"']+\.js/gu,
@@ -28,13 +28,12 @@ function normalize(value: string, buildId: string): string {
   );
   result = result.replace(/_R_[A-Za-z0-9]+_/gu, "_R_ID_");
   return result;
-}
+};
 
-function attribute(node: DomNode, name: string): string | undefined {
-  return node.attrs?.find((attr) => attr.name === name)?.value;
-}
+const attribute = (node: DomNode, name: string): string | undefined =>
+  node.attrs?.find((attr) => attr.name === name)?.value;
 
-function canonical(node: DomNode, buildId: string): string {
+const canonical = (node: DomNode, buildId: string): string => {
   if (node.nodeName === "#text") {
     const value = normalize(node.value ?? "", buildId);
     return value.trim() === "" ? "" : `T:${value}`;
@@ -43,7 +42,9 @@ function canonical(node: DomNode, buildId: string): string {
     return "";
   }
   if (node.tagName === "script") {
-    if (attribute(node, "type") !== "application/ld+json") return "";
+    if (attribute(node, "type") !== "application/ld+json") {
+      return "";
+    }
   }
   if (node.tagName === "link") {
     if (attribute(node, "rel") === "preload" && attribute(node, "as") === "image") {
@@ -54,20 +55,22 @@ function canonical(node: DomNode, buildId: string): string {
     .map((child) => canonical(child, buildId))
     .filter(Boolean)
     .join("|");
-  if (node.nodeName === "#document") return children;
+  if (node.nodeName === "#document") {
+    return children;
+  }
   const attrs = (node.attrs ?? [])
     .map((attr) => `${attr.name}=${normalize(attr.value, buildId)}`)
     .sort()
     .join(" ");
   return `<${node.tagName} ${attrs}>${children}</${node.tagName}>`;
-}
+};
 
-function buildIdOf(raw: string): string {
+const buildIdOf = (raw: string): string => {
   const match = raw.match(/<!--(?<buildId>[A-Za-z0-9_-]+)-->/u);
   return match?.groups?.buildId ?? "";
-}
+};
 
-export function canonicalPage(raw: string): string {
+export const canonicalPage = (raw: string): string => {
   const document = parse(raw) as unknown as DomNode;
   return canonical(document, buildIdOf(raw));
-}
+};

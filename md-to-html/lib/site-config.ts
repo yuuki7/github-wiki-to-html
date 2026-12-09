@@ -12,15 +12,17 @@ const siteSchema = z
   })
   .strict()
   .superRefine((site, context) => {
-    for (const key of ["url", "wiki_url"] as const) {
-      let url: URL;
+    const parseUrl = (value: string): URL | null => {
       try {
-        url = new URL(site[key]);
+        return new URL(value);
       } catch {
         // The URL schema reports the malformed value itself.
-        continue;
+        return null;
       }
-      if (url.username || url.password || url.search || url.hash) {
+    };
+    for (const key of ["url", "wiki_url"] as const) {
+      const url = parseUrl(site[key]);
+      if (url !== null && (url.username || url.password || url.search || url.hash)) {
         context.addIssue({
           code: "custom",
           path: [key],
@@ -44,7 +46,7 @@ const siteSchema = z
     }
   });
 
-export function parseSiteMetadata(input: unknown): SiteMetadata {
+export const parseSiteMetadata = (input: unknown): SiteMetadata => {
   const parsed = siteSchema.safeParse(input);
   if (!parsed.success) {
     throw new Error(`data/site.json: ${parsed.error.message}`);
@@ -58,7 +60,7 @@ export function parseSiteMetadata(input: unknown): SiteMetadata {
     language,
     languages: [...languages].sort(),
   };
-}
+};
 
 export const site = parseSiteMetadata(rawSite);
 

@@ -13,21 +13,20 @@ import type { AlternateLink } from "../types.ts";
 // own canonical URL, and every language's home as its
 // alternates. The structured data is the WebSite block.
 
-export function homeMetadata(data: {
+export const homeMetadata = (data: {
   languageLinks: AlternateLink[];
   canonical: string;
   xDefaultHref: string;
-}): Metadata {
-  return buildMetadata({
+}): Metadata =>
+  buildMetadata({
     title: site.name,
     alternates: data.languageLinks,
     canonical: data.canonical,
     ogType: "website",
     xDefaultHref: data.xDefaultHref,
   });
-}
 
-export function homeJsonLd(canonical: string): string {
+export const homeJsonLd = (canonical: string): string => {
   const organization = organizationData();
   return jsonLdScript({
     "@context": "https://schema.org",
@@ -39,4 +38,4 @@ export function homeJsonLd(canonical: string): string {
     author: organization,
     publisher: organization,
   });
-}
+};

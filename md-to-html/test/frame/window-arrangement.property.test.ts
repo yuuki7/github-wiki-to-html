@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
 import {
+  type WindowArrangement,
+  type WindowRect,
   cornerPlace,
   defaultSize,
   dragWindow,
@@ -9,8 +11,6 @@ import {
   resizeWindow,
   standingRect,
   takeSize,
-  type WindowArrangement,
-  type WindowRect,
 } from "../../lib/frame/window-arrangement.ts";
 
 // Properties of the window arrangement, over generated
@@ -109,8 +109,11 @@ test("the corner place holds the window a margin in from the corner", () => {
       (s, size, rtl) => {
         const place = cornerPlace(s, size, rtl);
         assert.equal(place.top + size.height + 24, s.height);
-        if (rtl) assert.equal(place.left, 24);
-        else assert.equal(place.left + size.width + 24, s.width);
+        if (rtl) {
+          assert.equal(place.left, 24);
+        } else {
+          assert.equal(place.left + size.width + 24, s.width);
+        }
       },
     ),
   );
@@ -123,7 +126,9 @@ test("the default size keeps the three-to-four ratio and the screen's shares", (
       assert.ok(size.width > 0 && size.height > 0);
       assert.ok(size.width <= s.width - 48);
       assert.ok(size.height <= Math.round(s.height * 0.72) + 1);
-      if (k === "wide") assert.ok(size.width <= 384);
+      if (k === "wide") {
+        assert.ok(size.width <= 384);
+      }
       // The ratio, up to the two roundings.
       assert.ok(Math.abs(size.width * 4 - size.height * 3) <= 4);
     }),

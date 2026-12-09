@@ -31,11 +31,11 @@ export default async function Layout({
   );
 }
 
-export async function generateMetadata({
+export const generateMetadata = async ({
   params,
 }: {
   params: Promise<{ segments?: string[] }>;
-}): Promise<Metadata> {
+}): Promise<Metadata> => {
   const { segments = [] } = await params;
   return pageMetadata(segments);
-}
+};

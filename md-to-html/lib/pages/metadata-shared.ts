@@ -18,24 +18,21 @@ import type { AlternateLink, ArticleMetaProps } from "../types.ts";
 export const iconUrl = absoluteUrl("/assets/images/icon.jpg");
 export const licenseHref = "https://creativecommons.org/licenses/by/4.0/";
 
-export function organizationData(): Record<string, string> {
-  return {
-    "@type": "Organization",
-    name: site.name,
-    url: absoluteUrl("/"),
-    logo: iconUrl,
-  };
-}
+export const organizationData = (): Record<string, string> => ({
+  "@type": "Organization",
+  name: site.name,
+  url: absoluteUrl("/"),
+  logo: iconUrl,
+});
 
 // Structured data as a script body. A literal "<" in a
 // string (a page title, an author name) could close the
 // script block early, so it is escaped; JSON parsers read
 // the escape as the same string.
-export function jsonLdScript(data: Record<string, unknown>): string {
-  return JSON.stringify(data, null, 2).replaceAll("<", "\\u003c");
-}
+export const jsonLdScript = (data: Record<string, unknown>): string =>
+  JSON.stringify(data, null, 2).replaceAll("<", "\\u003c");
 
-export function buildMetadata({
+export const buildMetadata = ({
   title,
   alternates,
   canonical,
@@ -49,12 +46,14 @@ export function buildMetadata({
   ogType?: "article" | "website" | undefined;
   meta?: ArticleMetaProps | undefined;
   xDefaultHref?: string | undefined;
-}): Metadata {
+}): Metadata => {
   const languages: Record<string, string> = {};
   for (const alternate of alternates ?? []) {
     languages[alternate.language] = absoluteUrl(alternate.href);
   }
-  if (xDefaultHref) languages["x-default"] = xDefaultHref;
+  if (xDefaultHref) {
+    languages["x-default"] = xDefaultHref;
+  }
   return {
     title,
     authors: [{ name: meta?.author ?? site.name }],
@@ -85,4 +84,4 @@ export function buildMetadata({
       : {}),
     other: { "color-scheme": "light dark" },
   };
-}
+};

@@ -34,6 +34,16 @@ export default function Conversation({
   onSubmit,
   onInputKeyDown,
 }: Props) {
+  // A change of speaker breathes: the gap before a message
+  // whose side differs from the one before it is wide, and a
+  // run on one side stays close.
+  const gapBefore = (index: number): string => {
+    if (index === 0) {
+      return "";
+    }
+    return messages[index - 1]?.role === messages[index]?.role ? " mt-1" : " mt-4";
+  };
+
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col">
@@ -46,13 +56,7 @@ export default function Conversation({
                 message.role === "user"
                   ? "self-end bg-sky-500 text-white"
                   : "self-start bg-gray-100 text-black"
-              }${
-                // A change of speaker breathes: the gap before
-                // a message whose side differs from the one
-                // before it is wide, and a run on one side
-                // stays close.
-                index === 0 ? "" : messages[index - 1]?.role === message.role ? " mt-1" : " mt-4"
-              }`}
+              }${gapBefore(index)}`}
             >
               {messageText(message)}
             </p>

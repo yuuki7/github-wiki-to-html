@@ -4,38 +4,36 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useSelector } from "@xstate/react";
 import type { ActorRefFrom } from "xstate";
 import {
+  type FrameEvent,
   effectivePlacementOf,
   type frameMachine,
-  type FrameEvent,
 } from "../../lib/frame/frame-machine";
 import {
-  standingRect,
   type ScreenKind,
   type ScreenSize,
   type WindowPlace,
   type WindowRect,
+  standingRect,
 } from "../../lib/frame/window-arrangement";
 import type { AiPlacement } from "../../lib/types";
 
 const zeroRect: WindowRect = { left: 0, top: 0, width: 0, height: 0 };
 
-function subscribeToViewport(onStoreChange: () => void): () => void {
+const subscribeToViewport = (onStoreChange: () => void): (() => void) => {
   window.addEventListener("resize", onStoreChange);
   return () => window.removeEventListener("resize", onStoreChange);
-}
+};
 
-function viewportSnapshot(): string {
-  return `${window.innerWidth}x${window.innerHeight}`;
-}
+const viewportSnapshot = (): string => `${window.innerWidth}x${window.innerHeight}`;
 
-function subscribeToDir(onStoreChange: () => void): () => void {
+const subscribeToDir = (onStoreChange: () => void): (() => void) => {
   const observer = new MutationObserver(onStoreChange);
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["dir"],
   });
   return () => observer.disconnect();
-}
+};
 
 // The floating window's binding to the frame's machine:
 // the arrangement the window stands at is the machine's
@@ -44,11 +42,11 @@ function subscribeToDir(onStoreChange: () => void): () => void {
 // machine's events. The geometry itself is the pure
 // window-arrangement the machine calls. Chat state and
 // the docked panel stay outside this hook.
-export function useFloatingWindow(
+export const useFloatingWindow = (
   actorRef: ActorRefFrom<typeof frameMachine>,
   placement: AiPlacement,
   narrowScreen: boolean,
-) {
+) => {
   const send = useCallback(
     (event: FrameEvent) => {
       actorRef.send(event);
@@ -77,7 +75,9 @@ export function useFloatingWindow(
   // snapshot is null — the window does not stand there.
   const viewportSize = useSyncExternalStore(subscribeToViewport, viewportSnapshot, () => null);
   const viewport = useMemo<ScreenSize | null>(() => {
-    if (viewportSize === null) return null;
+    if (viewportSize === null) {
+      return null;
+    }
     const parts = viewportSize.split("x");
     return { width: Number(parts[0]), height: Number(parts[1]) };
   }, [viewportSize]);
@@ -103,12 +103,20 @@ export function useFloatingWindow(
   // the press in flight is one is the machine's judgement, from the
   // points it is given.
   useEffect(() => {
-    if (effectivePlacement !== "floating") return;
+    if (effectivePlacement !== "floating") {
+      return;
+    }
 
     const eligible = (target: EventTarget | null): boolean => {
-      if (!(target instanceof Element)) return false;
-      if (target.closest("[data-ai-frame]")) return false;
-      if (target.closest("[data-drawer-popup]")) return false;
+      if (!(target instanceof Element)) {
+        return false;
+      }
+      if (target.closest("[data-ai-frame]")) {
+        return false;
+      }
+      if (target.closest("[data-drawer-popup]")) {
+        return false;
+      }
       if (target.closest("a[href], button, input, textarea, select, summary, label")) {
         return false;
       }
@@ -185,4 +193,4 @@ export function useFloatingWindow(
       send({ type: "window.resizeStopped" });
     },
   };
-}
+};

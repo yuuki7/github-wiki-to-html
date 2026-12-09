@@ -14,19 +14,19 @@
 // to what. The chat's own state is the AI SDK's and is
 // not modelled here.
 
-import { setup, type StateValue } from "xstate";
+import { type StateValue, setup } from "xstate";
 import type { AiPlacement } from "../types.ts";
 import {
-  dragWindow,
-  emptyArrangement,
-  isTap,
-  resizeWindow,
-  takeSize,
   type ScreenSize,
   type TapPoint,
   type WindowArrangement,
   type WindowPlace,
   type WindowRect,
+  dragWindow,
+  emptyArrangement,
+  isTap,
+  resizeWindow,
+  takeSize,
 } from "./window-arrangement.ts";
 
 export type FrameEvent =
@@ -72,18 +72,19 @@ export interface FrameContext {
 // Effective placement shown on screen: a docked panel
 // cannot stand alongside the article on narrow screens,
 // so it floats instead.
-export function effectivePlacementOf(placement: AiPlacement, narrowScreen: boolean): AiPlacement {
-  return placement === "docked" && narrowScreen ? "floating" : placement;
-}
+export const effectivePlacementOf = (placement: AiPlacement, narrowScreen: boolean): AiPlacement =>
+  placement === "docked" && narrowScreen ? "floating" : placement;
 
 // The placement a state value names: the compound states
 // (docked, floating) carry their window interaction as a
 // substate, so their value is a map with the placement as
 // its one key.
-export function placementOf(value: StateValue): AiPlacement {
-  if (typeof value === "string") return value as AiPlacement;
+export const placementOf = (value: StateValue): AiPlacement => {
+  if (typeof value === "string") {
+    return value as AiPlacement;
+  }
   return Object.keys(value)[0] as AiPlacement;
-}
+};
 
 // The drawer's rule, carried over from the frame's render
 // adjustments: when the reading (docked, effective
@@ -93,10 +94,10 @@ export function placementOf(value: StateValue): AiPlacement {
 // screen the drawer is that screen's own furniture, and
 // fullscreen keeps it too. A change of the panel's fit is
 // not in the reading and never closes it.
-function drawerOpenAfter(
+const drawerOpenAfter = (
   previous: { placement: AiPlacement; narrowScreen: boolean; drawerOpen: boolean },
   next: { placement: AiPlacement; narrowScreen: boolean },
-): boolean {
+): boolean => {
   const previousEffective = effectivePlacementOf(previous.placement, previous.narrowScreen);
   const nextEffective = effectivePlacementOf(next.placement, next.narrowScreen);
   if (previousEffective === nextEffective && previous.narrowScreen === next.narrowScreen) {
@@ -106,7 +107,7 @@ function drawerOpenAfter(
     return false;
   }
   return previous.drawerOpen;
-}
+};
 
 const frameSetup = setup({
   types: {
@@ -184,7 +185,9 @@ const placementEvents = (from: AiPlacement) => ({
         ],
   "screen.narrowChanged": {
     actions: assign(({ context, event }: { context: FrameContext; event: FrameEvent }) => {
-      if (event.type !== "screen.narrowChanged") return {};
+      if (event.type !== "screen.narrowChanged") {
+        return {};
+      }
       return {
         narrowScreen: event.narrowScreen,
         drawerOpen: drawerOpenAfter(

@@ -7,7 +7,7 @@ import type { AlternateLink, ArticleMetaProps } from "../types.ts";
 // alternates, and its dates and author in the cards. The
 // structured data is the Article block.
 
-export function articleMetadata(
+export const articleMetadata = (
   title: string,
   data: {
     articleLinks: AlternateLink[];
@@ -15,8 +15,8 @@ export function articleMetadata(
     meta: ArticleMetaProps;
     xDefaultHref: string | undefined;
   },
-): Metadata {
-  return buildMetadata({
+): Metadata =>
+  buildMetadata({
     title,
     alternates: data.articleLinks,
     canonical: data.canonical,
@@ -24,15 +24,14 @@ export function articleMetadata(
     meta: data.meta,
     xDefaultHref: data.xDefaultHref ?? undefined,
   });
-}
 
-export function articleJsonLd(data: {
+export const articleJsonLd = (data: {
   title: string;
   language: string;
   canonical: string;
   meta: ArticleMetaProps;
-}): string {
-  return jsonLdScript({
+}): string =>
+  jsonLdScript({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: data.title,
@@ -44,4 +43,3 @@ export function articleJsonLd(data: {
     ...(data.meta.modifiedDate ? { dateModified: data.meta.modifiedDate } : {}),
     publisher: organizationData(),
   });
-}

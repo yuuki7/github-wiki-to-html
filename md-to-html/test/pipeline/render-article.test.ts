@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { createElement, type ReactNode } from "react";
+import { type ReactNode, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { test } from "vitest";
 import type { Root } from "hast";
-import { renderTree, type AnchorProps } from "../../lib/pipeline/render-article.ts";
+import { type AnchorProps, renderTree } from "../../lib/pipeline/render-article.ts";
 import { renderEntry } from "../../lib/pipeline/render-entry.ts";
 import type { PageEntry } from "../../lib/types.ts";
 
@@ -15,6 +15,10 @@ import type { PageEntry } from "../../lib/types.ts";
 // the app passes is the app's business (SiteLink), that the
 // mapping is applied is the pipeline's.
 
+// A component stub: react/function-component-definition
+// requires the declaration form for components, which
+// func-style's expression form cannot also satisfy.
+// oxlint-disable-next-line func-style
 function StubAnchor(props: AnchorProps): ReactNode {
   return createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);
 }

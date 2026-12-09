@@ -25,7 +25,9 @@ import SidebarMenu from "../sidebar/SidebarMenu";
 
 export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
   const { drawerOpen, setDrawerOpen } = useFrame();
-  if (!data) return null;
+  if (!data) {
+    return null;
+  }
   return (
     <Drawer.Root
       open={drawerOpen}

@@ -14,11 +14,13 @@ import RedirectStub from "./RedirectStub";
 // this component, so the table alone decides which paths
 // exist and what language each is served in.
 
-export default async function PathPage({ segments }: { segments: string[] }) {
+export default function PathPage({ segments }: { segments: string[] }) {
   // The segments are the route params as Next.js delivered
   // them, still percent-encoded; routeFor decodes them.
   const route = routeForSegments(segments);
-  if (!route) notFound();
+  if (!route) {
+    notFound();
+  }
   switch (route.type) {
     case "home":
       return <HomeView lang={route.lang} />;
@@ -33,15 +35,21 @@ export default async function PathPage({ segments }: { segments: string[] }) {
 
 // The route's head, as the framework's Metadata, resolved
 // from the same segments the shell frames (see RouteShell).
-export async function pageMetadata(segments: string[]): Promise<Metadata> {
+export const pageMetadata = async (segments: string[]): Promise<Metadata> => {
   const route = routeForSegments(segments);
-  if (!route || route.type === "stub") return {};
+  if (!route || route.type === "stub") {
+    return {};
+  }
   if (route.type === "home") {
     const data = await homePageData(route.lang);
     return homeMetadata(data);
   }
-  if (route.entry.data.kind !== "article") return {};
+  if (route.entry.data.kind !== "article") {
+    return {};
+  }
   const data = await articlePageDataFull(route.entry, route.lang);
-  if (data.isRedirect) return {};
+  if (data.isRedirect) {
+    return {};
+  }
   return articleMetadata(route.entry.data.title, data);
-}
+};

@@ -6,7 +6,15 @@ import SiteLink from "../SiteLink";
 
 // A contents item steps in by its depth: each level stands
 // one step further in than the one above it.
-const depthClass = (depth: number): string => (depth >= 4 ? "ms-12" : depth === 3 ? "ms-6" : "");
+const depthClass = (depth: number): string => {
+  if (depth >= 4) {
+    return "ms-12";
+  }
+  if (depth === 3) {
+    return "ms-6";
+  }
+  return "";
+};
 
 export default function SidebarMenu({ data }: { data: SidebarMenuData }) {
   if (data.kind === "toc") {

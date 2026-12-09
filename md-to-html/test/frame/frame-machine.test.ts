@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { createActor } from "xstate";
 import {
+  type FrameEvent,
   effectivePlacementOf,
   frameMachine,
   placementOf,
-  type FrameEvent,
 } from "../../lib/frame/frame-machine.ts";
 import type { TapPoint } from "../../lib/frame/window-arrangement.ts";
 
@@ -18,27 +18,21 @@ import type { TapPoint } from "../../lib/frame/window-arrangement.ts";
 
 type Actor = ReturnType<typeof started>;
 
-function started() {
+const started = () => {
   const actor = createActor(frameMachine);
   actor.start();
   return actor;
-}
+};
 
-function send(actor: Actor, event: FrameEvent) {
+const send = (actor: Actor, event: FrameEvent) => {
   actor.send(event);
-}
+};
 
-function placement(actor: Actor) {
-  return placementOf(actor.getSnapshot().value);
-}
+const placement = (actor: Actor) => placementOf(actor.getSnapshot().value);
 
-function context(actor: Actor) {
-  return actor.getSnapshot().context;
-}
+const context = (actor: Actor) => actor.getSnapshot().context;
 
-function stands(actor: Actor, state: string) {
-  return actor.getSnapshot().matches(state as never);
-}
+const stands = (actor: Actor, state: string) => actor.getSnapshot().matches(state as never);
 
 const pressAt = (overrides: Partial<TapPoint> = {}): TapPoint => ({
   x: 100,
@@ -48,7 +42,7 @@ const pressAt = (overrides: Partial<TapPoint> = {}): TapPoint => ({
   ...overrides,
 });
 
-function tapOnPage(
+const tapOnPage = (
   actor: Actor,
   overrides: {
     start?: Partial<TapPoint>;
@@ -56,7 +50,7 @@ function tapOnPage(
     menuStood?: boolean;
     eligible?: boolean;
   } = {},
-) {
+) => {
   send(actor, {
     type: "page.pressStarted",
     point: pressAt(overrides.start),
@@ -67,7 +61,7 @@ function tapOnPage(
     point: pressAt({ time: 1100, ...overrides.end }),
     eligible: overrides.eligible ?? true,
   });
-}
+};
 
 test("the machine starts minimized, the drawer closed, the arrangement empty", () => {
   const actor = started();

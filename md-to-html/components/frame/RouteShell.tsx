@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { defaultLanguage } from "../../lib/site-config";
-import { aiStringsFor, type UiStrings } from "../../lib/i18n/i18n";
-import { articlePageDataFull, homePageData, type FooterData } from "../../lib/pages/page-data";
+import { type UiStrings, aiStringsFor } from "../../lib/i18n/i18n";
+import { type FooterData, articlePageDataFull, homePageData } from "../../lib/pages/page-data";
 import { routeForSegments } from "../../lib/routing/routes";
 import { articleJsonLd } from "../../lib/pages/article-metadata";
 import { homeJsonLd } from "../../lib/pages/home-metadata";
@@ -10,11 +10,19 @@ import { tocItems } from "../../lib/pipeline/toc";
 import SidebarMenu from "../sidebar/SidebarMenu";
 import type { AlternateLink, SidebarMenuData } from "../../lib/types";
 
+// Component definitions keep the declaration form in this
+// file: react/function-component-definition requires it for
+// components, and func-style's expression form cannot hold
+// at the same time.
+// oxlint-disable-next-line func-style
 function JsonLdScript({ data }: { data: string | null }) {
-  if (!data) return null;
+  if (!data) {
+    return null;
+  }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />;
 }
 
+// oxlint-disable-next-line func-style
 function FramedRoute({
   language,
   languageLinks,
@@ -40,6 +48,10 @@ function FramedRoute({
       <Shell
         language={language}
         languageLinks={languageLinks}
+        // The conditional spread is how an optional prop is
+        // omitted under exactOptionalPropertyTypes: passing
+        // isHome={undefined} explicitly would not type-check.
+        // oxlint-disable-next-line react/jsx-props-no-spreading
         {...(isHome ? { isHome: true } : {})}
         aiStrings={aiStringsFor(ui)}
         leftSidebarLabel={ui.contents}
@@ -59,6 +71,7 @@ function FramedRoute({
 // inside the app reaches a path the table does not serve,
 // and the app root's own not-found page, which a static
 // host serves for a path nothing else answers.
+// oxlint-disable-next-line func-style
 export async function NotFoundShell({ children }: { children: ReactNode }) {
   const data = await homePageData(defaultLanguage);
   return (
@@ -92,7 +105,9 @@ export default async function RouteShell({
   children: ReactNode;
 }) {
   const route = routeForSegments(segments);
-  if (route?.type === "stub") return children;
+  if (route?.type === "stub") {
+    return children;
+  }
 
   if (!route) {
     return <NotFoundShell>{children}</NotFoundShell>;
@@ -128,9 +143,13 @@ export default async function RouteShell({
     );
   }
 
-  if (route.entry.data.kind !== "article") return children;
+  if (route.entry.data.kind !== "article") {
+    return children;
+  }
   const data = await articlePageDataFull(route.entry, route.lang);
-  if (data.isRedirect) return children;
+  if (data.isRedirect) {
+    return children;
+  }
   const { ui } = data;
   const headings = tocItems(data.headings);
   const sidebarMenu: SidebarMenuData | null =

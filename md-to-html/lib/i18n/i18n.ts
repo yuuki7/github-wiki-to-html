@@ -20,15 +20,16 @@ export interface PageVersion {
 // language — must exist in every supported language: pages link
 // to every language's version unconditionally, so a missing
 // version would leave dead links. The build refuses instead.
-export function missingVersions(entries: { data: PageVersion }[], config: SiteConfig): string[] {
+export const missingVersions = (entries: { data: PageVersion }[], config: SiteConfig): string[] => {
   const present = new Set<string>();
   const originals: { slug: string; language: string }[] = [];
   for (const entry of entries) {
     const { kind, slug, language, translation } = entry.data;
-    if ((kind !== "article" && kind !== "special") || !language) continue;
-    present.add(`${language}/${slug}`);
-    if (kind === "article" ? !translation : language === config.defaultLanguage) {
-      originals.push({ slug, language });
+    if ((kind === "article" || kind === "special") && language) {
+      present.add(`${language}/${slug}`);
+      if (kind === "article" ? !translation : language === config.defaultLanguage) {
+        originals.push({ slug, language });
+      }
     }
   }
   const missing: string[] = [];
@@ -40,15 +41,14 @@ export function missingVersions(entries: { data: PageVersion }[], config: SiteCo
     }
   }
   return missing.sort();
-}
+};
 
 const RTL_BASE_LANGUAGES = new Set(["ar", "fa", "he", "ur"]);
 
 // The writing direction of a language: right-to-left for Arabic and
 // its RTL peers, left-to-right for everything else.
-export function directionFor(language: string): "rtl" | "ltr" {
-  return RTL_BASE_LANGUAGES.has(language.split("-")[0] ?? "") ? "rtl" : "ltr";
-}
+export const directionFor = (language: string): "rtl" | "ltr" =>
+  RTL_BASE_LANGUAGES.has(language.split("-")[0] ?? "") ? "rtl" : "ltr";
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English",
@@ -67,18 +67,16 @@ const LANGUAGE_NAMES: Record<string, string> = {
 const languageDisplayNames = new Intl.DisplayNames(["en"], {
   type: "language",
 });
-export function isLanguageCode(language: string): boolean {
+export const isLanguageCode = (language: string): boolean => {
   try {
     return languageDisplayNames.of(language) !== language;
   } catch {
     return false;
   }
-}
+};
 
 // A language's own name for itself, for the language switcher.
-export function languageName(language: string): string {
-  return LANGUAGE_NAMES[language] ?? language;
-}
+export const languageName = (language: string): string => LANGUAGE_NAMES[language] ?? language;
 
 // Language names as written in another language, for sentences
 // that name a language inside a text in a different one. The
@@ -136,9 +134,8 @@ const LANGUAGE_NAMES_IN: Record<string, Record<string, string>> = {
 
 // The name of the target language as written in the given
 // language, falling back to the target's own name for itself.
-export function languageNameIn(language: string, target: string): string {
-  return LANGUAGE_NAMES_IN[language]?.[target] ?? languageName(target);
-}
+export const languageNameIn = (language: string, target: string): string =>
+  LANGUAGE_NAMES_IN[language]?.[target] ?? languageName(target);
 
 // Language names in the nominative, for the parenthetical in the
 // edit link that names a translation's original language. Most
@@ -158,9 +155,8 @@ const LANGUAGE_NAMES_NOMINATIVE: Record<string, Record<string, string>> = {
 
 // The name of the target language in the nominative, as written
 // in the given language.
-export function languageNameInNominative(language: string, target: string): string {
-  return LANGUAGE_NAMES_NOMINATIVE[language]?.[target] ?? languageNameIn(language, target);
-}
+export const languageNameInNominative = (language: string, target: string): string =>
+  LANGUAGE_NAMES_NOMINATIVE[language]?.[target] ?? languageNameIn(language, target);
 
 export interface UiStrings {
   editPage: string;
@@ -195,7 +191,7 @@ void i18n.init({
 
 // The interface strings in a language, falling back to the default
 // language for languages without their own set.
-export function uiFor(language: string): UiStrings {
+export const uiFor = (language: string): UiStrings => {
   const t = i18n.getFixedT(language);
   return {
     editPage: t("editPage"),
@@ -217,21 +213,19 @@ export function uiFor(language: string): UiStrings {
     aiFullscreen: t("aiFullscreen"),
     aiMinimize: t("aiMinimize"),
   };
-}
+};
 
 // The AI assistant's strings, in the vocabulary it uses. One
 // mapping for every caller, so the shell and the pages cannot
 // disagree about which UI text is which.
-export function aiStringsFor(ui: UiStrings): AiStrings {
-  return {
-    summarize: ui.aiSummarize,
-    loading: ui.aiLoading,
-    send: ui.aiSend,
-    error: ui.aiError,
-    message: ui.aiMessage,
-    float: ui.aiFloat,
-    dock: ui.aiDock,
-    fullscreen: ui.aiFullscreen,
-    minimize: ui.aiMinimize,
-  };
-}
+export const aiStringsFor = (ui: UiStrings): AiStrings => ({
+  summarize: ui.aiSummarize,
+  loading: ui.aiLoading,
+  send: ui.aiSend,
+  error: ui.aiError,
+  message: ui.aiMessage,
+  float: ui.aiFloat,
+  dock: ui.aiDock,
+  fullscreen: ui.aiFullscreen,
+  minimize: ui.aiMinimize,
+});

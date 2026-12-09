@@ -58,7 +58,9 @@ test("a code block's copy button copies the code and says so in its pill", async
   const button = page.locator(".expressive-code .copy button").first();
   await button.scrollIntoViewIfNeeded();
   const code = await button.getAttribute("data-code");
-  if (code === null) throw new Error("the copy button carries no code");
+  if (code === null) {
+    throw new Error("the copy button carries no code");
+  }
   await button.click();
   // The feedback is Expressive Code's own: its module puts a
   // .feedback pill in the button's live region and shows it.
@@ -102,17 +104,21 @@ test("a link in the drawer navigates, and the drawer is closed on arrival", asyn
   await popup.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   const href = await popup.locator("a").first().getAttribute("href");
-  if (href === null) throw new Error("the drawer's list has no link");
+  if (href === null) {
+    throw new Error("the drawer's list has no link");
+  }
   await popup.locator("a").first().click();
   await page.waitForURL(`**${href}`);
   await expect(popup).toBeHidden();
 });
 
 test("each form of the assistant offers the moves that form allows", async ({ page }) => {
-  const labels = async (scope: string) =>
-    page.evaluate((scope) => {
-      const root = document.querySelector(scope);
-      if (root === null) throw new Error(`no element matches ${scope}`);
+  const labels = (scope: string) =>
+    page.evaluate((scopeSelector) => {
+      const root = document.querySelector(scopeSelector);
+      if (root === null) {
+        throw new Error(`no element matches ${scopeSelector}`);
+      }
       return [...root.querySelectorAll("button[aria-label]")].map((button) =>
         button.getAttribute("aria-label"),
       );

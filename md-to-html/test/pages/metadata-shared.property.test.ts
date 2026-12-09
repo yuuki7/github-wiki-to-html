@@ -55,12 +55,16 @@ test("the metadata's languages are the alternates given, addressed absolutely", 
         assert.equal(metadata.title, "A page");
         const languages = new Map(Object.entries(metadata.alternates?.languages ?? {}));
         const expectedKeys = alternates.map((a) => a.language);
-        if (xDefaultHref) expectedKeys.push("x-default");
+        if (xDefaultHref) {
+          expectedKeys.push("x-default");
+        }
         assert.deepEqual([...languages.keys()].sort(), [...expectedKeys].sort());
         for (const alternate of alternates) {
           assert.equal(languages.get(alternate.language), absoluteUrl(alternate.href));
         }
-        if (xDefaultHref) assert.equal(languages.get("x-default"), xDefaultHref);
+        if (xDefaultHref) {
+          assert.equal(languages.get("x-default"), xDefaultHref);
+        }
         if (canonical) {
           assert.equal(metadata.alternates?.canonical, canonical);
         } else {

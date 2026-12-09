@@ -1,12 +1,12 @@
 import {
-  convertToModelMessages,
-  streamText,
   type ChatTransport,
   type LanguageModel,
   type UIMessage,
   type UIMessageChunk,
+  convertToModelMessages,
+  streamText,
 } from "ai";
-import { transformersJS, TransformersJSLanguageModel } from "@browser-ai/transformers-js";
+import { TransformersJSLanguageModel, transformersJS } from "@browser-ai/transformers-js";
 import { z } from "zod";
 import { readSessionStorage, writeSessionStorage } from "../frame/storage.ts";
 
@@ -36,13 +36,16 @@ export const articleTextLimit = 6000;
 // exchanges are dropped, so a long chat still fits the window.
 export const historyLimit = 12;
 
+// How long model preparation may go without progress or
+// settlement before it counts as stalled, in milliseconds.
+const preparationStallLimit = 60_000;
+
 // The conversation as the model sees it: one message's text.
-export function messageText(message: UIMessage): string {
-  return message.parts
+export const messageText = (message: UIMessage): string =>
+  message.parts
     .filter((part) => part.type === "text")
     .map((part) => part.text)
     .join("");
-}
 
 // The shape of one stored message the conversation can
 // resume from: a reader's or the assistant's message, with
@@ -61,26 +64,30 @@ const storedMessageSchema = z.looseObject({
 // hand-edited store — loses the entries that do not fit,
 // one at a time, and a store that does not parse at all
 // reads as an empty conversation.
-export function loadHistory(): UIMessage[] {
+export const loadHistory = (): UIMessage[] => {
   try {
     const stored = readSessionStorage(historyStorageKey);
     const parsed: unknown = stored ? JSON.parse(stored) : [];
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
     const messages: UIMessage[] = [];
     for (const candidate of parsed) {
       const result = storedMessageSchema.safeParse(candidate);
-      if (result.success) messages.push(result.data as unknown as UIMessage);
+      if (result.success) {
+        messages.push(result.data as unknown as UIMessage);
+      }
     }
     return messages;
   } catch {
     return [];
   }
-}
+};
 
-export function saveHistory(messages: UIMessage[]): void {
+export const saveHistory = (messages: UIMessage[]): void => {
   const kept = messages.filter((message) => message.role !== "system").slice(-historyLimit);
   writeSessionStorage(historyStorageKey, JSON.stringify(kept));
-}
+};
 
 // The chat transport: useChat's messages become the model's,
 // with the article the reader is on as the system message,
@@ -134,11 +141,16 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
   // next model is tried: the assistant runs on either, and
   // sendMessages fails only when neither can run it.
   private async ensureModel(): Promise<LanguageModel> {
-    if (this.model) return this.model;
+    if (this.model) {
+      return this.model;
+    }
     let failure: unknown = new Error("No model could be prepared");
     for (const makeModel of this.makeModels) {
       const candidate = makeModel();
       try {
+        // Sequential by design: a candidate is prepared only
+        // after the one before it has failed.
+        // oxlint-disable-next-line no-await-in-loop
         await this.prepare(candidate);
         this.model = candidate;
         return candidate;
@@ -157,15 +169,24 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
   // creation does — counts as failure, so the next model
   // is tried instead of the reader waiting forever.
   private async prepare(model: LanguageModel): Promise<void> {
-    if (!(model instanceof TransformersJSLanguageModel)) return;
-    if ((await model.availability()) === "available") return;
+    if (!(model instanceof TransformersJSLanguageModel)) {
+      return;
+    }
+    if ((await model.availability()) === "available") {
+      return;
+    }
     await new Promise<void>((resolve, reject) => {
+      let timer = setTimeout(
+        () => reject(new Error("Model preparation stalled")),
+        preparationStallLimit,
+      );
       const stall = () => {
         clearTimeout(timer);
-        timer = setTimeout(() => reject(new Error("Model preparation stalled")), 60_000);
+        timer = setTimeout(
+          () => reject(new Error("Model preparation stalled")),
+          preparationStallLimit,
+        );
       };
-      let timer: ReturnType<typeof setTimeout>;
-      stall();
       model
         .createSessionWithProgress((progress) => {
           this.onProgress(progress);
@@ -207,7 +228,7 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
     return result.toUIMessageStream();
   }
 
-  async reconnectToStream(): Promise<ReadableStream<UIMessageChunk> | null> {
-    return null;
+  reconnectToStream(): Promise<ReadableStream<UIMessageChunk> | null> {
+    return Promise.resolve(null);
   }
 }

@@ -16,7 +16,7 @@ export interface HomeListing {
 // the switcher and hreflang, and the footer's edit label — a
 // translation's names the original's language. Pure data, so
 // the unit tests can pin it without the renderer.
-export function homeListing(entries: PageEntry[], lang: string): HomeListing {
+export const homeListing = (entries: PageEntry[], lang: string): HomeListing => {
   const ui = uiFor(lang);
 
   const listedPages = entries
@@ -49,4 +49,4 @@ export function homeListing(entries: PageEntry[], lang: string): HomeListing {
     xDefaultHref: absoluteUrl(homeHref(site.language)),
     editLabel,
   };
-}
+};

@@ -15,25 +15,22 @@ export const MIN_AI_PANEL_WIDTH = 320;
 // unusable width — the reading Number() always gave.
 const savedWidthSchema = z.string().transform((raw) => Number(raw));
 
-export function parseSavedWidth(raw: string | null): number | null {
-  return raw === null ? null : savedWidthSchema.parse(raw);
-}
+export const parseSavedWidth = (raw: string | null): number | null =>
+  raw === null ? null : savedWidthSchema.parse(raw);
 
-export function computeTargetAiPanelWidth(
+export const computeTargetAiPanelWidth = (
   savedWidth: number | null,
   viewportWidth: number,
   articleColumnWidthPx: number,
-): number {
+): number => {
   if (savedWidth !== null && Number.isFinite(savedWidth) && savedWidth > 0) {
     return savedWidth;
   }
   return Math.max(MIN_AI_PANEL_WIDTH, viewportWidth - articleColumnWidthPx);
-}
+};
 
-export function doesSidebarFit(
+export const doesSidebarFit = (
   aiPanelWidthPx: number,
   viewportWidth: number,
   sidebarPlusArticleWidthPx: number,
-): boolean {
-  return aiPanelWidthPx > 0 && aiPanelWidthPx + sidebarPlusArticleWidthPx <= viewportWidth;
-}
+): boolean => aiPanelWidthPx > 0 && aiPanelWidthPx + sidebarPlusArticleWidthPx <= viewportWidth;

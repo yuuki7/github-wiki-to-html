@@ -61,7 +61,9 @@ test("the contents icon is 0.6em, centred on the title's text", async ({ page })
     const textNode = [...title.childNodes].find(
       (node) => node.nodeType === 3 && (node.textContent ?? "").trim() !== "",
     );
-    if (textNode === undefined) throw new Error("the title has no text");
+    if (textNode === undefined) {
+      throw new Error("the title has no text");
+    }
     const range = document.createRange();
     range.selectNodeContents(textNode);
     const textRect = range.getBoundingClientRect();

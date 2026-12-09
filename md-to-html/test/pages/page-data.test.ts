@@ -15,9 +15,12 @@ import type { PageEntry } from "../../lib/types.ts";
 // so pinning these pins the data the pages are framed from,
 // with no generated data/md behind it.
 
-function entry(id: string, data: PageEntry["data"]): PageEntry {
-  return { id, filePath: `${id}.md`, data, body: "Body." };
-}
+const entry = (id: string, data: PageEntry["data"]): PageEntry => ({
+  id,
+  filePath: `${id}.md`,
+  data,
+  body: "Body.",
+});
 
 const bearEn = entry("en/Bear", {
   kind: "article",

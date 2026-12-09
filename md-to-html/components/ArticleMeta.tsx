@@ -38,8 +38,8 @@ export default function ArticleMeta({
   // modified on the same day: the two dates would read
   // identically, so both carry their time as well.
   const utcDay = (iso: string) => {
-    const d = new Date(iso);
-    return `${d.getUTCFullYear()}-${d.getUTCMonth()}-${d.getUTCDate()}`;
+    const date = new Date(iso);
+    return `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`;
   };
   const showModified = modifiedDate !== undefined && modifiedDate !== creationDate;
   const sameDay = showModified && utcDay(modifiedDate) === utcDay(creationDate);

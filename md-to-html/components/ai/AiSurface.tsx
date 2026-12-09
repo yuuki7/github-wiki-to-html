@@ -8,8 +8,6 @@ import type { frameMachine } from "../../lib/frame/frame-machine";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 import { useFloatingWindow } from "./useFloatingWindow";
 
-const iconProps = { strokeWidth: 1.75, "aria-hidden": true } as const;
-
 interface Props {
   placement: AiPlacement;
   setPlacement: (placement: AiPlacement) => void;
@@ -54,7 +52,7 @@ export default function AiSurface({
   const heading = (controls: ReactNode) => (
     <div className="mb-3 grid touch-none grid-cols-[1fr_auto_1fr] items-center select-none">
       <h2 className="col-start-2 leading-none">
-        <Panda className="block size-6" {...iconProps} />
+        <Panda className="block size-6" strokeWidth={1.75} aria-hidden />
       </h2>
       <div className="col-start-3 flex gap-1 justify-self-end">{controls}</div>
     </div>
@@ -68,29 +66,31 @@ export default function AiSurface({
   );
 
   const control = (label: string, next: AiPlacement, Icon: typeof X) =>
-    controlButton(label, next, <Icon className="block size-4" {...iconProps} />);
+    controlButton(label, next, <Icon className="block size-4" strokeWidth={1.75} aria-hidden />);
 
-  return (
-    <section>
-      {effectivePlacement === "docked" ? (
-        panel(
-          <>
-            {control(labels.float, "floating", PictureInPicture2)}
-            {control(labels.fullscreen, "fullscreen", Maximize)}
-            {control(labels.minimize, "minimized", X)}
-          </>,
-          "flex h-full flex-col border-s border-gray-200 bg-white p-3",
-        )
-      ) : effectivePlacement === "fullscreen" ? (
-        panel(
-          <>
-            {control(labels.float, "floating", PictureInPicture2)}
-            {!narrowScreen && control(labels.dock, "docked", PanelRight)}
-            {control(labels.minimize, "minimized", X)}
-          </>,
-          "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white px-[max(0.75rem,calc((100%-65ch)/2))] py-3",
-        )
-      ) : effectivePlacement === "floating" ? (
+  const standingPanel = (): ReactNode => {
+    if (effectivePlacement === "docked") {
+      return panel(
+        <>
+          {control(labels.float, "floating", PictureInPicture2)}
+          {control(labels.fullscreen, "fullscreen", Maximize)}
+          {control(labels.minimize, "minimized", X)}
+        </>,
+        "flex h-full flex-col border-s border-gray-200 bg-white p-3",
+      );
+    }
+    if (effectivePlacement === "fullscreen") {
+      return panel(
+        <>
+          {control(labels.float, "floating", PictureInPicture2)}
+          {!narrowScreen && control(labels.dock, "docked", PanelRight)}
+          {control(labels.minimize, "minimized", X)}
+        </>,
+        "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white px-[max(0.75rem,calc((100%-65ch)/2))] py-3",
+      );
+    }
+    if (effectivePlacement === "floating") {
+      return (
         <div data-ai-frame className="pointer-events-none fixed inset-0 z-50">
           <Rnd
             className="pointer-events-auto flex touch-none flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-2xl animate-appear motion-reduce:animate-none"
@@ -126,7 +126,10 @@ export default function AiSurface({
             {children}
           </Rnd>
         </div>
-      ) : null}
-    </section>
-  );
+      );
+    }
+    return null;
+  };
+
+  return <section>{standingPanel()}</section>;
 }

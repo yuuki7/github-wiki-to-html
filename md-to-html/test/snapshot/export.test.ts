@@ -17,7 +17,7 @@ import { canonicalPage } from "./canonical.ts";
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 const snapshotDir = path.join(import.meta.dirname, "__snapshots__");
 
-function filesUnder(dir: string, suffix: string, base = dir): string[] {
+const filesUnder = (dir: string, suffix: string, base = dir): string[] => {
   const files: string[] = [];
   for (const name of fs.readdirSync(dir)) {
     const entry = path.join(dir, name);
@@ -28,7 +28,7 @@ function filesUnder(dir: string, suffix: string, base = dir): string[] {
     }
   }
   return files.sort();
-}
+};
 
 if (!fs.existsSync(path.join(outDir, "index.html"))) {
   throw new Error(

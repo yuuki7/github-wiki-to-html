@@ -32,16 +32,22 @@ export interface Heading {
 // build over one image.
 const images = (assetDir: string) => (tree: Root) => {
   visit(tree, "element", (node) => {
-    if (node.tagName !== "img") return;
+    if (node.tagName !== "img") {
+      return;
+    }
     const src = node.properties?.src;
-    if (typeof src !== "string") return;
-    if (src.startsWith("/") || /^[a-z][a-z0-9+.-]*:/iu.test(src)) return;
+    if (typeof src !== "string") {
+      return;
+    }
+    if (src.startsWith("/") || /^[a-z][a-z0-9+.-]*:/iu.test(src)) {
+      return;
+    }
     const name = path.basename(src);
     node.properties.src = `/assets/${name}`;
     node.properties.loading = "lazy";
     node.properties.decoding = "async";
     const assetPath = path.join(assetDir, decodeURIComponent(name));
-    let size;
+    let size: ReturnType<typeof imageSize> | null = null;
     try {
       size = imageSize(fs.readFileSync(assetPath));
     } catch (error) {
@@ -49,11 +55,18 @@ const images = (assetDir: string) => (tree: Root) => {
       console.warn(`cannot resolve local image ${src} from ${assetDir}: ${detail}`);
       return;
     }
+    if (size === null) {
+      return;
+    }
     if (size.width === undefined || size.height === undefined) {
       console.warn(`image dimensions are unavailable for ${assetPath}`);
     }
-    if (size.width !== undefined) node.properties.width = size.width;
-    if (size.height !== undefined) node.properties.height = size.height;
+    if (size.width !== undefined) {
+      node.properties.width = size.width;
+    }
+    if (size.height !== undefined) {
+      node.properties.height = size.height;
+    }
   });
 };
 
@@ -76,7 +89,9 @@ const images = (assetDir: string) => (tree: Root) => {
 // with a keyboard.
 const tableWrap = () => (tree: Root) => {
   visit(tree, "element", (node, index, parent) => {
-    if (node.tagName !== "table" || !parent || index === undefined) return;
+    if (node.tagName !== "table" || !parent || index === undefined) {
+      return;
+    }
     (parent as Root | Element).children[index] = {
       type: "element",
       tagName: "div",
@@ -90,8 +105,12 @@ const tableWrap = () => (tree: Root) => {
 const headingText = (node: Element): string =>
   node.children
     .map((child) => {
-      if (child.type === "text") return child.value;
-      if (child.type === "element") return headingText(child);
+      if (child.type === "text") {
+        return child.value;
+      }
+      if (child.type === "element") {
+        return headingText(child);
+      }
       return "";
     })
     .join("");
@@ -99,10 +118,12 @@ const headingText = (node: Element): string =>
 // Detects whether the rendered HAST tree contains any mathematics
 // (inline $...$ / \(...\), display $$...$$ / \[...\], or GitHub
 // code-math $`...`$), skipping code/pre/style/script elements.
-function treeHasMath(tree: Root): boolean {
+const treeHasMath = (tree: Root): boolean => {
   let found = false;
   const walk = (node: Root | Element): void => {
-    if (found) return;
+    if (found) {
+      return;
+    }
     if (node.type === "element") {
       if (
         node.tagName === "pre" ||
@@ -144,12 +165,14 @@ function treeHasMath(tree: Root): boolean {
       return;
     }
     for (const child of node.children) {
-      if (child.type === "element") walk(child);
+      if (child.type === "element") {
+        walk(child);
+      }
     }
   };
   walk(tree);
   return found;
-}
+};
 
 // Processes one article's Markdown body into a hast tree,
 // and collects its headings on the way. The pipeline is the
@@ -159,10 +182,10 @@ function treeHasMath(tree: Root): boolean {
 // The tree becomes JSX in lib/render-article.tsx. Math is
 // left as the $...$ text the authors wrote; MathJax renders
 // it in the reader's browser, as the site has always done.
-export async function processMarkdown(
+export const processMarkdown = async (
   body: string,
   assetDir: string,
-): Promise<{ tree: Root; headings: Heading[]; hasMath: boolean }> {
+): Promise<{ tree: Root; headings: Heading[]; hasMath: boolean }> => {
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -178,9 +201,13 @@ export async function processMarkdown(
   const headings: Heading[] = [];
   visit(tree, "element", (node) => {
     const match = /^h(?<depth>[2-6])$/u.exec(node.tagName);
-    if (!match?.groups) return;
+    if (!match?.groups) {
+      return;
+    }
     const id = node.properties?.id;
-    if (typeof id !== "string") return;
+    if (typeof id !== "string") {
+      return;
+    }
     headings.push({
       depth: Number(match.groups.depth),
       slug: id,
@@ -189,4 +216,4 @@ export async function processMarkdown(
   });
 
   return { tree, headings, hasMath: treeHasMath(tree) };
-}
+};

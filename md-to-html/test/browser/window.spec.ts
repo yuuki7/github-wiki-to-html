@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 
 // The floating AI window's behaviour in a real browser.
 // The arithmetic is pinned by the unit tests in
@@ -19,7 +19,9 @@ interface Box {
 
 const boxOf = async (aiWindow: Locator): Promise<Box> => {
   const box = await aiWindow.boundingBox();
-  if (box === null) throw new Error("the window has no box");
+  if (box === null) {
+    throw new Error("the window has no box");
+  }
   return box;
 };
 
@@ -254,7 +256,9 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   // the article.
   const divider = page.locator("[data-separator]");
   const dividerBox = await divider.boundingBox();
-  if (dividerBox === null) throw new Error("the divider has no box");
+  if (dividerBox === null) {
+    throw new Error("the divider has no box");
+  }
   const grabY = Math.min(dividerBox.y + dividerBox.height / 2, 400);
   await page.mouse.move(dividerBox.x + dividerBox.width / 2, grabY);
   await page.mouse.down();
@@ -275,7 +279,9 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
 
   // Widen the panel again, and the sidebar folds away.
   const dividerBox2 = await divider.boundingBox();
-  if (dividerBox2 === null) throw new Error("the divider has no box");
+  if (dividerBox2 === null) {
+    throw new Error("the divider has no box");
+  }
   const grabY2 = Math.min(dividerBox2.y + dividerBox2.height / 2, 400);
   await page.mouse.move(dividerBox2.x + dividerBox2.width / 2, grabY2);
   await page.mouse.down();

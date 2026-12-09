@@ -53,7 +53,9 @@ test("the drawer's panel is a fixed measure of the screen and stands over the ar
   await popup.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   const box = await popup.boundingBox();
-  if (box === null) throw new Error("the drawer panel has no box");
+  if (box === null) {
+    throw new Error("the drawer panel has no box");
+  }
   // 85% of the screen, capped at the drawer's own measure:
   // at 500px the cap is what stands.
   expect(near(box.width, 320, 1)).toBe(true);
@@ -83,7 +85,9 @@ test("the language button carries its arrow, and its panel is capped and scrolls
   await page.goto("/Wikinder");
   const arrow = await page.evaluate(() => {
     const element = document.querySelector("header button");
-    if (element === null) throw new Error("the page has no language button");
+    if (element === null) {
+      throw new Error("the page has no language button");
+    }
     return element.querySelector("svg") !== null;
   });
   expect(arrow).toBe(true);
@@ -118,6 +122,8 @@ test("on a wide screen with the panel standing, the drawer keeps its own measure
   await popup.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   const box = await popup.boundingBox();
-  if (box === null) throw new Error("the drawer panel has no box");
+  if (box === null) {
+    throw new Error("the drawer panel has no box");
+  }
   expect(near(box.width, 320, 1)).toBe(true);
 });

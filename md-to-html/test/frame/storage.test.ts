@@ -23,10 +23,16 @@ interface Store {
 const globals = globalThis as unknown as Record<string, unknown>;
 
 const install = (local: Store | undefined, session: Store | undefined) => {
-  if (local === undefined) delete globals["localStorage"];
-  else globals["localStorage"] = local;
-  if (session === undefined) delete globals["sessionStorage"];
-  else globals["sessionStorage"] = session;
+  if (local === undefined) {
+    delete globals["localStorage"];
+  } else {
+    globals["localStorage"] = local;
+  }
+  if (session === undefined) {
+    delete globals["sessionStorage"];
+  } else {
+    globals["sessionStorage"] = session;
+  }
 };
 
 const memoryStore = (): Store => {
