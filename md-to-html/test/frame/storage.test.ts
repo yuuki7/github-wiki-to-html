@@ -15,10 +15,10 @@ import {
 // of its own in play, so each test installs the world it
 // needs and takes it away again.
 
-type Store = {
+interface Store {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
-};
+}
 
 const globals = globalThis as unknown as Record<string, unknown>;
 

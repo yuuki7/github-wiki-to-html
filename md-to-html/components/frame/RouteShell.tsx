@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
 import { defaultLanguage } from "../../lib/site-config";
-import { aiStringsFor } from "../../lib/i18n/i18n";
-import { articlePageDataFull, homePageData } from "../../lib/pages/page-data";
+import { aiStringsFor, type UiStrings } from "../../lib/i18n/i18n";
+import { articlePageDataFull, homePageData, type FooterData } from "../../lib/pages/page-data";
 import { routeForSegments } from "../../lib/routing/routes";
 import { articleJsonLd } from "../../lib/pages/article-metadata";
 import { homeJsonLd } from "../../lib/pages/home-metadata";
 import Shell from "./Shell";
 import { tocItems } from "../../lib/pipeline/toc";
 import SidebarMenu from "../sidebar/SidebarMenu";
-import type { FooterData } from "../../lib/pages/page-data";
 import type { AlternateLink, SidebarMenuData } from "../../lib/types";
-import type { UiStrings } from "../../lib/i18n/i18n";
 
 function JsonLdScript({ data }: { data: string | null }) {
   if (!data) return null;
@@ -94,7 +92,7 @@ export default async function RouteShell({
   children: ReactNode;
 }) {
   const route = routeForSegments(segments);
-  if (route?.type === "stub") return <>{children}</>;
+  if (route?.type === "stub") return children;
 
   if (!route) {
     return <NotFoundShell>{children}</NotFoundShell>;
@@ -102,7 +100,7 @@ export default async function RouteShell({
 
   if (route.type === "home") {
     const data = await homePageData(route.lang);
-    const ui = data.ui;
+    const { ui } = data;
     const sidebarMenu: SidebarMenuData | null =
       data.listedPages.length === 0
         ? null
@@ -130,10 +128,10 @@ export default async function RouteShell({
     );
   }
 
-  if (route.entry.data.kind !== "article") return <>{children}</>;
+  if (route.entry.data.kind !== "article") return children;
   const data = await articlePageDataFull(route.entry, route.lang);
-  if (data.isRedirect) return <>{children}</>;
-  const ui = data.ui;
+  if (data.isRedirect) return children;
+  const { ui } = data;
   const headings = tocItems(data.headings);
   const sidebarMenu: SidebarMenuData | null =
     headings.length === 0

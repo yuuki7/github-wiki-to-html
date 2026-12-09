@@ -10,14 +10,14 @@ import { useFloatingWindow } from "./useFloatingWindow";
 
 const iconProps = { strokeWidth: 1.75, "aria-hidden": true } as const;
 
-type Props = {
+interface Props {
   placement: AiPlacement;
   setPlacement: (placement: AiPlacement) => void;
   narrowScreen: boolean;
   actorRef: ActorRefFrom<typeof frameMachine>;
   labels: Pick<AiStrings, "float" | "dock" | "fullscreen" | "minimize">;
   children: ReactNode;
-};
+}
 
 // The chat surface knows its three forms — docked panel, floating window,
 // full screen — but knows nothing about how the conversation is produced.

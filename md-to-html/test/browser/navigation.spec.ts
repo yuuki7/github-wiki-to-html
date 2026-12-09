@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // Navigation in the built site: the frame — the header,
 // the sidebars, everything the root layout renders — is
@@ -9,13 +9,13 @@ import { expect, test } from "@playwright/test";
 // used to reload in full. Which build stands in out/ is
 // the run's business, as in the other specs.
 
-const markWindow = async (page: import("@playwright/test").Page) => {
+const markWindow = async (page: Page) => {
   await page.evaluate(() => {
     (window as unknown as { frameMark?: string }).frameMark = "kept";
   });
 };
 
-const windowMark = async (page: import("@playwright/test").Page) =>
+const windowMark = async (page: Page) =>
   page.evaluate(() => (window as unknown as { frameMark?: string }).frameMark);
 
 test("moving between articles in one language keeps the frame", async ({ page }) => {

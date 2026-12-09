@@ -266,7 +266,7 @@ test("two entries claiming one path collide, naming both", () => {
   const entries = [...fixtureEntries, translation("Hello", "ja", "en")];
   assert.throws(
     () => buildRouteTable(entries, config),
-    /route collision at \/ja\/Hello: ja\/Hello\.md conflicts with ja\/Hello\.md/,
+    /route collision at \/ja\/Hello: ja\/Hello\.md conflicts with ja\/Hello\.md/u,
   );
 });
 
@@ -274,7 +274,7 @@ test("a redirect whose target has no original fails, naming the file", () => {
   const entries = [redirect("Lost", "Nowhere", "en")];
   assert.throws(
     () => buildRouteTable(entries, config),
-    /en\/Lost\.md: redirect target Nowhere has no original article/,
+    /en\/Lost\.md: redirect target Nowhere has no original article/u,
   );
 });
 
@@ -282,7 +282,7 @@ test("assertComplete refuses a missing translation, naming every one", () => {
   const entries = fixtureEntries.filter((entry) => entry.filePath !== "ja/Hello.md");
   assert.throws(
     () => assertComplete(entries, config),
-    /^Error: missing translations: Hello \(ja\)$/,
+    /^Error: missing translations: Hello \(ja\)$/u,
   );
 });
 

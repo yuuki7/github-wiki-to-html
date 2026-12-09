@@ -26,16 +26,16 @@ test("site metadata is normalized once at the validated configuration boundary",
 });
 
 test("site metadata rejects missing, unknown, or malformed configuration", () => {
-  assert.throws(() => parseSiteMetadata(null), /data\/site\.json:/);
-  assert.throws(() => parseSiteMetadata({ ...fixture, unrecognized: true }), /data\/site\.json:/);
-  assert.throws(() => parseSiteMetadata({ ...fixture, url: "not a URL" }), /data\/site\.json:/);
+  assert.throws(() => parseSiteMetadata(null), /data\/site\.json:/u);
+  assert.throws(() => parseSiteMetadata({ ...fixture, unrecognized: true }), /data\/site\.json:/u);
+  assert.throws(() => parseSiteMetadata({ ...fixture, url: "not a URL" }), /data\/site\.json:/u);
   assert.throws(
     () => parseSiteMetadata({ ...fixture, wiki_url: "file:///wiki" }),
-    /data\/site\.json:/,
+    /data\/site\.json:/u,
   );
   assert.throws(
     () => parseSiteMetadata({ ...fixture, url: "https://example.test/?draft=1" }),
-    /data\/site\.json:/,
+    /data\/site\.json:/u,
   );
   assert.throws(
     () =>
@@ -43,15 +43,15 @@ test("site metadata rejects missing, unknown, or malformed configuration", () =>
         ...fixture,
         wiki_url: "https://github.com/example/wiki#edit",
       }),
-    /data\/site\.json:/,
+    /data\/site\.json:/u,
   );
 });
 
 test("site metadata requires one unique language set containing its default", () => {
-  assert.throws(() => parseSiteMetadata({ ...fixture, languages: [] }), /data\/site\.json:/);
+  assert.throws(() => parseSiteMetadata({ ...fixture, languages: [] }), /data\/site\.json:/u);
   assert.throws(
     () => parseSiteMetadata({ ...fixture, languages: ["ja", "ja"] }),
-    /data\/site\.json:/,
+    /data\/site\.json:/u,
   );
-  assert.throws(() => parseSiteMetadata({ ...fixture, languages: ["ja"] }), /data\/site\.json:/);
+  assert.throws(() => parseSiteMetadata({ ...fixture, languages: ["ja"] }), /data\/site\.json:/u);
 });

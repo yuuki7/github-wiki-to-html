@@ -95,7 +95,7 @@ export default function Frame({
 }: FrameProps) {
   const [snapshot, send, actorRef] = useMachine(frameMachine);
   const placement = placementOf(snapshot.value);
-  const drawerOpen = snapshot.context.drawerOpen;
+  const { drawerOpen } = snapshot.context;
   const pathname = usePathname();
   const { aiPanelRef, docked, effectivePlacement, narrowScreen, onLayout, rowRef, sidebarFits } =
     useFrameLayout(actorRef);
@@ -191,21 +191,21 @@ export default function Frame({
                     it does not. On a narrow screen the row is
                     one column and the sidebar is the drawer. */}
                 <div
-                  className={
-                    "grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] " +
-                    (docked
+                  className={`grid h-full gap-8 max-md:grid-cols-[minmax(0,1fr)] ${
+                    docked
                       ? sidebarFits
                         ? "grid-cols-[minmax(33ch,1fr)_minmax(0,65ch)_0px]"
                         : "grid-cols-[1fr_minmax(0,65ch)_0px]"
-                      : "grid-cols-[1fr_minmax(0,65ch)_1fr]") +
-                    (fullscreen ? " hidden" : "")
-                  }
+                      : "grid-cols-[1fr_minmax(0,65ch)_1fr]"
+                  }${fullscreen ? " hidden" : ""}`}
                 >
                   <aside
-                    className={
-                      "sticky top-6 w-fit max-w-[33ch] self-start justify-self-end max-md:hidden" +
-                      (docked && !sidebarFits ? " hidden" : "")
-                    }
+                    className={[
+                      "sticky top-6 w-fit max-w-[33ch] self-start justify-self-end max-md:hidden",
+                      docked && !sidebarFits ? "hidden" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     data-contents-label={leftSidebarLabel}
                     data-close-label={leftSidebarCloseLabel}
                   >

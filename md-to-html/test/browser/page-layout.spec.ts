@@ -116,7 +116,9 @@ test("the sidebar sticks at the layout's gap as the article scrolls past", async
   await page.goto("/LilyPond-sheet-music");
   const stuck = await page.evaluate(async () => {
     window.scrollTo(0, 1200);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
     const sidebar = document.querySelector("aside");
     if (sidebar === null) throw new Error("the page has no sidebar");
     return { top: sidebar.getBoundingClientRect().top };

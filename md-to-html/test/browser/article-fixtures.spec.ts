@@ -22,7 +22,7 @@ const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
 const stylesheetHref = (): string => {
   const document = parse(fs.readFileSync(path.join(outDir, "Wikinder.html"), "utf8"));
-  const walk = function* (node: unknown): Generator<{
+  function* walk(node: unknown): Generator<{
     tagName?: string;
     attrs?: { name: string; value: string }[];
     childNodes?: unknown[];
@@ -35,7 +35,7 @@ const stylesheetHref = (): string => {
     };
     yield element;
     for (const child of element.childNodes ?? []) yield* walk(child);
-  };
+  }
   for (const element of walk(document)) {
     if (element.tagName !== "link") continue;
     const attrs = new Map((element.attrs ?? []).map((attr) => [attr.name, attr.value]));
@@ -148,7 +148,7 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
   await page.setViewportSize({ width: 800, height: 900 });
   await fixture(
     page,
-    `<p><img id="wide" src="${wide}" alt=""></p>` + `<p><img id="small" src="${small}" alt=""></p>`,
+    `<p><img id="wide" src="${wide}" alt=""></p><p><img id="small" src="${small}" alt=""></p>`,
   );
   const boxes = await page.evaluate(() => {
     const read = (selector: string) => {

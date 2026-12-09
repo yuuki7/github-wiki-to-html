@@ -7,6 +7,7 @@ import {
   type UIMessageChunk,
 } from "ai";
 import { transformersJS, TransformersJSLanguageModel } from "@browser-ai/transformers-js";
+import { z } from "zod";
 import { readSessionStorage, writeSessionStorage } from "../frame/storage.ts";
 
 // The Transformers.js side of the AI (components/ai/Ai.tsx):
@@ -43,20 +44,34 @@ export function messageText(message: UIMessage): string {
     .join("");
 }
 
+// The shape of one stored message the conversation can
+// resume from: a reader's or the assistant's message, with
+// its parts. The rest of the message is the SDK's own
+// shape, carried through untouched; the parts themselves
+// are the SDK's to interpret, so they are only required
+// to be a list.
+const storedMessageSchema = z.looseObject({
+  role: z.enum(["user", "assistant"]),
+  parts: z.array(z.unknown()),
+});
+
 // The conversation mirrored in session storage, as UI
-// messages, against full page loads.
+// messages, against full page loads. A stored value that
+// is not a list of such messages — an older shape, a
+// hand-edited store — loses the entries that do not fit,
+// one at a time, and a store that does not parse at all
+// reads as an empty conversation.
 export function loadHistory(): UIMessage[] {
   try {
     const stored = readSessionStorage(historyStorageKey);
     const parsed: unknown = stored ? JSON.parse(stored) : [];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (message): message is UIMessage =>
-        typeof message === "object" &&
-        message !== null &&
-        ((message as UIMessage).role === "user" || (message as UIMessage).role === "assistant") &&
-        Array.isArray((message as UIMessage).parts),
-    );
+    const messages: UIMessage[] = [];
+    for (const candidate of parsed) {
+      const result = storedMessageSchema.safeParse(candidate);
+      if (result.success) messages.push(result.data as unknown as UIMessage);
+    }
+    return messages;
   } catch {
     return [];
   }
@@ -185,11 +200,7 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
       maxOutputTokens: 1024,
       // The system message goes through the instructions
       // option: the SDK no longer allows it inside messages.
-      instructions:
-        "You are an AI assistant on a wiki site. The article the " +
-        "reader is viewing is below; use it as context when it is " +
-        "relevant. Always reply in the article's language.\n\n" +
-        this.articleText().slice(0, articleTextLimit),
+      instructions: `You are an AI assistant on a wiki site. The article the reader is viewing is below; use it as context when it is relevant. Always reply in the article's language.\n\n${this.articleText().slice(0, articleTextLimit)}`,
       messages: prompt,
       ...(abortSignal ? { abortSignal } : {}),
     });

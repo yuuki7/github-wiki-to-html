@@ -73,7 +73,7 @@ export function buildSitemap(
 
   groups.sort((a, b) => {
     const byDate = Temporal.Instant.compare(b.date, a.date);
-    return byDate !== 0 ? byDate : a.slug.localeCompare(b.slug);
+    return byDate === 0 ? a.slug.localeCompare(b.slug) : byDate;
   });
 
   for (const group of groups) {

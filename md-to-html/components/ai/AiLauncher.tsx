@@ -16,10 +16,7 @@ export default function AiLauncher({ className }: { className: string }) {
   return (
     <button
       type="button"
-      className={
-        "absolute end-0 cursor-pointer p-1.5 leading-none aria-pressed:[&_svg]:fill-current " +
-        className
-      }
+      className={`absolute end-0 cursor-pointer p-1.5 leading-none aria-pressed:[&_svg]:fill-current ${className}`}
       aria-label="AI"
       aria-pressed={placement !== "minimized"}
       onClick={toggleAi}

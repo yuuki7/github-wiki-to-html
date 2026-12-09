@@ -31,7 +31,7 @@ class FixtureWorker {
   terminate() {}
   postMessage(data) {
     if (data.type === "load") {
-      const fixture = (window.__aiFixture ??= { loads: [] });
+      const fixture = (window.aiFixture ??= { loads: [] });
       fixture.loads.push({
         modelId: data.data.modelId,
         device: data.data.device,
@@ -39,7 +39,7 @@ class FixtureWorker {
       });
       ${onLoad}
     } else if (data.type === "generate") {
-      window.__aiFixture.messages = data.data;
+      window.aiFixture.messages = data.data;
       this.deliver({ status: "update", output: "A canned " });
       this.deliver({ status: "update", output: "answer." });
       this.deliver({
@@ -100,14 +100,14 @@ const ask = async (page: Page, question: string): Promise<void> => {
   await input.press("Enter");
 };
 
-type Fixture = {
+interface Fixture {
   loads: { modelId: string; device: string; dtype: string }[];
   messages: { role: string; content: string }[] | undefined;
-};
+}
 
 const readFixture = (page: Page): Promise<Fixture | null> =>
   page.evaluate(() => {
-    const fixture = (window as unknown as { __aiFixture?: Fixture }).__aiFixture;
+    const fixture = (window as unknown as { aiFixture?: Fixture }).aiFixture;
     return fixture ? { loads: fixture.loads, messages: fixture.messages } : null;
   });
 

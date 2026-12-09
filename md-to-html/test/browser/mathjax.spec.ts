@@ -4,12 +4,12 @@ import { expect, test } from "@playwright/test";
 import { parse } from "parse5";
 import { fixturePrecondition } from "./fixture-pages.ts";
 
-type Node = {
+interface Node {
   tagName?: string;
   nodeName?: string;
   value?: string;
   childNodes?: Node[];
-};
+}
 
 // The served form of GitHub's code-math, $`...`$: the
 // backticks are spent by the Markdown code span, and what
@@ -60,11 +60,14 @@ const CONTENT_TYPES: Record<string, string> = {
 test("mathematics is typeset in the Euler font, code-math included", async ({ page }) => {
   const unserved: string[] = [];
   await page.route("https://cdn.jsdelivr.net/npm/**", async (route) => {
-    const rel = new URL(route.request().url()).pathname.replace(/^\/npm\//, "");
+    const rel = new URL(route.request().url()).pathname.replace(/^\/npm\//u, "");
     // mathjax@4.1.3/startup.js -> node_modules/mathjax/startup.js
     // @mathjax/<pkg>@4.1.3/<file> -> node_modules/@mathjax/<pkg>/<file>
-    const match = rel.match(/^(@[^/]+\/[^@/]+|[^@/]+)@[^/]+\/(.+)$/);
-    const file = match ? path.join(process.cwd(), "node_modules", match[1]!, match[2]!) : null;
+    const match = rel.match(/^(?<pkg>@[^/]+\/[^@/]+|[^@/]+)@[^/]+\/(?<rest>.+)$/u);
+    const file =
+      match?.groups === undefined
+        ? null
+        : path.join(process.cwd(), "node_modules", match.groups.pkg!, match.groups.rest!);
     if (file === null || !fs.existsSync(file)) {
       unserved.push(rel);
       await route.abort();

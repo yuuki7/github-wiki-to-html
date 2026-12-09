@@ -17,8 +17,8 @@ interface Box {
   height: number;
 }
 
-const boxOf = async (window_: Locator): Promise<Box> => {
-  const box = await window_.boundingBox();
+const boxOf = async (aiWindow: Locator): Promise<Box> => {
+  const box = await aiWindow.boundingBox();
   if (box === null) throw new Error("the window has no box");
   return box;
 };
@@ -26,16 +26,16 @@ const boxOf = async (window_: Locator): Promise<Box> => {
 const openWindow = async (page: Page): Promise<Locator> => {
   await page.goto(articlePath);
   await page.click('button[aria-label="AI"]');
-  const window_ = page.locator("[data-ai-frame] > div");
-  await window_.waitFor({ state: "visible" });
+  const aiWindow = page.locator("[data-ai-frame] > div");
+  await aiWindow.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
-  return window_;
+  return aiWindow;
 };
 
 // Drag the window by an empty part of it — the middle
 // of the conversation's ground — to the place given.
-const dragWindowTo = async (page: Page, window_: Locator, left: number, top: number) => {
-  const box = await boxOf(window_);
+const dragWindowTo = async (page: Page, aiWindow: Locator, left: number, top: number) => {
+  const box = await boxOf(aiWindow);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.35);
   await page.mouse.down();
   await page.mouse.move(left + box.width / 2, top + box.height * 0.35, {
@@ -51,8 +51,8 @@ test("an untouched window follows the corner as the browser widens through the c
   page,
 }) => {
   await page.setViewportSize({ width: 700, height: 900 });
-  const window_ = await openWindow(page);
-  const born = await boxOf(window_);
+  const aiWindow = await openWindow(page);
+  const born = await boxOf(aiWindow);
   expect(near(born.x + born.width, 700 - 24)).toBe(true);
   expect(near(born.y + born.height, 900 - 24)).toBe(true);
 
@@ -64,7 +64,7 @@ test("an untouched window follows the corner as the browser widens through the c
   for (const width of [750, 768, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(300);
-    const box = await boxOf(window_);
+    const box = await boxOf(aiWindow);
     expect(near(box.width, born.width)).toBe(true);
     expect(near(box.height, born.height)).toBe(true);
     expect(near(box.x + box.width, width - 24)).toBe(true);
@@ -74,7 +74,7 @@ test("an untouched window follows the corner as the browser widens through the c
   // And back: the narrow corner again, exactly.
   await page.setViewportSize({ width: 700, height: 900 });
   await page.waitForTimeout(300);
-  const back = await boxOf(window_);
+  const back = await boxOf(aiWindow);
   expect(near(back.x, born.x)).toBe(true);
   expect(near(back.y, born.y)).toBe(true);
   expect(near(back.width, born.width)).toBe(true);
@@ -85,11 +85,11 @@ test("a window dragged to the middle does not jump at the crossing, in either di
   page,
 }) => {
   await page.setViewportSize({ width: 700, height: 900 });
-  const window_ = await openWindow(page);
+  const aiWindow = await openWindow(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
-  await dragWindowTo(page, window_, 400, 150);
-  const dragged = await boxOf(window_);
+  await dragWindowTo(page, aiWindow, 400, 150);
+  const dragged = await boxOf(aiWindow);
   expect(near(dragged.x, 400)).toBe(true);
   expect(near(dragged.y, 150)).toBe(true);
 
@@ -98,7 +98,7 @@ test("a window dragged to the middle does not jump at the crossing, in either di
   // forces — and not thrown to the narrow corner.
   await page.setViewportSize({ width: 700, height: 900 });
   await page.waitForTimeout(300);
-  const narrowed = await boxOf(window_);
+  const narrowed = await boxOf(aiWindow);
   expect(near(narrowed.x, 700 - dragged.width)).toBe(true);
   expect(near(narrowed.y, dragged.y)).toBe(true);
   expect(near(narrowed.width, dragged.width)).toBe(true);
@@ -107,7 +107,7 @@ test("a window dragged to the middle does not jump at the crossing, in either di
   // Widening back: the dragged place, exactly.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
-  const back = await boxOf(window_);
+  const back = await boxOf(aiWindow);
   expect(near(back.x, dragged.x)).toBe(true);
   expect(near(back.y, dragged.y)).toBe(true);
   expect(near(back.width, dragged.width)).toBe(true);
@@ -118,15 +118,15 @@ test("a window dragged on a narrow screen is not snapped to the corner when the 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const window_ = await openWindow(page);
-  await dragWindowTo(page, window_, 40, 80);
-  const dragged = await boxOf(window_);
+  const aiWindow = await openWindow(page);
+  await dragWindowTo(page, aiWindow, 40, 80);
+  const dragged = await boxOf(aiWindow);
   expect(near(dragged.x, 40)).toBe(true);
   expect(near(dragged.y, 80)).toBe(true);
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
-  const widened = await boxOf(window_);
+  const widened = await boxOf(aiWindow);
   expect(near(widened.x, dragged.x)).toBe(true);
   expect(near(widened.y, dragged.y)).toBe(true);
   expect(near(widened.width, dragged.width)).toBe(true);
@@ -134,7 +134,7 @@ test("a window dragged on a narrow screen is not snapped to the corner when the 
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
-  const back = await boxOf(window_);
+  const back = await boxOf(aiWindow);
   expect(near(back.x, dragged.x)).toBe(true);
   expect(near(back.y, dragged.y)).toBe(true);
 });
@@ -145,8 +145,8 @@ test("the default size keeps to a share of the screen, on screens only a little 
   // Narrow, and not tall: the ratio alone would cover
   // nearly the whole height.
   await page.setViewportSize({ width: 700, height: 700 });
-  let window_ = await openWindow(page);
-  let box = await boxOf(window_);
+  let aiWindow = await openWindow(page);
+  let box = await boxOf(aiWindow);
   expect(near(box.width, 378)).toBe(true);
   expect(near(box.height, 504)).toBe(true);
   expect(box.width <= 700 * 0.73).toBe(true);
@@ -154,7 +154,7 @@ test("the default size keeps to a share of the screen, on screens only a little 
 
   await page.setViewportSize({ width: 800, height: 900 });
   await page.waitForTimeout(300);
-  box = await boxOf(window_);
+  box = await boxOf(aiWindow);
   // The size was taken at the first screen: it does not
   // grow into the second screen's default.
   expect(near(box.width, 378)).toBe(true);
@@ -167,10 +167,10 @@ test("the default size keeps to a share of the screen, on screens only a little 
   await page2.click('button[aria-label="AI"]');
   await page2.waitForSelector("[data-ai-panel]", { state: "visible" });
   await page2.click('[data-ai-panel] button[aria-label="Float"]');
-  window_ = page2.locator("[data-ai-frame] > div");
-  await window_.waitFor({ state: "visible" });
+  aiWindow = page2.locator("[data-ai-frame] > div");
+  await aiWindow.waitFor({ state: "visible" });
   await page2.waitForTimeout(400);
-  box = await boxOf(window_);
+  box = await boxOf(aiWindow);
   expect(near(box.width, 270)).toBe(true);
   expect(near(box.height, 360)).toBe(true);
   expect(box.height <= 500 * 0.73).toBe(true);
@@ -178,8 +178,8 @@ test("the default size keeps to a share of the screen, on screens only a little 
 
 test("the window is never stranded outside the screen, over a sweep of sizes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const window_ = await openWindow(page);
-  await dragWindowTo(page, window_, 50, 100);
+  const aiWindow = await openWindow(page);
+  await dragWindowTo(page, aiWindow, 50, 100);
   for (const [width, height] of [
     [1440, 900],
     [500, 700],
@@ -190,7 +190,7 @@ test("the window is never stranded outside the screen, over a sweep of sizes", a
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(300);
-    const box = await boxOf(window_);
+    const box = await boxOf(aiWindow);
     expect(box.x >= -1).toBe(true);
     expect(box.y >= -1).toBe(true);
     expect(box.x + box.width <= width + 1).toBe(true);
@@ -289,15 +289,15 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
 
 test("minimising and reopening keeps the dragged place", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const window_ = await openWindow(page);
-  await dragWindowTo(page, window_, 40, 80);
-  const dragged = await boxOf(window_);
+  const aiWindow = await openWindow(page);
+  await dragWindowTo(page, aiWindow, 40, 80);
+  const dragged = await boxOf(aiWindow);
   await page.click('[data-ai-frame] > div button[aria-label="Minimize"]');
-  await window_.waitFor({ state: "hidden" });
+  await aiWindow.waitFor({ state: "hidden" });
   await page.click('button[aria-label="AI"]');
-  await window_.waitFor({ state: "visible" });
+  await aiWindow.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
-  const reopened = await boxOf(window_);
+  const reopened = await boxOf(aiWindow);
   expect(near(reopened.x, dragged.x)).toBe(true);
   expect(near(reopened.y, dragged.y)).toBe(true);
   expect(near(reopened.width, dragged.width)).toBe(true);

@@ -133,7 +133,7 @@ test("the frame's rows keep the gap the layout gives them", async ({ page }) => 
     if (root === null || header === null || footer === null) {
       throw new Error("the page has no frame");
     }
-    const row = root.children[1];
+    const [, row] = root.children;
     if (row === undefined) throw new Error("the frame has no dock row");
     return {
       above: row.getBoundingClientRect().top - header.getBoundingClientRect().bottom,

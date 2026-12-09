@@ -64,7 +64,10 @@ const userMessage = (text: string): UIMessage => ({
   parts: [{ type: "text", text }],
 });
 
-type PromptMessage = { role: string; content: unknown };
+interface PromptMessage {
+  role: string;
+  content: unknown;
+}
 
 // The stream parts the fixture model emits, taken from
 // the mock's own stream type.
@@ -159,7 +162,7 @@ test("the model is sent the article as its system message, then the conversation
     }),
   );
   assert.equal(seen.prompt?.[0]?.role, "system");
-  assert.match(promptText(seen.prompt?.[0]?.content), /The article body\./);
+  assert.match(promptText(seen.prompt?.[0]?.content), /The article body\./u);
   assert.deepEqual(
     seen.prompt
       ?.slice(1)
@@ -221,7 +224,7 @@ test("the conversation's mirror keeps the last exchanges, without the system", (
       JSON.stringify([{ role: "tool", parts: [] }, userMessage("kept")]),
     );
     assert.deepEqual(
-      loadHistory().map((message) => message.id),
+      loadHistory().map((entry) => entry.id),
       ["kept"],
     );
   } finally {

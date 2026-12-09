@@ -64,11 +64,11 @@ test("a code block's copy button copies the code and says so in its pill", async
   // .feedback pill in the button's live region and shows it.
   const feedback = page.locator(".expressive-code .copy .feedback").first();
   await expect(feedback).toHaveText("Copied!");
-  await expect(feedback).toHaveClass(/show/);
+  await expect(feedback).toHaveClass(/show/u);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   // The button carries the code with its line breaks encoded
   // as DEL characters; the clipboard holds them as breaks.
-  expect(copied).toBe(code.replace(/\u007f/g, "\n"));
+  expect(copied).toBe(code.replace(/\u007f/gu, "\n"));
 });
 
 test("the language menu closes on a press outside it", async ({ page }) => {

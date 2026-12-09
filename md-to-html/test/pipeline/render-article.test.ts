@@ -15,8 +15,9 @@ import type { PageEntry } from "../../lib/types.ts";
 // the app passes is the app's business (SiteLink), that the
 // mapping is applied is the pipeline's.
 
-const StubAnchor = (props: AnchorProps): ReactNode =>
-  createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);
+function StubAnchor(props: AnchorProps): ReactNode {
+  return createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);
+}
 
 const tree: Root = {
   type: "root",

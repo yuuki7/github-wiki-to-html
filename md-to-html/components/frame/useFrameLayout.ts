@@ -8,12 +8,13 @@ import {
   ARTICLE_COLUMN_CH,
   computeTargetAiPanelWidth,
   doesSidebarFit,
+  parseSavedWidth,
   SIDEBAR_PLUS_ARTICLE_CH,
 } from "../../lib/frame/frame-layout";
 import {
   effectivePlacementOf,
-  frameMachine,
   placementOf,
+  type frameMachine,
   type FrameEvent,
 } from "../../lib/frame/frame-machine";
 import { readLocalStorage, writeLocalStorage } from "../../lib/frame/storage";
@@ -78,8 +79,7 @@ export function useFrameLayout(actorRef: ActorRefFrom<typeof frameMachine>) {
     if (!panel.isCollapsed()) return;
 
     const groupWidth = rowRef.current?.offsetWidth ?? window.innerWidth;
-    const rawSaved = readLocalStorage(widthStorageKey);
-    const savedWidth = rawSaved !== null ? Number(rawSaved) : null;
+    const savedWidth = parseSavedWidth(readLocalStorage(widthStorageKey));
     const targetWidth = computeTargetAiPanelWidth(
       savedWidth,
       window.innerWidth,

@@ -12,21 +12,21 @@
 
 import { parse } from "parse5";
 
-type DomNode = {
+interface DomNode {
   nodeName: string;
   tagName?: string;
   value?: string;
   attrs?: { name: string; value: string }[];
   childNodes?: DomNode[];
-};
+}
 
 function normalize(value: string, buildId: string): string {
   let result = buildId ? value.replaceAll(buildId, "BUILDID") : value;
   result = result.replace(
-    /\/_next\/static\/chunks\/[^/\s"']+\.js/g,
+    /\/_next\/static\/chunks\/[^/\s"']+\.js/gu,
     "/_next/static/chunks/CHUNK.js",
   );
-  result = result.replace(/_R_[A-Za-z0-9]+_/g, "_R_ID_");
+  result = result.replace(/_R_[A-Za-z0-9]+_/gu, "_R_ID_");
   return result;
 }
 
@@ -63,8 +63,8 @@ function canonical(node: DomNode, buildId: string): string {
 }
 
 function buildIdOf(raw: string): string {
-  const match = raw.match(/<!--([A-Za-z0-9_-]+)-->/);
-  return match?.[1] ?? "";
+  const match = raw.match(/<!--(?<buildId>[A-Za-z0-9_-]+)-->/u);
+  return match?.groups?.buildId ?? "";
 }
 
 export function canonicalPage(raw: string): string {

@@ -243,8 +243,8 @@ test("a quotation in the Markdown becomes a blockquote", async () => {
   );
   const quotes = elements(tree, "blockquote");
   assert.equal(quotes.length, 2);
-  assert.match(textOf(quotes[0]!), /quoted words/);
-  assert.match(textOf(quotes[1]!), /nested words/);
+  assert.match(textOf(quotes[0]!), /quoted words/u);
+  assert.match(textOf(quotes[1]!), /nested words/u);
 });
 
 test("a thematic break in the Markdown becomes a rule", async () => {

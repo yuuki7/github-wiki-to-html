@@ -40,7 +40,7 @@ test("readEntries validates front matter and carries the body", () => {
     hello.data.kind === "article" ? hello.data.modified_date : null,
     "2025-01-02T03:04:05Z",
   );
-  assert.match(hello.body, /Hello, fixture\./);
+  assert.match(hello.body, /Hello, fixture\./u);
 
   const translation = entries.find((entry) => entry.id === "ja/Hello");
   assert.equal(translation?.data.kind === "article" ? translation.data.translation : null, true);
@@ -53,7 +53,7 @@ test("readEntries validates front matter and carries the body", () => {
 test("readEntries refuses invalid front matter, naming the file", () => {
   assert.throws(
     () => readEntries(fixtureDir("md-invalid")),
-    /en\/Broken\.md: invalid front matter: title:/,
+    /en\/Broken\.md: invalid front matter: title:/u,
   );
 });
 

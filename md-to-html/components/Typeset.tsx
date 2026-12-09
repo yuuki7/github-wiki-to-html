@@ -11,10 +11,10 @@ const MATHJAX_STARTUP_SRC = "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/startup.
 const MATHJAX_INTEGRITY =
   "sha512-tH/4ZNVagHI1V1PoNANgtQ6M0IWM0PG/xdCHUet+PksU0LDnja3MeVDWv7Xv12IrKykfqVqr9YePBYvzE4kBRA==";
 
-type MathJaxGlobal = {
+interface MathJaxGlobal {
   startup?: { promise?: Promise<unknown> };
   typesetPromise?: (elements: HTMLElement[]) => Promise<unknown>;
-};
+}
 
 let mathJaxLoadPromise: Promise<MathJaxGlobal | null> | null = null;
 

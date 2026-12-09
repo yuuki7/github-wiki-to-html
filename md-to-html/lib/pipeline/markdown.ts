@@ -35,7 +35,7 @@ const images = (assetDir: string) => (tree: Root) => {
     if (node.tagName !== "img") return;
     const src = node.properties?.src;
     if (typeof src !== "string") return;
-    if (src.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(src)) return;
+    if (src.startsWith("/") || /^[a-z][a-z0-9+.-]*:/iu.test(src)) return;
     const name = path.basename(src);
     node.properties.src = `/assets/${name}`;
     node.properties.loading = "lazy";
@@ -133,7 +133,7 @@ function treeHasMath(tree: Root): boolean {
           }
         }
         if (child.type === "text") {
-          if (/\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/.test(child.value)) {
+          if (/\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/u.test(child.value)) {
             found = true;
             return;
           }
@@ -177,12 +177,12 @@ export async function processMarkdown(
 
   const headings: Heading[] = [];
   visit(tree, "element", (node) => {
-    const match = /^h([2-6])$/.exec(node.tagName);
-    if (!match) return;
+    const match = /^h(?<depth>[2-6])$/u.exec(node.tagName);
+    if (!match?.groups) return;
     const id = node.properties?.id;
     if (typeof id !== "string") return;
     headings.push({
-      depth: Number(match[1]),
+      depth: Number(match.groups.depth),
       slug: id,
       text: headingText(node),
     });

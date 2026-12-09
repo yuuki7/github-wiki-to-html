@@ -5,8 +5,8 @@ import type { SiteConfig, SiteMetadata } from "./types.ts";
 const siteSchema = z
   .object({
     name: z.string().min(1),
-    url: z.url({ protocol: /^https?$/ }),
-    wiki_url: z.url({ protocol: /^https?$/ }),
+    url: z.url({ protocol: /^https?$/u }),
+    wiki_url: z.url({ protocol: /^https?$/u }),
     language: z.string().min(1),
     languages: z.array(z.string().min(1)).min(1),
   })
@@ -17,7 +17,8 @@ const siteSchema = z
       try {
         url = new URL(site[key]);
       } catch {
-        continue; // The URL schema reports the malformed value itself.
+        // The URL schema reports the malformed value itself.
+        continue;
       }
       if (url.username || url.password || url.search || url.hash) {
         context.addIssue({
@@ -52,8 +53,8 @@ export function parseSiteMetadata(input: unknown): SiteMetadata {
   const { name, url, wiki_url, language, languages } = parsed.data;
   return {
     name,
-    url: url.replace(/\/$/, ""),
-    wikiUrl: wiki_url.replace(/\/$/, ""),
+    url: url.replace(/\/$/u, ""),
+    wikiUrl: wiki_url.replace(/\/$/u, ""),
     language,
     languages: [...languages].sort(),
   };
@@ -67,6 +68,5 @@ export const siteConfig: SiteConfig = {
   supportedLanguages: [...site.languages],
 };
 
-export const defaultLanguage = siteConfig.defaultLanguage;
-export const supportedLanguages = siteConfig.supportedLanguages;
+export const { defaultLanguage, supportedLanguages } = siteConfig;
 export const siteUrl = site.url;

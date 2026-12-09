@@ -45,7 +45,7 @@ async function buildArticlePageDataFull(
     // before asking. Anything else reaching this branch is a
     // broken entry: fail, rather than invent a destination
     // for the reader.
-    const targetHref = base.targetHref;
+    const { targetHref } = base;
     if (targetHref === undefined) {
       throw new Error(`${entry.id}: non-article entry without a redirect target`);
     }

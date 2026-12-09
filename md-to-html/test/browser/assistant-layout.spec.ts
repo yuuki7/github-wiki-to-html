@@ -3,7 +3,7 @@ import { computed, measureCh, near, rgbOf } from "./layout-helpers";
 
 const launcher = 'button[aria-label="AI"]';
 const panel = "[data-ai-panel]";
-const window_ = "[data-ai-frame] > div";
+const aiWindowSelector = "[data-ai-frame] > div";
 
 test("the home title keeps its corner clear for the launcher; an article's title does not", async ({
   page,
@@ -23,7 +23,7 @@ test("the floating window's frame is fixed, over the drawer's layer", async ({ p
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(launcher);
-  await page.locator(window_).waitFor({ state: "visible" });
+  await page.locator(aiWindowSelector).waitFor({ state: "visible" });
   expect(await computed(page, "[data-ai-frame]", "position")).toBe("fixed");
   expect(await computed(page, "[data-ai-frame]", "zIndex")).toBe("50");
 });
@@ -38,8 +38,10 @@ test("the docked conversation stands at the screen's full height while the artic
   await page.waitForTimeout(400);
   const standing = await page.evaluate(async () => {
     window.scrollTo(0, 600);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    const sidebar = document.querySelectorAll("aside")[1];
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
+    const [, sidebar] = document.querySelectorAll("aside");
     if (sidebar === undefined) throw new Error("the dock has no sidebar");
     const box = sidebar.getBoundingClientRect();
     return { top: box.top, height: box.height };
@@ -100,13 +102,13 @@ test("with reduced motion the window does not fade in; without it, it does", asy
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(launcher);
-  await page.locator(window_).waitFor({ state: "visible" });
-  expect(await computed(page, window_, "animationName")).toBe("none");
+  await page.locator(aiWindowSelector).waitFor({ state: "visible" });
+  expect(await computed(page, aiWindowSelector, "animationName")).toBe("none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/LilyPond-sheet-music");
   await page.click(launcher);
-  await page.locator(window_).waitFor({ state: "visible" });
-  expect(await computed(page, window_, "animationName")).toBe("appear");
+  await page.locator(aiWindowSelector).waitFor({ state: "visible" });
+  expect(await computed(page, aiWindowSelector, "animationName")).toBe("appear");
 });
 
 test("the floating window is a rounded card with a hairline edge and a shadow", async ({
@@ -115,10 +117,10 @@ test("the floating window is a rounded card with a hairline edge and a shadow", 
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click(launcher);
-  await page.locator(window_).waitFor({ state: "visible" });
-  expect(await computed(page, window_, "borderRadius")).toBe("16px");
-  expect(await computed(page, window_, "borderTopWidth")).toBe("1px");
-  expect(await computed(page, window_, "boxShadow")).not.toBe("none");
+  await page.locator(aiWindowSelector).waitFor({ state: "visible" });
+  expect(await computed(page, aiWindowSelector, "borderRadius")).toBe("16px");
+  expect(await computed(page, aiWindowSelector, "borderTopWidth")).toBe("1px");
+  expect(await computed(page, aiWindowSelector, "boxShadow")).not.toBe("none");
 });
 
 test("the docked panel is ruled off from the article at its start edge", async ({ page }) => {
@@ -203,7 +205,7 @@ test("the send button is a disc: faint and idle while the field is empty, dark o
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto("/Wikinder");
   await page.click(launcher);
-  await page.locator(window_).waitFor({ state: "visible" });
+  await page.locator(aiWindowSelector).waitFor({ state: "visible" });
   const send = page.locator('form button[type="submit"]');
   await expect(send).toBeDisabled();
   expect(await rgbOf(page, 'form button[type="submit"]', "backgroundColor")).toBe(

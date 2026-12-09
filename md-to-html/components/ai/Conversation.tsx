@@ -5,7 +5,7 @@ import type { UIMessage } from "ai";
 import { ArrowUp } from "lucide-react";
 import { messageText } from "../../lib/ai/ai-client";
 
-type Props = {
+interface Props {
   messages: UIMessage[];
   status: string | null;
   mounted: boolean;
@@ -17,7 +17,7 @@ type Props = {
   onDraftChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onInputKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
-};
+}
 
 // Conversation output and composer. Model state and transport stay
 // in Ai; this component owns only the repeated transcript/form UI.
@@ -42,17 +42,17 @@ export default function Conversation({
             <p
               key={message.id}
               data-role={message.role}
-              className={
-                "m-0 max-w-[85%] cursor-text rounded-3xl px-4 py-2.5 wrap-anywhere whitespace-pre-wrap " +
-                (message.role === "user"
+              className={`m-0 max-w-[85%] cursor-text rounded-3xl px-4 py-2.5 wrap-anywhere whitespace-pre-wrap ${
+                message.role === "user"
                   ? "self-end bg-sky-500 text-white"
-                  : "self-start bg-gray-100 text-black") +
+                  : "self-start bg-gray-100 text-black"
+              }${
                 // A change of speaker breathes: the gap before
                 // a message whose side differs from the one
                 // before it is wide, and a run on one side
                 // stays close.
-                (index === 0 ? "" : messages[index - 1]?.role === message.role ? " mt-1" : " mt-4")
-              }
+                index === 0 ? "" : messages[index - 1]?.role === message.role ? " mt-1" : " mt-4"
+              }`}
             >
               {messageText(message)}
             </p>

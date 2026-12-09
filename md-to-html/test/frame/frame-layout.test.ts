@@ -4,7 +4,19 @@ import {
   computeTargetAiPanelWidth,
   doesSidebarFit,
   MIN_AI_PANEL_WIDTH,
+  parseSavedWidth,
 } from "../../lib/frame/frame-layout.ts";
+
+test("parseSavedWidth reads the stored string as the number it names", () => {
+  assert.equal(parseSavedWidth(null), null);
+  assert.equal(parseSavedWidth("320"), 320);
+  assert.equal(parseSavedWidth(" 12.5 "), 12.5);
+  assert.equal(parseSavedWidth(""), 0);
+  // A string that names no number is NaN, which
+  // computeTargetAiPanelWidth rejects like a missing width.
+  assert.ok(Number.isNaN(parseSavedWidth("wide")));
+  assert.equal(parseSavedWidth("Infinity"), Number.POSITIVE_INFINITY);
+});
 
 test("computeTargetAiPanelWidth uses saved width when positive and finite", () => {
   assert.equal(computeTargetAiPanelWidth(450, 1440, 600), 450);

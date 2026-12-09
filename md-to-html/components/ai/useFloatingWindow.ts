@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useSelector } from "@xstate/react";
 import type { ActorRefFrom } from "xstate";
-import { effectivePlacementOf, frameMachine, type FrameEvent } from "../../lib/frame/frame-machine";
+import {
+  effectivePlacementOf,
+  type frameMachine,
+  type FrameEvent,
+} from "../../lib/frame/frame-machine";
 import {
   standingRect,
   type ScreenKind,
@@ -115,7 +119,7 @@ export function useFloatingWindow(
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      const menuStood = !!document.querySelector("[data-drawer-popup]");
+      const menuStood = document.querySelector("[data-drawer-popup]") !== null;
       if (event.button !== 0 || !eligible(event.target)) {
         send({ type: "page.pressCancelled" });
         return;

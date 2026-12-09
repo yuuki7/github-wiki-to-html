@@ -19,10 +19,9 @@ export default function TocToggle({ label }: { label: string }) {
   return (
     <button
       type="button"
-      className={
-        "me-1 cursor-pointer items-center p-0.5 align-middle " +
-        (tocToggleShown ? "inline-flex" : "hidden")
-      }
+      className={`me-1 cursor-pointer items-center p-0.5 align-middle ${
+        tocToggleShown ? "inline-flex" : "hidden"
+      }`}
       aria-label={label}
       aria-expanded={drawerOpen}
       onClick={() => setDrawerOpen(!drawerOpen)}

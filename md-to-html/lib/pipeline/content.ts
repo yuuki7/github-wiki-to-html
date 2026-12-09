@@ -46,7 +46,7 @@ export function readEntries(dir: string): PageEntry[] {
     const { data, content } = matter(fs.readFileSync(full, "utf8"));
     const parsed = parsePageData(data, filePath);
     return {
-      id: filePath.replace(/\.md$/, ""),
+      id: filePath.replace(/\.md$/u, ""),
       filePath,
       data: parsed,
       body: content,

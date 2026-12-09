@@ -33,24 +33,24 @@ function* htmlFiles(dir: string): Generator<string> {
 const urlFor = (file: string): string => {
   const segments = path
     .relative(outDir, file)
-    .replace(/\.html$/, "")
+    .replace(/\.html$/u, "")
     .split(path.sep);
   if (segments[segments.length - 1] === "index") segments.pop();
   return `/${segments.map(encodeURIComponent).join("/")}`;
 };
 
-type ElementNode = {
+interface ElementNode {
   tagName?: string;
   attrs?: { name: string; value: string }[];
   childNodes?: unknown[];
-};
+}
 
-const walk = function* (node: unknown): Generator<ElementNode> {
+function* walk(node: unknown): Generator<ElementNode> {
   if (typeof node !== "object" || node === null) return;
   const element = node as ElementNode;
   yield element;
   for (const child of element.childNodes ?? []) yield* walk(child);
-};
+}
 
 const isStub = (document: unknown): boolean =>
   [...walk(document)].some(

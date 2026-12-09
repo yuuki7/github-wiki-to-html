@@ -26,7 +26,7 @@ const outDir = path.join(rootDir, "md-to-html", "out");
 // escapeEncoded): the delimiters "/", "#", "?" and "\", plus
 // a literal percent sequence that already spells one of them.
 const escapeSegment = (segment: string): string =>
-  segment.replace(/[/\\#?]|%(?:2f|23|3f|5c)/gi, (char: string) => encodeURIComponent(char));
+  segment.replace(/[/\\#?]|%(?:2f|23|3f|5c)/giu, (char: string) => encodeURIComponent(char));
 
 // Every slug the site serves, from the converted Markdown.
 const slugs = new Set<string>();

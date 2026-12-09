@@ -39,7 +39,7 @@ export function useAiChat(strings: AiStrings, placement: AiPlacement) {
   useEffect(() => {
     transport.setHandlers({
       onProgress: (progress) => {
-        setStatus(progress !== null ? `${strings.loading} ${Math.round(progress * 100)}%` : null);
+        setStatus(progress === null ? null : `${strings.loading} ${Math.round(progress * 100)}%`);
       },
       articleText: () => document.querySelector<HTMLElement>(".prose")?.innerText ?? "",
     });

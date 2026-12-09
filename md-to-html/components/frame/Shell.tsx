@@ -25,7 +25,7 @@ import Frame from "./Frame";
 // TocToggle). A page whose sidebar would be empty passes no
 // content, and the aside stays empty.
 
-type Props = {
+interface Props {
   language: string;
   languageLinks?: AlternateLink[];
   isHome?: boolean;
@@ -36,7 +36,7 @@ type Props = {
   leftSidebarCloseLabel: string;
   footer: FooterData;
   children: ReactNode;
-};
+}
 
 export default function Shell({
   language,
@@ -60,10 +60,10 @@ export default function Shell({
         header={
           <header className="mx-auto w-full max-w-prose">
             <nav
-              className={
-                "flex flex-wrap items-baseline gap-x-6 gap-y-1" +
-                (isHome ? " justify-start" : " justify-between")
-              }
+              className={[
+                "flex flex-wrap items-baseline gap-x-6 gap-y-1",
+                isHome ? "justify-start" : "justify-between",
+              ].join(" ")}
             >
               {!isHome && <SiteLink href={homeHref(language)}>{site.name}</SiteLink>}
               {languageLinks && languageLinks.length > 1 && (

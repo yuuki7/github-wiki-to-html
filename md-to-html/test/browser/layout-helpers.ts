@@ -25,7 +25,7 @@ export const measureCh = async (page: Page, selector: string, chs: number): Prom
       probe.style.width = `${chs}ch`;
       probe.style.visibility = "hidden";
       host.appendChild(probe);
-      const width = probe.getBoundingClientRect().width;
+      const { width } = probe.getBoundingClientRect();
       probe.remove();
       return width;
     },
@@ -69,7 +69,7 @@ export const computed = async (
   selector: string,
   property: StyleProperty,
 ): Promise<string> => {
-  const cssProperty = property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  const cssProperty = property.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
   return page.evaluate(
     ({ selector, cssProperty }) => {
       const element = document.querySelector(selector);
@@ -95,7 +95,7 @@ export const rgbOf = async (
     ({ selector, property }) => {
       const element = document.querySelector(selector);
       if (element === null) throw new Error(`no element matches ${selector}`);
-      const cssProperty = property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+      const cssProperty = property.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
       const canvas = document.createElement("canvas");
       canvas.width = 1;
       canvas.height = 1;

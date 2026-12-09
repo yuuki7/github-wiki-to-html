@@ -15,7 +15,7 @@ function collectTsFiles(dir: string): string[] {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       files.push(...collectTsFiles(full));
-    } else if (/\.(ts|tsx)$/.test(entry.name)) {
+    } else if (/\.(?:ts|tsx)$/u.test(entry.name)) {
       files.push(full);
     }
   }
@@ -31,7 +31,7 @@ test("only lib/site-language.ts imports data/site.json directly", () => {
     if (allowed.has(file)) continue;
     const text = fs.readFileSync(file, "utf8");
     assert.ok(
-      !/from\s+["'][^"']*site\.json["']/.test(text),
+      !/from\s+["'][^"']*site\.json["']/u.test(text),
       `${path.relative(mdToHtmlDir, file)} must import from lib/site-config or lib/site-language instead of site.json`,
     );
   }
@@ -53,14 +53,14 @@ test("client components do not import node builtins or server-only lib modules",
   ];
   for (const file of allSourceFiles) {
     const text = fs.readFileSync(file, "utf8");
-    if (!/^["']use client["'];/m.test(text)) continue;
+    if (!/^["']use client["'];/mu.test(text)) continue;
 
     assert.ok(
-      !/from\s+["']node:/.test(text),
+      !/from\s+["']node:/u.test(text),
       `client module ${path.relative(mdToHtmlDir, file)} must not import node:*`,
     );
     for (const mod of serverOnlyModules) {
-      const pattern = new RegExp(`from\\s+["'][^"']*\\/${mod}(\\.ts)?["']`);
+      const pattern = new RegExp(`from\\s+["'][^"']*\\/${mod}(\\.ts)?["']`, "u");
       assert.ok(
         !pattern.test(text),
         `client module ${path.relative(mdToHtmlDir, file)} must not import server module ${mod}`,

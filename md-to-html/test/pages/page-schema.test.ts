@@ -43,29 +43,29 @@ test("keeps the article's stated options and original language", () => {
 test("rejects unknown metadata instead of silently stripping it", () => {
   assert.throws(
     () => parsePageData({ ...article, modified: "yesterday" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: .*Unrecognized key/,
+    /en\/Example\.md: invalid front matter: .*Unrecognized key/u,
   );
 });
 
 test("rejects empty required identifiers with the source path", () => {
   assert.throws(
     () => parsePageData({ ...article, slug: "" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: slug:/,
+    /en\/Example\.md: invalid front matter: slug:/u,
   );
   assert.throws(
     () => parsePageData({ ...article, title: "" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: title:/,
+    /en\/Example\.md: invalid front matter: title:/u,
   );
   assert.throws(
     () => parsePageData({ ...article, language: "" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: language:/,
+    /en\/Example\.md: invalid front matter: language:/u,
   );
 });
 
 test("rejects unknown page kinds", () => {
   assert.throws(
     () => parsePageData({ ...article, kind: "redirect" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter:/,
+    /en\/Example\.md: invalid front matter:/u,
   );
 });
 
@@ -73,11 +73,11 @@ test("rejects a missing kind and a non-object front matter", () => {
   const { kind: _kind, ...noKind } = article;
   assert.throws(
     () => parsePageData(noKind, "en/Example.md"),
-    /en\/Example\.md: invalid front matter:/,
+    /en\/Example\.md: invalid front matter:/u,
   );
   assert.throws(
     () => parsePageData("just a string", "en/Example.md"),
-    /en\/Example\.md: invalid front matter:/,
+    /en\/Example\.md: invalid front matter:/u,
   );
 });
 
@@ -97,7 +97,7 @@ test("rejects dates outside the strict ISO form", () => {
   // Fractional seconds have no canonical form.
   assert.throws(
     () => parsePageData({ ...article, creation_date: "2025-01-01T00:00:00.500Z" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: creation_date:/,
+    /en\/Example\.md: invalid front matter: creation_date:/u,
   );
   assert.throws(
     () =>
@@ -105,18 +105,18 @@ test("rejects dates outside the strict ISO form", () => {
         { ...article, creation_date: new Date("2025-01-01T00:00:00.500Z") },
         "en/Example.md",
       ),
-    /en\/Example\.md: invalid front matter: creation_date:/,
+    /en\/Example\.md: invalid front matter: creation_date:/u,
   );
   // An offset other than Z is not the canonical form.
   assert.throws(
     () =>
       parsePageData({ ...article, creation_date: "2025-01-01T00:00:00+09:00" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: creation_date:/,
+    /en\/Example\.md: invalid front matter: creation_date:/u,
   );
   // Not a date at all.
   assert.throws(
     () => parsePageData({ ...article, creation_date: "yesterday" }, "en/Example.md"),
-    /en\/Example\.md: invalid front matter: creation_date:/,
+    /en\/Example\.md: invalid front matter: creation_date:/u,
   );
 });
 
@@ -145,11 +145,11 @@ test("rejects a redirect without a target, or with extra keys", () => {
   const { target_slug: _target, ...noTarget } = redirect;
   assert.throws(
     () => parsePageData(noTarget, "ja/Old-name.md"),
-    /ja\/Old-name\.md: invalid front matter: target_slug:/,
+    /ja\/Old-name\.md: invalid front matter: target_slug:/u,
   );
   assert.throws(
     () => parsePageData({ ...redirect, author: "yuuki" }, "ja/Old-name.md"),
-    /Unrecognized key/,
+    /Unrecognized key/u,
   );
 });
 
@@ -162,6 +162,6 @@ test("a special page parses with or without a language", () => {
   });
   assert.throws(
     () => parsePageData({ ...special, listed: true }, "en/About.md"),
-    /Unrecognized key/,
+    /Unrecognized key/u,
   );
 });

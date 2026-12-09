@@ -24,7 +24,7 @@ test("every sitemap URL and alternate resolves to a served path in the route tab
   assert.ok(items.length >= 2);
 
   for (const item of items) {
-    const pathname = new URL(item.url).pathname;
+    const { pathname } = new URL(item.url);
     assert.ok(served.has(pathname), `sitemap url ${item.url} not in servedPaths`);
     assert.ok(item.url.startsWith(baseUrl));
 
