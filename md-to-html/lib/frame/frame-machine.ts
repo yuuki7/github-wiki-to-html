@@ -138,6 +138,10 @@ const closeDrawerForMove = (from: AiPlacement, to: AiPlacement) =>
     ),
   }));
 
+// Whether the event asks for this placement.
+const asksFor = (event: FrameEvent, placement: AiPlacement): boolean =>
+  event.type === "placement.set" && event.placement === placement;
+
 // The placement events every placement state answers, the
 // source state named so the drawer's rule can read the
 // move. Setting the placement the frame already has is
@@ -146,31 +150,26 @@ const closeDrawerForMove = (from: AiPlacement, to: AiPlacement) =>
 const placementEvents = (from: AiPlacement) => ({
   "placement.set": [
     {
-      guard: ({ event }: { event: FrameEvent }) =>
-        event.type === "placement.set" && event.placement === from,
+      guard: ({ event }: { event: FrameEvent }) => asksFor(event, from),
     },
     {
       target: "minimized",
-      guard: ({ event }: { event: FrameEvent }) =>
-        event.type === "placement.set" && event.placement === "minimized",
+      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "minimized"),
       actions: closeDrawerForMove(from, "minimized"),
     },
     {
       target: "docked",
-      guard: ({ event }: { event: FrameEvent }) =>
-        event.type === "placement.set" && event.placement === "docked",
+      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "docked"),
       actions: closeDrawerForMove(from, "docked"),
     },
     {
       target: "floating",
-      guard: ({ event }: { event: FrameEvent }) =>
-        event.type === "placement.set" && event.placement === "floating",
+      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "floating"),
       actions: closeDrawerForMove(from, "floating"),
     },
     {
       target: "fullscreen",
-      guard: ({ event }: { event: FrameEvent }) =>
-        event.type === "placement.set" && event.placement === "fullscreen",
+      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "fullscreen"),
       actions: closeDrawerForMove(from, "fullscreen"),
     },
   ],
