@@ -45,3 +45,22 @@ test("missingVersions makes no originals of translations, redirects, or language
 
   assert.deepEqual(missingVersions(entries, fixtureConfig), []);
 });
+
+test("missingVersions treats a non-default-language special as no original", () => {
+  const entries = [{ kind: "special", slug: "About", language: "ja" }].map((data) => ({ data }));
+  assert.deepEqual(missingVersions(entries, fixtureConfig), []);
+});
+
+test("missingVersions lists the missing versions in sorted order", () => {
+  // Insertion order is B before A; the answer is the sorted list.
+  const entries = [
+    { kind: "article", slug: "B", language: "en" },
+    { kind: "article", slug: "A", language: "en" },
+  ].map((data) => ({ data }));
+  assert.deepEqual(missingVersions(entries, fixtureConfig), [
+    "A (de)",
+    "A (ja)",
+    "B (de)",
+    "B (ja)",
+  ]);
+});

@@ -68,3 +68,19 @@ test("languageNameInNominative undoes the German declension only", () => {
   assert.equal(languageNameInNominative("en", "ja"), "Japanese");
   assert.equal(languageNameInNominative("ja", "de"), "ドイツ語");
 });
+
+test("every language pair has a written name, in both directions", () => {
+  // The tables are data, but a blank entry is a bug, not a style:
+  // a sentence naming a language would lose the name.
+  for (const language of supportedLanguages) {
+    assert.notEqual(languageName(language).trim(), "", language);
+    for (const target of supportedLanguages) {
+      assert.notEqual(languageNameIn(language, target).trim(), "", `${language} names ${target}`);
+      assert.notEqual(
+        languageNameInNominative(language, target).trim(),
+        "",
+        `${language} names ${target} in the nominative`,
+      );
+    }
+  }
+});

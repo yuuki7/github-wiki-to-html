@@ -19,19 +19,22 @@ const requiredText = z.string().min(1);
 // form, as a Temporal Instant at second precision. The
 // fractional-second check comes first: the Instant's string form
 // would silently truncate them.
-const dateLike = z.union([
-  z.iso.datetime({ offset: false, precision: 0 }),
-  z.date().transform((value, context) => {
-    if (value.getUTCMilliseconds() !== 0) {
+const dateLike = z
+  .union([z.iso.datetime({ offset: false, precision: 0 }), z.date()])
+  // The fractional-second complaint is made outside the union:
+  // a union reports its members' failures as one generic issue, so
+  // a message added inside a member would never reach the reader.
+  .superRefine((value, context) => {
+    if (value instanceof Date && value.getUTCMilliseconds() !== 0) {
       context.addIssue({
         code: "custom",
         message: "a date with fractional seconds has no canonical form",
       });
-      return z.NEVER;
     }
-    return value.toTemporalInstant().toString({ smallestUnit: "second" });
-  }),
-]);
+  })
+  .transform((value) =>
+    value instanceof Date ? value.toTemporalInstant().toString({ smallestUnit: "second" }) : value,
+  );
 
 const articleSchema = z
   .object({

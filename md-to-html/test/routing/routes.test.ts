@@ -375,3 +375,11 @@ test("the fixture table is exactly these routes", () => {
     "旧挨拶 article ja",
   ]);
 });
+
+test("a language's home path is the empty segment list", () => {
+  // The default language's home stands at the root, whose segment
+  // list is empty; splitting "" would give one empty segment.
+  assert.ok(
+    pathsForLanguage(table, config.defaultLanguage).some((segments) => segments.length === 0),
+  );
+});
