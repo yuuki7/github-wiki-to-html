@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
+import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../../components/SiteLink.ts";
 import { type UiStrings, uiFor } from "../i18n/ui.ts";
@@ -43,13 +44,8 @@ const buildHomePageData = async (entries: PageEntry[], lang: string): Promise<Ho
   };
 };
 
-const homeCache = new Map<string, Promise<HomePageData>>();
-
-export const homePageData = (lang: string): Promise<HomePageData> => {
-  let data = homeCache.get(lang);
-  if (!data) {
-    data = buildHomePageData(getEntries(), lang);
-    homeCache.set(lang, data);
-  }
-  return data;
-};
+// One home page per language, however many layers ask for it.
+export const homePageData = memoize(
+  (lang: string) => buildHomePageData(getEntries(), lang),
+  (lang) => lang,
+);
