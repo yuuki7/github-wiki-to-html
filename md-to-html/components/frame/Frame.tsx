@@ -72,10 +72,11 @@ export const useFrameActions = (): FrameActionsValue => {
   return value;
 };
 
-export const useFrame = (): FrameStateValue & FrameActionsValue => ({
-  ...useFrameState(),
-  ...useFrameActions(),
-});
+export const useFrame = (): FrameStateValue & FrameActionsValue => {
+  const state = useFrameState();
+  const actions = useFrameActions();
+  return useMemo(() => ({ ...state, ...actions }), [state, actions]);
+};
 
 interface FrameProps {
   aiStrings: AiStrings;
