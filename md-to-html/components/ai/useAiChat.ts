@@ -74,7 +74,6 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     // Messages and placement are deliberate re-run triggers:
     // the body reads neither, but a new message or a placement
     // change is exactly when the log scrolls to its end.
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [messages, placement]);
 
   const onSubmit = (event: React.FormEvent) => {

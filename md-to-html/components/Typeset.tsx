@@ -96,7 +96,6 @@ export default function Typeset({
     // ArticleKey is a deliberate re-run trigger, not a value
     // the body reads: a new article re-typesets even when
     // hasMath is unchanged.
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [hasMath, articleKey]);
   return <div ref={ref}>{children}</div>;
 }
