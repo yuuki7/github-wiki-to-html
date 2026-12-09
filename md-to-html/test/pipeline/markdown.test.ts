@@ -138,7 +138,13 @@ test("processMarkdown detects math only outside code blocks", async () => {
   // punctuation, so the backslash-delimited forms are reached
   // through a raw HTML block, where the text survives as written.
   assert.equal(await hasMath("Inline $x^2$ math."), true);
+  // Display math: the two dollars span lines, which an inline $...$ never does.
   assert.equal(await hasMath("Display $$x^2$$ math."), true);
+  assert.equal(await hasMath("$$\nx^2\n$$"), true);
+  // A code span between text is not code math unless the text
+  // around it carries the dollars.
+  assert.equal(await hasMath("A `code` here."), false);
+  assert.equal(await hasMath("<style>$x$</style>"), false);
   assert.equal(await hasMath("<div>\\(x^2\\)</div>"), true);
   assert.equal(await hasMath("<div>\\[x^2\\]</div>"), true);
   // GitHub's code math, including at the very start of a body.

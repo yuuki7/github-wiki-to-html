@@ -303,14 +303,19 @@ test("assertComplete refuses a missing translation, naming every one", () => {
 });
 
 test("assertComplete warns about a language that is not a code, and does not fail", () => {
-  const entries = fixtureEntries.map((entry) =>
-    entry.filePath === "ja/Hello.md" && entry.data.kind === "article"
-      ? {
-          ...entry,
-          data: { ...entry.data, original_language: "not a code" },
-        }
-      : entry,
-  );
+  const entries = [
+    ...fixtureEntries.map((entry) =>
+      entry.filePath === "ja/Hello.md" && entry.data.kind === "article"
+        ? {
+            ...entry,
+            data: { ...entry.data, original_language: "not a code" },
+          }
+        : entry,
+    ),
+    // A redirect's language is the old page's, not a translation
+    // language: it is never warned about.
+    redirect("With-language", "Hello", "not a code"),
+  ];
   const warnings: string[] = [];
   const originalWarn = console.warn;
   console.warn = (message: string) => warnings.push(message);

@@ -22,3 +22,4 @@ data/md/**
 !data/md/**/
 !data/md/en/Home.md
 !data/md/en/Wikinder.md
+.stryker-tmp/
