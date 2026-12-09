@@ -15,24 +15,12 @@ import { useFrameLayout } from "./useFrameLayout";
 interface FrameProps {
   aiStrings: AiStrings;
   sidebarMenu: SidebarMenuData | null;
-  leftSidebarLabel: string;
-  leftSidebarCloseLabel: string;
   header: ReactNode;
-  leftSidebar: ReactNode;
   footer: ReactNode;
   children: ReactNode;
 }
 
-export default function Frame({
-  aiStrings,
-  sidebarMenu,
-  leftSidebarLabel,
-  leftSidebarCloseLabel,
-  header,
-  leftSidebar,
-  footer,
-  children,
-}: FrameProps) {
+export default function Frame({ aiStrings, sidebarMenu, header, footer, children }: FrameProps) {
   const [snapshot, send, actorRef] = useMachine(frameMachine);
   const placement = placementOf(snapshot.value);
   const { drawerOpen } = snapshot.context;
@@ -98,10 +86,7 @@ export default function Frame({
       <FrameLayout
         aiStrings={aiStrings}
         sidebarMenu={sidebarMenu}
-        leftSidebarLabel={leftSidebarLabel}
-        leftSidebarCloseLabel={leftSidebarCloseLabel}
         header={header}
-        leftSidebar={leftSidebar}
         footer={footer}
         aiPanelRef={aiPanelRef}
         docked={docked}

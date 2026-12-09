@@ -10,16 +10,14 @@ import {
 } from "react-resizable-panels";
 import type { AiStrings, SidebarMenuData } from "../../lib/types";
 import Ai from "../ai/Ai";
+import SidebarMenu from "../sidebar/SidebarMenu";
 import TocDrawer from "../toc/TocDrawer";
 import { AI_PANEL_ID } from "./frame-constants";
 
 interface FrameLayoutProps {
   aiStrings: AiStrings;
   sidebarMenu: SidebarMenuData | null;
-  leftSidebarLabel: string;
-  leftSidebarCloseLabel: string;
   header: ReactNode;
-  leftSidebar: ReactNode;
   footer: ReactNode;
   children: ReactNode;
   aiPanelRef: RefObject<PanelImperativeHandle | null>;
@@ -51,10 +49,7 @@ const rowColumns = (docked: boolean, sidebarFits: boolean): string => {
 export default function FrameLayout({
   aiStrings,
   sidebarMenu,
-  leftSidebarLabel,
-  leftSidebarCloseLabel,
   header,
-  leftSidebar,
   footer,
   children,
   aiPanelRef,
@@ -100,10 +95,8 @@ export default function FrameLayout({
                   ]
                     .filter(Boolean)
                     .join(" ")}
-                  data-contents-label={leftSidebarLabel}
-                  data-close-label={leftSidebarCloseLabel}
                 >
-                  {leftSidebar}
+                  {sidebarMenu && <SidebarMenu data={sidebarMenu} />}
                 </aside>
                 <main className="col-start-2 min-w-0 max-md:col-start-1">{children}</main>
               </div>

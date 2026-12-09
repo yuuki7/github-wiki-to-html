@@ -9,7 +9,6 @@ import { assertNever } from "../../lib/assert";
 import type { HomePageData } from "../../lib/pages/home-page-data";
 import { type ArticlePageData, type RouteView } from "../../lib/pages/route-view";
 import { tocItems } from "../../lib/pipeline/toc";
-import SidebarMenu from "../sidebar/SidebarMenu";
 import type { AlternateLink, SidebarMenuData } from "../../lib/types";
 import Shell from "./Shell";
 
@@ -50,10 +49,7 @@ function FramedRoute({
         // isHome={undefined} explicitly would not type-check.
         {...(isHome ? { isHome: true } : {})}
         aiStrings={aiStringsFor(ui)}
-        leftSidebarLabel={ui.contents}
-        leftSidebarCloseLabel={ui.close}
         sidebarMenu={sidebarMenu}
-        leftSidebar={sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined}
         footer={footer}
       >
         {children}

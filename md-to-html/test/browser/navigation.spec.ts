@@ -51,6 +51,9 @@ test("moving across languages keeps the frame and changes the language", async (
   await page.locator("[data-language-panel] a[href='/de']").click();
   await page.waitForURL("**/de");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  // The panel belongs to the frame, which survives the move: the
+  // choice must close it, or it would stand open over the new page.
+  await expect(page.locator("[data-language-panel]")).toHaveCount(0);
   expect(await windowMark(page)).toBe("kept");
 });
 
