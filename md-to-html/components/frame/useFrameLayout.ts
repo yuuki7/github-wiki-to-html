@@ -17,7 +17,7 @@ import {
   type frameMachine,
   placementOf,
 } from "../../lib/frame/frame-machine";
-import { readLocalStorage, writeLocalStorage } from "../../lib/browser/storage";
+import { readLocalStorage, writeLocalStorage } from "../../lib/platform/storage";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { AI_PANEL_ID } from "./frame-constants";
 
