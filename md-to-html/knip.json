@@ -9,19 +9,21 @@
     "md-to-html/vitest.export.config.ts"
   ],
   "project": [
-    "md-to-html/**/*.{ts,tsx}"
+    "md-to-html/**/*.{ts,tsx,css}"
   ],
   "ignoreDependencies": [
     "mathjax",
     "@mathjax/mathjax-euler-font-extension",
-    "@mathjax/mathjax-newcm-font",
-    "tailwindcss",
-    "@tailwindcss/postcss",
-    "@tailwindcss/typography"
+    "@mathjax/mathjax-newcm-font"
   ],
   "stryker": {
     "config": [
       "md-to-html/stryker.config.ts"
+    ]
+  },
+  "postcss": {
+    "config": [
+      "md-to-html/postcss.config.mjs"
     ]
   }
 }
