@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { walkFiles } from "../lib/platform/files.ts";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const mdDir = path.join(rootDir, "data", "md");
@@ -53,23 +54,19 @@ for (const slug of slugs) {
 // The page files under those names. _next and assets are not
 // pages; their file names are not slugs.
 const moves: { from: string; to: string; temp?: string }[] = [];
-const walk = (dir: string): void => {
-  for (const name of fs.readdirSync(dir).sort()) {
-    const full = path.join(dir, name);
-    if (fs.statSync(full).isDirectory()) {
-      if (name !== "_next" && name !== "assets") {
-        walk(full);
-      }
-    } else if (name.endsWith(".html") || name.endsWith(".txt")) {
-      const ext = name.endsWith(".html") ? ".html" : ".txt";
-      const slug = renames.get(name.slice(0, -ext.length));
-      if (slug) {
-        moves.push({ from: full, to: path.join(dir, slug + ext) });
-      }
-    }
+for (const full of walkFiles(outDir, {
+  skipDirectory: (name) => name === "_next" || name === "assets",
+})) {
+  const name = path.basename(full);
+  if (!name.endsWith(".html") && !name.endsWith(".txt")) {
+    continue;
   }
-};
-walk(outDir);
+  const ext = name.endsWith(".html") ? ".html" : ".txt";
+  const slug = renames.get(name.slice(0, -ext.length));
+  if (slug) {
+    moves.push({ from: full, to: path.join(path.dirname(full), slug + ext) });
+  }
+}
 
 const sources = new Set(moves.map((move) => move.from));
 for (const move of moves) {
