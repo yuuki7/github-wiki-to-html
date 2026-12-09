@@ -3,6 +3,8 @@ import { test } from "vitest";
 import { articleRelations } from "../../lib/pages/article-relations.ts";
 import { homeListing } from "../../lib/pages/home-listing.ts";
 import { uiFor } from "../../lib/i18n/ui.ts";
+import { footerData } from "../../lib/pages/page-data-shared.ts";
+import { site } from "../../lib/site-config.ts";
 import { absoluteUrl } from "../../lib/routing/urls.ts";
 import type { PageEntry } from "../../lib/types.ts";
 
@@ -134,4 +136,11 @@ test("a redirect's relations are only its target, in the stub's language", () =>
   assert.equal(relations.isRedirect, true);
   assert.equal(relations.targetHref, "/Bear");
   assert.deepEqual(relations.articleLinks, []);
+});
+
+test("the footer's edit link addresses the page on the wiki, escaped", async () => {
+  const footer = await footerData([], "en", "A B", "Edit this page");
+  assert.equal(footer.body, undefined);
+  assert.equal(footer.editLabel, "Edit this page");
+  assert.equal(footer.editHref, `${site.wikiUrl}/A%20B`);
 });
