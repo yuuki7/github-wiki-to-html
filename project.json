@@ -2,10 +2,10 @@
   "$schema": "./node_modules/nx/schemas/project-schema.json",
   "name": "github-wiki-to-html",
   "targets": {
-    // The build is not cached: its main input, data/md/, is
-    // generated and gitignored, and Nx hashes only the files
-    // git tracks, so a cached build could restore a stale
-    // output after the Markdown was regenerated.
+    // The build is cached (see nx.json): its inputs are the
+    // tracked site sources plus a runtime checksum of the
+    // generated data/md/, which Nx's file hash cannot see
+    // because it covers only the files git tracks.
     "build": {
       "executor": "nx:run-commands",
       "options": {

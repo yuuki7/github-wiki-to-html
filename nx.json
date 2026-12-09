@@ -35,6 +35,16 @@
     ]
   },
   "targetDefaults": {
+    "build": {
+      "cache": true,
+      "inputs": [
+        "siteSources",
+        {
+          "runtime": "node -e \"const fs=require('node:fs'),c=require('node:crypto'),p=require('node:path');const h=c.createHash('sha256');const w=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){const f=p.join(d,e.name);e.isDirectory()?w(f):(h.update(f),h.update(fs.readFileSync(f)))}};w('data/md');console.log(h.digest('hex'))\""
+        }
+      ],
+      "outputs": ["{workspaceRoot}/md-to-html/out"]
+    },
     "check-exports": {
       "cache": true,
       "inputs": ["tsSources"]
