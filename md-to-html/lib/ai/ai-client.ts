@@ -8,7 +8,7 @@ import {
 } from "ai";
 import { TransformersJSLanguageModel, transformersJS } from "@browser-ai/transformers-js";
 import { z } from "zod";
-import { readSessionStorage, writeSessionStorage } from "../frame/storage.ts";
+import { readSessionStorage, writeSessionStorage } from "../browser/storage.ts";
 
 // The Transformers.js side of the AI (components/ai/Ai.tsx):
 // the conversation's mirror in session storage, and the

@@ -17,13 +17,9 @@ import {
   type frameMachine,
   placementOf,
 } from "../../lib/frame/frame-machine";
-import { readLocalStorage, writeLocalStorage } from "../../lib/frame/storage";
+import { readLocalStorage, writeLocalStorage } from "../../lib/browser/storage";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
-
-// The AI panel's id within its group: the layout the
-// library reports is a map by panel id, so the frame's
-// two files name the panel through this one constant.
-export const AI_PANEL_ID = "ai";
+import { AI_PANEL_ID } from "./frame-constants";
 
 const widthStorageKey = "ai-column-width";
 const measuredChCache = new Map<number, number>();

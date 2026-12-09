@@ -58,7 +58,9 @@ Runs linter and type checks.
   * `bundle exec rake check:ruby`
   Runs the Ruby linter and type checks only.
   * `bundle exec rake check:ts`
-  Runs the TypeScript type check only.
+  Runs the TypeScript-side lint, type, export and format checks only.
+* `bundle exec rake format:ts`
+Formats the TypeScript source through the Nx formatter target.
 * `bundle exec rake test`
 Runs the RSpec and TypeScript unit tests.
   * `bundle exec rake test:ruby`

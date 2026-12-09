@@ -1,7 +1,7 @@
 "use client";
 
 import { Panda } from "lucide-react";
-import { useFrame } from "../frame/Frame";
+import { useFrame } from "../frame/FrameContext";
 
 // The AI's launcher: the panda in the article header — at the
 // date row's right end on an article page, and at the title's

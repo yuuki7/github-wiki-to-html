@@ -6,7 +6,7 @@ import {
   readSessionStorage,
   writeLocalStorage,
   writeSessionStorage,
-} from "../../lib/frame/storage.ts";
+} from "../../lib/browser/storage.ts";
 
 // Properties of the storage helpers, over generated keys
 // and values: the examples in storage.test.ts pin the

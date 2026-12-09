@@ -80,10 +80,20 @@ export const effectivePlacementOf = (placement: AiPlacement, narrowScreen: boole
 // substate, so their value is a map with the placement as
 // its one key.
 export const placementOf = (value: StateValue): AiPlacement => {
-  if (typeof value === "string") {
-    return value as AiPlacement;
+  const keys = typeof value === "string" ? [value] : Object.keys(value);
+  if (keys.length !== 1) {
+    throw new Error(`Unexpected frame state shape: ${JSON.stringify(value)}`);
   }
-  return Object.keys(value)[0] as AiPlacement;
+  const placement = keys[0];
+  if (
+    placement !== "minimized" &&
+    placement !== "docked" &&
+    placement !== "floating" &&
+    placement !== "fullscreen"
+  ) {
+    throw new Error(`Unexpected frame placement: ${String(placement)}`);
+  }
+  return placement;
 };
 
 // The drawer's rule, carried over from the frame's render
