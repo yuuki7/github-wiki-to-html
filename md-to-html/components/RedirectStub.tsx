@@ -1,4 +1,4 @@
-import { uiFor } from "../lib/i18n/i18n";
+import { uiFor } from "../lib/i18n/ui";
 import { absoluteUrl } from "../lib/routing/urls";
 import { licenseHref } from "../lib/pages/metadata-shared";
 import type { RedirectProps } from "../lib/types";

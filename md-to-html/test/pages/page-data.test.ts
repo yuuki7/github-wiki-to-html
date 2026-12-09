@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { articleRelations } from "../../lib/pages/article-relations.ts";
 import { homeListing } from "../../lib/pages/home-listing.ts";
-import { uiFor } from "../../lib/i18n/i18n.ts";
+import { uiFor } from "../../lib/i18n/ui.ts";
 import { absoluteUrl } from "../../lib/routing/urls.ts";
 import type { PageEntry } from "../../lib/types.ts";
 

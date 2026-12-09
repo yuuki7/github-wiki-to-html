@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { languageNameIn, uiFor } from "../lib/i18n/i18n";
+import { languageNameIn } from "../lib/i18n/language";
+import { uiFor } from "../lib/i18n/ui";
 import { defaultLanguage } from "../lib/site-config";
 import type { ArticleMetaProps } from "../lib/types";
 

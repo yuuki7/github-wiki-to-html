@@ -1,5 +1,5 @@
 import { defaultLanguage, site } from "../lib/site-config";
-import { uiFor } from "../lib/i18n/i18n";
+import { uiFor } from "../lib/i18n/ui";
 import { homeHref } from "../lib/routing/urls";
 import AiLauncher from "./ai/AiLauncher";
 import SiteLink from "./SiteLink";

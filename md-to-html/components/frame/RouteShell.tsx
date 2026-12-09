@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { defaultLanguage } from "../../lib/site-config";
-import { type UiStrings, aiStringsFor } from "../../lib/i18n/i18n";
+import { type UiStrings, aiStringsFor } from "../../lib/i18n/ui";
 import { type FooterData, articlePageDataFull, homePageData } from "../../lib/pages/page-data";
 import { routeForSegments } from "../../lib/routing/routes";
 import { articleJsonLd } from "../../lib/pages/article-metadata";

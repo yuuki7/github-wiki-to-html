@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { isLanguageCode, missingVersions } from "../i18n/i18n.ts";
+import { isLanguageCode } from "../i18n/language.ts";
+import { missingVersions } from "../i18n/missing-versions.ts";
 import { parsePageData } from "../pages/page-schema.ts";
 import type { PageEntry, SiteConfig } from "../types.ts";
 
