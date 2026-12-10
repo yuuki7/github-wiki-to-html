@@ -223,44 +223,11 @@ export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string
 
 // Every path the site serves, as segment lists: the
 // generateStaticParams of the app directory's one page.
-// The default language's paths at the root, each other
-// language's paths under its prefix, and the root-level
-// originals in other languages.
-export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] => {
-  const seen = new Set<string>();
-  const paths: string[][] = [];
-  const add = (segments: string[]): void => {
-    const key = pathKey(segments);
-    if (!seen.has(key)) {
-      seen.add(key);
-      paths.push(segments);
-    }
-  };
-  for (const segments of pathsForLanguage(table, config.defaultLanguage)) {
-    add(segments);
-  }
-  for (const language of config.supportedLanguages) {
-    if (language === config.defaultLanguage) {
-      continue;
-    }
-    for (const segments of pathsForLanguage(table, language)) {
-      if (segments[0] === language) {
-        add(segments);
-      }
-    }
-  }
-  for (const [path, route] of table) {
-    if (
-      route.type === "article" &&
-      route.lang !== config.defaultLanguage &&
-      path !== "" &&
-      !path.includes("/")
-    ) {
-      add([path]);
-    }
-  }
-  return paths;
-};
+// Each route belongs to one language (Route.lang), and
+// pathsForLanguage partitions the table by language, so the
+// languages' lists together are the table, each path once.
+export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] =>
+  config.supportedLanguages.flatMap((lang) => pathsForLanguage(table, lang));
 
 // What one path serves, if anything: the one lookup into the
 // route table. The table is keyed by raw segments, while Next.js

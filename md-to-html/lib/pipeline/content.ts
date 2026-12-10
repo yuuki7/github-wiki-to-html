@@ -47,7 +47,7 @@ export const getEntries = (): PageEntry[] => {
 };
 
 // Refuse to build while any page lacks a version in some
-// language; missingVersions in i18n.ts states the rule.
+// language; missingVersions in i18n/missing-versions.ts states the rule.
 export const assertComplete = (entries: PageEntry[], config: SiteConfig): void => {
   // Language values reach the content from the wiki's
   // META.md, which any editor can rewrite by hand, so they

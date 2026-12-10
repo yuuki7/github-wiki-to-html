@@ -7,7 +7,7 @@ import type { PageEntry } from "../types.ts";
 
 // One entry rendered: its body as React elements and its
 // headings. Rendering lives apart from the content layer
-// (lib/content.ts) so that reading the entries — the route
+// (lib/pipeline/content.ts) so that reading the entries — the route
 // table's whole need — pulls in no renderer and no React.
 // The images a body references live in the entry's own
 // directory.
