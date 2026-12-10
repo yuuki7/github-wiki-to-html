@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import type { UIMessage, UIMessageChunk } from "ai";
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test";
 import {
+  type ModelCandidate,
   TransformersTransport,
   articleTextLimit,
   historyLimit,
   loadHistory,
   messageText,
+  prepareSession,
   saveHistory,
 } from "../../lib/ai/ai-client.ts";
 
@@ -76,6 +78,14 @@ type ModelStreamPart =
     ? Part
     : never;
 
+// A candidate around a fixture model: no session to prepare and
+// nothing to release.
+const candidate = (model: MockLanguageModelV4): ModelCandidate => ({
+  model,
+  prepare: async () => {},
+  dispose: () => {},
+});
+
 const fixtureModel = (deltas: string[], seen: { prompt?: PromptMessage[] }): MockLanguageModelV4 =>
   new MockLanguageModelV4({
     doStream: (options) => {
@@ -135,7 +145,7 @@ const readChunks = async (stream: ReadableStream<UIMessageChunk>): Promise<UIMes
 
 test("the transport streams the model's reply as UI chunks", async () => {
   const seen: { prompt?: PromptMessage[] } = {};
-  const transport = new TransformersTransport([fixtureModel(["Hello", " world"], seen)]);
+  const transport = new TransformersTransport([candidate(fixtureModel(["Hello", " world"], seen))]);
   transport.articleText = () => "The article body.";
   const chunks = await readChunks(
     await transport.sendMessages({ abortSignal: undefined, messages: [userMessage("Hi?")] }),
@@ -150,7 +160,7 @@ test("the transport streams the model's reply as UI chunks", async () => {
 
 test("the model is sent the article as its system message, then the conversation", async () => {
   const seen: { prompt?: PromptMessage[] } = {};
-  const transport = new TransformersTransport([fixtureModel(["ok"], seen)]);
+  const transport = new TransformersTransport([candidate(fixtureModel(["ok"], seen))]);
   transport.articleText = () => "The article body.";
   await readChunks(
     await transport.sendMessages({
@@ -183,7 +193,7 @@ test("the model is sent the article as its system message, then the conversation
 
 test("the article and the history are cut to their limits", async () => {
   const seen: { prompt?: PromptMessage[] } = {};
-  const transport = new TransformersTransport([fixtureModel(["ok"], seen)]);
+  const transport = new TransformersTransport([candidate(fixtureModel(["ok"], seen))]);
   transport.articleText = () => "x".repeat(articleTextLimit + 500);
   const many = Array.from({ length: historyLimit + 5 }, (_, i) => userMessage(`m${i}`));
   await readChunks(await transport.sendMessages({ abortSignal: undefined, messages: many }));
@@ -235,5 +245,79 @@ test("the conversation's mirror keeps the last exchanges, without the system", (
     );
   } finally {
     delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
+  }
+});
+
+// Model preparation, against a structural fake: the session's
+// download is the only thing it does, so its reporting and its
+// stall judgement are pinned without a model, a GPU or a network.
+const fakeSessionModel = ({
+  availability = "downloadable",
+  onProgress,
+  result = Promise.resolve(),
+}: {
+  availability?: string;
+  onProgress?: (report: (progress: number) => void) => void;
+  result?: Promise<unknown>;
+}) => {
+  const reports: ((progress: number) => void)[] = [];
+  let created = 0;
+  return {
+    model: {
+      availability: async () => availability,
+      createSessionWithProgress: (report: (progress: number) => void) => {
+        created += 1;
+        reports.push(report);
+        onProgress?.(report);
+        return result;
+      },
+    },
+    reports,
+    created: () => created,
+  };
+};
+
+test("a model already available needs no session", async () => {
+  const fake = fakeSessionModel({ availability: "available" });
+  await prepareSession(fake.model, () => {});
+  assert.equal(fake.created(), 0);
+});
+
+test("preparing a session reports its download and settles with it", async () => {
+  const seen: number[] = [];
+  const fake = fakeSessionModel({ onProgress: (report) => report(0.5) });
+  await prepareSession(fake.model, (progress) => seen.push(progress));
+  assert.deepEqual(seen, [0.5]);
+});
+
+test("a session that fails rejects with the same failure", async () => {
+  const fake = fakeSessionModel({ result: Promise.reject(new Error("no adapter")) });
+  await assert.rejects(
+    prepareSession(fake.model, () => {}),
+    /no adapter/u,
+  );
+});
+
+test("a stalled session is given up on, and its late progress ignored", async () => {
+  vi.useFakeTimers();
+  try {
+    const seen: number[] = [];
+    let finish!: () => void;
+    const result = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const fake = fakeSessionModel({ result });
+    const prepared = prepareSession(fake.model, (progress) => seen.push(progress), 1000);
+    const outcome = assert.rejects(prepared, /Model preparation stalled/u);
+    await vi.advanceTimersByTimeAsync(1000);
+    await outcome;
+    // The abandoned session goes on reporting; nothing is shown,
+    // and no timer of it is left behind.
+    fake.reports[0]?.(0.9);
+    assert.deepEqual(seen, []);
+    assert.equal(vi.getTimerCount(), 0);
+    finish();
+  } finally {
+    vi.useRealTimers();
   }
 });

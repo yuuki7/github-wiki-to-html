@@ -6,7 +6,6 @@ import {
   convertToModelMessages,
   streamText,
 } from "ai";
-import { TransformersJSLanguageModel, transformersJS } from "@browser-ai/transformers-js";
 import { z } from "zod";
 import { readSessionStorage, writeSessionStorage } from "../platform/storage.ts";
 
@@ -89,6 +88,91 @@ export const saveHistory = (messages: UIMessage[]): void => {
   writeSessionStorage(historyStorageKey, JSON.stringify(kept));
 };
 
+// One model the transport may try: the model, how to get its
+// session ready, and how to release it when it cannot be.
+export interface ModelCandidate {
+  model: LanguageModel;
+  // Load the model and warm it up, reporting the download as it
+  // goes. Rejects when the device cannot run it.
+  prepare: (report: (progress: number) => void) => Promise<void>;
+  // Let go of what the candidate holds (its worker).
+  dispose: () => void;
+}
+
+type CandidateFactory = () => Promise<ModelCandidate>;
+
+// The session of a Transformers.js model, prepared: nothing to do
+// when the model is already available, otherwise the download,
+// reported as it goes. A download that goes quiet for the stall
+// limit counts as failed: a wedged WebGPU session creation never
+// settles, and the next model should be tried instead of the
+// reader waiting forever. The wait settles once: the stall timer,
+// the session's completion and its failure are three racers, and
+// only the first counts. A later progress report of a session that
+// was already given up on must neither be reported nor arm a timer.
+export const prepareSession = async (
+  model: {
+    availability: () => Promise<string>;
+    createSessionWithProgress: (report: (progress: number) => void) => Promise<unknown>;
+  },
+  report: (progress: number) => void,
+  stallLimit: number = preparationStallLimit,
+): Promise<void> => {
+  if ((await model.availability()) === "available") {
+    return;
+  }
+  await new Promise<void>((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout>;
+    let settled = false;
+    const settle = (error?: unknown): void => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timer);
+      if (error === undefined) {
+        resolve();
+      } else {
+        reject(error instanceof Error ? error : new Error(String(error)));
+      }
+    };
+    const arm = (): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => settle(new Error("Model preparation stalled")), stallLimit);
+    };
+    arm();
+    model
+      .createSessionWithProgress((progress) => {
+        if (settled) {
+          return;
+        }
+        report(progress);
+        arm();
+      })
+      .then(
+        () => settle(),
+        (error: unknown) => settle(error),
+      );
+  });
+};
+
+// One candidate on the provider, with its own worker: the worker is
+// created when the candidate is (on the first question, not with the
+// page), and terminated when the candidate fails, so a device that
+// cannot run one model does not leave its worker behind.
+const transformersCandidate =
+  (device: "webgpu" | "wasm", dtype: "q4f16" | "q4"): CandidateFactory =>
+  async () => {
+    const { transformersJS } = await import("@browser-ai/transformers-js");
+    const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    const model = transformersJS(modelId, { device, dtype, worker });
+    return {
+      model,
+      prepare: (report) => prepareSession(model, report),
+      dispose: () => worker.terminate(),
+    };
+  };
+
 // The chat transport: useChat's messages become the model's,
 // with the article the reader is on as the system message,
 // and the model's streamed reply becomes UI message chunks.
@@ -99,28 +183,15 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
   // The models to try, best first: on WebGPU at the
   // precision that runs there, then on WASM, which every
   // modern browser has. Each is made only when its turn
-  // comes, so the worker of a model that is never tried
-  // never starts.
-  private readonly makeModels: (() => LanguageModel)[];
+  // comes, so the worker and the library of a model that is
+  // never tried never load.
+  private readonly makeCandidates: CandidateFactory[];
   private model: LanguageModel | null = null;
 
-  constructor(models?: LanguageModel[]) {
-    this.makeModels = models
-      ? models.map((model) => () => model)
-      : [
-          () =>
-            transformersJS(modelId, {
-              device: "webgpu",
-              dtype: "q4f16",
-              worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
-            }),
-          () =>
-            transformersJS(modelId, {
-              device: "wasm",
-              dtype: "q4",
-              worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
-            }),
-        ];
+  constructor(candidates?: ModelCandidate[]) {
+    this.makeCandidates = candidates
+      ? candidates.map((candidate) => () => Promise.resolve(candidate))
+      : [transformersCandidate("webgpu", "q4f16"), transformersCandidate("wasm", "q4")];
   }
 
   // The chat hook's handlers, registered as the strings and
@@ -145,77 +216,22 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
       return this.model;
     }
     let failure: unknown = new Error("No model could be prepared");
-    for (const makeModel of this.makeModels) {
-      const candidate = makeModel();
+    for (const makeCandidate of this.makeCandidates) {
+      let candidate: ModelCandidate | null = null;
       try {
         // Sequential by design: a candidate is prepared only
         // after the one before it has failed.
-        await this.prepare(candidate);
-        this.model = candidate;
-        return candidate;
+        candidate = await makeCandidate();
+        await candidate.prepare((progress) => this.onProgress(progress));
+        this.model = candidate.model;
+        this.onProgress(null);
+        return candidate.model;
       } catch (error) {
+        candidate?.dispose();
         failure = error;
       }
     }
     throw failure;
-  }
-
-  // Create the model's session before its first generation,
-  // reporting the download through onProgress. A model that
-  // is not the provider's (a test's fixture) has no session
-  // to prepare. Preparation that stalls — no progress and
-  // no settlement for a minute, as a wedged WebGPU session
-  // creation does — counts as failure, so the next model
-  // is tried instead of the reader waiting forever.
-  private async prepare(model: LanguageModel): Promise<void> {
-    if (!(model instanceof TransformersJSLanguageModel)) {
-      return;
-    }
-    if ((await model.availability()) === "available") {
-      return;
-    }
-    await new Promise<void>((resolve, reject) => {
-      // The promise settles once: the stall timer, the session's
-      // completion and its failure are three racers, and only the
-      // first counts. A later progress report of a session that
-      // was already given up on must neither show a loading
-      // percentage after the failure nor arm a timer for it.
-      let timer: ReturnType<typeof setTimeout>;
-      let settled = false;
-      const settle = (error?: unknown): void => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        if (error === undefined) {
-          resolve();
-        } else {
-          reject(error instanceof Error ? error : new Error(String(error)));
-        }
-      };
-      const arm = (): void => {
-        clearTimeout(timer);
-        timer = setTimeout(
-          () => settle(new Error("Model preparation stalled")),
-          preparationStallLimit,
-        );
-      };
-      arm();
-      model
-        .createSessionWithProgress((progress) => {
-          if (settled) {
-            return;
-          }
-          this.onProgress(progress);
-          arm();
-        })
-        .then(
-          () => settle(),
-          (error: unknown) => settle(error),
-        );
-    });
-    this.onProgress(null);
   }
 
   async sendMessages({
