@@ -1,6 +1,6 @@
 import { uiFor } from "../lib/i18n/ui";
 import type { RedirectProps } from "../lib/types";
-import SiteLink from "./SiteLink";
+import SiteLink from "../lib/view/SiteLink";
 
 // A redirect stub: a minimal page that sends the reader to its
 // target at once. Its head — the title, the canonical URL at the

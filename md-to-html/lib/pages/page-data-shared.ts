@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { defaultLanguage, site } from "../site-config.ts";
 import { specialPage } from "../pipeline/content.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
-import SiteLink from "../../components/SiteLink.ts";
+import SiteLink from "../view/SiteLink.ts";
 import { escapeUrlPath } from "../routing/urls.ts";
 import type { PageEntry } from "../types.ts";
 

@@ -5,7 +5,7 @@ import { Popover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
 import { languageName } from "../../lib/i18n/language";
 import type { AlternateLink } from "../../lib/types";
-import SiteLink from "../SiteLink";
+import SiteLink from "../../lib/view/SiteLink";
 
 // The header's language switcher: a button naming the current
 // language, opening a panel with every language. However many

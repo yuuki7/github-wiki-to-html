@@ -68,3 +68,19 @@ test("client components do not import node builtins or server-only lib modules",
     }
   }
 });
+
+test("lib is the lower layer: it never imports the app's components", () => {
+  // Components build on lib; a lib module that reaches into components
+  // inverts the dependency and drags a view into server data code.
+  for (const file of allSourceFiles) {
+    const relative = path.relative(mdToHtmlDir, file);
+    if (!relative.startsWith(`lib${path.sep}`)) {
+      continue;
+    }
+    const text = fs.readFileSync(file, "utf8");
+    assert.ok(
+      !/from\s+["'][^"']*\/components\//u.test(text),
+      `${relative} must not import from components/`,
+    );
+  }
+});

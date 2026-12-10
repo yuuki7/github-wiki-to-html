@@ -5,7 +5,7 @@ import type { ComponentType, ReactNode } from "react";
 
 // A processed article tree becomes JSX: the one place the
 // tree meets React. The caller names the component anchors
-// become — the app passes its router link (see SiteLink) —
+// become — the app passes its router link (see lib/view/SiteLink) —
 // so this module stays free of the framework, and the
 // pipeline's output shape can be pinned by the unit tests.
 

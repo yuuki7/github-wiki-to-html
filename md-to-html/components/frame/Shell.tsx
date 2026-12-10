@@ -4,7 +4,7 @@ import { homeHref } from "../../lib/routing/urls";
 import type { FooterData } from "../../lib/pages/page-data-shared";
 import type { AiStrings, AlternateLink, SidebarMenuData } from "../../lib/types";
 import LanguageMenu from "../language/LanguageMenu";
-import SiteLink from "../SiteLink";
+import SiteLink from "../../lib/view/SiteLink";
 import ExpressiveCodeScripts from "../ExpressiveCodeScripts";
 import Frame from "./Frame";
 

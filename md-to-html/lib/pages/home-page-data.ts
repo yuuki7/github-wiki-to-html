@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
-import SiteLink from "../../components/SiteLink.ts";
+import SiteLink from "../view/SiteLink.ts";
 import { type UiStrings, uiFor } from "../i18n/ui.ts";
 import { homeListing } from "./home-listing.ts";
 import type { AlternateLink, ListedPage, PageEntry } from "../types.ts";
