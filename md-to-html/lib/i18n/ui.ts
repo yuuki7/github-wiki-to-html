@@ -21,6 +21,8 @@ export interface AiStrings {
   fullscreen: string;
   minimize: string;
   retry: string;
+  user: string;
+  assistant: string;
 }
 
 export interface UiStrings {
@@ -44,6 +46,8 @@ export interface UiStrings {
   aiMinimize: string;
   errorTitle: string;
   errorRetry: string;
+  speakerUser: string;
+  speakerAssistant: string;
 }
 
 // The lookup, language fallback, and interpolation are handled
@@ -80,6 +84,8 @@ export const uiFor = (language: string): UiStrings => {
     aiMinimize: t("aiMinimize"),
     errorTitle: t("errorTitle"),
     errorRetry: t("errorRetry"),
+    speakerUser: t("speakerUser"),
+    speakerAssistant: t("speakerAssistant"),
   };
 };
 
@@ -97,4 +103,6 @@ export const aiStringsFor = (ui: UiStrings): AiStrings => ({
   fullscreen: ui.aiFullscreen,
   minimize: ui.aiMinimize,
   retry: ui.errorRetry,
+  user: ui.speakerUser,
+  assistant: ui.speakerAssistant,
 });

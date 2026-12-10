@@ -43,6 +43,8 @@ export default function Ai({ strings }: { strings: AiStrings }) {
         draft={draftText}
         placeholder={strings.message}
         sendLabel={strings.send}
+        userLabel={strings.user}
+        assistantLabel={strings.assistant}
         logRef={logRef}
         inputRef={inputRef}
         onDraftChange={setDraftText}

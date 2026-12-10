@@ -22,6 +22,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiMinimize: "Minimize",
       errorTitle: "Something went wrong.",
       errorRetry: "Try again",
+      speakerUser: "You",
+      speakerAssistant: "Assistant",
     },
   },
   ja: {
@@ -46,6 +48,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiMinimize: "最小化",
       errorTitle: "問題が発生しました。",
       errorRetry: "再試行",
+      speakerUser: "あなた",
+      speakerAssistant: "アシスタント",
     },
   },
   de: {
@@ -70,6 +74,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiMinimize: "Minimieren",
       errorTitle: "Etwas ist schiefgegangen.",
       errorRetry: "Erneut versuchen",
+      speakerUser: "Sie",
+      speakerAssistant: "Assistent",
     },
   },
   zh: {
@@ -94,6 +100,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiMinimize: "最小化",
       errorTitle: "出现问题。",
       errorRetry: "重试",
+      speakerUser: "你",
+      speakerAssistant: "助手",
     },
   },
   "zh-hant": {
@@ -118,6 +126,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiMinimize: "最小化",
       errorTitle: "發生問題。",
       errorRetry: "重試",
+      speakerUser: "你",
+      speakerAssistant: "助理",
     },
   },
   ar: {
@@ -142,6 +152,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiMinimize: "تصغير",
       errorTitle: "حدث خطأ ما.",
       errorRetry: "إعادة المحاولة",
+      speakerUser: "أنت",
+      speakerAssistant: "المساعد",
     },
   },
 };

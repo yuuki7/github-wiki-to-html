@@ -58,5 +58,7 @@ test("aiStringsFor takes the AI's strings from the UI's", () => {
     fullscreen: "Full screen",
     minimize: "Minimize",
     retry: "Try again",
+    user: "You",
+    assistant: "Assistant",
   });
 });
