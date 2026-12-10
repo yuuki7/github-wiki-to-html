@@ -82,6 +82,11 @@ namespace :test do
       sh 'pnpm exec nx run github-wiki-to-html:test-changed'
     end
 
+    desc 'Run the unit tests with coverage of lib/ (a floor, not a goal)'
+    task :coverage do
+      sh 'pnpm exec nx run github-wiki-to-html:test-coverage'
+    end
+
     desc 'Run mutation testing over lib/ (periodic; not part of test)'
     task :mutation do
       sh 'pnpm exec nx run github-wiki-to-html:test-mutation'

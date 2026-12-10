@@ -1,7 +1,10 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "default": [
+      "{projectRoot}/**/*",
+      "sharedGlobals"
+    ],
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/pnpm-lock.yaml",
@@ -43,27 +46,45 @@
           "runtime": "node -e \"const fs=require('node:fs'),c=require('node:crypto'),p=require('node:path');const h=c.createHash('sha256');const w=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){const f=p.join(d,e.name);e.isDirectory()?w(f):(h.update(f),h.update(fs.readFileSync(f)))}};w('data/md');console.log(h.digest('hex'))\""
         }
       ],
-      "outputs": ["{workspaceRoot}/md-to-html/out"]
+      "outputs": [
+        "{workspaceRoot}/md-to-html/out"
+      ]
     },
     "check-exports": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "check-format": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "lint": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "test": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "typecheck": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
+    },
+    "test-coverage": {
+      "cache": true,
+      "inputs": [
+        "tsSources"
+      ]
     }
   },
   "analytics": true

@@ -73,6 +73,8 @@ Runs the RSpec and TypeScript unit tests.
   Runs the browser tests only. They run against the built site, so `bundle exec rake build` must be run first.
   * `bundle exec rake test:browser:changed`
   Runs only the browser test files changed since HEAD. A loop accelerator, not a gate.
+  * `bundle exec rake test:ts:coverage`
+  Runs the unit tests with coverage of `lib/`. The thresholds are a floor, not a goal: adequacy is measured by mutation testing.
   * `bundle exec rake test:ts:mutation`
   Runs mutation testing over `lib/` and the MathJax config script. Periodic only; not part of `bundle exec rake test`.
   * `bundle exec rake test:ts:snapshot`
