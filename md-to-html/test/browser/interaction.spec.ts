@@ -182,3 +182,22 @@ test("opening the assistant puts the cursor in the composer", async ({ page }) =
   await page.locator("[data-ai-panel]").waitFor({ state: "visible" });
   await expect(page.locator("textarea")).toBeFocused();
 });
+
+test("opening the assistant on a narrow screen focuses its composer too", async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 900 });
+  await page.goto("/Wikinder");
+  await page.click('button[aria-label="AI"]');
+  await page.locator("[data-ai-frame] > div").waitFor({ state: "visible" });
+  await expect(page.locator("textarea")).toBeFocused();
+});
+
+test("moving between open forms does not steal the focus back", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto("/Wikinder");
+  await page.click('button[aria-label="AI"]');
+  await page.locator("[data-ai-panel]").waitFor({ state: "visible" });
+  await expect(page.locator("textarea")).toBeFocused();
+  await page.click('[data-ai-panel] button[aria-label="Float"]');
+  await page.locator("[data-ai-frame] > div").waitFor({ state: "visible" });
+  await expect(page.locator("textarea")).not.toBeFocused();
+});

@@ -1,5 +1,5 @@
-import type { SidebarMenuData } from "../../lib/types";
-import SiteLink from "../SiteLink";
+import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
+import SiteLink from "../../lib/view/SiteLink";
 
 // The same menu serves as the wide sidebar and the drawer's contents. Keeping
 // its two renderings here makes their link and indentation rules identical.

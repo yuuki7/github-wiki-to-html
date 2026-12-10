@@ -3,7 +3,7 @@ import { languageNameIn } from "../lib/i18n/language";
 import { uiFor } from "../lib/i18n/ui";
 import { formatArticleDates } from "../lib/pages/article-dates";
 import { defaultLanguage } from "../lib/site-config";
-import type { ArticleMetaProps } from "../lib/types";
+import type { ArticleMetaProps } from "../lib/view/article-meta.ts";
 
 // An article's byline: its author, its creation and last
 // modification dates, and, for a translation, the note that

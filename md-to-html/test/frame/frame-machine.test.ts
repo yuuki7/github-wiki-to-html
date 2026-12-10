@@ -355,3 +355,13 @@ test("a minimized window takes no size", () => {
   send(actor, { type: "viewport.changed", viewport: { width: 1200, height: 800 } });
   assert.equal(context(actor).arrangement.size, null);
 });
+
+test("the reader's stored arrangement is restored into the context", () => {
+  const actor = started();
+  const arrangement = {
+    place: { left: 40, top: 80 },
+    size: { width: 320, height: 420 },
+  };
+  send(actor, { type: "window.arrangementRestored", arrangement });
+  assert.deepEqual(context(actor).arrangement, arrangement);
+});

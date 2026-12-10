@@ -26,6 +26,14 @@ test("sitemap.xml is served as valid XML listing the home and articles", async (
   expect(body).toContain("<loc>");
 });
 
+test("robots.txt allows the site and names the sitemap", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  const body = await response.text();
+  expect(body).toContain("Sitemap:");
+  expect(body).toContain("/sitemap.xml");
+});
+
 test("unknown path renders the not-found page, in the frame", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist-12345");
   expect(response?.status()).toBe(404);

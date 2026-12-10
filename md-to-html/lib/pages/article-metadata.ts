@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { buildMetadata, jsonLdScript, licenseHref, organizationData } from "./metadata-shared.ts";
-import type { AlternateLink, ArticleMetaProps } from "../types.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ArticleMetaProps } from "../view/article-meta.ts";
 
 // An article page's head: the article's title, its own
 // canonical URL, its versions in the other languages as

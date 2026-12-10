@@ -3,7 +3,7 @@ import { test } from "vitest";
 import fc from "fast-check";
 import { buildMetadata, jsonLdScript } from "../../lib/pages/metadata-shared.ts";
 import { absoluteUrl } from "../../lib/routing/urls.ts";
-import type { AlternateLink } from "../../lib/types.ts";
+import type { AlternateLink } from "../../lib/routing/urls.ts";
 
 // Properties of the shared head builders, over generated
 // inputs: the structured data's script body must carry

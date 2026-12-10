@@ -1,4 +1,4 @@
-import type { SiteConfig } from "../types.ts";
+import type { SiteConfig } from "../site-config.ts";
 
 // A page version, as the content entries carry it. Redirects
 // carry no language and are not versions of a page.

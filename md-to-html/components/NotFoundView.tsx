@@ -2,7 +2,7 @@ import { defaultLanguage, site } from "../lib/site-config";
 import { uiFor } from "../lib/i18n/ui";
 import { homeHref } from "../lib/routing/urls";
 import AiLauncher from "./ai/AiLauncher";
-import SiteLink from "./SiteLink";
+import SiteLink from "../lib/view/SiteLink";
 
 // The page for a path the site does not serve, in the frame
 // the shell gives it (see RouteShell): an article-shaped body

@@ -5,7 +5,7 @@ import { test } from "vitest";
 import type { Root } from "hast";
 import { type AnchorProps, renderTree } from "../../lib/pipeline/render-article.ts";
 import { renderEntry } from "../../lib/pipeline/render-entry.ts";
-import type { PageEntry } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
 
 // The pipeline's output shape, pinned at its boundary: a
 // processed tree becomes markup in which anchors — and only

@@ -1,6 +1,6 @@
 import { defaultLanguage } from "../site-config.ts";
 import { routeForSegments } from "../routing/routes.ts";
-import type { ArticleEntry, PageEntry } from "../types.ts";
+import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
 import { assertNever } from "../assert.ts";
 import { type ArticlePageDataFull, articlePageDataFull } from "./article-page-data.ts";
 import { type HomePageData, homePageData } from "./home-page-data.ts";

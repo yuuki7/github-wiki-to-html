@@ -3,11 +3,11 @@ import type { ComponentType, ReactNode } from "react";
 import { mdDir } from "./content.ts";
 import { type Heading, processMarkdown } from "./markdown.ts";
 import { type AnchorProps, renderTree } from "./render-article.ts";
-import type { PageEntry } from "../types.ts";
+import type { PageEntry } from "./content.ts";
 
 // One entry rendered: its body as React elements and its
 // headings. Rendering lives apart from the content layer
-// (lib/content.ts) so that reading the entries — the route
+// (lib/pipeline/content.ts) so that reading the entries — the route
 // table's whole need — pulls in no renderer and no React.
 // The images a body references live in the entry's own
 // directory.

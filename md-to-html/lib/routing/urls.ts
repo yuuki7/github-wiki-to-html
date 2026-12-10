@@ -1,5 +1,12 @@
 import { defaultLanguage, siteUrl } from "../site-config.ts";
 
+// One version of a page in one language, for hreflang links and the
+// language switcher.
+export interface AlternateLink {
+  language: string;
+  href: string;
+}
+
 // Escapes one slug as a UTF-8 URL path segment. Kept in one
 // module so links, canonical URLs and sitemaps share a spelling.
 export const escapeUrlPath = (path: string): string => encodeURIComponent(path);

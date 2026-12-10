@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import { site } from "../../lib/site-config";
 import { homeHref } from "../../lib/routing/urls";
 import type { FooterData } from "../../lib/pages/page-data-shared";
-import type { AiStrings, AlternateLink, SidebarMenuData } from "../../lib/types";
+import type { AiStrings } from "../../lib/i18n/ui.ts";
+import type { AlternateLink } from "../../lib/routing/urls.ts";
+import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
 import LanguageMenu from "../language/LanguageMenu";
-import SiteLink from "../SiteLink";
+import SiteLink from "../../lib/view/SiteLink";
 import ExpressiveCodeScripts from "../ExpressiveCodeScripts";
 import Frame from "./Frame";
 

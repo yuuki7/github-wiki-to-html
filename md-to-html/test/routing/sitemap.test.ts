@@ -4,7 +4,8 @@ import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { readEntries } from "../../lib/pipeline/content.ts";
 import { type Route, buildRouteTable, servedPaths } from "../../lib/routing/routes.ts";
-import type { ArticleEntry, SiteConfig } from "../../lib/types.ts";
+import type { ArticleEntry } from "../../lib/pipeline/content.ts";
+import type { SiteConfig } from "../../lib/site-config.ts";
 import { site, siteConfig } from "../../lib/site-config.ts";
 import { buildSitemap } from "../../lib/routing/sitemap.ts";
 

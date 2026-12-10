@@ -10,6 +10,11 @@ import type { NextConfig } from "next";
 // no lint pass of its own.
 const nextConfig: NextConfig = {
   output: "export",
+  // The React Compiler memoizes components and hooks at build time.
+  // Measured on 2026-12-10: the browser suite (80 tests) passes with
+  // it, and the home page's scripts grow by ~77 KB (1,418,685 to
+  // 1,495,959 bytes) for its runtime. Kept as a trial.
+  reactCompiler: true,
 };
 
 export default nextConfig;

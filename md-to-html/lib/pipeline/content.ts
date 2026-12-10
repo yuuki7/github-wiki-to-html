@@ -5,7 +5,25 @@ import { walkFiles } from "../platform/files.ts";
 import { isLanguageCode } from "../i18n/language.ts";
 import { missingVersions } from "../i18n/missing-versions.ts";
 import { parsePageData } from "../pages/page-schema.ts";
-import type { PageEntry, SiteConfig } from "../types.ts";
+import type { ArticleData, PageData } from "../pages/page-schema.ts";
+import type { SiteConfig } from "../site-config.ts";
+
+// One entry of the pages collection: a content file, its
+// validated front matter, and its Markdown body.
+export interface PageEntry {
+  // The file's path under data/md/, language directory included,
+  // without the extension: "en/Bear-arithmetic". The same page
+  // exists once per language, so ids must come from the file
+  // path, or the versions would collapse into one.
+  id: string;
+  filePath: string;
+  data: PageData;
+  body: string;
+}
+
+// The article form of an entry, for the places that work with
+// articles only.
+export type ArticleEntry = PageEntry & { data: ArticleData };
 
 // The content layer: the site's pages are the files under data/md/,
 // one per page per language, each a GFM document with YAML
@@ -47,7 +65,7 @@ export const getEntries = (): PageEntry[] => {
 };
 
 // Refuse to build while any page lacks a version in some
-// language; missingVersions in i18n.ts states the rule.
+// language; missingVersions in i18n/missing-versions.ts states the rule.
 export const assertComplete = (entries: PageEntry[], config: SiteConfig): void => {
   // Language values reach the content from the wiki's
   // META.md, which any editor can rewrite by hand, so they

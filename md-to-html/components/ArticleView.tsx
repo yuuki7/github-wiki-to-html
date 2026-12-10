@@ -1,5 +1,5 @@
 import type { ArticlePageData } from "../lib/pages/route-view";
-import type { ArticleEntry } from "../lib/types";
+import type { ArticleEntry } from "../lib/pipeline/content.ts";
 import AiLauncher from "./ai/AiLauncher";
 import ArticleMeta from "./ArticleMeta";
 import TocToggle from "./toc/TocToggle";

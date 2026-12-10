@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
-import SiteLink from "../../components/SiteLink.ts";
+import SiteLink from "../view/SiteLink.ts";
 import { languageNameInNominative } from "../i18n/language.ts";
 import { type UiStrings, uiFor } from "../i18n/ui.ts";
 import { articleRelations } from "./article-relations.ts";
 import { absoluteUrl, pageHref } from "../routing/urls.ts";
 import type { Heading } from "../pipeline/markdown.ts";
-import type { AlternateLink, ArticleMetaProps, PageEntry } from "../types.ts";
+import type { PageEntry } from "../pipeline/content.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ArticleMetaProps } from "../view/article-meta.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
 export type ArticlePageDataFull =
@@ -32,7 +34,7 @@ export type ArticlePageDataFull =
 // One article page. A redirect entry carries no page of its
 // own — the caller renders the stub instead — so for one,
 // only the redirect's own fields are filled.
-const buildArticlePageDataFull = async (
+export const buildArticlePageDataFull = async (
   entry: PageEntry,
   entries: PageEntry[],
   lang: string,

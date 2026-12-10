@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { site } from "../site-config.ts";
 import { absoluteUrl } from "../routing/urls.ts";
-import type { AlternateLink, ArticleMetaProps } from "../types.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ArticleMetaProps } from "../view/article-meta.ts";
 
 // What the home and article heads share: the icon and the
 // license every page declares, the organization both kinds

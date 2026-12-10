@@ -4,7 +4,7 @@ import fc from "fast-check";
 import { articleRelations } from "../../lib/pages/article-relations.ts";
 import { escapeUrlPath, pageHref } from "../../lib/routing/urls.ts";
 import { supportedLanguages } from "../../lib/site-config.ts";
-import type { PageEntry } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
 
 // Properties of an article's language relations, over
 // generated entries: the relations are read by the layout

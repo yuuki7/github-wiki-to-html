@@ -15,7 +15,9 @@
 // not modelled here.
 
 import { type StateValue, setup } from "xstate";
-import type { AiPlacement } from "../types.ts";
+// Where the assistant stands: minimized, or one of its three
+// open forms.
+export type AiPlacement = "minimized" | "docked" | "floating" | "fullscreen";
 import {
   type ScreenSize,
   type TapPoint,
@@ -37,6 +39,7 @@ export type FrameEvent =
   | { type: "screen.narrowChanged"; narrowScreen: boolean }
   | { type: "sidebar.fitChanged"; fits: boolean }
   | { type: "viewport.changed"; viewport: ScreenSize }
+  | { type: "window.arrangementRestored"; arrangement: WindowArrangement }
   | { type: "page.pressStarted"; point: TapPoint; menuStood: boolean }
   | { type: "page.pressEnded"; point: TapPoint; eligible: boolean }
   | { type: "page.pressCancelled" }
@@ -376,6 +379,15 @@ export const frameMachine = frameSetup.createMachine({
       actions: assign({
         viewport: ({ event }: { event: FrameEvent }) =>
           event.type === "viewport.changed" ? event.viewport : null,
+      }),
+    },
+    // The reader's arrangement, read back from storage once the page
+    // stands: the server has no storage, so it cannot be the initial
+    // context without a hydration mismatch.
+    "window.arrangementRestored": {
+      actions: assign({
+        arrangement: ({ event }: { event: FrameEvent }) =>
+          event.type === "window.arrangementRestored" ? event.arrangement : emptyArrangement,
       }),
     },
   },

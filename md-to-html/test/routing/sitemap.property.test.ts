@@ -4,7 +4,8 @@ import fc from "fast-check";
 import { buildRouteTable } from "../../lib/routing/routes.ts";
 import { buildSitemap } from "../../lib/routing/sitemap.ts";
 import { absoluteUrl } from "../../lib/routing/urls.ts";
-import type { PageEntry, SiteConfig } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
+import type { SiteConfig } from "../../lib/site-config.ts";
 
 // Properties of the sitemap, over generated corpora: the
 // sitemap is built from the route table, so its URLs and

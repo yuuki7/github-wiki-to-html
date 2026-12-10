@@ -13,6 +13,8 @@ interface Props {
   draft: string;
   placeholder: string;
   sendLabel: string;
+  userLabel: string;
+  assistantLabel: string;
   logRef: RefObject<HTMLDivElement | null>;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onDraftChange: (value: string) => void;
@@ -30,6 +32,8 @@ export default function Conversation({
   draft,
   placeholder,
   sendLabel,
+  userLabel,
+  assistantLabel,
   logRef,
   inputRef,
   onDraftChange,
@@ -69,6 +73,12 @@ export default function Conversation({
                   : "self-start bg-gray-100 text-black"
               }${gapBefore(index)}`}
             >
+              {/* The bubble's side and colour say the speaker to a
+                  reader who sees them; this says it to one who does
+                  not. */}
+              <span className="sr-only">
+                {message.role === "user" ? userLabel : assistantLabel}:{" "}
+              </span>
               {messageText(message)}
             </p>
           ))}

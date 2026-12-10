@@ -1,7 +1,8 @@
 import { assertComplete, getEntries } from "../pipeline/content.ts";
 import { pageHref } from "./urls.ts";
 import { siteConfig } from "../site-config.ts";
-import type { ArticleEntry, PageEntry, SiteConfig } from "../types.ts";
+import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
+import type { SiteConfig } from "../site-config.ts";
 
 // The site's route table: every URL the site serves, and what
 // is served there — a home page, an article page, or a stub
@@ -119,6 +120,21 @@ const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
   });
 };
 
+// The language the root form of an old name is served in: the
+// language the page's body had under that name, when the site knows
+// it (it is the target's own language or one the site declares);
+// otherwise the target's original language, the successor of a page
+// whose language is unknown here. The converter's META.md records the
+// same fact on the redirect row, so both sides state one rule.
+export const redirectRootLanguage = (
+  oldNameLanguage: string,
+  targetOriginalLanguage: string,
+  supportedLanguages: readonly string[],
+): string =>
+  oldNameLanguage === targetOriginalLanguage || supportedLanguages.includes(oldNameLanguage)
+    ? oldNameLanguage
+    : targetOriginalLanguage;
+
 // The redirects, last: a redirect claims only the paths no
 // page or home already serves, because the existing page
 // always wins over a redirect. A redirect carries the
@@ -148,10 +164,7 @@ const addRedirectRoutes = (
         `${entry.filePath}: redirect target ${entry.data.target_slug} has no original article`,
       );
     }
-    const rootLang =
-      own === original.data.language || config.supportedLanguages.includes(own)
-        ? own
-        : original.data.language;
+    const rootLang = redirectRootLanguage(own, original.data.language, config.supportedLanguages);
     if (!table.has(pathKey([slug]))) {
       add([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
     }
@@ -223,44 +236,11 @@ export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string
 
 // Every path the site serves, as segment lists: the
 // generateStaticParams of the app directory's one page.
-// The default language's paths at the root, each other
-// language's paths under its prefix, and the root-level
-// originals in other languages.
-export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] => {
-  const seen = new Set<string>();
-  const paths: string[][] = [];
-  const add = (segments: string[]): void => {
-    const key = pathKey(segments);
-    if (!seen.has(key)) {
-      seen.add(key);
-      paths.push(segments);
-    }
-  };
-  for (const segments of pathsForLanguage(table, config.defaultLanguage)) {
-    add(segments);
-  }
-  for (const language of config.supportedLanguages) {
-    if (language === config.defaultLanguage) {
-      continue;
-    }
-    for (const segments of pathsForLanguage(table, language)) {
-      if (segments[0] === language) {
-        add(segments);
-      }
-    }
-  }
-  for (const [path, route] of table) {
-    if (
-      route.type === "article" &&
-      route.lang !== config.defaultLanguage &&
-      path !== "" &&
-      !path.includes("/")
-    ) {
-      add([path]);
-    }
-  }
-  return paths;
-};
+// Each route belongs to one language (Route.lang), and
+// pathsForLanguage partitions the table by language, so the
+// languages' lists together are the table, each path once.
+export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] =>
+  config.supportedLanguages.flatMap((lang) => pathsForLanguage(table, lang));
 
 // What one path serves, if anything: the one lookup into the
 // route table. The table is keyed by raw segments, while Next.js

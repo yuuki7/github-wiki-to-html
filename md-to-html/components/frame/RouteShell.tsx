@@ -9,7 +9,8 @@ import { assertNever } from "../../lib/assert";
 import type { HomePageData } from "../../lib/pages/home-page-data";
 import { type ArticlePageData, type RouteView } from "../../lib/pages/route-view";
 import { tocItems } from "../../lib/pipeline/toc";
-import type { AlternateLink, SidebarMenuData } from "../../lib/types";
+import type { AlternateLink } from "../../lib/routing/urls.ts";
+import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
 import Shell from "./Shell";
 
 function JsonLdScript({ data }: { data: string | null }) {

@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
 import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
-import SiteLink from "../../components/SiteLink.ts";
+import SiteLink from "../view/SiteLink.ts";
 import { type UiStrings, uiFor } from "../i18n/ui.ts";
 import { homeListing } from "./home-listing.ts";
-import type { AlternateLink, ListedPage, PageEntry } from "../types.ts";
+import type { PageEntry } from "../pipeline/content.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ListedPage } from "./home-listing.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
 export interface HomePageData {
@@ -23,7 +25,10 @@ export interface HomePageData {
 // its own body (the Home special page), and its footer — its
 // edit link names the original's language when the home page
 // is itself a translation.
-const buildHomePageData = async (entries: PageEntry[], lang: string): Promise<HomePageData> => {
+export const buildHomePageData = async (
+  entries: PageEntry[],
+  lang: string,
+): Promise<HomePageData> => {
   const ui = uiFor(lang);
   const listing = homeListing(entries, lang);
 

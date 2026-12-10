@@ -162,8 +162,15 @@ test("the default size keeps to a share of the screen, on screens only a little 
   expect(near(box.width, 378)).toBe(true);
   expect(near(box.height, 504)).toBe(true);
 
-  // Wide but short, floated from the dock.
-  const page2 = await page.context().newPage();
+  // Wide but short, floated from the dock. A fresh context: the
+  // arrangement is kept for the reader, so a second page in the same
+  // context would inherit the first one's taken size.
+  const browser = page.context().browser();
+  if (browser === null) {
+    throw new Error("the test has no browser");
+  }
+  const context2 = await browser.newContext();
+  const page2 = await context2.newPage();
   await page2.setViewportSize({ width: 1440, height: 500 });
   await page2.goto(articlePath);
   await page2.click('button[aria-label="AI"]');
@@ -176,6 +183,7 @@ test("the default size keeps to a share of the screen, on screens only a little 
   expect(near(box.width, 270)).toBe(true);
   expect(near(box.height, 360)).toBe(true);
   expect(box.height <= 500 * 0.73).toBe(true);
+  await context2.close();
 });
 
 test("the window is never stranded outside the screen, over a sweep of sizes", async ({ page }) => {
@@ -308,4 +316,23 @@ test("minimising and reopening keeps the dragged place", async ({ page }) => {
   expect(near(reopened.y, dragged.y)).toBe(true);
   expect(near(reopened.width, dragged.width)).toBe(true);
   expect(near(reopened.height, dragged.height)).toBe(true);
+});
+
+test("the window's place and size survive a reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const aiWindow = await openWindow(page);
+  await dragWindowTo(page, aiWindow, 40, 80);
+  const dragged = await boxOf(aiWindow);
+
+  // The arrangement is the reader's, so a new document keeps it.
+  await page.reload();
+  await page.click('button[aria-label="AI"]');
+  const reopened = page.locator("[data-ai-frame] > div");
+  await reopened.waitFor({ state: "visible" });
+  await page.waitForTimeout(400);
+  const kept = await boxOf(reopened);
+  expect(near(kept.x, dragged.x)).toBe(true);
+  expect(near(kept.y, dragged.y)).toBe(true);
+  expect(near(kept.width, dragged.width)).toBe(true);
+  expect(near(kept.height, dragged.height)).toBe(true);
 });

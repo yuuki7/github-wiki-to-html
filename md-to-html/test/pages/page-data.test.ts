@@ -6,13 +6,13 @@ import { uiFor } from "../../lib/i18n/ui.ts";
 import { footerData } from "../../lib/pages/page-data-shared.ts";
 import { site } from "../../lib/site-config.ts";
 import { absoluteUrl } from "../../lib/routing/urls.ts";
-import type { PageEntry } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
 
 // The page data's pure cores over a fixture collection the
 // test constructs: two originals and a translation, one
 // unlisted article, the Home specials, and a redirect. The
-// builders that render (lib/home-page-data.ts and
-// lib/article-page-data.ts) are thin over these — the listing
+// builders that render (lib/pages/home-page-data.ts and
+// lib/pages/article-page-data.ts) are thin over these — the listing
 // of a home page and the language relations of an article —
 // so pinning these pins the data the pages are framed from,
 // with no generated data/md behind it.

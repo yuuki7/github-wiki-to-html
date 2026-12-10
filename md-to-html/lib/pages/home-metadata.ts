@@ -7,7 +7,7 @@ import {
   licenseHref,
   organizationData,
 } from "./metadata-shared.ts";
-import type { AlternateLink } from "../types.ts";
+import type { AlternateLink } from "../routing/urls.ts";
 
 // A home page's head: the site's name for its title, its
 // own canonical URL, and every language's home as its

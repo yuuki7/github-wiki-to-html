@@ -238,3 +238,16 @@ test("the send button is a disc: faint and idle while the field is empty, dark o
     "rgba(0, 0, 0, 0.85)",
   );
 });
+
+test("each bubble names its speaker for readers who do not see its colour", async ({ page }) => {
+  await seedHistory(page);
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/Wikinder");
+  await page.click(launcher);
+  const bubbles = page.locator("[data-role]");
+  await bubbles.first().waitFor({ state: "visible" });
+  // The history seeds two user messages, one assistant message, then a user one.
+  await expect(bubbles.nth(0)).toContainText("You:");
+  await expect(bubbles.nth(2)).toContainText("Assistant:");
+  await expect(bubbles.nth(3)).toContainText("You:");
+});

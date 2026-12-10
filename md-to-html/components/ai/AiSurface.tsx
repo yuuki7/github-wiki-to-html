@@ -5,7 +5,8 @@ import { Maximize, Panda, PanelRight, PictureInPicture2, X } from "lucide-react"
 import { Rnd } from "react-rnd";
 import type { ActorRefFrom } from "xstate";
 import type { frameMachine } from "../../lib/frame/frame-machine";
-import type { AiPlacement, AiStrings } from "../../lib/types";
+import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
+import type { AiStrings } from "../../lib/i18n/ui.ts";
 import { useFloatingWindow } from "./useFloatingWindow";
 
 interface Props {
