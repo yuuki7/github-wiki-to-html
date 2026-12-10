@@ -3,7 +3,7 @@
   "name": "github-wiki-to-html",
   "targets": {
     // The build is cached (see nx.json): its inputs are the
-    // tracked site sources plus a runtime checksum of the
+    // tracked sources plus a runtime checksum of the
     // generated data/md/, which Nx's file hash cannot see
     // because it covers only the files git tracks.
     "build": {
@@ -14,11 +14,11 @@
         // commands array in parallel unless told otherwise.
         "parallel": false,
         "commands": [
-          "node md-to-html/scripts/write-expressive-code-modules.ts",
-          "next build md-to-html",
-          "node md-to-html/scripts/copy-assets.ts",
-          "node md-to-html/scripts/copy-mathjax.ts",
-          "node md-to-html/scripts/normalize-export-filenames.ts"
+          "node scripts/write-expressive-code-modules.ts",
+          "next build",
+          "node scripts/copy-assets.ts",
+          "node scripts/copy-mathjax.ts",
+          "node scripts/normalize-export-filenames.ts"
         ]
       }
     },
@@ -33,39 +33,31 @@
     "check-exports": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "knip --config md-to-html/knip.json"
+        "command": "knip --config .config/knip.json"
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --check \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\" \"github-wiki-to-md/{src,test}/**/*.ts\""
+        "command": "oxfmt --ignore-path .config/oxfmt.ignore --check \"{app,components,lib,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\" \"github-wiki-to-md/{src,test}/**/*.ts\""
+        "command": "oxfmt --ignore-path .config/oxfmt.ignore --write \"{app,components,lib,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint md-to-html github-wiki-to-md"
+        "command": "oxlint -c .config/oxlint.json app components lib scripts bin test .config"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run",
-        "cwd": "md-to-html"
-      }
-    },
-    "test-converter": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run",
-        "cwd": "github-wiki-to-md"
+        "command": "vitest run --config .config/vitest.config.ts"
       }
     },
     "test-browser": {
@@ -74,33 +66,31 @@
       ],
       "executor": "nx:run-commands",
       "options": {
-        "command": "playwright test --config md-to-html/playwright.config.ts"
+        "command": "playwright test --config .config/playwright.config.ts"
       }
     },
     "test-browser-changed": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "playwright test --config md-to-html/playwright.config.ts --only-changed"
+        "command": "playwright test --config .config/playwright.config.ts --only-changed"
       }
     },
     "test-changed": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --changed",
-        "cwd": "md-to-html"
+        "command": "vitest run --changed --config .config/vitest.config.ts"
       }
     },
     "test-coverage": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --coverage",
-        "cwd": "md-to-html"
+        "command": "vitest run --coverage --config .config/vitest.config.ts"
       }
     },
     "test-mutation": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "stryker run md-to-html/stryker.config.ts"
+        "command": "stryker run .config/stryker.config.ts"
       }
     },
     "test-snapshot": {
@@ -109,8 +99,7 @@
       ],
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config vitest.export.config.ts",
-        "cwd": "md-to-html",
+        "command": "vitest run --config .config/vitest.export.config.ts",
         "env": {
           "CI": "true"
         }
@@ -122,14 +111,13 @@
       ],
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config vitest.export.config.ts --update",
-        "cwd": "md-to-html"
+        "command": "vitest run --config .config/vitest.export.config.ts --update"
       }
     },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsc -p md-to-html/tsconfig.json --noEmit && tsc -p github-wiki-to-md/tsconfig.json --noEmit"
+        "command": "tsc -p tsconfig.json --noEmit"
       }
     }
   }

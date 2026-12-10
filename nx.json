@@ -12,30 +12,33 @@
       "{workspaceRoot}/project.json"
     ],
     "siteSources": [
-      "{projectRoot}/md-to-html/app/**/*",
-      "{projectRoot}/md-to-html/components/**/*",
-      "{projectRoot}/md-to-html/lib/**/*",
-      "{projectRoot}/md-to-html/scripts/**/*",
-      "{projectRoot}/md-to-html/public/**/*",
-      "{projectRoot}/md-to-html/next.config.ts",
-      "{projectRoot}/md-to-html/tsconfig.json",
+      "{projectRoot}/app/**/*",
+      "{projectRoot}/components/**/*",
+      "{projectRoot}/lib/**/*",
+      "{projectRoot}/scripts/**/*",
+      "{projectRoot}/bin/**/*",
+      "{projectRoot}/public/**/*",
+      "{projectRoot}/next.config.ts",
+      "{projectRoot}/postcss.config.ts",
+      "{projectRoot}/tsconfig.json",
       "{projectRoot}/data/**/*",
       "sharedGlobals",
-      "!{projectRoot}/md-to-html/public/assets/js/expressive-code.js"
+      "!{projectRoot}/public/assets/js/expressive-code.js"
     ],
     "tsSources": [
-      "{projectRoot}/md-to-html/app/**/*",
-      "{projectRoot}/md-to-html/components/**/*",
-      "{projectRoot}/md-to-html/lib/**/*",
-      "{projectRoot}/md-to-html/scripts/**/*",
-      "{projectRoot}/md-to-html/test/**/*",
-      "{projectRoot}/md-to-html/public/**/*",
-      "{projectRoot}/github-wiki-to-md/**/*.ts",
-      "{projectRoot}/md-to-html/*.json",
-      "{projectRoot}/md-to-html/*.ts",
+      "{projectRoot}/app/**/*",
+      "{projectRoot}/components/**/*",
+      "{projectRoot}/lib/**/*",
+      "{projectRoot}/scripts/**/*",
+      "{projectRoot}/bin/**/*",
+      "{projectRoot}/test/**/*",
+      "{projectRoot}/public/**/*",
+      "{projectRoot}/.config/*.ts",
+      "{projectRoot}/*.json",
+      "{projectRoot}/*.ts",
       "{projectRoot}/data/site.json",
       "sharedGlobals",
-      "!{projectRoot}/md-to-html/test/snapshot/__snapshots__/**/*"
+      "!{projectRoot}/test/snapshot/__snapshots__/**/*"
     ]
   },
   "targetDefaults": {
@@ -48,7 +51,7 @@
         }
       ],
       "outputs": [
-        "{workspaceRoot}/md-to-html/out"
+        "{workspaceRoot}/out"
       ]
     },
     "check-exports": {

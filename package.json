@@ -7,7 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "preview": "serve -l tcp://127.0.0.1:4321 md-to-html/out"
+    "preview": "serve -l tcp://127.0.0.1:4321 out"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.199",
