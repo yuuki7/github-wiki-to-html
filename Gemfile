@@ -29,7 +29,4 @@ group :development do
   gem 'rubocop-rbs_inline', '~> 2.0.0'
   gem 'rubocop-rspec', '~> 3.10'
   gem 'steep', '~> 2.1.0'
-  # YARD's documentation server (nx run github-wiki-to-html:compat-docs-server).
-  gem 'webrick', '~> 1.9.2'
-  gem 'yard', '~> 0.9.45'
 end

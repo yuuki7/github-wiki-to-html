@@ -10,7 +10,7 @@
 - `.config/` — Tool configuration: the oxlint and oxfmt settings, the Vitest configs, Playwright, Stryker and knip
 - `app/` — Next.js app router
 - `bin/` — `github-wiki-to-md.ts`, the converter CLI
-- `compat/` — The earlier Ruby implementation of the converter, kept as a dev-only differential oracle (with its RBS signatures, YARD docs and RSpec tests)
+- `compat/` — The earlier Ruby implementation of the converter, kept as a dev-only differential oracle (with its RBS signatures and RSpec tests)
 - `components/` — React components
 - `data/`
   - `md/` — GFM converted from the wiki: the converter's output and the site's input
@@ -71,10 +71,6 @@ The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <
     Converts the wiki to Markdown only.
   - `pnpm exec nx build-all`
     Converts the wiki, then builds the site.
-- `pnpm exec nx compat-docs`
-  Builds the Ruby oracle's YARD docs.
-  - `pnpm exec nx compat-docs-server`
-    Starts the YARD server.
 - `pnpm exec nx server`
   Starts the preview server.
 

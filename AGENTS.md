@@ -8,7 +8,6 @@ See `README.md` (Usage) for the commands themselves; this section only adds what
 - Temporarily ignore RuboCop Metrics offenses; do not ignore any other offenses.
 - The side effects listed under `pnpm exec nx build` in the README already happen at `pnpm exec nx build-convert`; inspect them then.
 - A missing-translation failure in `pnpm exec nx build` may reflect a stale or incomplete `data/md/`; check the full `pnpm exec nx build-all` path before attributing the failure to the tracked translation sources.
-- Do not run `pnpm exec nx compat-docs` unless asked; it regenerates the tracked `compat/docs/` tree and bloats the diff. Keep diffs concise.
 
 Verification runs where the change was made: whoever produces a change runs the checks and tests for the side they changed (`pnpm exec nx check-ruby` or `check`; `compat-test` or `test`) in their own environment and reports what ran and the counts. The Mac is the acceptance seat, not a second verification seat: there, `pnpm exec nx build` and a visual check of the preview server are the acceptance step, and re-running the checks and tests on the Mac adds nothing the producing environment did not already establish. Run the checks and tests on the Mac only when the change originated on the Mac itself (a local edit, a merge conflict resolution), when the producing environment could not run them in full, or when the build or the preview looks wrong.
 
