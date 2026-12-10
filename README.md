@@ -13,12 +13,10 @@
   - `translations/` — Translated GFM by agents
   - `wiki/` — Test wiki repo as submodule; `github-wiki-to-md`'s input
   - `site.json` — Site metadata
-- `github-wiki-to-md/` — Wiki to GFM converter (Ruby)
-  - `bin/github-wiki-to-md.rb` — Converter
-  - `docs/` — YARD docs
-  - `lib/` — Ruby modules
-  - `sig/` — RBS signatures
-  - `test/` — RSpec tests
+- `github-wiki-to-md/` — Wiki to GFM converter
+  - `src/` — TypeScript converter: the CLI, the git history, the META.md sync, the dialect rewriting
+  - `test/` — Vitest tests for the TypeScript converter
+  - `bin/`, `lib/`, `sig/`, `docs/`, `test/` (Ruby) — the earlier Ruby implementation, kept as the differential oracle until the gollum-lib compatibility harness in `compat/` replaces it
 - `md-to-html/` — GFM to HTML converter (TypeScript); see `md-to-html/ARCHITECTURE.md`
   - `app/` — Next.js app router
   - `components/` — React components
@@ -66,7 +64,7 @@ Runs the RSpec and TypeScript unit tests.
   * `bundle exec rake test:ruby`
   Runs the RSpec tests only.
   * `bundle exec rake test:ts`
-  Runs the TypeScript unit tests only.
+  Runs the TypeScript unit tests only: the site's and the converter's.
   * `bundle exec rake test:ts:changed`
   Runs only the unit tests affected by the files changed since HEAD, following the import graph. A loop accelerator for editing, not a gate: dependencies the graph cannot see (fixture data, `data/site.json`, tests that scan the whole tree) are missed, so the full `test:ts` still runs before a commit.
   * `bundle exec rake test:browser`
@@ -124,7 +122,8 @@ This project uses the following tools for maintainability:
 - RBS & Steep: Ruby type checking.
 - Oxfmt: HTML/CSS/JS/TS formatter.
 - Nx: Task runner for the TypeScript side; its targets are in `project.json`.
-- TypeScript: Frontend type checking; its unit tests run on Vitest.
+- TypeScript: Every TypeScript project's type checking; its unit tests run on Vitest.
+- es-git: Native git bindings (libgit2) for the converter, in TypeScript.
 
 ### Test design
 

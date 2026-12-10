@@ -20,8 +20,8 @@ Gotchas:
 - Keep inline type declarations from becoming verbose by defining type aliases in `github-wiki-to-md/sig/wikinder.rbs`.
 - Signatures in `github-wiki-to-md/sig/` for a library (for example `rugged.rbs`) must match the library's actual API, independently of how this project uses it. Do not narrow a type to what the current call sites happen to need.
 - Hand-written signatures in `github-wiki-to-md/sig/` for libraries that are not our own module (for example `gollum-lib.rbs` and `github/markup.rbs`) are kept even when nothing currently uses them. Do not remove them as dead code.
-- Frontend source is under `md-to-html/`; TypeScript type checking uses `md-to-html/tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
-- TypeScript tests live in `md-to-html/test/` and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them and their Rake entries in sync.
+- Frontend source is under `md-to-html/` and the converter's TypeScript is under `github-wiki-to-md/src/`; TypeScript type checking uses each project's `tsconfig.json` (`md-to-html/tsconfig.json`, `github-wiki-to-md/tsconfig.json`). Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
+- TypeScript tests live in `md-to-html/test/` and `github-wiki-to-md/test/` and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them and their Rake entries in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `md-to-html/out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
 The test design criteria are in the README (Development — Test design).
@@ -40,7 +40,7 @@ In order of precedence:
 
 Settled questions — do not re-litigate:
 
-- `github-wiki-to-md/bin/github-wiki-to-md.rb` is not type-checked, and adding it to a Steep target would not close any gap. RBS describes classes and modules; a top-level script's constants have no declarations (Steep reports them all as unknown constants), and the values the script passes to `Wiki.new` come from `JSON.parse`, whose result is untyped, so Steep cannot check that flow either.
+- The converter's CLI is now `github-wiki-to-md/src/cli.ts`, type-checked like the rest of the TypeScript. The settled note below still describes the Ruby script kept as an oracle: `github-wiki-to-md/bin/github-wiki-to-md.rb` is not type-checked, and adding it to a Steep target would not close any gap. RBS describes classes and modules; a top-level script's constants have no declarations (Steep reports them all as unknown constants), and the values the script passes to `Wiki.new` come from `JSON.parse`, whose result is untyped, so Steep cannot check that flow either.
 - Wikilink pipe order is `[[Display|Target]]`; piped images are the reverse (`[[Path|Caption]]`). Verified against gollum-lib's own tests (positional parsing — `reverse_links` applies only to creole/mediawiki, and we support Markdown only) and consistent with live-wiki rendering.
 - Rugged's `a.diff(b)` treats `a` as the old side, so `commit.diff(parent)` is chronologically reversed — the rename-map comment in `wiki.rb` is correct as written.
 - CommonMarker 2.x `source_position` values are 1-based byte columns; `end_column` is the column of the last byte, inclusive.
