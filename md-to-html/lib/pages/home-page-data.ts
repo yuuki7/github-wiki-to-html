@@ -23,7 +23,10 @@ export interface HomePageData {
 // its own body (the Home special page), and its footer — its
 // edit link names the original's language when the home page
 // is itself a translation.
-const buildHomePageData = async (entries: PageEntry[], lang: string): Promise<HomePageData> => {
+export const buildHomePageData = async (
+  entries: PageEntry[],
+  lang: string,
+): Promise<HomePageData> => {
   const ui = uiFor(lang);
   const listing = homeListing(entries, lang);
 

@@ -32,7 +32,7 @@ export type ArticlePageDataFull =
 // One article page. A redirect entry carries no page of its
 // own — the caller renders the stub instead — so for one,
 // only the redirect's own fields are filled.
-const buildArticlePageDataFull = async (
+export const buildArticlePageDataFull = async (
   entry: PageEntry,
   entries: PageEntry[],
   lang: string,
