@@ -6,6 +6,7 @@ import {
   type Route,
   buildRouteTable,
   pathsForLanguage,
+  redirectRootLanguage,
   routeFor,
   servedPaths,
 } from "../../lib/routing/routes.ts";
@@ -388,4 +389,16 @@ test("a language's home path is the empty segment list", () => {
   assert.ok(
     pathsForLanguage(table, config.defaultLanguage).some((segments) => segments.length === 0),
   );
+});
+
+test("the root of an old name is served in the language it had, when known", () => {
+  const supported = ["ar", "de", "en", "ja"];
+  // The old name's language is the target's own.
+  assert.equal(redirectRootLanguage("en", "en", supported), "en");
+  // It is another declared language: the old URL named that version.
+  assert.equal(redirectRootLanguage("ja", "en", supported), "ja");
+  // It is undeclared: the root serves the target's original.
+  assert.equal(redirectRootLanguage("fr", "en", supported), "en");
+  // It is empty (META.md leaves it out when it matches the target).
+  assert.equal(redirectRootLanguage("", "en", supported), "en");
 });

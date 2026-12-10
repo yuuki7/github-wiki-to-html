@@ -120,6 +120,21 @@ const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
   });
 };
 
+// The language the root form of an old name is served in: the
+// language the page's body had under that name, when the site knows
+// it (it is the target's own language or one the site declares);
+// otherwise the target's original language, the successor of a page
+// whose language is unknown here. The converter's META.md records the
+// same fact on the redirect row, so both sides state one rule.
+export const redirectRootLanguage = (
+  oldNameLanguage: string,
+  targetOriginalLanguage: string,
+  supportedLanguages: readonly string[],
+): string =>
+  oldNameLanguage === targetOriginalLanguage || supportedLanguages.includes(oldNameLanguage)
+    ? oldNameLanguage
+    : targetOriginalLanguage;
+
 // The redirects, last: a redirect claims only the paths no
 // page or home already serves, because the existing page
 // always wins over a redirect. A redirect carries the
@@ -149,10 +164,7 @@ const addRedirectRoutes = (
         `${entry.filePath}: redirect target ${entry.data.target_slug} has no original article`,
       );
     }
-    const rootLang =
-      own === original.data.language || config.supportedLanguages.includes(own)
-        ? own
-        : original.data.language;
+    const rootLang = redirectRootLanguage(own, original.data.language, config.supportedLanguages);
     if (!table.has(pathKey([slug]))) {
       add([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
     }
