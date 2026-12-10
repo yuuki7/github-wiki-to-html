@@ -5,8 +5,7 @@
     "md-to-html/app/**/not-found.tsx",
     "md-to-html/scripts/*.ts",
     "md-to-html/test/**/*.ts",
-    "md-to-html/vitest.config.ts",
-    "md-to-html/vitest.export.config.ts"
+    "md-to-html/vitest.config.ts"
   ],
   "project": [
     "md-to-html/**/*.{ts,tsx,css}"

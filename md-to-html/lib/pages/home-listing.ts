@@ -1,4 +1,5 @@
-import { languageNameInNominative, uiFor } from "../i18n/i18n.ts";
+import { languageNameInNominative } from "../i18n/language.ts";
+import { uiFor } from "../i18n/ui.ts";
 import { defaultLanguage, site, supportedLanguages } from "../site-config.ts";
 import { absoluteUrl, homeHref, pageHref } from "../routing/urls.ts";
 import type { AlternateLink, ArticleEntry, ListedPage, PageEntry } from "../types.ts";

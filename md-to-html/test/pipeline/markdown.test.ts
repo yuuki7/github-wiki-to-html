@@ -125,10 +125,33 @@ test("the footnotes section's heading is collected as footnote-label", async () 
 });
 
 test("processMarkdown detects math only outside code blocks", async () => {
-  assert.equal((await processMarkdown("Plain prose.", process.cwd())).hasMath, false);
-  assert.equal((await processMarkdown("`const x = $a$;`", process.cwd())).hasMath, false);
-  assert.equal((await processMarkdown("Inline $x^2$ math.", process.cwd())).hasMath, true);
-  assert.equal((await processMarkdown("Code math $`x^2`$.", process.cwd())).hasMath, true);
+  const hasMath = async (md: string): Promise<boolean> =>
+    (await processMarkdown(md, process.cwd())).hasMath;
+  assert.equal(await hasMath("Plain prose."), false);
+  assert.equal(await hasMath("`const x = $a$;`"), false);
+  // A fenced block is code too, however math-like its contents.
+  assert.equal(await hasMath("```\n$x^2$\n```"), false);
+  // Raw HTML scripts are not prose either.
+  assert.equal(await hasMath("<script>$x$</script>"), false);
+  // Every form MathJax reads: inline $...$ and \(...\), display
+  // $$...$$ and \[...\]. Markdown itself eats a backslash before
+  // punctuation, so the backslash-delimited forms are reached
+  // through a raw HTML block, where the text survives as written.
+  assert.equal(await hasMath("Inline $x^2$ math."), true);
+  // Display math: the two dollars span lines, which an inline $...$ never does.
+  assert.equal(await hasMath("Display $$x^2$$ math."), true);
+  assert.equal(await hasMath("$$\nx^2\n$$"), true);
+  // A code span between text is not code math unless the text
+  // around it carries the dollars.
+  assert.equal(await hasMath("A `code` here."), false);
+  assert.equal(await hasMath("<style>$x$</style>"), false);
+  assert.equal(await hasMath("<div>\\(x^2\\)</div>"), true);
+  assert.equal(await hasMath("<div>\\[x^2\\]</div>"), true);
+  // GitHub's code math, including at the very start of a body.
+  assert.equal(await hasMath("Code math $`x^2`$."), true);
+  assert.equal(await hasMath("$`x^2`$"), true);
+  // An unpaired dollar is not math.
+  assert.equal(await hasMath("It costs $5."), false);
 });
 
 test("a table the Markdown makes is wrapped for sideways scrolling", async () => {

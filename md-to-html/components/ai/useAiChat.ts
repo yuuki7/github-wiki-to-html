@@ -24,6 +24,14 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   // create-once idiom, not state that ever changes.
   const [transport] = useState(() => new TransformersTransport());
 
+  // The error text, read at the moment of the error: the frame
+  // outlives a navigation to another language, so the strings the
+  // hook was created with are not necessarily the current ones.
+  const errorText = useRef(strings.error);
+  useEffect(() => {
+    errorText.current = strings.error;
+  }, [strings.error]);
+
   const {
     messages,
     sendMessage,
@@ -33,7 +41,7 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     transport,
     messages: [],
     onError: () => {
-      setStatus(strings.error);
+      setStatus(errorText.current);
     },
   });
   const busy = chatStatus === "submitted" || chatStatus === "streaming";
@@ -64,6 +72,19 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
       saveHistory(messages);
     }
   }, [messages, chatStatus]);
+
+  // Opening the assistant puts the cursor in the composer: the
+  // reader opened it to type. Only the opening (minimized to
+  // anything) does it; a move between open forms keeps the focus
+  // where the reader put it.
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const previousPlacement = useRef<AiPlacement>(placement);
+  useEffect(() => {
+    if (previousPlacement.current === "minimized" && placement !== "minimized") {
+      inputRef.current?.focus();
+    }
+    previousPlacement.current = placement;
+  }, [placement]);
 
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -110,6 +131,7 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     draftText,
     setDraftText,
     logRef,
+    inputRef,
     onSubmit,
     onInputKeyDown,
   };

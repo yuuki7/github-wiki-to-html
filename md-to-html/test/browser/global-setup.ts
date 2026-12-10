@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "parse5";
+import { htmlFiles } from "./out-files.ts";
 
 // The browser tests run against the built site, and an
 // incomplete build — the tracked samples without the rest,
@@ -16,17 +17,6 @@ import { parse } from "parse5";
 // that would pay for it.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
-
-const htmlFiles = function* htmlFiles(dir: string): Generator<string> {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      yield* htmlFiles(full);
-    } else if (entry.name.endsWith(".html")) {
-      yield full;
-    }
-  }
-};
 
 const referencedFiles = function* referencedFiles(node: unknown): Generator<string> {
   if (typeof node !== "object" || node === null) {

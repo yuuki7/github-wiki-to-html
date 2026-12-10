@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { isLanguageCode, missingVersions } from "../i18n/i18n.ts";
+import { walkFiles } from "../platform/files.ts";
+import { isLanguageCode } from "../i18n/language.ts";
+import { missingVersions } from "../i18n/missing-versions.ts";
 import { parsePageData } from "../pages/page-schema.ts";
 import type { PageEntry, SiteConfig } from "../types.ts";
 
@@ -14,15 +16,6 @@ import type { PageEntry, SiteConfig } from "../types.ts";
 
 export const mdDir = path.join(process.cwd(), "data", "md");
 
-// A date as the front matter carries it. Dates take one form
-// in this project — ISO 8601, UTC, second precision — and the
-// schema accepts nothing else: a string in any other form, and
-// a YAML date with fractional seconds, fail the build here,
-// naming the file, instead of being rewritten into form or
-// crashing a presenter later. A YAML date arrives as a Date
-// and is written in the same form, as a Temporal Instant at
-// second precision. The fractional-second check comes first:
-// the Instant's string form would silently truncate them.
 let entriesCache: PageEntry[] | null = null;
 
 // Every content file under a directory, validated, in path
@@ -30,32 +23,19 @@ let entriesCache: PageEntry[] | null = null;
 // fixture corpus of their own instead of the generated one:
 // the generated data/md/ exists only after a build, and no
 // test may depend on a build having happened.
-export const readEntries = (dir: string): PageEntry[] => {
-  const files: string[] = [];
-  const walk = (current: string): void => {
-    for (const name of fs.readdirSync(current).sort()) {
-      const full = path.join(current, name);
-      if (fs.statSync(full).isDirectory()) {
-        walk(full);
-      } else if (name.endsWith(".md")) {
-        files.push(full);
-      }
-    }
-  };
-  walk(dir);
-
-  return files.map((full) => {
-    const filePath = path.relative(dir, full);
-    const { data, content } = matter(fs.readFileSync(full, "utf8"));
-    const parsed = parsePageData(data, filePath);
-    return {
-      id: filePath.replace(/\.md$/u, ""),
-      filePath,
-      data: parsed,
-      body: content,
-    };
-  });
-};
+export const readEntries = (dir: string): PageEntry[] =>
+  walkFiles(dir)
+    .filter((full) => full.endsWith(".md"))
+    .map((full) => {
+      const filePath = path.relative(dir, full);
+      const { data, content } = matter(fs.readFileSync(full, "utf8"));
+      return {
+        id: filePath.replace(/\.md$/u, ""),
+        filePath,
+        data: parsePageData(data, filePath),
+        body: content,
+      };
+    });
 
 // The site's own entries, read once from data/md/.
 export const getEntries = (): PageEntry[] => {

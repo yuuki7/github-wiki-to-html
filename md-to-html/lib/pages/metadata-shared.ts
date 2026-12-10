@@ -25,6 +25,14 @@ export const organizationData = (): Record<string, string> => ({
   logo: iconUrl,
 });
 
+// The part of the head every page has, whatever it serves.
+const fixedMetadata = {
+  authors: [{ name: site.name }],
+  formatDetection: { telephone: false },
+  icons: { icon: { url: "/assets/images/icon.jpg", type: "image/jpeg" } },
+  other: { "color-scheme": "light dark" },
+} satisfies Metadata;
+
 // Structured data as a script body. A literal "<" in a
 // string (a page title, an author name) could close the
 // script block early, so it is escaped; JSON parsers read
@@ -55,10 +63,9 @@ export const buildMetadata = ({
     languages["x-default"] = xDefaultHref;
   }
   return {
+    ...fixedMetadata,
     title,
-    authors: [{ name: meta?.author ?? site.name }],
-    formatDetection: { telephone: false },
-    icons: { icon: { url: "/assets/images/icon.jpg", type: "image/jpeg" } },
+    ...(meta ? { authors: [{ name: meta.author }] } : {}),
     alternates: {
       ...(canonical ? { canonical } : {}),
       ...(Object.keys(languages).length > 0 ? { languages } : {}),
@@ -82,6 +89,21 @@ export const buildMetadata = ({
           twitter: { card: "summary" as const, images: [iconUrl] },
         }
       : {}),
-    other: { "color-scheme": "light dark" },
   };
 };
+
+// A redirect stub's head: its title, the target as its canonical
+// URL, and no indexing. The stub's own body adds the meta refresh
+// that sends the reader on.
+export const buildStubMetadata = ({
+  title,
+  targetHref,
+}: {
+  title: string;
+  targetHref: string;
+}): Metadata => ({
+  ...fixedMetadata,
+  title,
+  alternates: { canonical: absoluteUrl(targetHref) },
+  robots: { index: false, follow: true },
+});

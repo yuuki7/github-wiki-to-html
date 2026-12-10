@@ -30,12 +30,12 @@ export const buildSitemap = (
 
   // Group article routes by slug. Each route in the table whose entry
   // is a real article (not a redirect) contributes one language version.
-  const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry; path: string }[]>();
-  for (const [path, route] of table) {
+  const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry }[]>();
+  for (const route of table.values()) {
     if (route.type === "article" && route.entry.data.kind === "article") {
       const entry = route.entry as ArticleEntry;
       const versions = versionsBySlug.get(entry.data.slug) ?? [];
-      versions.push({ lang: route.lang, entry, path });
+      versions.push({ lang: route.lang, entry });
       versionsBySlug.set(entry.data.slug, versions);
     }
   }

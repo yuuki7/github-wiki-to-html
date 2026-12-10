@@ -12,8 +12,12 @@ import type { PageEntry } from "../types.ts";
 // The images a body references live in the entry's own
 // directory.
 
-const renderedCache = new Map<
-  string,
+// Keyed by the entry object itself: the same entry is asked for by
+// the head, the shell and the page, and entries are stable objects
+// for the process's life. An id key would trust that no two entries
+// ever share one; the object key cannot be wrong.
+const renderedCache = new WeakMap<
+  PageEntry,
   Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }>
 >();
 
@@ -21,7 +25,7 @@ export const renderEntry = (
   entry: PageEntry,
   Anchor: ComponentType<AnchorProps>,
 ): Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }> => {
-  let rendered = renderedCache.get(entry.id);
+  let rendered = renderedCache.get(entry);
   if (!rendered) {
     rendered = processMarkdown(entry.body, path.join(mdDir, path.dirname(entry.filePath))).then(
       ({ tree, headings, hasMath }) => ({
@@ -30,7 +34,7 @@ export const renderEntry = (
         hasMath,
       }),
     );
-    renderedCache.set(entry.id, rendered);
+    renderedCache.set(entry, rendered);
   }
   return rendered;
 };

@@ -115,57 +115,57 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
-// Detects whether the rendered HAST tree contains any mathematics
-// (inline $...$ / \(...\), display $$...$$ / \[...\], or GitHub
-// code-math $`...`$), skipping code/pre/style/script elements.
+// Tags whose contents are never mathematics: code is exact text,
+// and script/style are not prose.
+const nonMathTags = new Set(["pre", "code", "script", "style"]);
+
+// The forms MathJax finds: inline $...$ and \(...\), display
+// $$...$$ and \[...\]. An inline $...$ never spans a line.
+const mathTextPattern = /\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/u;
+
+// GitHub's code math, $`...`$, arrives as a <code> element between
+// two "$" text nodes, which the delimiter search cannot read.
+const isCodeMath = (
+  children: (Root["children"][number] | Element["children"][number])[],
+  index: number,
+): boolean => {
+  const child = children[index];
+  if (child?.type !== "element" || child.tagName !== "code") {
+    return false;
+  }
+  const before = children[index - 1];
+  const after = children[index + 1];
+  return (
+    before?.type === "text" &&
+    after?.type === "text" &&
+    before.value.endsWith("$") &&
+    after.value.startsWith("$")
+  );
+};
+
+// Detects whether the rendered HAST tree contains any mathematics,
+// skipping code/pre/style/script elements.
 const treeHasMath = (tree: Root): boolean => {
   let found = false;
   const walk = (node: Root | Element): void => {
     if (found) {
       return;
     }
-    if (node.type === "element") {
-      if (
-        node.tagName === "pre" ||
-        node.tagName === "code" ||
-        node.tagName === "script" ||
-        node.tagName === "style"
-      ) {
-        return;
-      }
-      for (let i = 0; i < node.children.length; i += 1) {
-        const child = node.children[i]!;
-        if (
-          child.type === "element" &&
-          child.tagName === "code" &&
-          i > 0 &&
-          i + 1 < node.children.length
-        ) {
-          const prev = node.children[i - 1];
-          const next = node.children[i + 1];
-          if (
-            prev?.type === "text" &&
-            next?.type === "text" &&
-            prev.value.endsWith("$") &&
-            next.value.startsWith("$")
-          ) {
-            found = true;
-            return;
-          }
-        }
-        if (child.type === "text") {
-          if (/\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/u.test(child.value)) {
-            found = true;
-            return;
-          }
-        } else if (child.type === "element") {
-          walk(child);
-        }
-      }
+    if (node.type === "element" && nonMathTags.has(node.tagName)) {
       return;
     }
-    for (const child of node.children) {
-      if (child.type === "element") {
+    for (let i = 0; i < node.children.length; i += 1) {
+      if (isCodeMath(node.children, i)) {
+        found = true;
+        return;
+      }
+      const child = node.children[i]!;
+      if (child.type === "text") {
+        if (mathTextPattern.test(child.value)) {
+          found = true;
+          return;
+        }
+      } else if (child.type === "element") {
         walk(child);
       }
     }

@@ -1,41 +1,6 @@
-// The data one content file carries, by the kind of page it
-// is. github-wiki-to-md writes these as YAML front matter;
-// the content layer (lib/content.ts) validates every file against
-// the same shapes.
-interface ArticleData {
-  kind: "article";
-  title: string;
-  slug: string;
-  author: string;
-  creation_date: string;
-  modified_date: string;
-  language: string;
-  original_language?: string | undefined;
-  translation?: boolean | undefined;
-  listed?: boolean | undefined;
-}
-
-interface RedirectData {
-  kind: "redirect";
-  title: string;
-  slug: string;
-  target_slug: string;
-  // The language the target's body had under this old name,
-  // recorded on the name's META.md row by github-wiki-to-md.
-  language: string;
-}
-
-interface SpecialData {
-  kind: "special";
-  title: string;
-  slug: string;
-  // The key is omitted by github-wiki-to-md when the site has
-  // no language; missingVersions in i18n.ts treats such a page
-  // the same way.
-  language?: string | undefined;
-}
-
-type PageData = ArticleData | RedirectData | SpecialData;
+// The data one content file carries is the front matter schema's
+// (lib/pages/page-schema.ts), not a second hand-written copy.
+import type { ArticleData, PageData } from "./pages/page-schema.ts";
 
 // One entry of the pages collection: a content file, its
 // validated front matter, and its Markdown body.
@@ -146,13 +111,11 @@ export interface AiStrings {
   minimize: string;
 }
 
-// The one redirect stub: its title, the language its link is
-// written in, and the target URL already resolved to the
-// version's own URL form. The stub has no canonical page of
-// its own and no page-specific head tags; the target's URL is
-// its canonical instead.
+// The one redirect stub's body: the language its link is written
+// in, and the target URL already resolved to the version's own URL
+// form. The rest of the stub's page is its metadata, built from the
+// same route view (lib/pages/route-metadata.ts).
 export interface RedirectProps {
-  title: string;
   // The version the stub stands in for. The component's default
   // only covers a caller that does not know the language.
   language?: string;

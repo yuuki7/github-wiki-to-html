@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { defaultLanguage } from "../../lib/site-config";
-import { type UiStrings, aiStringsFor } from "../../lib/i18n/i18n";
-import { type FooterData, articlePageDataFull, homePageData } from "../../lib/pages/page-data";
-import { routeForSegments } from "../../lib/routing/routes";
+import { type UiStrings, aiStringsFor } from "../../lib/i18n/ui";
+import { type FooterData } from "../../lib/pages/page-data-shared";
+import { homePageData } from "../../lib/pages/home-page-data";
 import { articleJsonLd } from "../../lib/pages/article-metadata";
 import { homeJsonLd } from "../../lib/pages/home-metadata";
-import Shell from "./Shell";
+import { assertNever } from "../../lib/assert";
+import type { HomePageData } from "../../lib/pages/home-page-data";
+import { type ArticlePageData, type RouteView } from "../../lib/pages/route-view";
 import { tocItems } from "../../lib/pipeline/toc";
-import SidebarMenu from "../sidebar/SidebarMenu";
 import type { AlternateLink, SidebarMenuData } from "../../lib/types";
+import Shell from "./Shell";
 
 function JsonLdScript({ data }: { data: string | null }) {
   if (!data) {
@@ -47,10 +49,7 @@ function FramedRoute({
         // isHome={undefined} explicitly would not type-check.
         {...(isHome ? { isHome: true } : {})}
         aiStrings={aiStringsFor(ui)}
-        leftSidebarLabel={ui.contents}
-        leftSidebarCloseLabel={ui.close}
         sidebarMenu={sidebarMenu}
-        leftSidebar={sidebarMenu ? <SidebarMenu data={sidebarMenu} /> : undefined}
         footer={footer}
       >
         {children}
@@ -58,6 +57,35 @@ function FramedRoute({
     </>
   );
 }
+
+// The home page's left-sidebar menu: its listed articles, or
+// nothing when it has none.
+const homeMenu = (data: HomePageData): SidebarMenuData | null =>
+  data.listedPages.length === 0
+    ? null
+    : {
+        kind: "list",
+        label: data.ui.contents,
+        closeLabel: data.ui.close,
+        items: data.listedPages.map((page) => ({
+          href: page.href,
+          text: page.title,
+        })),
+      };
+
+// The article's left-sidebar menu: its table of contents, or
+// nothing when it has no headings to list.
+const articleMenu = (data: ArticlePageData): SidebarMenuData | null => {
+  const headings = tocItems(data.headings);
+  return headings.length === 0
+    ? null
+    : {
+        kind: "toc",
+        label: data.ui.contents,
+        closeLabel: data.ui.close,
+        items: headings,
+      };
+};
 
 // The not-found page's frame, shared by the two places a
 // not-found page is rendered: the layout, when a navigation
@@ -80,94 +108,59 @@ export async function NotFoundShell({ children }: { children: ReactNode }) {
   );
 }
 
-// The head and the shell for one route, rendered by the
-// layouts: a layout knows its route's segments, so it asks
-// the route table what the route serves and frames the page
-// accordingly. The one page the shell does not frame is a
-// redirect stub, which sends the reader elsewhere at once
-// and is rendered bare. A path the table does not serve is
-// the not-found page: it is framed like any other page, in
-// the default language, with no sidebar menu and no language
-// switcher — a path that serves nothing has no versions.
+// The shell for one route, rendered by the layout around the page.
+// The route view (lib/pages/route-view.ts) has already decided what
+// the path serves, so this only chooses the frame for it: redirect
+// stubs send the reader elsewhere at once and are left bare, and a
+// path the table does not serve is the not-found page, framed like
+// any other page in the default language, with no sidebar menu and
+// no language switcher.
 export default async function RouteShell({
-  segments,
+  view,
   children,
 }: {
-  segments: string[];
+  view: RouteView;
   children: ReactNode;
 }) {
-  const route = routeForSegments(segments);
-  if (route?.type === "stub") {
-    return children;
+  switch (view.kind) {
+    case "stub":
+    case "redirect":
+      return children;
+    case "notFound":
+      return <NotFoundShell>{children}</NotFoundShell>;
+    case "home":
+      return (
+        <FramedRoute
+          language={view.language}
+          languageLinks={view.data.languageLinks}
+          isHome
+          ui={view.data.ui}
+          sidebarMenu={homeMenu(view.data)}
+          footer={view.data.footer}
+          structuredData={homeJsonLd(view.data.canonical)}
+        >
+          {children}
+        </FramedRoute>
+      );
+    case "article":
+      return (
+        <FramedRoute
+          language={view.language}
+          languageLinks={view.data.articleLinks}
+          ui={view.data.ui}
+          sidebarMenu={articleMenu(view.data)}
+          footer={view.data.footer}
+          structuredData={articleJsonLd({
+            title: view.entry.data.title,
+            language: view.entry.data.language,
+            canonical: view.data.canonical,
+            meta: view.data.meta,
+          })}
+        >
+          {children}
+        </FramedRoute>
+      );
+    default:
+      return assertNever(view);
   }
-
-  if (!route) {
-    return <NotFoundShell>{children}</NotFoundShell>;
-  }
-
-  if (route.type === "home") {
-    const data = await homePageData(route.lang);
-    const { ui } = data;
-    const sidebarMenu: SidebarMenuData | null =
-      data.listedPages.length === 0
-        ? null
-        : {
-            kind: "list",
-            label: ui.contents,
-            closeLabel: ui.close,
-            items: data.listedPages.map((page) => ({
-              href: page.href,
-              text: page.title,
-            })),
-          };
-    return (
-      <FramedRoute
-        language={route.lang}
-        languageLinks={data.languageLinks}
-        isHome
-        ui={ui}
-        sidebarMenu={sidebarMenu}
-        footer={data.footer}
-        structuredData={homeJsonLd(data.canonical)}
-      >
-        {children}
-      </FramedRoute>
-    );
-  }
-
-  if (route.entry.data.kind !== "article") {
-    return children;
-  }
-  const data = await articlePageDataFull(route.entry, route.lang);
-  if (data.isRedirect) {
-    return children;
-  }
-  const { ui } = data;
-  const headings = tocItems(data.headings);
-  const sidebarMenu: SidebarMenuData | null =
-    headings.length === 0
-      ? null
-      : {
-          kind: "toc",
-          label: ui.contents,
-          closeLabel: ui.close,
-          items: headings,
-        };
-  return (
-    <FramedRoute
-      language={route.entry.data.language}
-      languageLinks={data.articleLinks}
-      ui={ui}
-      sidebarMenu={sidebarMenu}
-      footer={data.footer}
-      structuredData={articleJsonLd({
-        title: route.entry.data.title,
-        language: route.entry.data.language,
-        canonical: data.canonical,
-        meta: data.meta,
-      })}
-    >
-      {children}
-    </FramedRoute>
-  );
 }

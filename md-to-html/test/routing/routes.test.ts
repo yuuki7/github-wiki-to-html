@@ -122,6 +122,19 @@ test("routeFor finds nothing outside the table", () => {
   assert.equal(routeFor(table, ["fr", "Hello"]), undefined);
 });
 
+test("routeFor decodes a segment once, and a malformed one serves nothing", () => {
+  assert.equal(routeFor(table, ["Hello"])?.type, "article");
+  // Next.js delivers params percent-encoded; a slug with a space
+  // arrives as one segment with %20, decoded back to the slug.
+  assert.equal(
+    routeFor(table, ["%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E8%A8%98%E4%BA%8B"])?.type,
+    "article",
+  );
+  // Not a valid escape: an answer of not-found, never a throw.
+  assert.equal(routeFor(table, ["a%"]), undefined);
+  assert.equal(routeFor(table, ["%E6%97"]), undefined);
+});
+
 test("routeFor decodes percent-encoded segments exactly once", () => {
   const encoded = encodeURIComponent("日本語の記事");
   assert.equal(routeFor(table, [encoded]), routeFor(table, ["日本語の記事"]));
@@ -290,14 +303,19 @@ test("assertComplete refuses a missing translation, naming every one", () => {
 });
 
 test("assertComplete warns about a language that is not a code, and does not fail", () => {
-  const entries = fixtureEntries.map((entry) =>
-    entry.filePath === "ja/Hello.md" && entry.data.kind === "article"
-      ? {
-          ...entry,
-          data: { ...entry.data, original_language: "not a code" },
-        }
-      : entry,
-  );
+  const entries = [
+    ...fixtureEntries.map((entry) =>
+      entry.filePath === "ja/Hello.md" && entry.data.kind === "article"
+        ? {
+            ...entry,
+            data: { ...entry.data, original_language: "not a code" },
+          }
+        : entry,
+    ),
+    // A redirect's language is the old page's, not a translation
+    // language: it is never warned about.
+    redirect("With-language", "Hello", "not a code"),
+  ];
   const warnings: string[] = [];
   const originalWarn = console.warn;
   console.warn = (message: string) => warnings.push(message);
@@ -361,4 +379,12 @@ test("the fixture table is exactly these routes", () => {
     "日本語の記事 article ja",
     "旧挨拶 article ja",
   ]);
+});
+
+test("a language's home path is the empty segment list", () => {
+  // The default language's home stands at the root, whose segment
+  // list is empty; splitting "" would give one empty segment.
+  assert.ok(
+    pathsForLanguage(table, config.defaultLanguage).some((segments) => segments.length === 0),
+  );
 });

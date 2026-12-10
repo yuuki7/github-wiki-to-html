@@ -165,3 +165,24 @@ test("a special page parses with or without a language", () => {
     /Unrecognized key/u,
   );
 });
+
+test("the rejection names the file, the field and every issue", () => {
+  assert.throws(
+    () => parsePageData({ ...article, title: "", slug: "" }, "en/Example.md"),
+    /^Error: en\/Example\.md: invalid front matter: title: [^;]+; slug: /u,
+  );
+  // A non-object has no field to name: the whole front matter is it.
+  assert.throws(
+    () => parsePageData("just a string", "en/Example.md"),
+    /en\/Example\.md: invalid front matter: front matter: /u,
+  );
+  // The fractional-second rejection says what is wrong with the date.
+  assert.throws(
+    () =>
+      parsePageData(
+        { ...article, creation_date: new Date("2025-01-01T00:00:00.500Z") },
+        "en/Example.md",
+      ),
+    /creation_date: a date with fractional seconds has no canonical form/u,
+  );
+});

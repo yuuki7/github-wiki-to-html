@@ -5,6 +5,7 @@ import { absoluteUrl } from "../../lib/routing/urls.ts";
 import { articleJsonLd } from "../../lib/pages/article-metadata.ts";
 import { homeJsonLd } from "../../lib/pages/home-metadata.ts";
 import { buildMetadata, licenseHref } from "../../lib/pages/metadata-shared.ts";
+import { metadataForView } from "../../lib/pages/route-metadata.ts";
 
 test("buildMetadata with a title alone declares the fixed parts", () => {
   const metadata = buildMetadata({ title: "Example" });
@@ -125,4 +126,42 @@ test("articleJsonLd escapes a literal < so a title cannot close the script", () 
   assert.ok(!text.includes("</script>"));
   const data = JSON.parse(text) as Record<string, unknown>;
   assert.equal(data["headline"], "a </script> b");
+});
+
+test("a redirect stub's metadata is its title, canonical target and noindex", () => {
+  const metadata = metadataForView({
+    kind: "stub",
+    language: "ja",
+    title: "Old name",
+    targetHref: "/ja/New-name",
+  });
+  assert.equal(metadata.title, "Old name");
+  assert.deepEqual(metadata.alternates?.canonical, absoluteUrl("/ja/New-name"));
+  assert.deepEqual(metadata.robots, { index: false, follow: true });
+  // The fixed head fields every page has, without Open Graph.
+  assert.deepEqual(metadata.icons, {
+    icon: { url: "/assets/images/icon.jpg", type: "image/jpeg" },
+  });
+  assert.equal(metadata.openGraph, undefined);
+});
+
+test("an old name's metadata is its redirect's", () => {
+  const metadata = metadataForView({
+    kind: "redirect",
+    language: "en",
+    entry: {
+      id: "en/Old",
+      filePath: "en/Old.md",
+      data: { kind: "redirect", title: "Old", slug: "Old", target_slug: "New", language: "en" },
+      body: "",
+    },
+    targetHref: "/New",
+  });
+  assert.equal(metadata.title, "Old");
+  assert.deepEqual(metadata.alternates?.canonical, absoluteUrl("/New"));
+  assert.deepEqual(metadata.robots, { index: false, follow: true });
+});
+
+test("the not-found page declares no metadata of its own", () => {
+  assert.deepEqual(metadataForView({ kind: "notFound", language: "en" }), {});
 });

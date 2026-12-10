@@ -175,26 +175,45 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
       return;
     }
     await new Promise<void>((resolve, reject) => {
-      let timer = setTimeout(
-        () => reject(new Error("Model preparation stalled")),
-        preparationStallLimit,
-      );
-      const stall = () => {
+      // The promise settles once: the stall timer, the session's
+      // completion and its failure are three racers, and only the
+      // first counts. A later progress report of a session that
+      // was already given up on must neither show a loading
+      // percentage after the failure nor arm a timer for it.
+      let timer: ReturnType<typeof setTimeout>;
+      let settled = false;
+      const settle = (error?: unknown): void => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        if (error === undefined) {
+          resolve();
+        } else {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      };
+      const arm = (): void => {
         clearTimeout(timer);
         timer = setTimeout(
-          () => reject(new Error("Model preparation stalled")),
+          () => settle(new Error("Model preparation stalled")),
           preparationStallLimit,
         );
       };
+      arm();
       model
         .createSessionWithProgress((progress) => {
+          if (settled) {
+            return;
+          }
           this.onProgress(progress);
-          stall();
+          arm();
         })
-        .then(() => {
-          clearTimeout(timer);
-          resolve();
-        }, reject);
+        .then(
+          () => settle(),
+          (error: unknown) => settle(error),
+        );
     });
     this.onProgress(null);
   }

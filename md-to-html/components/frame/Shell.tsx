@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { site } from "../../lib/site-config";
 import { homeHref } from "../../lib/routing/urls";
-import type { FooterData } from "../../lib/pages/page-data";
+import type { FooterData } from "../../lib/pages/page-data-shared";
 import type { AiStrings, AlternateLink, SidebarMenuData } from "../../lib/types";
 import LanguageMenu from "../language/LanguageMenu";
 import SiteLink from "../SiteLink";
@@ -30,10 +30,7 @@ interface Props {
   languageLinks?: AlternateLink[];
   isHome?: boolean;
   aiStrings: AiStrings;
-  leftSidebar?: ReactNode;
   sidebarMenu?: SidebarMenuData | null;
-  leftSidebarLabel: string;
-  leftSidebarCloseLabel: string;
   footer: FooterData;
   children: ReactNode;
 }
@@ -43,10 +40,7 @@ export default function Shell({
   languageLinks,
   isHome,
   aiStrings,
-  leftSidebar,
   sidebarMenu,
-  leftSidebarLabel,
-  leftSidebarCloseLabel,
   footer,
   children,
 }: Props) {
@@ -55,8 +49,6 @@ export default function Shell({
       <Frame
         aiStrings={aiStrings}
         sidebarMenu={sidebarMenu ?? null}
-        leftSidebarLabel={leftSidebarLabel}
-        leftSidebarCloseLabel={leftSidebarCloseLabel}
         header={
           <header className="mx-auto w-full max-w-prose">
             <nav
@@ -76,7 +68,6 @@ export default function Shell({
             </nav>
           </header>
         }
-        leftSidebar={leftSidebar}
         footer={
           <footer className="mx-auto w-full max-w-prose">
             {footer.body}

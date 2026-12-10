@@ -11,29 +11,26 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { walkFiles } from "../lib/platform/files.ts";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const mdDir = path.join(rootDir, "data", "md");
 const assetsDir = path.join(rootDir, "md-to-html", "out", "assets");
 
 const byName = new Map<string, { hash: string; from: string; bytes: Buffer }>();
-const walk = (dir: string): void => {
-  for (const name of fs.readdirSync(dir).sort()) {
-    const full = path.join(dir, name);
-    if (fs.statSync(full).isDirectory()) {
-      walk(full);
-    } else if (!name.endsWith(".md")) {
-      const bytes = fs.readFileSync(full);
-      const hash = createHash("sha256").update(bytes).digest("hex");
-      const seen = byName.get(name);
-      if (seen && seen.hash !== hash) {
-        throw new Error(`${name}: different files in ${seen.from} and ${full}`);
-      }
-      byName.set(name, { hash, from: full, bytes });
-    }
+for (const full of walkFiles(mdDir)) {
+  const name = path.basename(full);
+  if (name.endsWith(".md")) {
+    continue;
   }
-};
-walk(mdDir);
+  const bytes = fs.readFileSync(full);
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  const seen = byName.get(name);
+  if (seen && seen.hash !== hash) {
+    throw new Error(`${name}: different files in ${seen.from} and ${full}`);
+  }
+  byName.set(name, { hash, from: full, bytes });
+}
 
 fs.mkdirSync(assetsDir, { recursive: true });
 for (const [name, file] of byName) {

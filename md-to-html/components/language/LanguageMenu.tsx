@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
-import { languageName } from "../../lib/i18n/i18n";
+import { languageName } from "../../lib/i18n/language";
 import type { AlternateLink } from "../../lib/types";
 import SiteLink from "../SiteLink";
 
@@ -57,11 +57,14 @@ export default function LanguageMenu({
                   {link.language === language ? (
                     <span aria-current="true">{languageName(link.language)}</span>
                   ) : (
+                    // The panel survives the navigation (the frame
+                    // does), so the choice closes it by hand.
                     <SiteLink
                       className="block"
                       href={link.href}
                       hrefLang={link.language}
                       lang={link.language}
+                      onClick={() => setOpen(false)}
                     >
                       {languageName(link.language)}
                     </SiteLink>

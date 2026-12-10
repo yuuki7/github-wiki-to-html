@@ -1,7 +1,7 @@
-import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { parse } from "parse5";
+import { htmlFiles } from "./out-files.ts";
 
 // The whole export, as an invariant: every page the build
 // wrote is served, and every served page but the redirect
@@ -16,19 +16,6 @@ import { parse } from "parse5";
 // layer's.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
-
-const htmlFiles = function* htmlFiles(dir: string): Generator<string> {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name !== "_next" && entry.name !== "assets") {
-        yield* htmlFiles(full);
-      }
-    } else if (entry.name.endsWith(".html")) {
-      yield full;
-    }
-  }
-};
 
 const urlFor = (file: string): string => {
   const segments = path

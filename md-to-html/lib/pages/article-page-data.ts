@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import { getEntries } from "../pipeline/content.ts";
+import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../../components/SiteLink.ts";
-import { type UiStrings, languageNameInNominative, uiFor } from "../i18n/i18n.ts";
+import { languageNameInNominative } from "../i18n/language.ts";
+import { type UiStrings, uiFor } from "../i18n/ui.ts";
 import { articleRelations } from "./article-relations.ts";
 import { absoluteUrl, pageHref } from "../routing/urls.ts";
 import type { Heading } from "../pipeline/markdown.ts";
 import type { AlternateLink, ArticleMetaProps, PageEntry } from "../types.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
-type ArticlePageDataFull =
+export type ArticlePageDataFull =
   | {
       isRedirect: true;
       targetHref: string;
@@ -92,17 +94,10 @@ const buildArticlePageDataFull = async (
   };
 };
 
-const articleCache = new Map<string, Promise<ArticlePageDataFull>>();
-
-export const articlePageDataFull = (
-  entry: PageEntry,
-  lang: string,
-): Promise<ArticlePageDataFull> => {
-  const key = `${lang}/${entry.id}`;
-  let data = articleCache.get(key);
-  if (!data) {
-    data = buildArticlePageDataFull(entry, getEntries(), lang);
-    articleCache.set(key, data);
-  }
-  return data;
-};
+// One article page per entry and language, however many layers ask
+// for it: the entry is the same object everywhere, and the language
+// is the route's.
+export const articlePageDataFull = memoize(
+  (entry: PageEntry, lang: string) => buildArticlePageDataFull(entry, getEntries(), lang),
+  (entry, lang) => `${lang}/${entry.id}`,
+);

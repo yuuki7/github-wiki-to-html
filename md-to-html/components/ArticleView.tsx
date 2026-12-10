@@ -1,32 +1,26 @@
-import { articlePageDataFull } from "../lib/pages/page-data";
-import type { PageEntry } from "../lib/types";
+import type { ArticlePageData } from "../lib/pages/route-view";
+import type { ArticleEntry } from "../lib/types";
 import AiLauncher from "./ai/AiLauncher";
 import ArticleMeta from "./ArticleMeta";
-import RedirectStub from "./RedirectStub";
 import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";
 
-// One article page, or one redirect stub. `lang` is the language
-// the page is served for: the article's own language, or, for a
-// redirect (which carries no language), its directory's language.
+// One article page. An old name (a redirect) and a redirect stub
+// are not articles and are rendered by the page component itself
+// (see PathPage); this view only ever gets a real article.
 //
 // An article renders only itself; the head and the shell —
 // the table of contents in the left sidebar, the footer —
-// are its layout's, assembled from the same data
-// (lib/page-data.ts). A redirect renders its stub, which the
-// layout leaves bare.
+// are its layout's, assembled from the same route view
+// (lib/pages/route-view.ts).
 
-export default async function ArticleView({ entry, lang }: { entry: PageEntry; lang: string }) {
-  if (entry.data.kind !== "article" && entry.data.kind !== "redirect") {
-    throw new Error(`${entry.id}: not an article or a redirect`);
-  }
-
-  const data = await articlePageDataFull(entry, lang);
-
-  if (data.isRedirect) {
-    return <RedirectStub title={entry.data.title} language={lang} targetHref={data.targetHref} />;
-  }
-
+export default function ArticleView({
+  entry,
+  data,
+}: {
+  entry: ArticleEntry;
+  data: ArticlePageData;
+}) {
   return (
     <article>
       <header className="relative">
@@ -43,7 +37,9 @@ export default async function ArticleView({ entry, lang }: { entry: PageEntry; l
         </ArticleMeta>
       </header>
 
-      <Typeset hasMath={data.hasMath} articleKey={`${lang}/${entry.id}`}>
+      {/* The entry id is already unique per page and language
+          directory: it changes exactly when the article does. */}
+      <Typeset hasMath={data.hasMath} articleKey={entry.id}>
         <div className="prose mx-auto mt-8 w-full">{data.body}</div>
       </Typeset>
     </article>
