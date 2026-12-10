@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
 import { TransformersTransport, loadHistory, saveHistory } from "../../lib/ai/ai-client";
+import { shouldFocusComposer } from "../../lib/frame/composer-focus";
 import type { AiPlacement, AiStrings } from "../../lib/types";
 
 // Owns the chat session, transport wiring, history persistence,
@@ -73,17 +74,21 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     }
   }, [messages, chatStatus]);
 
-  // Opening the assistant puts the cursor in the composer: the
-  // reader opened it to type. Only the opening (minimized to
-  // anything) does it; a move between open forms keeps the focus
-  // where the reader put it.
+  // Opening the assistant puts the cursor in the composer, when it
+  // should (see lib/frame/composer-focus.ts): the reader opened it
+  // to type. The focus does not scroll the page under the panel.
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const previousPlacement = useRef<AiPlacement>(placement);
   useEffect(() => {
-    if (previousPlacement.current === "minimized" && placement !== "minimized") {
-      inputRef.current?.focus();
-    }
+    const focus = shouldFocusComposer(
+      previousPlacement.current,
+      placement,
+      window.matchMedia("(pointer: coarse)").matches,
+    );
     previousPlacement.current = placement;
+    if (focus) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
   }, [placement]);
 
   const logRef = useRef<HTMLDivElement>(null);
