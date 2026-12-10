@@ -18,7 +18,7 @@
     "correctness": "error"
   },
   // Generated output stays out of the run.
-  "ignorePatterns": ["out/**", ".next/**", "public/**", "next-env.d.ts"],
+  "ignorePatterns": ["md-to-html/out/**", "md-to-html/.next/**", "md-to-html/public/**", "md-to-html/next-env.d.ts", "node_modules/**", "github-wiki-to-md/docs/**"],
   "rules": {
     // The lint seat exists for these two hooks rules.
     // rules-of-hooks is inactive by default (probe: hooks

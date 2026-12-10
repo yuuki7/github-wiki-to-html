@@ -61,7 +61,7 @@ namespace :test do
 
   desc 'Run the TypeScript unit tests'
   task :ts do
-    sh 'pnpm exec nx run github-wiki-to-html:test'
+    sh 'pnpm exec nx run-many -t test test-converter'
   end
 
   desc 'Run the browser tests, against the built site'
@@ -112,7 +112,7 @@ multitask test: ['test:ruby', 'test:ts']
 namespace :build do
   desc 'Convert the wiki to Markdown'
   task :md do
-    sh 'ruby github-wiki-to-md/bin/github-wiki-to-md.rb'
+    sh 'node github-wiki-to-md/src/cli.ts'
   end
 
   desc 'Build the site from the converted Markdown'

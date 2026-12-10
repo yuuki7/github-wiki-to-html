@@ -30,6 +30,7 @@
       "{projectRoot}/md-to-html/scripts/**/*",
       "{projectRoot}/md-to-html/test/**/*",
       "{projectRoot}/md-to-html/public/**/*",
+      "{projectRoot}/github-wiki-to-md/**/*.ts",
       "{projectRoot}/md-to-html/*.json",
       "{projectRoot}/md-to-html/*.ts",
       "{projectRoot}/data/site.json",
@@ -81,6 +82,12 @@
       ]
     },
     "test-coverage": {
+      "cache": true,
+      "inputs": [
+        "tsSources"
+      ]
+    },
+    "test-converter": {
       "cache": true,
       "inputs": [
         "tsSources"

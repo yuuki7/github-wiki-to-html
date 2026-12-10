@@ -17,6 +17,7 @@
           "node md-to-html/scripts/write-expressive-code-modules.ts",
           "next build md-to-html",
           "node md-to-html/scripts/copy-assets.ts",
+          "node md-to-html/scripts/copy-mathjax.ts",
           "node md-to-html/scripts/normalize-export-filenames.ts"
         ]
       }
@@ -38,20 +39,19 @@
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path md-to-html/.oxfmtignore --check \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\" \"github-wiki-to-md/{src,test}/**/*.ts\""
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path md-to-html/.oxfmtignore --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"md-to-html/{app,components,lib,scripts,test}/**/*.{css,js,ts,tsx}\" \"github-wiki-to-md/{src,test}/**/*.ts\""
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint .",
-        "cwd": "md-to-html"
+        "command": "oxlint md-to-html github-wiki-to-md"
       }
     },
     "test": {
@@ -59,6 +59,13 @@
       "options": {
         "command": "vitest run",
         "cwd": "md-to-html"
+      }
+    },
+    "test-converter": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run",
+        "cwd": "github-wiki-to-md"
       }
     },
     "test-browser": {
@@ -122,7 +129,7 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsc -p md-to-html/tsconfig.json --noEmit"
+        "command": "tsc -p md-to-html/tsconfig.json --noEmit && tsc -p github-wiki-to-md/tsconfig.json --noEmit"
       }
     }
   }
