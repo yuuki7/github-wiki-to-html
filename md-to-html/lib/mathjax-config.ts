@@ -25,7 +25,7 @@ interface MathDocument {
 // window.MathJax.
 export interface MathJaxConfig {
   startup: { typeset: boolean };
-  loader: { load: string[] };
+  loader: { load: string[]; paths: Record<string, string> };
   tex: { inlineMath: [string, string][] };
   output: { fontExtensions: string[] };
   options: {
@@ -51,6 +51,10 @@ export const mathJaxConfig: MathJaxConfig = {
 
   loader: {
     load: ["input/tex", "output/chtml"],
+    // The Euler font extension is served beside MathJax (the build
+    // copies both into the assets), under the name the font-extension
+    // loader builds from output.fontExtensions below.
+    paths: { "mathjax-euler-extension": "/assets/mathjax-euler-extension" },
   },
 
   tex: {

@@ -7,9 +7,10 @@ import { mathJaxConfig } from "../lib/mathjax-config";
 // only on pages whose content contains mathematics, so math-free
 // pages never download MathJax or its fonts.
 
-const MATHJAX_STARTUP_SRC = "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/startup.js";
-const MATHJAX_INTEGRITY =
-  "sha512-tH/4ZNVagHI1V1PoNANgtQ6M0IWM0PG/xdCHUet+PksU0LDnja3MeVDWv7Xv12IrKykfqVqr9YePBYvzE4kBRA==";
+// Served from the site itself: the build copies the installed
+// MathJax package into the assets (see scripts/copy-mathjax.ts), so
+// nothing is loaded from a third party at run time.
+const MATHJAX_STARTUP_SRC = "/assets/mathjax/startup.js";
 
 interface MathJaxGlobal {
   startup?: { promise?: Promise<unknown> };
@@ -18,15 +19,15 @@ interface MathJaxGlobal {
 
 let mathJaxLoadPromise: Promise<MathJaxGlobal | null> | null = null;
 
-const loadScript = (src: string, integrity?: string): Promise<void> =>
+const loadScript = (src: string): Promise<void> =>
   new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
-    script.async = false;
-    if (integrity) {
-      script.integrity = integrity;
-      script.crossOrigin = "anonymous";
-    }
+    // Not async=false: a dynamically inserted script with async=false
+    // holds back the document's load event, so a page with math would
+    // wait for the CDN before it counted as loaded (and a blocked CDN
+    // would hold it forever). Typesetting is an enhancement; its
+    // onload still arrives whenever the script does.
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
@@ -44,7 +45,7 @@ const ensureMathJax = (): Promise<MathJaxGlobal | null> => {
   mathJaxLoadPromise = (async () => {
     try {
       (window as unknown as { MathJax?: unknown }).MathJax = mathJaxConfig;
-      await loadScript(MATHJAX_STARTUP_SRC, MATHJAX_INTEGRITY);
+      await loadScript(MATHJAX_STARTUP_SRC);
       return (window as unknown as { MathJax?: MathJaxGlobal }).MathJax ?? null;
     } catch {
       mathJaxLoadPromise = null;
