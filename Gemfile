@@ -22,6 +22,9 @@ group :development do
   # current test loads it; its hand-written signature stays in
   # compat/sig.
   gem 'gollum-lib', '~> 6.1'
+  # gollum-lib and github-markup require these, no longer default gems in Ruby 4.
+  gem 'ostruct', '~> 0.6'
+  gem 'rdoc', '~> 6.14'
   gem 'rbs', '~> 4.2.0'
   gem 'rbs-inline', '~> 0.14.0'
   gem 'rspec', '~> 3.13'

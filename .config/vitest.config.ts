@@ -9,7 +9,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
-    exclude: ["test/snapshot/**"],
+    exclude: ["test/snapshot/**", "test/compat/**"],
     // The unit suite's coverage of the layer it targets: lib/ is the
     // pure logic the unit tests are written against. Components are
     // the browser suite's layer, and app/ the framework's glue.

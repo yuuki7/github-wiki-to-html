@@ -37,6 +37,10 @@ gems:
     revision: fe94342897d07a822906e8618969424c9dbb11c4
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
+- name: dbm
+  version: '0'
+  source:
+    type: stdlib
 - name: diff-lcs
   version: '1.5'
   source:
@@ -45,6 +49,10 @@ gems:
     revision: fe94342897d07a822906e8618969424c9dbb11c4
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
+- name: erb
+  version: '0'
+  source:
+    type: stdlib
 - name: ffi
   version: 1.17.4
   source:
@@ -129,6 +137,14 @@ gems:
   version: '0'
   source:
     type: stdlib
+- name: ostruct
+  version: '0.6'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: 0a68f5d5c619eb3db168cd19f50fbf8b88837821
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
 - name: parallel
   version: '1.20'
   source:
@@ -157,6 +173,18 @@ gems:
   version: 2.1.0
   source:
     type: rubygems
+- name: pstore
+  version: '0.2'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: 0a68f5d5c619eb3db168cd19f50fbf8b88837821
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: psych
+  version: '0'
+  source:
+    type: stdlib
 - name: racc
   version: '1.8'
   source:
