@@ -19,7 +19,7 @@
   - `lib/` — Ruby modules
   - `sig/` — RBS signatures
   - `test/` — RSpec tests
-- `md-to-html/` — GFM to HTML converter (TypeScript)
+- `md-to-html/` — GFM to HTML converter (TypeScript); see `md-to-html/ARCHITECTURE.md`
   - `app/` — Next.js app router
   - `components/` — React components
   - `lib/` — TS modules
