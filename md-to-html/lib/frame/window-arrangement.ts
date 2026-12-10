@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // The floating AI window's arrangement: where it
 // stands, and how big it is. The arrangement is the
 // reader's, and it is one arrangement: the window is
@@ -69,6 +71,34 @@ export const emptyArrangement: WindowArrangement = {
   place: null,
   size: null,
 };
+
+// The arrangement as it is kept between visits, and read back: the
+// reader's place and size, or nothing when the stored value is not
+// one (a hand-edited store, an older shape) or is empty. The
+// arrangement is the reader's, so it outlives the page.
+const storedArrangementSchema = z.object({
+  place: z.object({ left: z.number(), top: z.number() }).nullable(),
+  size: z.object({ width: z.number(), height: z.number() }).nullable(),
+});
+
+export const parseArrangement = (raw: string | null): WindowArrangement | null => {
+  if (raw === null) {
+    return null;
+  }
+  try {
+    const parsed = storedArrangementSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) {
+      return null;
+    }
+    const arrangement: WindowArrangement = parsed.data;
+    return arrangement.place === null && arrangement.size === null ? null : arrangement;
+  } catch {
+    return null;
+  }
+};
+
+export const serializeArrangement = (arrangement: WindowArrangement): string =>
+  JSON.stringify(arrangement);
 
 // The window's margin from the screen's corner. It is
 // one margin, on either kind of screen: a margin that

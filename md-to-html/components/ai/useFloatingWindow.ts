@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useSelector } from "@xstate/react";
 import type { ActorRefFrom } from "xstate";
 import {
@@ -12,8 +12,11 @@ import {
   type ScreenKind,
   type WindowPlace,
   type WindowRect,
+  parseArrangement,
+  serializeArrangement,
   standingRect,
 } from "../../lib/frame/window-arrangement";
+import { readLocalStorage, writeLocalStorage } from "../../lib/platform/storage";
 import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
 import { useDocumentDirection } from "../hooks/useDocumentDirection";
 import { useViewportSize } from "../hooks/useViewportSize";
@@ -26,6 +29,8 @@ import { usePagePress } from "./usePagePress";
 // machine's events. The geometry itself is the pure
 // window-arrangement the machine calls. Chat state and
 // the docked panel stay outside this hook.
+const arrangementStorageKey = "ai-window-arrangement";
+
 export const useFloatingWindow = (
   actorRef: ActorRefFrom<typeof frameMachine>,
   placement: AiPlacement,
@@ -53,6 +58,30 @@ export const useFloatingWindow = (
   }, [viewport, send]);
 
   const arrangement = useSelector(actorRef, (snapshot) => snapshot.context.arrangement);
+
+  // The arrangement outlives the page: it is restored once, after the
+  // page stands (storage is the browser's, so it cannot be part of the
+  // machine's initial context without a hydration mismatch), and
+  // written back as the reader moves or resizes the window.
+  const arrangementRestored = useRef(false);
+  useEffect(() => {
+    if (arrangementRestored.current) {
+      return;
+    }
+    arrangementRestored.current = true;
+    const stored = parseArrangement(readLocalStorage(arrangementStorageKey));
+    if (stored) {
+      send({ type: "window.arrangementRestored", arrangement: stored });
+    }
+  }, [send]);
+  useEffect(() => {
+    // Nothing to keep before there is an arrangement; writing the
+    // empty one would erase the stored one on the first render.
+    if (arrangement.place === null && arrangement.size === null) {
+      return;
+    }
+    writeLocalStorage(arrangementStorageKey, serializeArrangement(arrangement));
+  }, [arrangement]);
 
   usePagePress(send, effectivePlacement, narrowScreen);
 
