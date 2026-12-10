@@ -11,6 +11,7 @@ import {
 import type { AiStrings } from "../../lib/i18n/ui.ts";
 import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
 import Ai from "../ai/Ai";
+import AiErrorBoundary from "../ai/AiErrorBoundary";
 import SidebarMenu from "../sidebar/SidebarMenu";
 import TocDrawer from "../toc/TocDrawer";
 import { AI_PANEL_ID } from "./frame-constants";
@@ -120,7 +121,9 @@ export default function FrameLayout({
               style={{ overflow: "clip" }}
             >
               <aside className="sticky top-0 h-dvh">
-                <Ai strings={aiStrings} />
+                <AiErrorBoundary fallback={aiStrings.error} retryLabel={aiStrings.retry}>
+                  <Ai strings={aiStrings} />
+                </AiErrorBoundary>
               </aside>
             </Panel>
           </Group>

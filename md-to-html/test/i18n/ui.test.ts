@@ -57,5 +57,6 @@ test("aiStringsFor takes the AI's strings from the UI's", () => {
     dock: "Dock",
     fullscreen: "Full screen",
     minimize: "Minimize",
+    retry: "Try again",
   });
 });

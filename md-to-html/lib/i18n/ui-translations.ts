@@ -20,6 +20,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiDock: "Dock",
       aiFullscreen: "Full screen",
       aiMinimize: "Minimize",
+      errorTitle: "Something went wrong.",
+      errorRetry: "Try again",
     },
   },
   ja: {
@@ -42,6 +44,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiDock: "ドック",
       aiFullscreen: "全画面",
       aiMinimize: "最小化",
+      errorTitle: "問題が発生しました。",
+      errorRetry: "再試行",
     },
   },
   de: {
@@ -64,6 +68,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiDock: "Andocken",
       aiFullscreen: "Vollbild",
       aiMinimize: "Minimieren",
+      errorTitle: "Etwas ist schiefgegangen.",
+      errorRetry: "Erneut versuchen",
     },
   },
   zh: {
@@ -86,6 +92,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiDock: "停靠",
       aiFullscreen: "全屏",
       aiMinimize: "最小化",
+      errorTitle: "出现问题。",
+      errorRetry: "重试",
     },
   },
   "zh-hant": {
@@ -108,6 +116,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiDock: "停靠",
       aiFullscreen: "全螢幕",
       aiMinimize: "最小化",
+      errorTitle: "發生問題。",
+      errorRetry: "重試",
     },
   },
   ar: {
@@ -130,6 +140,8 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       aiDock: "تثبيت",
       aiFullscreen: "ملء الشاشة",
       aiMinimize: "تصغير",
+      errorTitle: "حدث خطأ ما.",
+      errorRetry: "إعادة المحاولة",
     },
   },
 };

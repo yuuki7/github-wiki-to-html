@@ -20,6 +20,7 @@ export interface AiStrings {
   dock: string;
   fullscreen: string;
   minimize: string;
+  retry: string;
 }
 
 export interface UiStrings {
@@ -41,6 +42,8 @@ export interface UiStrings {
   aiDock: string;
   aiFullscreen: string;
   aiMinimize: string;
+  errorTitle: string;
+  errorRetry: string;
 }
 
 // The lookup, language fallback, and interpolation are handled
@@ -75,6 +78,8 @@ export const uiFor = (language: string): UiStrings => {
     aiDock: t("aiDock"),
     aiFullscreen: t("aiFullscreen"),
     aiMinimize: t("aiMinimize"),
+    errorTitle: t("errorTitle"),
+    errorRetry: t("errorRetry"),
   };
 };
 
@@ -91,4 +96,5 @@ export const aiStringsFor = (ui: UiStrings): AiStrings => ({
   dock: ui.aiDock,
   fullscreen: ui.aiFullscreen,
   minimize: ui.aiMinimize,
+  retry: ui.errorRetry,
 });
