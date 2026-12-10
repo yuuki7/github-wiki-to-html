@@ -48,6 +48,7 @@ export interface UiStrings {
   errorRetry: string;
   speakerUser: string;
   speakerAssistant: string;
+  skipToContent: string;
 }
 
 // The lookup, language fallback, and interpolation are handled
@@ -86,6 +87,7 @@ export const uiFor = (language: string): UiStrings => {
     errorRetry: t("errorRetry"),
     speakerUser: t("speakerUser"),
     speakerAssistant: t("speakerAssistant"),
+    skipToContent: t("skipToContent"),
   };
 };
 

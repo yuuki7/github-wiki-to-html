@@ -24,6 +24,7 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       errorRetry: "Try again",
       speakerUser: "You",
       speakerAssistant: "Assistant",
+      skipToContent: "Skip to content",
     },
   },
   ja: {
@@ -50,6 +51,7 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       errorRetry: "再試行",
       speakerUser: "あなた",
       speakerAssistant: "アシスタント",
+      skipToContent: "本文へスキップ",
     },
   },
   de: {
@@ -76,6 +78,7 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       errorRetry: "Erneut versuchen",
       speakerUser: "Sie",
       speakerAssistant: "Assistent",
+      skipToContent: "Zum Inhalt springen",
     },
   },
   zh: {
@@ -102,6 +105,7 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       errorRetry: "重试",
       speakerUser: "你",
       speakerAssistant: "助手",
+      skipToContent: "跳到内容",
     },
   },
   "zh-hant": {
@@ -128,6 +132,7 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       errorRetry: "重試",
       speakerUser: "你",
       speakerAssistant: "助理",
+      skipToContent: "跳至內容",
     },
   },
   ar: {
@@ -154,6 +159,7 @@ export const uiResources: Record<string, { translation: Record<string, string> }
       errorRetry: "إعادة المحاولة",
       speakerUser: "أنت",
       speakerAssistant: "المساعد",
+      skipToContent: "انتقل إلى المحتوى",
     },
   },
 };

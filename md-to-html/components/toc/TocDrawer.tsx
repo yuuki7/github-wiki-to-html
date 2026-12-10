@@ -4,6 +4,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
 import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
 import { useFrame } from "../frame/FrameContext";
+import { useDocumentDirection } from "../hooks/useDocumentDirection";
 import SidebarMenu from "../sidebar/SidebarMenu";
 
 // The left sidebar's menu as a drawer: the panel that stands
@@ -25,6 +26,10 @@ import SidebarMenu from "../sidebar/SidebarMenu";
 
 export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
   const { drawerOpen, setDrawerOpen } = useFrame();
+  // The drawer stands at the sidebar's side, and the sidebar is on the
+  // right in a right-to-left language: it slides in from there, and a
+  // swipe toward that edge puts it away.
+  const rtl = useDocumentDirection() === "rtl";
   if (!data) {
     return null;
   }
@@ -39,13 +44,13 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
         setDrawerOpen(next);
       }}
       modal={false}
-      swipeDirection="left"
+      swipeDirection={rtl ? "right" : "left"}
     >
       <Drawer.Portal>
         <Drawer.Viewport className="pointer-events-none fixed inset-0 z-40">
           <Drawer.Popup
             data-drawer-popup
-            className="pointer-events-auto absolute inset-y-0 left-0 flex w-[85vw] max-w-80 flex-col bg-white shadow-2xl transition-transform duration-300 [&[data-ending-style]]:-translate-x-full [&[data-starting-style]]:-translate-x-full"
+            className="pointer-events-auto absolute inset-y-0 start-0 flex w-[85vw] max-w-80 flex-col bg-white shadow-2xl transition-transform duration-300 [&[data-ending-style]]:-translate-x-full [&[data-starting-style]]:-translate-x-full rtl:[&[data-ending-style]]:translate-x-full rtl:[&[data-starting-style]]:translate-x-full"
             onClick={(event) => {
               // A tap on a link inside the panel closes it
               // and follows the link, as a reader expects.

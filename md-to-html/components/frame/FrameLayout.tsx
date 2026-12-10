@@ -100,7 +100,13 @@ export default function FrameLayout({
                 >
                   {sidebarMenu && <SidebarMenu data={sidebarMenu} />}
                 </aside>
-                <main className="col-start-2 min-w-0 max-md:col-start-1">{children}</main>
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  className="col-start-2 min-w-0 max-md:col-start-1"
+                >
+                  {children}
+                </main>
               </div>
             </Panel>
             <Separator
