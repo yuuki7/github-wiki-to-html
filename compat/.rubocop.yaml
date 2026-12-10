@@ -1,5 +1,4 @@
 plugins:
-  - rubocop-rake
   - rubocop-rbs_inline
   - rubocop-rspec
 
@@ -7,15 +6,15 @@ AllCops:
   NewCops: enable
   TargetRubyVersion: 4.0
   Exclude:
-    - 'vendor/**/*'
-    - '../vendor/**/*'
+    - "vendor/**/*"
+    - "../vendor/**/*"
 
 Layout/LeadingCommentSpace:
   AllowRBSInlineAnnotation: true
 
 Style/RbsInline:
   Exclude:
-    - 'test/**/*'
+    - "test/**/*"
 
 Style/RbsInline/MissingTypeAnnotation:
   EnforcedStyle: method_type_signature
@@ -23,10 +22,9 @@ Style/RbsInline/MissingTypeAnnotation:
 Style/RbsInline/RequireRbsInlineComment:
   AllowMissingComment: false
   Exclude:
-    - 'bin/**/*'
-    - '../Gemfile'
-    - '../Rakefile'
-    - 'Steepfile'
+    - "bin/**/*"
+    - "../Gemfile"
+    - "Steepfile"
 
 # XXX: Metrics offenses are ignored for now, as a temporary
 # measure. Every other offense counts.

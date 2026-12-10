@@ -1,4 +1,4 @@
-// The unit suite: `rake test:ts` runs it from the repository root,
+// The unit suite: `pnpm exec nx test` runs it from the repository root,
 // and it must pass in a fresh worktree with no build behind it. It
 // covers the site's tests and the converter's alike. The export
 // snapshot check has its own config (.config/vitest.export.config.ts)

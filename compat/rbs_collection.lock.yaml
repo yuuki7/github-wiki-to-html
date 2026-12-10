@@ -189,14 +189,6 @@ gems:
     revision: fe94342897d07a822906e8618969424c9dbb11c4
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
-- name: rake
-  version: '13.0'
-  source:
-    type: git
-    name: ruby/gem_rbs_collection
-    revision: fe94342897d07a822906e8618969424c9dbb11c4
-    remote: https://github.com/ruby/gem_rbs_collection.git
-    repo_dir: gems
 - name: random-formatter
   version: '0'
   source:

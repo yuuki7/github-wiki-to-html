@@ -9,11 +9,7 @@
     "app/**/sitemap.ts",
     "bin/*.ts",
     "scripts/*.ts",
-    "test/**/*.ts",
-    ".config/vitest.config.ts",
-    ".config/vitest.export.config.ts",
-    ".config/playwright.config.ts",
-    ".config/stryker.config.ts"
+    "test/**/*.ts"
   ],
   "project": [
     "app/**/*.{ts,tsx,css}",
@@ -28,5 +24,6 @@
     "mathjax",
     "@mathjax/mathjax-euler-font-extension",
     "@mathjax/mathjax-newcm-font"
-  ]
+  ],
+  "ignoreBinaries": ["rbs", "rubocop", "rbs-inline", "steep", "ruby"]
 }

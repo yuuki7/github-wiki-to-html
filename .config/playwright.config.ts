@@ -2,8 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 // Browser tests, run against the built site in out/ at the
 // repository root, served as the preview serves it. Build the site
-// first (bundle exec rake build:site), then run these with
-// bundle exec rake test:browser. Paths here are relative to this
+// first (pnpm exec nx build), then run these with
+// pnpm exec nx test-browser. Paths here are relative to this
 // file (.config/), so they climb one level. The unit tests in
 // test/ are the other half:
 // they pin the arrangement's arithmetic, these pin its

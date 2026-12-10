@@ -33,7 +33,7 @@ const filesUnder = (dir: string, suffix: string, base = dir): string[] => {
 if (!fs.existsSync(path.join(outDir, "index.html"))) {
   throw new Error(
     "out/index.html does not exist: the site has not been " +
-      "built. Run `bundle exec rake build` first, then this check.",
+      "built. Run `pnpm exec nx build` first, then this check.",
   );
 }
 

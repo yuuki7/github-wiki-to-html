@@ -22,16 +22,14 @@ group :development do
   # current test loads it; its hand-written signature stays in
   # compat/sig.
   gem 'gollum-lib', '~> 6.1'
-  gem 'rake', '~> 13.4.2'
   gem 'rbs', '~> 4.2.0'
   gem 'rbs-inline', '~> 0.14.0'
   gem 'rspec', '~> 3.13'
   gem 'rubocop', '~> 1.92.1'
-  gem 'rubocop-rake', '~> 0.7.1'
   gem 'rubocop-rbs_inline', '~> 2.0.0'
   gem 'rubocop-rspec', '~> 3.10'
   gem 'steep', '~> 2.1.0'
-  # YARD's documentation server (bundle exec rake docs:server).
+  # YARD's documentation server (nx run github-wiki-to-html:compat-docs-server).
   gem 'webrick', '~> 1.9.2'
   gem 'yard', '~> 0.9.45'
 end

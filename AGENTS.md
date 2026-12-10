@@ -4,24 +4,23 @@
 
 See `README.md` (Usage) for the commands themselves; this section only adds what the README does not say.
 
-- With no task, `bundle exec rake` runs setup, not a build.
-- `bundle exec rake check:ruby` also regenerates `github-wiki-to-md/sig/generated/` from the inline annotations in `github-wiki-to-md/lib/`; commit the regeneration together with the `github-wiki-to-md/lib/` change.
+- `pnpm exec nx check-ruby` also regenerates `compat/sig/generated/` from the inline annotations in `compat/lib/`; commit the regeneration together with the `compat/lib/` change.
 - Temporarily ignore RuboCop Metrics offenses; do not ignore any other offenses.
-- The side effects listed under `bundle exec rake build` in the README already happen at `bundle exec rake build:md`; inspect them then.
-- A missing-translation failure in `bundle exec rake build:site` may reflect a stale or incomplete `data/md/`; check the full `bundle exec rake build` path before attributing the failure to the tracked translation sources.
-- Do not run `bundle exec rake docs` unless asked; it regenerates the tracked `github-wiki-to-md/docs/` tree and bloats the diff. Keep diffs concise.
+- The side effects listed under `pnpm exec nx build` in the README already happen at `pnpm exec nx build-convert`; inspect them then.
+- A missing-translation failure in `pnpm exec nx build` may reflect a stale or incomplete `data/md/`; check the full `pnpm exec nx build-all` path before attributing the failure to the tracked translation sources.
+- Do not run `pnpm exec nx compat-docs` unless asked; it regenerates the tracked `compat/docs/` tree and bloats the diff. Keep diffs concise.
 
-Verification runs where the change was made: whoever produces a change runs the checks and tests for the side they changed (`bundle exec rake check:ruby` or `check:ts`; `test:ruby` or `test:ts`) in their own environment and reports what ran and the counts. The Mac is the acceptance seat, not a second verification seat: there, `bundle exec rake build` and a visual check of the preview server are the acceptance step, and re-running the checks and tests on the Mac adds nothing the producing environment did not already establish. Run the checks and tests on the Mac only when the change originated on the Mac itself (a local edit, a merge conflict resolution), when the producing environment could not run them in full, or when the build or the preview looks wrong.
+Verification runs where the change was made: whoever produces a change runs the checks and tests for the side they changed (`pnpm exec nx check-ruby` or `check`; `compat-test` or `test`) in their own environment and reports what ran and the counts. The Mac is the acceptance seat, not a second verification seat: there, `pnpm exec nx build` and a visual check of the preview server are the acceptance step, and re-running the checks and tests on the Mac adds nothing the producing environment did not already establish. Run the checks and tests on the Mac only when the change originated on the Mac itself (a local edit, a merge conflict resolution), when the producing environment could not run them in full, or when the build or the preview looks wrong.
 
 Gotchas:
 
-- Type information lives in `# rbs_inline:` annotations inside `compat/lib/*.rb`, not in separate RBS files; keep them in sync with the code or `rake check:ruby` fails.
+- Type information lives in `# rbs_inline:` annotations inside `compat/lib/*.rb`, not in separate RBS files; keep them in sync with the code or `pnpm exec nx check-ruby` fails.
 - Avoid `untyped` as much as possible.
 - Keep inline type declarations from becoming verbose by defining type aliases in `compat/sig/wikinder.rbs`.
 - Signatures in `compat/sig/` for a library (for example `rugged.rbs`) must match the library's actual API, independently of how this project uses it. Do not narrow a type to what the current call sites happen to need.
 - Hand-written signatures in `compat/sig/` for libraries that are not our own module (for example `gollum-lib.rbs` and `github/markup.rbs`) are kept even when nothing currently uses them. Do not remove them as dead code.
 - The TypeScript source is at the repository root: the site in `app/`, `components/`, `lib/`, `scripts/`; the converter in `lib/converter/`, with its CLI in `bin/github-wiki-to-md.ts`. Type checking uses the root `tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
-- TypeScript tests live in `test/` (unit, site and converter alike) and `test/browser/` (Playwright), and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them and their Rake entries in sync.
+- TypeScript tests live in `test/` (unit, site and converter alike) and `test/browser/` (Playwright), and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
 The test design criteria are in the README (Development — Test design).
@@ -79,6 +78,6 @@ Settled questions — do not re-litigate:
 - Cite the source of every conclusion.
 - Do not dismiss a point as mere design judgment; raise it as a design problem and consult yuuki. Design is an important part of this project.
 - When an answer contained an error, skip the apology and reconstruct the correct answer.
-- Keep generated files and build side effects only when they are relevant to the requested change; inspect `git status` after Rake tasks.
+- Keep generated files and build side effects only when they are relevant to the requested change; inspect `git status` after Nx tasks.
 - Commit and push only when yuuki explicitly instructs it, and do not create a PR unless yuuki explicitly asks. Until then, leave changes uncommitted so that everything lands in a single commit.
 - Reports and consultation with yuuki are in Japanese.

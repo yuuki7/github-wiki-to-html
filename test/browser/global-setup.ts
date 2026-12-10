@@ -44,7 +44,7 @@ export default function globalSetup(): void {
   if (!fs.existsSync(indexPath)) {
     throw new Error(
       "out/index.html does not exist: the site has not been " +
-        "built. Run `bundle exec rake build` first, then the browser tests.",
+        "built. Run `pnpm exec nx build` first, then the browser tests.",
     );
   }
   // A static host percent-decodes a request path once before
@@ -81,7 +81,7 @@ export default function globalSetup(): void {
     throw new Error(
       "the built site in out/ is incomplete: " +
         `${list.join(", ")} ${list.length === 1 ? "is" : "are"} ` +
-        "not on disk. Run `bundle exec rake build` first, " +
+        "not on disk. Run `pnpm exec nx build` first, " +
         "then the browser tests.",
     );
   }

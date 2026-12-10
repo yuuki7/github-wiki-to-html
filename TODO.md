@@ -2,7 +2,7 @@
 
 - Improve the UI/UX.
 - Optimize the test suites.
-    - Discuss what to do about the surviving mutants from the full-scope Stryker run.
+  - Discuss what to do about the surviving mutants from the full-scope Stryker run.
 - Narrow the client boundary: the article currently crosses it as children of the client frame, so its rendered tree is serialized into the RSC payload as well as the HTML. An island layout (the frame's interactive parts as siblings of the content, not its wrapper) would shrink the payload.
 - Build the gollum-lib compatibility harness in `compat/` (dev-only Ruby oracle) and then retire the Ruby converter.
 - Refactor the codebase as a whole.

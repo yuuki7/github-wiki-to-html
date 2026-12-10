@@ -1,4 +1,4 @@
--o compat/docs
+-o docs
 --markup markdown
 --tag rbs
---exclude compat/sig/.*
+--exclude sig/.*

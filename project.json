@@ -2,33 +2,53 @@
   "$schema": "./node_modules/nx/schemas/project-schema.json",
   "name": "github-wiki-to-html",
   "targets": {
-    // The build is cached (see nx.json): its inputs are the
-    // tracked sources plus a runtime checksum of the
-    // generated data/md/, which Nx's file hash cannot see
-    // because it covers only the files git tracks.
-    "build": {
+    // --- Setup
+    "setup": {
       "executor": "nx:run-commands",
       "options": {
-        // The steps are a sequence, not a set: each consumes
-        // the previous step's output. run-commands runs a
-        // commands array in parallel unless told otherwise.
         "parallel": false,
         "commands": [
-          "node scripts/write-expressive-code-modules.ts",
-          "next build",
-          "node scripts/copy-assets.ts",
-          "node scripts/copy-mathjax.ts",
-          "node scripts/normalize-export-filenames.ts"
+          "nx run github-wiki-to-html:setup-ts",
+          "nx run github-wiki-to-html:compat-setup"
         ]
       }
     },
+    "setup-ts": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm install && pnpm exec playwright install chromium"
+      }
+    },
+    "compat-setup": {
+      "executor": "nx:run-commands",
+      "options": {
+        "parallel": false,
+        "commands": [
+          "bundle check || bundle install",
+          "rbs --collection compat/rbs_collection.yaml collection install"
+        ]
+      }
+    },
+
+    // --- Checks
     "check": {
-      "dependsOn": [
-        "typecheck",
-        "lint",
-        "check-exports",
-        "check-format"
-      ]
+      "dependsOn": ["typecheck", "lint", "check-exports", "check-format"]
+    },
+    "check-ruby": {
+      "executor": "nx:run-commands",
+      "options": {
+        // A sequence: each command's failure stops the rest.
+        "parallel": false,
+        "commands": [
+          "rubocop --config compat/.rubocop.yaml --fail-level convention",
+          "rbs-inline --output=compat/sig/generated --base=compat/lib compat/lib",
+          "rbs --collection compat/rbs_collection.yaml -I compat/sig validate",
+          "steep check --steepfile compat/Steepfile"
+        ]
+      }
+    },
+    "check-all": {
+      "dependsOn": ["check", "check-ruby"]
     },
     "check-exports": {
       "executor": "nx:run-commands",
@@ -54,16 +74,25 @@
         "command": "oxlint -c .config/oxlint.json app components lib scripts bin test .config"
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p tsconfig.json --noEmit"
+      }
+    },
+
+    // --- Tests
     "test": {
       "executor": "nx:run-commands",
       "options": {
         "command": "vitest run --config .config/vitest.config.ts"
       }
     },
+    "test-all": {
+      "dependsOn": ["test", "test-browser", "compat-test"]
+    },
     "test-browser": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "playwright test --config .config/playwright.config.ts"
@@ -94,9 +123,7 @@
       }
     },
     "test-snapshot": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "vitest run --config .config/vitest.export.config.ts",
@@ -106,18 +133,70 @@
       }
     },
     "test-snapshot-update": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "vitest run --config .config/vitest.export.config.ts --update"
       }
     },
-    "typecheck": {
+    "compat-test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsc -p tsconfig.json --noEmit"
+        "command": "bundle exec rspec --options compat/.rspec compat/test/wikinder/github/wiki.rb"
+      }
+    },
+
+    // --- Build
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "parallel": false,
+        "commands": [
+          "node scripts/write-expressive-code-modules.ts",
+          "next build",
+          "node scripts/copy-assets.ts",
+          "node scripts/copy-mathjax.ts",
+          "node scripts/normalize-export-filenames.ts"
+        ]
+      }
+    },
+    "build-convert": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node bin/github-wiki-to-md.ts"
+      }
+    },
+    "build-all": {
+      "executor": "nx:run-commands",
+      "options": {
+        "parallel": false,
+        "commands": ["nx run github-wiki-to-html:build-convert", "nx run github-wiki-to-html:build"]
+      }
+    },
+
+    // --- Docs and preview
+    "compat-docs": {
+      "executor": "nx:run-commands",
+      "options": {
+        "parallel": false,
+        "commands": [
+          "bundle exec yard doc lib",
+          "find docs -name '*.html' -exec ruby -i -pe 'gsub(/Generated on .*? by/, \"Generated by\")' {} +"
+        ],
+        "cwd": "compat"
+      }
+    },
+    "compat-docs-server": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bundle exec yard server --reload",
+        "cwd": "compat"
+      }
+    },
+    "server": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run preview"
       }
     }
   }

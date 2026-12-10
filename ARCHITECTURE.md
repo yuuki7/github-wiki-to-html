@@ -98,7 +98,7 @@ question, not with the page (`lib/ai/ai-client.ts`).
   reads `data/md/` or needs a build. Browser tests (`test/browser`,
   Playwright) run against the built site in `out/`, configured in
   `.config/playwright.config.ts`.
-- Coverage (`bundle exec rake test:ts:coverage`) is a floor over `lib/`;
+- Coverage (`pnpm exec nx test-coverage`) is a floor over `lib/`;
   adequacy is the mutation score (`stryker.config.ts`).
 
 ## Adding a page kind or a URL rule

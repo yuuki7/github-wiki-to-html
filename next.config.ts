@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
 // feature of the framework is used.
 
 // Linting is its own step (the `lint` target in
-// `project.json`, run by `rake check:ts`); the build runs
+// `project.json`, run by `pnpm exec nx check`); the build runs
 // no lint pass of its own.
 const nextConfig: NextConfig = {
   output: "export",
