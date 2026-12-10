@@ -73,9 +73,9 @@ From the outside in:
 The frame (header, sidebars, footer, assistant) is a client tree that persists
 across navigation, because Next keeps the layout mounted. That is what lets
 the assistant's draft and loaded model survive a move to another page. Page
-content arrives as server-rendered children, and the article body is handed to
-React through `dangerouslySetInnerHTML` (`article-page-data.ts` renders it with
-the Markdown pipeline). The assistant's model library is imported on the first
+content arrives as server-rendered children: the Markdown pipeline renders the
+article body to React elements (`article-page-data.ts`), and the frame receives
+them as its children. The assistant's model library is imported on the first
 question, not with the page (`lib/ai/ai-client.ts`).
 
 ## Rules the tests enforce
