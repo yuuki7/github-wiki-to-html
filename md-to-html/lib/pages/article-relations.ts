@@ -1,6 +1,7 @@
 import { supportedLanguages } from "../site-config.ts";
 import { pageHref } from "../routing/urls.ts";
-import type { AlternateLink, ArticleEntry, PageEntry } from "../types.ts";
+import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
+import type { AlternateLink } from "../routing/urls.ts";
 
 export interface ArticleRelations {
   isRedirect: boolean;

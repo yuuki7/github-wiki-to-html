@@ -8,7 +8,8 @@ import {
   type Layout,
   type PanelImperativeHandle,
 } from "react-resizable-panels";
-import type { AiStrings, SidebarMenuData } from "../../lib/types";
+import type { AiStrings } from "../../lib/i18n/ui.ts";
+import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
 import Ai from "../ai/Ai";
 import SidebarMenu from "../sidebar/SidebarMenu";
 import TocDrawer from "../toc/TocDrawer";

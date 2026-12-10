@@ -9,7 +9,8 @@ import {
   routeFor,
   servedPaths,
 } from "../../lib/routing/routes.ts";
-import type { PageEntry, SiteConfig } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
+import type { SiteConfig } from "../../lib/site-config.ts";
 
 // The route table, built from a fixture corpus: the URL
 // scheme's rules pinned as properties of a table the test

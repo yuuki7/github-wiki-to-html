@@ -8,7 +8,9 @@ import { type UiStrings, uiFor } from "../i18n/ui.ts";
 import { articleRelations } from "./article-relations.ts";
 import { absoluteUrl, pageHref } from "../routing/urls.ts";
 import type { Heading } from "../pipeline/markdown.ts";
-import type { AlternateLink, ArticleMetaProps, PageEntry } from "../types.ts";
+import type { PageEntry } from "../pipeline/content.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ArticleMetaProps } from "../view/article-meta.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
 export type ArticlePageDataFull =

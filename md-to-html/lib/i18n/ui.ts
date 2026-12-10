@@ -1,5 +1,4 @@
 import { createInstance } from "i18next";
-import type { AiStrings } from "../types.ts";
 import { defaultLanguage } from "../site-language.ts";
 import { uiResources } from "./ui-translations.ts";
 
@@ -7,6 +6,21 @@ import { uiResources } from "./ui-translations.ts";
 // the i18next instance that looks one up (with the default
 // language as fallback), and the AI assistant's vocabulary
 // derived from it.
+
+// The strings the AI assistant needs, in its own terms. They are
+// derived from UiStrings, which names the same texts in the
+// site's interface vocabulary.
+export interface AiStrings {
+  summarize: string;
+  loading: string;
+  send: string;
+  error: string;
+  message: string;
+  float: string;
+  dock: string;
+  fullscreen: string;
+  minimize: string;
+}
 
 export interface UiStrings {
   editPage: string;

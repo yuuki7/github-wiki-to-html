@@ -6,7 +6,7 @@ import { uiFor } from "../../lib/i18n/ui.ts";
 import { footerData } from "../../lib/pages/page-data-shared.ts";
 import { site } from "../../lib/site-config.ts";
 import { absoluteUrl } from "../../lib/routing/urls.ts";
-import type { PageEntry } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
 
 // The page data's pure cores over a fixture collection the
 // test constructs: two originals and a translation, one

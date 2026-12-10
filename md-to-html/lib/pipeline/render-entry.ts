@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from "react";
 import { mdDir } from "./content.ts";
 import { type Heading, processMarkdown } from "./markdown.ts";
 import { type AnchorProps, renderTree } from "./render-article.ts";
-import type { PageEntry } from "../types.ts";
+import type { PageEntry } from "./content.ts";
 
 // One entry rendered: its body as React elements and its
 // headings. Rendering lives apart from the content layer

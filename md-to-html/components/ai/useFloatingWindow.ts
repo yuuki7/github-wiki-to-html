@@ -14,7 +14,7 @@ import {
   type WindowRect,
   standingRect,
 } from "../../lib/frame/window-arrangement";
-import type { AiPlacement } from "../../lib/types";
+import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
 import { useDocumentDirection } from "../hooks/useDocumentDirection";
 import { useViewportSize } from "../hooks/useViewportSize";
 import { usePagePress } from "./usePagePress";

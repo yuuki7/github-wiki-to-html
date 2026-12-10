@@ -5,7 +5,9 @@ import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../view/SiteLink.ts";
 import { type UiStrings, uiFor } from "../i18n/ui.ts";
 import { homeListing } from "./home-listing.ts";
-import type { AlternateLink, ListedPage, PageEntry } from "../types.ts";
+import type { PageEntry } from "../pipeline/content.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ListedPage } from "./home-listing.ts";
 import { type FooterData, footerData } from "./page-data-shared.ts";
 
 export interface HomePageData {

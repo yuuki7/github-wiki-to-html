@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { FrameEvent } from "../../lib/frame/frame-machine";
-import type { AiPlacement } from "../../lib/types";
+import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
 
 // The page's presses, for the floating window's dismissal: a quick,
 // stationary press on the page puts the window away. Which presses

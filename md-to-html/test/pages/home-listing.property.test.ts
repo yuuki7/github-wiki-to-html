@@ -3,7 +3,7 @@ import { test } from "vitest";
 import fc from "fast-check";
 import { homeListing } from "../../lib/pages/home-listing.ts";
 import { pageHref } from "../../lib/routing/urls.ts";
-import type { ArticleEntry, PageEntry } from "../../lib/types.ts";
+import type { ArticleEntry, PageEntry } from "../../lib/pipeline/content.ts";
 
 // The home listing's properties, over generated entry
 // lists: it lists exactly the language's listed articles

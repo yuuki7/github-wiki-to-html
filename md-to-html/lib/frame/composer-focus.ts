@@ -1,4 +1,4 @@
-import type { AiPlacement } from "../types.ts";
+import type { AiPlacement } from "./frame-machine.ts";
 
 // Whether opening the assistant should put the cursor in its
 // composer. Only an opening does it (minimized to anything else);

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
 import { languageName } from "../../lib/i18n/language";
-import type { AlternateLink } from "../../lib/types";
+import type { AlternateLink } from "../../lib/routing/urls.ts";
 import SiteLink from "../../lib/view/SiteLink";
 
 // The header's language switcher: a button naming the current

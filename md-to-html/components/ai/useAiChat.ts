@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
 import { TransformersTransport, loadHistory, saveHistory } from "../../lib/ai/ai-client";
 import { shouldFocusComposer } from "../../lib/frame/composer-focus";
-import type { AiPlacement, AiStrings } from "../../lib/types";
+import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
+import type { AiStrings } from "../../lib/i18n/ui.ts";
 
 // Owns the chat session, transport wiring, history persistence,
 // and input/scroll handlers for the AI assistant.

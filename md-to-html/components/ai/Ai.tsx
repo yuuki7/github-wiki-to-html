@@ -3,7 +3,7 @@
 import Conversation from "./Conversation";
 import AiSurface from "./AiSurface";
 import { useAiChat } from "./useAiChat";
-import type { AiStrings } from "../../lib/types";
+import type { AiStrings } from "../../lib/i18n/ui.ts";
 import { useFrameActions, useFrameState } from "../frame/FrameContext";
 
 // The AI: one question form, answered by a small language

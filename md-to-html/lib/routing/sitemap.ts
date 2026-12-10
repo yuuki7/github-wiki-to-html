@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import type { Route } from "./routes.ts";
 import { siteConfig as defaultSiteConfig } from "../site-config.ts";
-import type { ArticleEntry, SiteConfig } from "../types.ts";
+import type { ArticleEntry } from "../pipeline/content.ts";
+import type { SiteConfig } from "../site-config.ts";
 import { absoluteUrl, homeHref, pageHref } from "./urls.ts";
 
 // Builds the site's sitemap directly from the route table, so the

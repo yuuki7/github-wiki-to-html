@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { ActorRefFrom } from "xstate";
-import type { AiPlacement } from "../../lib/types";
+import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
 import type { frameMachine } from "../../lib/frame/frame-machine";
 
 // Keep commands separate from the snapshot so each consumer

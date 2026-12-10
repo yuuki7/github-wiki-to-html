@@ -2,7 +2,14 @@ import { languageNameInNominative } from "../i18n/language.ts";
 import { uiFor } from "../i18n/ui.ts";
 import { defaultLanguage, site, supportedLanguages } from "../site-config.ts";
 import { absoluteUrl, homeHref, pageHref } from "../routing/urls.ts";
-import type { AlternateLink, ArticleEntry, ListedPage, PageEntry } from "../types.ts";
+import type { AlternateLink } from "../routing/urls.ts";
+import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
+
+// One article as the home page's sidebar lists it.
+export interface ListedPage {
+  title: string;
+  href: string;
+}
 
 export interface HomeListing {
   listedPages: ListedPage[];

@@ -2,7 +2,7 @@
 
 import { Drawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
-import type { SidebarMenuData } from "../../lib/types";
+import type { SidebarMenuData } from "../../lib/view/sidebar-menu.ts";
 import { useFrame } from "../frame/FrameContext";
 import SidebarMenu from "../sidebar/SidebarMenu";
 

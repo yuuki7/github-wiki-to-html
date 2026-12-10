@@ -15,7 +15,9 @@
 // not modelled here.
 
 import { type StateValue, setup } from "xstate";
-import type { AiPlacement } from "../types.ts";
+// Where the assistant stands: minimized, or one of its three
+// open forms.
+export type AiPlacement = "minimized" | "docked" | "floating" | "fullscreen";
 import {
   type ScreenSize,
   type TapPoint,

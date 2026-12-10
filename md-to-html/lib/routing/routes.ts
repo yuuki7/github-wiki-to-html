@@ -1,7 +1,8 @@
 import { assertComplete, getEntries } from "../pipeline/content.ts";
 import { pageHref } from "./urls.ts";
 import { siteConfig } from "../site-config.ts";
-import type { ArticleEntry, PageEntry, SiteConfig } from "../types.ts";
+import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
+import type { SiteConfig } from "../site-config.ts";
 
 // The site's route table: every URL the site serves, and what
 // is served there — a home page, an article page, or a stub

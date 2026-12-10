@@ -3,7 +3,7 @@ import { test } from "vitest";
 import { buildHomePageData } from "../../lib/pages/home-page-data.ts";
 import { uiFor } from "../../lib/i18n/ui.ts";
 import { absoluteUrl, homeHref } from "../../lib/routing/urls.ts";
-import type { PageEntry } from "../../lib/types.ts";
+import type { PageEntry } from "../../lib/pipeline/content.ts";
 import type { ArticleData } from "../../lib/pages/page-schema.ts";
 
 // The home page's model over a fixture collection, built by the
