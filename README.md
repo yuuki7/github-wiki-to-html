@@ -8,7 +8,6 @@
 ## Directory structure
 
 - `.bundle/config` — Ruby Bundler config for project-local gem installation
-- `.config/` — TS tool configs
 - `bin/github-wiki-to-md.ts` — Wiki -> GFM converter
 - `data/`
   - `md/` — GFM converted from wiki
@@ -29,22 +28,27 @@
   - `unit/` — Vitest unit tests, with their fixtures
 - `.gitignore` — Paths excluded from Git
 - `.gitmodules` — Submodule definition for `data/wiki/`
+- `.oxfmtignore` — Paths Oxfmt leaves alone
 - `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to v6
 - `AGENTS.md` — Guidance for agents
-- `ARCHITECTURE.md` — How the site is put together
 - `Gemfile` — Ruby dependencies
 - `Gemfile.lock` — Locked Ruby dependency versions
 - `LICENSE` — License file
 - `README.md` — This file
 - `TODO.md` — TODO list
+- `knip.json` — Unused-code check settings
 - `next.config.ts` — Next.js config
 - `nx.json` — Nx workspace settings
+- `oxlint.json` — Linter settings
 - `package.json` — NPM dependencies
+- `playwright.config.ts` — Browser-test settings
 - `pnpm-lock.yaml` — Locked NPM dependency versions
 - `pnpm-workspace.yaml` — pnpm workspace settings
 - `postcss.config.ts` — PostCSS (Tailwind) configuration
 - `project.json` — Nx targets for TS
+- `stryker.config.ts` — Mutation-testing settings
 - `tsconfig.json` — TS configuration
+- `vitest.config.ts` / `vitest.export.config.ts` / `vitest.ruby.config.ts` — Test-runner settings (unit, export snapshot, Ruby oracle)
 
 ## Usage
 
@@ -131,6 +135,6 @@ This project uses the following tools for maintainability:
 
 - Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.
 - Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.
-- Adequacy is measured, not judged. `pnpm exec nx test-mutation` runs Stryker over the files named in `.config/stryker.config.ts` and reports a mutation score; no baseline is recorded for the current tree yet; that file is where the next periodic run records it, with the equivalent mutants triaged then. It runs periodically, not in the check chain — minutes, not seconds.
+- Adequacy is measured, not judged. `pnpm exec nx test-mutation` runs Stryker over the files named in `stryker.config.ts` and reports a mutation score; no baseline is recorded for the current tree yet; that file is where the next periodic run records it, with the equivalent mutants triaged then. It runs periodically, not in the check chain — minutes, not seconds.
 - Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.
-- Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 3 seconds). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `test/browser/export.spec.ts`, and the fixture pages named in `test/browser/README.md`, two of whose relied-upon properties the tests assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code; the rest are conventions the manifest keeps visible. A change that pushes a suite past its budget is a design question, not a nuisance.
+- Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 3 seconds). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `test/browser/export.spec.ts`, and the fixture pages named in `AGENTS.md`, two of whose relied-upon properties the tests assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code; the rest are conventions the manifest keeps visible. A change that pushes a suite past its budget is a design question, not a nuisance.

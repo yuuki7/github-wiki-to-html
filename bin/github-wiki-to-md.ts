@@ -3,9 +3,14 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Wiki, readSite } from "../lib/github-wiki/index.ts";
 
-// The converter CLI (`pnpm exec nx build-convert`, from the repository root). Reads data/wiki,
-// data/site.json and data/translations, writes data/md; as side effects it rewrites the wiki's
-// META.md and records the wiki HEAD in .cache/head.
+// The GitHub Wiki to Markdown CLI (`pnpm exec nx build-convert`, from the
+// repository root): reads data/wiki, data/site.json and data/translations,
+// writes data/md, and rewrites the wiki's META.md and .cache/head as side effects.
+
+// Pages the CLI never emits as articles (Home and _Footer still emit as
+// special pages), and pages kept out of the home page's article list.
+const UNGENERATED_PAGES = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
+const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan"]);
 
 const root = process.cwd();
 const paths = {
@@ -15,10 +20,6 @@ const paths = {
   translations: path.join(root, "data", "translations"),
   cache: path.join(root, ".cache", "head"),
 };
-
-// Not generated as articles; Home and _Footer still emit as special pages.
-const ungeneratedPages = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
-const unlistedPages = new Set(["Wikinder", "Wikinder-Japan"]);
 
 const { values } = parseArgs({
   options: {
@@ -32,8 +33,8 @@ const { values } = parseArgs({
 
 const site = readSite(paths.site);
 
-// The previous wiki HEAD, for the incremental META.md sync: only a 40-hex commit id counts;
-// anything else means a full sync.
+// The previous wiki HEAD, for the incremental META.md sync: only a 40-hex
+// commit id counts; anything else means a full sync.
 const prevHead = ((): string | null => {
   if (!fs.existsSync(paths.cache)) {
     return null;
@@ -43,8 +44,8 @@ const prevHead = ((): string | null => {
 })();
 
 const wiki = await Wiki.open(paths.wiki, {
-  ungeneratedPages,
-  unlistedPages,
+  ungeneratedPages: UNGENERATED_PAGES,
+  unlistedPages: UNLISTED_PAGES,
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,

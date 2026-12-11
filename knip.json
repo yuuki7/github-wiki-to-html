@@ -17,11 +17,16 @@
     "scripts/**/*.ts",
     "bin/**/*.ts",
     "test/**/*.ts",
-    ".config/*.ts"
+    "*.config.ts"
   ],
   "ignoreDependencies": [
     "mathjax",
     "@mathjax/mathjax-euler-font-extension",
     "@mathjax/mathjax-newcm-font"
-  ]
+  ],
+  "stryker": {
+    "config": [
+      "stryker.config.ts"
+    ]
+  }
 }

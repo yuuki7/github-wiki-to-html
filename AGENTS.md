@@ -15,6 +15,19 @@ Gotchas:
 - TypeScript tests live in `test/` (unit, site and converter alike) and `test/browser/` (Playwright), and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
+Browser-test fixtures: the specs open a few corpus pages and rely on specific
+properties of them. Two are asserted as preconditions (`fixturePrecondition`),
+so a changed fixture fails as a broken fixture; the rest are conventions, listed
+here so a wiki edit does not break a spec silently.
+
+- `/Wikinder`: ordinary article, translated, `/ar/Wikinder` right-to-left. Frame, navigation, menu, header, layout, style and assistant specs.
+- `/Bear-arithmetic`: Expressive Code copy button (precondition), TOC depths 2-3, a table, prose spacing. Interaction, menu, layout and style specs.
+- `/LilyPond-sheet-music`: long enough to scroll, wide content. Assistant, interaction, window and layout specs.
+- `/Ultimate-math-formulas`: GitHub code-math `` $`...`$ `` (precondition); Euler typesetting is asserted as a result.
+- `/Next-prime-after-11-is-1111111111111111111`: inline code inside a table cell, for the code-size ratio.
+- `/`, `/ja`, `/de`, `/zh`, `/zh-hant`, `/ar`: the six language home pages, for coverage.
+- `/Anemone`: Chinese original served at the root; the home list links `/en/Anemone`. Navigation.
+
 The test design criteria are in the README (Development — Test design).
 
 ## How to judge behaviour

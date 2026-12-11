@@ -31,12 +31,14 @@
       "{projectRoot}/bin/**/*",
       "{projectRoot}/test/**/*",
       "{projectRoot}/public/**/*",
-      "{projectRoot}/.config/*.ts",
+      "{projectRoot}/*.config.ts",
       "{projectRoot}/*.json",
       "{projectRoot}/*.ts",
       "{projectRoot}/data/site.json",
       "sharedGlobals",
-      "!{projectRoot}/test/snapshot/__snapshots__/**/*"
+      "!{projectRoot}/test/snapshot/__snapshots__/**/*",
+      "{projectRoot}/oxlint.json",
+      "{projectRoot}/knip.json"
     ]
   },
   "targetDefaults": {

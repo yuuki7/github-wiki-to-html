@@ -33,25 +33,25 @@
     "check-exports": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "knip --config .config/knip.json"
+        "command": "knip"
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/oxfmt.ignore --check \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \"*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/oxfmt.ignore --write \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \"*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c .config/oxlint.json lib src scripts bin test .config next.config.ts postcss.config.ts .pnpmfile.mjs"
+        "command": "oxlint -c oxlint.json lib src scripts bin test next.config.ts postcss.config.ts .pnpmfile.mjs"
       }
     },
     "typecheck": {
@@ -65,7 +65,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config .config/vitest.config.ts"
+        "command": "vitest run"
       }
     },
     "test-all": {
@@ -75,38 +75,38 @@
       "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "playwright test --config .config/playwright.config.ts"
+        "command": "playwright test"
       }
     },
     "test-browser-changed": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "playwright test --config .config/playwright.config.ts --only-changed"
+        "command": "playwright test --only-changed"
       }
     },
     "test-changed": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --changed --config .config/vitest.config.ts"
+        "command": "vitest run --changed"
       }
     },
     "test-coverage": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --coverage --config .config/vitest.config.ts"
+        "command": "vitest run --coverage"
       }
     },
     "test-mutation": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "stryker run .config/stryker.config.ts"
+        "command": "stryker run"
       }
     },
     "test-snapshot": {
       "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config .config/vitest.export.config.ts",
+        "command": "vitest run --config vitest.export.config.ts",
         "env": {
           "CI": "true"
         }
@@ -116,13 +116,13 @@
       "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config .config/vitest.export.config.ts --update"
+        "command": "vitest run --config vitest.export.config.ts --update"
       }
     },
     "test-ruby": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config .config/vitest.ruby.config.ts"
+        "command": "vitest run --config vitest.ruby.config.ts"
       }
     },
     // --- Build
