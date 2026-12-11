@@ -1,39 +1,26 @@
-import { defineConfig } from "@playwright/test";
+// Browser tests against the built site in out/, served as the preview
+// serves it: build first (pnpm exec nx build), then pnpm exec nx test-browser.
+// Paths here are relative to this file (.config/), so they climb one level.
+// The unit tests in test/ pin the arrangement's arithmetic; these pin its
+// behaviour in a real browser, where a wrong reading shows as a wrong window.
 
-// Browser tests, run against the built site in out/ at the
-// repository root, served as the preview serves it. Build the site
-// first (pnpm exec nx build), then run these with
-// pnpm exec nx test-browser. Paths here are relative to this
-// file (.config/), so they climb one level. The unit tests in
-// test/ are the other half:
-// they pin the arrangement's arithmetic, these pin its
-// behaviour in a real browser — the crossings of the
-// screen's kinds, the drags, the fits — where a wrong
-// reading of the arrangement only shows as a window in
-// the wrong place.
+import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "../test/browser",
   outputDir: "../test-results",
   timeout: 60_000,
-  // Two workers: the suite is wait-bound more than
-  // CPU-bound, so this measured barely faster than one
-  // (65s against 67s, 2026-12-07) — it is kept because it
-  // costs nothing and a machine with more cores can use
-  // it. The budget that matters is the suite's two
-  // minutes (see AGENTS.md, Test design).
+  // Two workers: the suite is wait-bound more than CPU-bound, so it measured
+  // barely faster than one (65s vs 67s); a bigger machine can use more. The
+  // budget that matters is two minutes (AGENTS.md, Test design).
   workers: 2,
   // Fails at once, before any test runs, when the built
   // site is incomplete — see test/browser/global-setup.ts.
   globalSetup: "../test/browser/global-setup.ts",
   use: {
     baseURL: "http://127.0.0.1:4322",
-    // A failed test keeps its trace and a screenshot: the
-    // console messages and the network record are in the
-    // trace. Without them a failure leaves only a snapshot
-    // of the page's DOM, which shows that the page broke
-    // but never why — the client-side exceptions of
-    // 2026-12-07 stayed unexplained for exactly that
-    // reason.
+    // Keep a failed test's trace and screenshot: the console messages and the
+    // network record live in the trace, without which a failure shows only
+    // that the page broke, never why.
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -43,11 +30,9 @@ export default defineConfig({
     // directory.
     cwd: "..",
     url: "http://127.0.0.1:4322",
-    // Never reuse a server already on the port: in a tree
-    // of worktrees, that server may be serving another
-    // worktree's build, and the tests would silently run
-    // against the wrong site. A port already held is an
-    // error the reader can act on; a wrong build is not.
+    // Never reuse a server already on the port: in a worktree tree it may
+    // serve another worktree's build, and the tests would silently run
+    // against the wrong site.
     reuseExistingServer: false,
   },
 });

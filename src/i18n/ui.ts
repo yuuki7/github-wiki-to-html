@@ -2,10 +2,9 @@ import { createInstance } from "i18next";
 import { defaultLanguage } from "../site-language.ts";
 import { uiResources } from "./ui-translations.ts";
 
-// The interface's strings: the shape every language provides,
-// the i18next instance that looks one up (with the default
-// language as fallback), and the AI assistant's vocabulary
-// derived from it.
+// The interface's strings: the shape each language provides, the i18next
+// instance that looks one up (default language as fallback), and the AI
+// assistant's vocabulary derived from it.
 
 // The strings the AI assistant needs, in its own terms. They are
 // derived from UiStrings, which names the same texts in the

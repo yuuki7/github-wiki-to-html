@@ -7,15 +7,13 @@ import { test } from "vitest";
 import { parseFragment } from "parse5";
 import { mdDir, readEntries } from "../../src/pipeline/content.ts";
 
-// The Gollum compatibility check: the real gollum-lib renders the test
-// wiki, and the converter's Markdown for the same page is rendered by
-// the same Markdown engine gollum-lib uses (see test/ruby/render.rb),
-// so the two documents can be compared by what they mean.
-//
-// This is the corpus layer, like the browser suite: it needs the wiki
-// submodule, the built converter output (data/md/, so run
-// `pnpm exec nx build-convert` first) and the Ruby oracle's gems. It is
-// not part of the unit suite.
+// The Gollum compatibility check: the real gollum-lib renders the test wiki
+// and the converter's Markdown for the same page goes through the same
+// engine (see render.rb), so the documents compare by meaning.
+
+// The corpus layer, like the browser suite: it needs the wiki submodule,
+// converted Markdown behind it (`pnpm exec nx build-convert`) and the Ruby
+// gems; it is never part of the unit suite.
 
 const wikiPath = path.join(import.meta.dirname, "..", "..", "data", "wiki");
 const site = JSON.parse(
@@ -38,20 +36,9 @@ const convertedPages = (): Record<string, string> => {
   return pages;
 };
 
-// Both documents as one canonical string: the same elements, attributes
-// and text. Differences that are the renderer's decoration rather than
-// the document's meaning are normalized away, each named here:
-//  - class and rel: gollum decorates wiki links and headings;
-//  - anchor hrefs: gollum links the page file (/Page.md), the converter
-//    the page URL (/Page or /ja/Page); compared by page, not spelling;
-//  - image dimensions and alt text: the converter adds the file's size
-//    and an alt from the file name, gollum does not, and a relative
-//    image src is read as the root it resolves to;
-//  - code blocks: compared by their text, since gollum's code filter
-//    wraps and highlights them differently (a language class, spans);
-//  - empty anchors: gollum puts one before each heading;
-//  - whitespace: collapsed, and whitespace-only text dropped;
-//  - code text: the trailing newline of a fenced block is dropped.
+// Both documents as one canonical string. Renderer decoration, not meaning, is
+// normalized away: class/rel, href spelling (/Page.md vs /Page), image size and
+// alt, code wrappers, gollum's empty heading anchors, whitespace, final newline.
 const languagePrefix = /^\/(?:ar|de|en|ja|zh|zh-hant)(?=\/|$)/u;
 
 const normalizeHref = (href: string): string => {

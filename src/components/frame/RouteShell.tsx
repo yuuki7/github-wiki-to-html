@@ -88,11 +88,9 @@ const articleMenu = (data: ArticlePageData): SidebarMenuData | null => {
       };
 };
 
-// The not-found page's frame, shared by the two places a
-// not-found page is rendered: the layout, when a navigation
-// inside the app reaches a path the table does not serve,
-// and the app root's own not-found page, which a static
-// host serves for a path nothing else answers.
+// The not-found page's frame, shared by the two places it renders: the layout,
+// for an in-app path the table does not serve, and the app root's own
+// not-found page, which a static host serves.
 export async function NotFoundShell({ children }: { children: ReactNode }) {
   const data = await homePageData(defaultLanguage);
   return (
@@ -109,13 +107,9 @@ export async function NotFoundShell({ children }: { children: ReactNode }) {
   );
 }
 
-// The shell for one route, rendered by the layout around the page.
-// The route view (src/page-data/route-view.ts) has already decided what
-// the path serves, so this only chooses the frame for it: redirect
-// stubs send the reader elsewhere at once and are left bare, and a
-// path the table does not serve is the not-found page, framed like
-// any other page in the default language, with no sidebar menu and
-// no language switcher.
+// The shell for one route, rendered by the layout around the page. The route
+// view has already decided what the path serves; this only chooses the frame:
+// stubs stay bare, an unknown path is the framed not-found page.
 export default async function RouteShell({
   view,
   children,

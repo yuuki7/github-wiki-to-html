@@ -3,12 +3,9 @@
 import { type ReactNode, createElement } from "react";
 import Link from "next/link";
 
-// An internal link, navigated by the framework's router, so
-// the frame the layouts render stays standing while the page
-// changes. External and in-page links stay plain anchors.
-// Written without JSX, in a .ts file, because the Markdown
-// pipeline that maps anchors to this component is imported
-// by the unit tests, which Node runs without a JSX loader.
+// An internal link, navigated by the framework's router so the frame stays
+// standing while the page changes; external and in-page links stay plain
+// anchors. No JSX: the Markdown pipeline mapping anchors to it runs in Node tests.
 
 export default function SiteLink({
   href,

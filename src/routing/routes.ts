@@ -1,21 +1,15 @@
+// The site's route table: every URL served, and what stands there -- a home,
+// an article, or a redirect stub. The one place the URL scheme lives; the app
+// only asks it which paths a language has and what a path serves.
+//
+// A pure function of entries and configuration: the app supplies the real
+// ones, tests their own fixtures, so no test needs generated content.
+
 import { assertComplete, getEntries } from "../pipeline/content.ts";
 import { pageHref } from "./urls.ts";
 import { siteConfig } from "../site-config.ts";
 import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
 import type { SiteConfig } from "../site-config.ts";
-
-// The site's route table: every URL the site serves, and what
-// is served there — a home page, an article page, or a stub
-// that redirects to a page. The table is the one place the
-// URL scheme lives; the app directory only asks it which
-// paths a language's pages are and what a path serves.
-//
-// The table is built by a pure function of the entries and
-// the site's configuration. The app supplies the real
-// entries and the real configuration through routeTable();
-// tests supply fixtures of their own, so no test depends on
-// the generated content or on a build having happened.
-
 export type Route =
   | { type: "home"; lang: string }
   | { type: "article"; entry: PageEntry; lang: string }
@@ -96,15 +90,9 @@ const addArticleRoutes = (
   }
 };
 
-// The homes: the default language's at the root, every other
-// language's under its code. Every language the site declares
-// gets a home page, whether or not it has any page yet; the
-// list comes from the configuration, never from the content.
-//
-// Homes are set after the articles and overwrite them on
-// purpose: a home owns its one-segment path even when an article's
-// slug equals a language code. The default language's home
-// addressed with its code redirects to the root.
+// The homes: the default language's at the root, others under their code,
+// every declared language getting one. Set after the articles and on
+// purpose over a same-named article; the default's code redirects to root.
 const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
   table.set(pathKey([]), { type: "home", lang: config.defaultLanguage });
   for (const lang of config.supportedLanguages) {
@@ -120,12 +108,9 @@ const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
   });
 };
 
-// The language the root form of an old name is served in: the
-// language the page's body had under that name, when the site knows
-// it (it is the target's own language or one the site declares);
-// otherwise the target's original language, the successor of a page
-// whose language is unknown here. The converter's META.md records the
-// same fact on the redirect row, so both sides state one rule.
+// Language the root form of an old name serves: the language the page's body
+// had there if known, else the target's original. META.md records the same
+// fact, so both sides state one rule.
 export const redirectRootLanguage = (
   oldNameLanguage: string,
   targetOriginalLanguage: string,
@@ -135,17 +120,9 @@ export const redirectRootLanguage = (
     ? oldNameLanguage
     : targetOriginalLanguage;
 
-// The redirects, last: a redirect claims only the paths no
-// page or home already serves, because the existing page
-// always wins over a redirect. A redirect carries the
-// language its target's body had under the old name, and the
-// root form of the old URL serves that language's version of
-// the target — the old URL named that language's page. That
-// version exists when the old name's language is the
-// target's own or one the site declares; otherwise the root
-// form serves the target's original, the successor of the
-// old page itself. The old name's forms in the other declared
-// languages serve those languages' versions.
+// The redirects, last: they claim only paths nothing else serves, since an
+// existing page wins. The root form serves the version the old name's
+// language had; other declared languages serve their own versions.
 const addRedirectRoutes = (
   table: RouteTable,
   entries: PageEntry[],
@@ -213,10 +190,9 @@ export const buildRouteTable = (
 
 let tableCache: ReadonlyMap<string, Route> | null = null;
 
-// The real site's route table, built once from the generated
-// content. Building it refuses incomplete translations, so
-// the site build fails while any page lacks a version in
-// some language; missingVersions states the rule.
+// The real site's table, built once from generated content. Building it
+// refuses incomplete translations, so the build fails while any page lacks
+// a version in some language.
 export const routeTable = (): ReadonlyMap<string, Route> => {
   if (tableCache) {
     return tableCache;
@@ -234,19 +210,15 @@ export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
 
-// Every path the site serves, as segment lists: the
-// generateStaticParams of the app directory's one page.
-// Each route belongs to one language (Route.lang), and
-// pathsForLanguage partitions the table by language, so the
-// languages' lists together are the table, each path once.
+// Every path served, as segment lists: generateStaticParams of the one page.
+// Each route belongs to one language, and pathsForLanguage partitions the
+// table by language, so the languages' lists together are the table.
 export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] =>
   config.supportedLanguages.flatMap((lang) => pathsForLanguage(table, lang));
 
-// What one path serves, if anything: the one lookup into the
-// route table. The table is keyed by raw segments, while Next.js
-// hands route params to pages and layouts still percent-encoded,
-// so decode each segment here — exactly once, at this boundary.
-// Callers pass the params as they received them.
+// What a path serves, if anything: the one lookup. Segments arrive
+// percent-encoded from Next.js, so decode each here -- exactly once, at this
+// boundary -- and callers pass params as received.
 export const routeFor = (
   table: ReadonlyMap<string, Route>,
   encodedSegments: string[],

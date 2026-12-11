@@ -4,10 +4,9 @@ import { useEffect } from "react";
 import { uiFor } from "../../i18n/ui";
 import { defaultLanguage } from "../../site-language";
 
-// The page's error boundary: a failure while rendering a page
-// leaves the frame standing (the layout is outside this boundary)
-// and puts this in the article's place instead. The language is the
-// default one: the failing page's own language is not known here.
+// The page's error boundary: a rendering failure leaves the frame standing
+// (the layout is outside it) and puts this in the article's place. The
+// language is the default one: the failing page's is not known here.
 export default function Error({
   error,
   reset,

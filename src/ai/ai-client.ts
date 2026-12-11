@@ -1,3 +1,8 @@
+// The Transformers.js side of the AI: the conversation's mirror in session
+// storage and the chat transport from the AI SDK's useChat to the model.
+// The conversation lives here, not in the component, so it survives
+// navigation. The model runs in a worker (worker.ts) the provider serves.
+
 import {
   type ChatTransport,
   type LanguageModel,
@@ -8,21 +13,9 @@ import {
 } from "ai";
 import { z } from "zod";
 import { readSessionStorage, writeSessionStorage } from "../platform/storage.ts";
-
-// The Transformers.js side of the AI (components/ai/Ai.tsx):
-// the conversation's mirror in session storage, and the
-// chat transport that carries the AI SDK's useChat to the
-// model. The conversation lives in this module, not in the
-// component, so it survives navigation. The model is the
-// provider's language model (@browser-ai/transformers-js),
-// and it runs in a worker (worker.ts), which the provider's
-// handler serves.
-
-// The model: small, covered for the site's languages, and
-// a model whose Transformers.js v4 execution is proven in
-// production use. (Qwen2.5's was not: on the v4 runtime its
-// q4f16 WebGPU path produces NaN logits and its q4 path
-// dies in session creation, both measured in the field.)
+// The model: small, covers the site's languages, and its v4 execution is
+// proven in production. Qwen2.5's was not: NaN logits on the q4f16 WebGPU
+// path and broken session creation on q4, both measured in the field.
 const modelId = "onnx-community/Qwen3.5-0.8B-ONNX";
 
 const historyStorageKey = "ai-assistant-history";
@@ -46,23 +39,17 @@ export const messageText = (message: UIMessage): string =>
     .map((part) => part.text)
     .join("");
 
-// The shape of one stored message the conversation can
-// resume from: a reader's or the assistant's message, with
-// its parts. The rest of the message is the SDK's own
-// shape, carried through untouched; the parts themselves
-// are the SDK's to interpret, so they are only required
-// to be a list.
+// One stored message the conversation can resume from: reader or assistant,
+// with its parts. The rest is the SDK's shape, carried untouched; the parts
+// are the SDK's to interpret, so they need only be a list.
 const storedMessageSchema = z.looseObject({
   role: z.enum(["user", "assistant"]),
   parts: z.array(z.unknown()),
 });
 
-// The conversation mirrored in session storage, as UI
-// messages, against full page loads. A stored value that
-// is not a list of such messages — an older shape, a
-// hand-edited store — loses the entries that do not fit,
-// one at a time, and a store that does not parse at all
-// reads as an empty conversation.
+// The conversation mirrored in session storage against full page loads.
+// Entries that do not fit the shape are dropped one at a time; an
+// unparseable store reads as empty.
 export const loadHistory = (): UIMessage[] => {
   try {
     const stored = readSessionStorage(historyStorageKey);
@@ -101,15 +88,9 @@ export interface ModelCandidate {
 
 type CandidateFactory = () => Promise<ModelCandidate>;
 
-// The session of a Transformers.js model, prepared: nothing to do
-// when the model is already available, otherwise the download,
-// reported as it goes. A download that goes quiet for the stall
-// limit counts as failed: a wedged WebGPU session creation never
-// settles, and the next model should be tried instead of the
-// reader waiting forever. The wait settles once: the stall timer,
-// the session's completion and its failure are three racers, and
-// only the first counts. A later progress report of a session that
-// was already given up on must neither be reported nor arm a timer.
+// Prepares a Transformers.js session: nothing if available, else the download,
+// reported as it goes. Silence for the stall limit fails (a wedged WebGPU
+// creation never settles); only the first outcome counts, late progress ignored.
 export const prepareSession = async (
   model: {
     availability: () => Promise<string>;
@@ -156,10 +137,8 @@ export const prepareSession = async (
   });
 };
 
-// One candidate on the provider, with its own worker: the worker is
-// created when the candidate is (on the first question, not with the
-// page), and terminated when the candidate fails, so a device that
-// cannot run one model does not leave its worker behind.
+// One provider candidate with its worker: created with the candidate (first
+// question, not page load), terminated when it fails, so no worker is left.
 const transformersCandidate =
   (device: "webgpu" | "wasm", dtype: "q4f16" | "q4"): CandidateFactory =>
   async () => {
@@ -180,11 +159,8 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
   onProgress: (progress: number | null) => void = () => {};
   articleText: () => string = () => "";
 
-  // The models to try, best first: on WebGPU at the
-  // precision that runs there, then on WASM, which every
-  // modern browser has. Each is made only when its turn
-  // comes, so the worker and the library of a model that is
-  // never tried never load.
+  // Models to try, best first: WebGPU at its precision, then WASM. Each is made
+  // only on its turn, so an untried model's worker and library never load.
   private readonly makeCandidates: CandidateFactory[];
   private model: LanguageModel | null = null;
 
@@ -205,12 +181,9 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
     this.articleText = handlers.articleText;
   }
 
-  // The first model whose session can be prepared. Preparing
-  // a session loads the model in its worker and warms it up,
-  // so a device that cannot run the model — no WebGPU
-  // adapter, a failed shader compile — fails here and the
-  // next model is tried: the assistant runs on either, and
-  // sendMessages fails only when neither can run it.
+  // First model whose session can be prepared: preparing loads and warms it, so
+  // a device that cannot run it fails here and the next is tried. sendMessages
+  // fails only when neither can run it.
   private async ensureModel(): Promise<LanguageModel> {
     if (this.model) {
       return this.model;

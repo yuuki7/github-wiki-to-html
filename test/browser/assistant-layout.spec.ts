@@ -140,12 +140,9 @@ test("the docked panel is ruled off from the article at its start edge", async (
   expect(await rgbOf(page, panel, "borderLeftColor")).toBe("rgb(229, 231, 235)");
 });
 
-// A conversation restored from the session's stored
-// history: the bubbles' colours, sides and breathing are
-// the design's, and they are pinned here because no
-// engine is needed to render them — the history is seeded
-// before the page loads, in the shape the client itself
-// stores.
+// A conversation restored from the session's stored history: bubble colours,
+// sides and breathing are the design's, pinned here because no engine is needed
+// to render them -- the history is seeded before the page loads.
 const seedHistory = async (page: Page) => {
   await page.addInitScript(() => {
     const messages = [

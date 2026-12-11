@@ -6,14 +6,9 @@ import { type FrameEvent, frameMachine, placementOf } from "../../../src/frame/f
 import { standingRect } from "../../../src/frame/window-arrangement.ts";
 import type { AiPlacement } from "../../../src/frame/frame-machine.ts";
 
-// Properties of the frame machine, over generated event
-// sequences: frame-machine.test.ts pins the transition
-// table entry by entry; these pin what holds after every
-// prefix of every sequence — the state always names one
-// of the four placements, a navigation always leaves the
-// drawer closed, a placement set always lands where it
-// aimed, and the window, read at the last viewport it was
-// told of, always stands inside that viewport.
+// Frame machine properties over generated event sequences: whatever a sequence's
+// prefix, the state names one of four placements, a navigation leaves the drawer
+// closed, a set lands where aimed, and the window stays inside the viewport.
 
 const placements: readonly AiPlacement[] = ["minimized", "docked", "floating", "fullscreen"];
 

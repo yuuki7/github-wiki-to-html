@@ -1,15 +1,8 @@
 import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
 
-// Reads the wiki's git history: the HEAD tree, the commits that
-// touched each page (following renames), the rename map across the
-// whole history, and the paths changed between two refs. Everything
-// github-wiki-to-md derives from git lives here, so the build only
-// orchestrates it.
-//
-// One walk over the history serves every question. The commit bounds
-// of a page and the rename map are two readings of the same per-commit
-// diffs, so they are collected together, once, and cached: a build
-// asks about every page, and the repository does not move under it.
+// The wiki's git history: HEAD tree, the commits that touched each page
+// (following renames), the rename map, and paths changed between refs. One
+// walk serves every question -- bounds and renames are readings of its diffs.
 
 interface CommitInfo {
   id: string;

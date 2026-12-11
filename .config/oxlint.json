@@ -20,7 +20,14 @@
   // The trees are named on the command line, so nothing generated is
   // reached; the ignore list stays empty (patterns would resolve
   // inside this file's directory, which no generated file is under).
+  "jsPlugins": ["eslint-plugin-no-comment-slop"],
   "rules": {
+    // A comment block is a note, not an essay: an AI-written wall of
+    // text is skipped by readers and drifts from the code.
+    "no-comment-slop/max-comment-lines": ["error", {
+      "max": 3,
+      "headerMax": 5
+    }],
     // The lint seat exists for these two hooks rules.
     // rules-of-hooks is inactive by default (probe: hooks
     // called conditionally, after an early return, and in

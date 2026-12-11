@@ -298,6 +298,9 @@ importers:
       babel-plugin-react-compiler:
         specifier: ^1.0.0
         version: 1.0.0
+      eslint-plugin-no-comment-slop:
+        specifier: ^0.6.1
+        version: 0.6.1
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
@@ -2717,6 +2720,11 @@ packages:
   escape-string-regexp@5.0.0:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
+
+  eslint-plugin-no-comment-slop@0.6.1:
+    resolution: {integrity: sha512-SE09TsCq//y7ZVJCrCrI+bS+SrkyK/9hsdUGUTFKl58ggGDrc6AyK+bNLlJ8Xfj34gHmBoi2BWCU/8pS4WBwCQ==}
+    engines: {node: '>=24'}
+    hasBin: true
 
   esprima@4.0.1:
     resolution: {integrity: sha512-eGuFFw7Upda+g4p+QHvnW0RyTX/SVeJBDM/gCtMARO0cLuT2HcEKnTPvhjV6aGeqrCB/sbNop0Kszm0jsaWU4A==}
@@ -6176,6 +6184,8 @@ snapshots:
   escape-string-regexp@4.0.0: {}
 
   escape-string-regexp@5.0.0: {}
+
+  eslint-plugin-no-comment-slop@0.6.1: {}
 
   esprima@4.0.1: {}
 

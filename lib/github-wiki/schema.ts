@@ -1,24 +1,14 @@
 import { z } from "zod";
 
-// The front matter of one content file, as github-wiki-to-md
-// writes it, by the kind of page it is. The schema is the one
-// source of truth for the shapes: the types the rest of the site
-// uses are inferred from it, so a field cannot be documented here
-// and forgotten there. A file is validated by parsePageData
-// below; the types are exported for everything that handles a
-// parsed entry.
+// The front matter of one content file, as the converter writes it, by page
+// kind. The one source of truth for the shapes: the site's types are inferred
+// from it, so a field cannot be documented here and forgotten there.
 
 const requiredText = z.string().min(1);
 
-// A date as the front matter carries it. Dates take one form in
-// this project — ISO 8601, UTC, second precision — and the schema
-// accepts nothing else: a string in any other form, and a YAML
-// date with fractional seconds, fail the build, naming the file,
-// instead of being rewritten into form or crashing a presenter
-// later. A YAML date arrives as a Date and is written in the same
-// form, as a Temporal Instant at second precision. The
-// fractional-second check comes first: the Instant's string form
-// would silently truncate them.
+// A date as the front matter carries it: ISO 8601, UTC, second precision, and
+// nothing else. Another string form, or a YAML date with fractional seconds,
+// fails the build naming the file; a YAML date is written in that same form.
 const dateLike = z
   .union([z.iso.datetime({ offset: false, precision: 0 }), z.date()])
   // The fractional-second complaint is made outside the union:

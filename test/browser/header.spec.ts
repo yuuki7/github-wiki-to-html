@@ -1,16 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// The article header's two buttons, in the built site
-// (out/, served by the config's webServer).
-// Which build stands there is the run's business: this
-// spec runs after build:site, like window.spec.ts.
-//
-// The launcher's place differs by the page: on an
-// article page it stands at the date row's right end;
-// on the home page it stays at the title's right end.
-// The table of contents' toggle stands at the title's
-// head, its icon small, and centred on the title's
-// text.
+// The article header's two buttons in the built site: the launcher at the date
+// row's right end on an article (the title's on the home), and the contents
+// toggle at the title's head, small and centred on its text.
 
 const articlePath = "/Wikinder.html";
 const launcher = 'button[aria-label="AI"]';

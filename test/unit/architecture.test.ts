@@ -4,12 +4,9 @@ import path from "node:path";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 
-// The repository's layering, enforced:
-//  - lib/ is the reusable @wikinder/github-wiki module;
-//  - src/, components/ and app/ are the site, which reaches the module
-//    only through its public entries (index.ts and schema.ts);
-//  - the module reaches nothing in the site;
-//  - exactly one module names data/site.json.
+// The repository's layering, enforced: lib/ is the reusable @wikinder/github-wiki
+// module; the site (src/) reaches it only through its public entries; the module
+// reaches nothing in the site; and one module names data/site.json.
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 

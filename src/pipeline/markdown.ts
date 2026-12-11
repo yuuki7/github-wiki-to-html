@@ -21,15 +21,9 @@ export interface Heading {
   text: string;
 }
 
-// Images written with a relative path live beside the article's
-// file and are served as site assets: the build copies them
-// into the output's assets (see scripts/copy-assets.ts), and
-// the reference is rewritten to that location. The element
-// carries the image's own size, so the page does not move when
-// the image loads. An editor can reference an image that is not
-// there, or one no size can be read from; that warns and the
-// page is published as written, instead of failing the whole
-// build over one image.
+// Relative-path images live beside the article file and are served as assets:
+// the build copies them (scripts/copy-assets.ts) and the reference is rewritten.
+// The element carries its size so the page does not move; a missing image warns.
 const images = (assetDir: string) => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName !== "img") {
@@ -70,23 +64,9 @@ const images = (assetDir: string) => (tree: Root) => {
   });
 };
 
-// Wraps every table the Markdown produces in a container
-// that scrolls sideways. The step runs before raw HTML is
-// parsed into elements, so a table the author wrote as HTML
-// — their own markup, already exactly what they meant — is
-// left as written.
-//
-// A table wider than the article column cannot be made to
-// fit: with automatic table layout its width is set by its
-// contents. The choices are to let it stretch the page, to
-// force it narrower and break the cell text wherever the
-// width runs out, or to restyle the table element itself
-// so it can scroll, which costs the table its meaning for
-// assistive technology. Wrapping is the remaining option:
-// the table stays exactly as it is, and the container,
-// whose only job is scrolling, takes the overflow. The
-// container is focusable so the table can also be scrolled
-// with a keyboard.
+// Wraps each Markdown table in a focusable sideways-scroll container, before
+// raw HTML is parsed, so an author's own HTML table is left as written. A wide
+// table cannot fit the column; scrolling the wrapper keeps the table's meaning.
 const tableWrap = () => (tree: Root) => {
   visit(tree, "element", (node, index, parent) => {
     if (node.tagName !== "table" || !parent || index === undefined) {
@@ -174,14 +154,9 @@ const treeHasMath = (tree: Root): boolean => {
   return found;
 };
 
-// Processes one article's Markdown body into a hast tree,
-// and collects its headings on the way. The pipeline is the
-// unified one: GFM parsing, smart punctuation, heading ids,
-// then the site's own steps — image references and table
-// wrapping — and code blocks rendered by Expressive Code.
-// The tree becomes JSX in src/pipeline/render-article.ts. Math is
-// left as the $...$ text the authors wrote; MathJax renders
-// it in the reader's browser, as the site has always done.
+// One article body as a hast tree, with its headings. GFM, smart punctuation,
+// heading ids, then the site's steps (images, table wrapping) and Expressive
+// Code blocks. Math stays as written text for MathJax.
 export const processMarkdown = async (
   body: string,
   assetDir: string,

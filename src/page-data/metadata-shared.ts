@@ -4,17 +4,9 @@ import { absoluteUrl } from "../routing/urls.ts";
 import type { AlternateLink } from "../routing/urls.ts";
 import type { ArticleMetaProps } from "../view/article-meta.ts";
 
-// What the home and article heads share: the icon and the
-// license every page declares, the organization both kinds
-// of structured data name, and the Metadata builder itself.
-// A page's head, as Next's Metadata: the title, the canonical
-// and alternate URLs, and the Open Graph and Twitter cards,
-// in the shapes the site has always declared. The framework
-// serializes this into the document's head; the two things
-// it has no field for — the license link and the stylesheet —
-// are links the root layout renders, and the structured data
-// is a script the shell renders (see the jsonLd builders in
-// home-metadata.ts and article-metadata.ts).
+// What the home and article heads share: icon and license, the organization
+// both structured-data kinds name, and the Metadata builder. Next serializes it
+// into the head; the license link and stylesheet are the root layout's.
 
 export const iconUrl = absoluteUrl("/assets/images/icon.jpg");
 export const licenseHref = "https://creativecommons.org/licenses/by/4.0/";
@@ -34,10 +26,8 @@ const fixedMetadata = {
   other: { "color-scheme": "light dark" },
 } satisfies Metadata;
 
-// Structured data as a script body. A literal "<" in a
-// string (a page title, an author name) could close the
-// script block early, so it is escaped; JSON parsers read
-// the escape as the same string.
+// Structured data as a script body: a literal "<" in a string could close the
+// block early, so it is escaped; JSON parsers read the escape as the same string.
 export const jsonLdScript = (data: Record<string, unknown>): string =>
   JSON.stringify(data, null, 2).replaceAll("<", "\\u003c");
 

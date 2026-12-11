@@ -1,23 +1,14 @@
+// The article body's baseline against fixtures: the typography plugin's
+// standard values for what Markdown produces (heading scale, quotation rule,
+// thematic break, image overflow), regardless of whether the test wiki holds
+// such an element -- the wiki is a corpus, not a contract. Each test stands
+// the element up in a document linking the built stylesheet, in the body's nesting.
+
 import fs from "node:fs";
 import path from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 import { rgbOf } from "./layout-helpers";
 import { parse } from "parse5";
-
-// The article body's baseline, against fixtures. The
-// typography plugin states the standard values for the
-// elements Markdown produces — the heading scale, the
-// quotation's rule, the thematic break, the image that
-// must not overflow — whether or not the test wiki
-// happens to contain such an element today. A corpus page
-// is the wrong fixture for these: the wiki is a test
-// corpus, and the presence or absence of a construct in
-// it says nothing about the design's contract. So each
-// test stands the element up itself, in a document that
-// links the built stylesheet — found in a built page,
-// since the build names it — and gives the element the
-// article body's own nesting.
-
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
 const stylesheetHref = (): string => {
@@ -89,10 +80,8 @@ test("the heading scale reaches the fourth level; the fifth and sixth stand at t
   page,
 }) => {
   await fixture(page, "<h4>Four</h4><h5>Five</h5><h6>Six</h6>");
-  // The root type is 16px; the scale is in em of it. The
-  // plugin styles headings to the fourth level; below
-  // that a heading stands at the body's own size and
-  // weight, in the body's line height.
+  // Root type is 16px, the scale in em of it. The plugin styles headings to
+  // the fourth level; below that a heading is the body's size and line height.
   expect(await computed(page, "h4", "fontSize")).toBe("16px");
   expect(await computed(page, "h4", "lineHeight")).toBe("24px");
   expect(await computed(page, "h5", "fontSize")).toBe("16px");
@@ -105,10 +94,8 @@ test("the heading scale reaches the fourth level; the fifth and sixth stand at t
 });
 
 test("a quotation is ruled at its start edge, inset by a character", async ({ page }) => {
-  // The rule is a fixed quarter rem and the inset one
-  // whole character of the quotation's own type; the
-  // fixture sets the type at 32px so the inset comes out
-  // in whole pixels, while the rule stays its fixed size.
+  // The rule is a fixed quarter rem, the inset one whole character of the
+  // quotation's type. The fixture sets 32px so the inset is whole pixels.
   await fixture(
     page,
     '<blockquote style="font-size: 32px"><p>quoted</p>' +

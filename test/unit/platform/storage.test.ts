@@ -7,13 +7,9 @@ import {
   writeSessionStorage,
 } from "../../../src/platform/storage.ts";
 
-// The storage helpers' contract: a value written is read
-// back, a missing key reads as null, and storage that is
-// absent or throws never breaks the caller — the helpers
-// swallow it and reads fall back to null. The environments
-// are stood up here on globalThis; Node has no Web Storage
-// of its own in play, so each test installs the world it
-// needs and takes it away again.
+// The storage helpers' contract: a written value reads back, a missing key is
+// null, and absent or throwing storage never breaks the caller (reads fall back
+// to null). Node has no Web Storage, so each test installs and removes its own.
 
 interface Store {
   getItem: (key: string) => string | null;

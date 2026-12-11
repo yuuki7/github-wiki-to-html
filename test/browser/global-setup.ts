@@ -3,18 +3,9 @@ import path from "node:path";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
 
-// The browser tests run against the built site, and an
-// incomplete build — the tracked samples without the rest,
-// a build that stopped halfway — otherwise shows up as a
-// page whose scripts never arrive: every test then waits
-// out its full timeout on a page that can never hydrate.
-// This setup reads every built page, takes every script
-// and stylesheet it names, and fails at once, naming what
-// is missing and the command that makes it, when any of
-// them is not on disk. Every page, not only the home page:
-// a build can be whole at the home page and broken at any
-// other, and the tests that open that page are the ones
-// that would pay for it.
+// An incomplete build otherwise shows up as a page whose scripts never
+// arrive, and every test waits out its timeout. So every built page is read,
+// and every script and stylesheet it names must be on disk.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
@@ -47,14 +38,9 @@ export default function globalSetup(): void {
         "built. Run `pnpm exec nx build` first, then the browser tests.",
     );
   }
-  // A static host percent-decodes a request path once before
-  // matching a file, so a referenced name is decoded before
-  // it is looked for on disk — the chunk files carry their
-  // brackets literally, the references carry them escaped.
-  // Missing files are counted once each, however many pages
-  // name them: the shared chunks are named by every page, and
-  // a message that repeats one file hundreds of times names
-  // nothing. The count and one naming page stand for the rest.
+  // A static host percent-decodes a request once before matching a file, so a
+  // name is decoded before the disk lookup. Missing files are counted once
+  // each, however many pages name them, with one naming page.
   const missing = new Map<string, { pages: number; firstPage: string }>();
   for (const pagePath of htmlFiles(outDir)) {
     const page = path.relative(outDir, pagePath);

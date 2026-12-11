@@ -6,10 +6,9 @@ import { execFileSync } from "node:child_process";
 import { test } from "vitest";
 import { Wiki } from "../../../lib/github-wiki/wiki.ts";
 
-// The converter end to end, over a scratch git repository the test
-// builds itself: real history through es-git, the META.md sync, the
-// dialect rewriting and the output tree. No test wiki and no build
-// behind it.
+// The converter end to end, over a scratch git repository the test builds
+// itself: real history through es-git, the META.md sync, the dialect rewriting
+// and the output tree. No test wiki and no build behind it.
 
 interface Scratch {
   dir: string;

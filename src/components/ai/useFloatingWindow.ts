@@ -22,13 +22,9 @@ import { useDocumentDirection } from "../hooks/useDocumentDirection";
 import { useViewportSize } from "../hooks/useViewportSize";
 import { usePagePress } from "./usePagePress";
 
-// The floating window's binding to the frame's machine:
-// the arrangement the window stands at is the machine's
-// context, and its gestures — the drag and resize the
-// surface reports, the presses on the page — are the
-// machine's events. The geometry itself is the pure
-// window-arrangement the machine calls. Chat state and
-// the docked panel stay outside this hook.
+// Binds the floating window to the frame's machine: the arrangement is the
+// machine's context and the gestures (drag, resize, page press) its events;
+// the geometry is the pure window-arrangement. Chat state stays outside.
 const arrangementStorageKey = "ai-window-arrangement";
 
 export const useFloatingWindow = (
@@ -59,10 +55,9 @@ export const useFloatingWindow = (
 
   const arrangement = useSelector(actorRef, (snapshot) => snapshot.context.arrangement);
 
-  // The arrangement outlives the page: it is restored once, after the
-  // page stands (storage is the browser's, so it cannot be part of the
-  // machine's initial context without a hydration mismatch), and
-  // written back as the reader moves or resizes the window.
+  // The arrangement outlives the page: restored once after it stands (storage
+  // is the browser's, so not the machine's initial context), written back on
+  // every move or resize.
   const arrangementRestored = useRef(false);
   useEffect(() => {
     if (arrangementRestored.current) {

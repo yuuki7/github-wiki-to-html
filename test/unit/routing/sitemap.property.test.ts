@@ -7,13 +7,9 @@ import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
 
-// Properties of the sitemap, over generated corpora: the
-// sitemap is built from the route table, so its URLs and
-// alternates must be the table's own — one entry per
-// article, in every language the table serves it in, the
-// homes first and the articles newest first — for every
-// corpus of the generated shape, not only the fixture
-// sitemap.test.ts walks by hand.
+// Sitemap properties over generated corpora: it is built from the route
+// table, so its URLs and alternates must be the table's own -- one entry per
+// article, homes first, newest first -- for every corpus, not one fixture.
 
 const languagePool = ["en", "ja", "de", "ar"] as const;
 
@@ -28,11 +24,9 @@ const dateArb = fc.constantFrom(
   "2026-02-20T00:00:00Z",
 );
 
-// The default language is the real site's: the URL
-// builders in urls.ts read it from the site configuration,
-// not from the config a caller passes, so a generated
-// config that named another default would not be a corpus
-// the sitemap could ever be built from.
+// The default language is the real site's: the URL builders read it from
+// the site configuration, not from a caller's config, so a generated config
+// naming another default would not be a corpus the sitemap could come from.
 const configArb: fc.Arbitrary<SiteConfig> = fc
   .uniqueArray(fc.constantFrom(...languagePool), { minLength: 0, maxLength: 3 })
   .map((others) => ({

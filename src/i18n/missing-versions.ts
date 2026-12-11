@@ -9,12 +9,9 @@ export interface PageVersion {
   translation?: boolean | undefined;
 }
 
-// The versions of pages that are missing from the given entries,
-// as "Slug (language)" strings. Every original — an article not
-// marked as a translation, or a special page in the default
-// language — must exist in every supported language: pages link
-// to every language's version unconditionally, so a missing
-// version would leave dead links. The build refuses instead.
+// The versions missing from these entries, as "Slug (language)". Every original
+// (an untranslated article, a special page in the default language) must exist
+// in every supported language, since pages link to all of them: the build refuses.
 export const missingVersions = (entries: { data: PageVersion }[], config: SiteConfig): string[] => {
   const present = new Set<string>();
   const originals: { slug: string; language: string }[] = [];

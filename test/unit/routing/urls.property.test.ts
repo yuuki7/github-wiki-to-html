@@ -3,11 +3,8 @@ import { test } from "vitest";
 import fc from "fast-check";
 import { escapeUrlPath, homeHref, pageHref } from "../../../src/routing/urls.ts";
 
-// Properties of the URL builders, over generated inputs:
-// the example tests pin the spellings that matter; these
-// pin the shape for every input — an escaped slug is one
-// segment and decodes back to the slug itself, so a link
-// built here names the page it was built from.
+// URL builder properties over generated inputs: an escaped slug is one segment
+// and decodes back to the slug, so a link names the page it was built from.
 
 const encodable = fc.string().filter((s) => {
   try {

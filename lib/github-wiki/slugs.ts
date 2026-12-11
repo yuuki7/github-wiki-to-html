@@ -8,11 +8,9 @@ export const slugForTitle = (title: string): string => title.trim().replaceAll("
 
 export const titleForSlug = (slug: string): string => slug.replaceAll("-", " ");
 
-// Whether a slug is usable as the path segment of a generated page
-// or redirect: no separators, no parent references, never hidden or
-// empty, and short enough for a filesystem's name length limit.
-// Such names can still appear as titles; they just may not escape
-// the output directory or collapse onto site routes.
+// Whether a slug is usable as a generated page's or redirect's path segment:
+// no separators or parent references, never hidden or empty, short enough for
+// a filesystem name. It may still be a title; it just cannot escape or collide.
 export const isSafeSlug = (slug: string): boolean => {
   if (slug === "" || slug === "." || slug === "..") {
     return false;

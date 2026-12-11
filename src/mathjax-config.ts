@@ -37,24 +37,17 @@ export interface MathJaxConfig {
 
 export const mathJaxConfig: MathJaxConfig = {
   startup: {
-    // MathJax does not typeset on its own. On a full load its
-    // typesetting races the framework's hydration of the same
-    // article: when MathJax finishes first — the warm-cache
-    // case, where its scripts and components come from the
-    // cache — hydration finds the article rewritten under it,
-    // throws it away, and the typeset mathematics goes with
-    // it. So the shell typesets every page itself, once the
-    // page is in place, as it already does for a page swapped
-    // in by navigation.
+    // MathJax does not typeset on its own: on a full load it races hydration
+    // and a warm cache can make it finish first, after which hydration throws
+    // the typeset article away. The shell typesets once the page is in place.
     typeset: false,
   },
 
   loader: {
     load: ["input/tex", "output/chtml"],
-    // The font packages are served beside MathJax (the build copies them
-    // into the assets): the base MathJax resolves font packages against,
-    // and the Euler extension's own name, which the font loader builds
-    // from output.fontExtensions below.
+    // Font packages served beside MathJax: the base it resolves them
+    // against, and the Euler extension's name, built from
+    // output.fontExtensions below.
     paths: {
       fonts: "/assets/mathjax-fonts",
       "mathjax-euler-extension": "/assets/mathjax-euler-extension",
@@ -77,11 +70,9 @@ export const mathJaxConfig: MathJaxConfig = {
 
   options: {
     renderActions: {
-      // The code form of GitHub's math syntax, $`...`$, reaches
-      // the page as a <code> element between two "$" text nodes,
-      // which the delimiter search cannot read as math. Turn
-      // each one into a math item before that search runs, and
-      // take the "$"s away so the search does not see them.
+      // GitHub code-math, $`...`$, arrives as a <code> between two "$" text
+      // nodes, unreadable by the delimiter search: turn each into a math
+      // item before it runs, and take the "$"s away.
       findCodeMath: [
         9,
         (doc) => {

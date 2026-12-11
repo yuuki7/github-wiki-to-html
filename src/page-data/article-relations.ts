@@ -11,12 +11,9 @@ export interface ArticleRelations {
   isTranslation: boolean;
 }
 
-// The language relationships one article entry carries, derived
-// from itself and the whole collection: the original language,
-// this page in every supported language, and — for a redirect —
-// the target in the language the stub serves. Pure data, so the
-// layout and the page can both use it without rendering first,
-// and the unit tests can pin it without the renderer.
+// The language relationships one article entry carries: its original language,
+// this page in every supported language, and, for a redirect, the target in the
+// stub's language. Pure data, so tests can pin it without a renderer.
 export const articleRelations = (
   entry: PageEntry,
   entries: PageEntry[],

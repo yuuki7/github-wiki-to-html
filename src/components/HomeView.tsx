@@ -4,10 +4,9 @@ import AiLauncher from "./ai/AiLauncher";
 import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";
 
-// One language's home page: its article, inside the shell
-// its layout renders. The head and the shell — the article
-// list in the left sidebar, the footer — are the layout's,
-// assembled from the same route view (src/page-data/route-view.ts).
+// One language's home page: its article, inside the shell its layout renders.
+// The head and shell (article list, footer) are the layout's, from the same
+// route view.
 
 export default function HomeView({ language, data }: { language: string; data: HomePageData }) {
   return (

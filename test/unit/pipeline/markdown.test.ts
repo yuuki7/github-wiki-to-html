@@ -55,11 +55,9 @@ test("processMarkdown converts dashes, ellipsis, and quotes", async () => {
     ["a---b -- c...", "a—b – c…"],
     ['"hello"', "“hello”"],
     ["it's 'fine'", "it’s ‘fine’"],
-    // A quote after a word character is read by retext-smartypants
-    // as a closing quote; Japanese prose has no spaces, so an opening
-    // quote inside it is read as closing too. The old hand-written
-    // implementation opened it. The standard library's known
-    // difference, recorded here on purpose.
+    // A quote after a word character reads as closing to
+    // retext-smartypants, and Japanese prose has no spaces, so an opening
+    // quote inside it closes too. Recorded on purpose: the library differs.
     ['日本語"English"テスト', "日本語”English”テスト"],
   ];
   for (const [input, expected] of cases) {
@@ -133,10 +131,9 @@ test("processMarkdown detects math only outside code blocks", async () => {
   assert.equal(await hasMath("```\n$x^2$\n```"), false);
   // Raw HTML scripts are not prose either.
   assert.equal(await hasMath("<script>$x$</script>"), false);
-  // Every form MathJax reads: inline $...$ and \(...\), display
-  // $$...$$ and \[...\]. Markdown itself eats a backslash before
-  // punctuation, so the backslash-delimited forms are reached
-  // through a raw HTML block, where the text survives as written.
+  // Every form MathJax reads: inline $...$ and \(...\), display $$...$$ and
+  // \[...\]. Markdown eats a backslash before punctuation, so the
+  // backslash forms are reached through raw HTML.
   assert.equal(await hasMath("Inline $x^2$ math."), true);
   // Display math: the two dollars span lines, which an inline $...$ never does.
   assert.equal(await hasMath("Display $$x^2$$ math."), true);
@@ -242,9 +239,8 @@ test("a plaintext block gets no title, and its code is exact", async () => {
 });
 
 test("a code block in an unknown language is kept as written, unhighlighted", async () => {
-  // The authors write whatever languages they write: the
-  // block keeps the language they named — as its title,
-  // too — and the code is rendered without highlighting
+  // Authors write whatever languages they write: the block keeps the
+  // language it named (title included) and renders without highlighting
   // rather than failing the page.
   const { tree } = await processMarkdown(
     ["```no-such-language", "x = 1", "```"].join("\n"),

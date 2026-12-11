@@ -21,10 +21,9 @@ export interface HomePageData {
   hasMath: boolean;
 }
 
-// One language's home page: the article list for its sidebar,
-// its own body (the Home special page), and its footer — its
-// edit link names the original's language when the home page
-// is itself a translation.
+// One language's home page: the sidebar's article list, its body (the Home
+// special page), and its footer, whose edit link names the original's language
+// when the home page is a translation.
 export const buildHomePageData = async (
   entries: PageEntry[],
   lang: string,

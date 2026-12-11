@@ -38,10 +38,8 @@ test("cornerPlace does not fit the window to the screen", () => {
 });
 
 test("the corner's margin is the same on either kind of screen", () => {
-  // The gap between the window and the screen's right
-  // and bottom edges, read through standingRect on an
-  // untouched arrangement, does not change at the
-  // crossing.
+  // The gap to the screen's right and bottom edges, read through standingRect on
+  // an untouched arrangement, does not change at the crossing.
   const taken = takeSize(emptyArrangement, { width: 800, height: 900 }, "narrow");
   for (const [screen, kind] of [
     [{ width: 800, height: 900 }, "narrow"],
@@ -71,10 +69,8 @@ test("an unwritten place follows the corner as the screen widens, through the cr
     width: 486,
     height: 648,
   });
-  // The crossing is passed through, not landed on: at
-  // the wide screen the window ends on, the place is
-  // that screen's corner — not the corner of the screen
-  // at the crossing's first moment.
+  // The crossing is passed through, not landed on: the place at the wide screen
+  // is that screen's corner, not the first moment's.
   assert.deepEqual(standingRect(taken, { width: 961, height: 900 }, "wide", false), {
     left: 451,
     top: 228,

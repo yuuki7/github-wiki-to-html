@@ -1,14 +1,8 @@
-// The canonical form of a built page, for the export
-// snapshot check. Pages are compared as canonical DOM, not
-// as bytes: the canonical form drops what is not content or
-// is not stable between two builds of the same source —
-// comments, script elements other than the JSON-LD block
-// (their payloads carry the build id and the chunk graph),
-// and image preload links. Build ids, hashed chunk file
-// names and React's generated ids are normalized to fixed
-// tokens, in attribute values and in text alike. What
-// remains — the elements, their attributes, and their
-// text — is the page, and it is what the snapshots store.
+// Canonical form of a built page for the export snapshot check: compared as
+// canonical DOM, not bytes. It drops what is not content or not stable between
+// two builds -- comments, scripts other than JSON-LD (they carry the build id
+// and chunk graph), image preloads -- and normalizes build ids, chunk names and
+// React ids in values and text alike. What remains is the page.
 
 import { parse } from "parse5";
 

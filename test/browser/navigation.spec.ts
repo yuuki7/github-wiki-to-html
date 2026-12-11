@@ -1,13 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
 
-// Navigation in the built site: the frame — the header,
-// the sidebars, everything the root layout renders — is
-// the reader's place, and moving between pages replaces
-// only the article. These tests pin that as behaviour: a
-// mark left on the window survives every move, including
-// the moves across languages that a layout per language
-// used to reload in full. Which build stands in out/ is
-// the run's business, as in the other specs.
+// Navigation in the built site: the frame (header, sidebars, root layout) is
+// the reader's place, and moving replaces only the article. A mark left on the
+// window must survive every move, across languages too.
 
 const markWindow = async (page: Page) => {
   await page.evaluate(() => {
@@ -62,11 +57,9 @@ test("moving to a root-level original keeps the frame and its language", async (
   await page.goto("/");
   await markWindow(page);
 
-  // Anemone is an original written in Chinese, served at
-  // the root. The home page's list links to its English
-  // version; the original is the language menu's Chinese
-  // entry there. The document's language follows the
-  // page, not the path's shape.
+  // Anemone is a Chinese original served at the root. The home list links its
+  // English version; the Chinese entry is the original. The document's
+  // language follows the page, not the path's shape.
   await page.locator("aside a[href='/en/Anemone']").click();
   await page.waitForURL("**/en/Anemone");
   await page.locator("header >> nth=0 >> button").click();

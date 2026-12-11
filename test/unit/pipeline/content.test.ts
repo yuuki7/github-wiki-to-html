@@ -4,10 +4,9 @@ import { fileURLToPath } from "node:url";
 import { readEntries, specialPage } from "../../../src/pipeline/content.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// The content layer, read from a fixture corpus committed
-// beside this test: the reader's contract — which files it
-// takes, in what order, and what it hands over — without
-// the generated data/md/, which exists only after a build.
+// The content layer over a fixture corpus committed beside this test: which
+// files the reader takes, in what order, and what it hands over -- without
+// data/md/, which exists only after a build.
 
 const fixtureDir = (name: string): string =>
   fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));

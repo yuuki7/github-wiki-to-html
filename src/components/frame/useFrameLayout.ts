@@ -40,11 +40,9 @@ const measureCharacters = (characters: number): number => {
   return width;
 };
 
-// The frame layout's binding to its machine: the screen's
-// narrowness and the sidebar's fit are the machine's
-// environment, reported here as they change; the panel's
-// size follows the placement the machine settles, and the
-// reader's column width is kept in storage as it moves.
+// The frame layout's binding to its machine: narrowness and sidebar fit are its
+// environment, reported as they change; the panel follows the placement, and the
+// reader's column width is kept in storage.
 export const useFrameLayout = (actorRef: ActorRefFrom<typeof frameMachine>) => {
   const send = useCallback(
     (event: FrameEvent) => {

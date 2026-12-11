@@ -3,13 +3,9 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Wiki, readSite } from "../lib/github-wiki/index.ts";
 
-// The converter CLI, run from the repository root:
-//
-//   node bin/github-wiki-to-md.ts [--ignore-meta]
-//
-// It reads data/wiki (the wiki repository), data/site.json and
-// data/translations, and writes data/md. The wiki's META.md and
-// .cache/head are written back as a side effect.
+// The converter CLI, run from the repository root: node bin/github-wiki-to-md.ts
+// [--ignore-meta]. Reads data/wiki, data/site.json and data/translations, writes
+// data/md; the wiki's META.md and .cache/head are written back as a side effect.
 
 const root = process.cwd();
 const paths = {

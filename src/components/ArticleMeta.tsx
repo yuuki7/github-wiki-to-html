@@ -5,12 +5,9 @@ import { formatArticleDates } from "../page-data/article-dates";
 import { defaultLanguage } from "../site-config";
 import type { ArticleMetaProps } from "../view/article-meta.ts";
 
-// An article's byline: its author, its creation and last
-// modification dates, and, for a translation, the note that
-// says so, with a link to the original. The date row also
-// carries the AI assistant's launcher, at its right end —
-// the article page's place for it, where the home page's
-// is the title's right end (see ArticleView).
+// An article's byline: author, creation and modification dates, and for a
+// translation the note saying so with a link to the original. The date row
+// also carries the AI launcher at its right end (see ArticleView).
 
 export default function ArticleMeta({
   author,

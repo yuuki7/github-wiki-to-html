@@ -1,21 +1,14 @@
+// The design's contracts in a real browser: Tailwind and the typography
+// plugin's defaults (65ch prose, the md breakpoint, layer order), pinned to
+// the rendered page so a break fails here, not at a reader. Measured as
+// computed style and geometry, never screenshot pixels.
+
 import type { Page } from "@playwright/test";
-
-// The design's contracts, in a real browser. The design
-// is Tailwind's and the typography plugin's defaults —
-// the 65ch prose column, the md breakpoint where the
-// layout stacks, the layers' order — and this file pins
-// those statements to the rendered page, so a change
-// that breaks one fails here rather than reaching a
-// reader. What is measured is computed style and
-// geometry, never pixels in a screenshot.
-
 export const near = (a: number, b: number, by = 2) => Math.abs(a - b) <= by;
 
-// The width of `chs` characters in the type of the
-// element matched by `selector`, measured on a probe
-// stood inside it: a ch is the width of the type it is
-// measured in, so every measure in this file is taken in
-// the type it belongs to.
+// Width of `chs` characters in the type of `selector`, measured on a probe
+// inside it: a ch is the width of the type it is measured in, so every
+// measure here is taken in its own type.
 export const measureCh = (page: Page, targetSelector: string, chCount: number): Promise<number> =>
   page.evaluate(
     ({ selector, chs }) => {
@@ -84,12 +77,9 @@ export const computed = (
   );
 };
 
-// A colour, as an rgb() string. Tailwind v4 states its
-// palette in oklch, which the browser serializes as lab()
-// in computed style; naming an expectation in lab() would
-// pin the serialization, not the colour. Drawing the
-// computed colour through a canvas reads it back in
-// sRGB, the terms the expectations are stated in.
+// A colour as an rgb() string. Tailwind v4 states its palette in oklch,
+// serialized as lab() in computed style; drawing it through a canvas reads it
+// back in sRGB, the terms the expectations use.
 export const rgbOf = (
   page: Page,
   targetSelector: string,

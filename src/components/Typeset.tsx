@@ -23,11 +23,9 @@ const loadScript = (src: string): Promise<void> =>
   new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
-    // Not async=false: a dynamically inserted script with async=false
-    // holds back the document's load event, so a page with math would
-    // wait for the CDN before it counted as loaded (and a blocked CDN
-    // would hold it forever). Typesetting is an enhancement; its
-    // onload still arrives whenever the script does.
+    // Not async=false: a dynamically inserted script with async=false holds
+    // back the load event, so a page with math would wait for the CDN (forever
+    // if it is blocked). Typesetting is an enhancement; onload still arrives.
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);

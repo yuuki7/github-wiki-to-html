@@ -3,10 +3,8 @@ import { buildMetadata, jsonLdScript, licenseHref, organizationData } from "./me
 import type { AlternateLink } from "../routing/urls.ts";
 import type { ArticleMetaProps } from "../view/article-meta.ts";
 
-// An article page's head: the article's title, its own
-// canonical URL, its versions in the other languages as
-// alternates, and its dates and author in the cards. The
-// structured data is the Article block.
+// An article page's head: title, canonical URL, other languages as alternates,
+// and dates and author in the cards. The structured data is the Article block.
 
 export const articleMetadata = (
   title: string,

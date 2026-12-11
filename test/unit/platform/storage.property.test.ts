@@ -8,13 +8,9 @@ import {
   writeSessionStorage,
 } from "../../../src/platform/storage.ts";
 
-// Properties of the storage helpers, over generated keys
-// and values: the examples in storage.test.ts pin the
-// contract against particular strings; these pin it for
-// every string — a value written is the value read, the
-// last write wins, the two stores never see each other's
-// values, and a key nobody wrote reads as null. Each run
-// installs fresh in-memory stores, as the examples do.
+// Storage properties over generated keys and values: a value written is the
+// value read, the last write wins, the two stores stay apart, and an unwritten
+// key is null. Each run installs fresh in-memory stores.
 
 interface Store {
   getItem: (key: string) => string | null;

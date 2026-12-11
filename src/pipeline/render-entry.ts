@@ -5,17 +5,13 @@ import { type Heading, processMarkdown } from "./markdown.ts";
 import { type AnchorProps, renderTree } from "./render-article.ts";
 import type { PageEntry } from "./content.ts";
 
-// One entry rendered: its body as React elements and its
-// headings. Rendering lives apart from the content layer
-// (src/pipeline/content.ts) so that reading the entries — the route
-// table's whole need — pulls in no renderer and no React.
-// The images a body references live in the entry's own
-// directory.
+// One entry rendered: its body as React elements and its headings. Kept apart
+// from the content layer so that reading entries -- the route table's need --
+// pulls in no renderer. A body's images live in the entry's directory.
 
-// Keyed by the entry object itself: the same entry is asked for by
-// the head, the shell and the page, and entries are stable objects
-// for the process's life. An id key would trust that no two entries
-// ever share one; the object key cannot be wrong.
+// Keyed by the entry object: head, shell and page ask for the same entry, and
+// entries are stable for the process's life. An id key would trust that no two
+// entries share one; the object key cannot be wrong.
 const renderedCache = new WeakMap<
   PageEntry,
   Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }>

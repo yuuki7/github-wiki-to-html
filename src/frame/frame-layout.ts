@@ -8,11 +8,9 @@ export const ARTICLE_COLUMN_CH = 74;
 export const SIDEBAR_PLUS_ARTICLE_CH = 107;
 export const MIN_AI_PANEL_WIDTH = 320;
 
-// The reader's stored panel width, as it is consumed: the
-// string the layout wrote, read as the number it names.
-// A string that names no number reads as NaN, which the
-// sizing calculation below rejects like any other
-// unusable width — the reading Number() always gave.
+// The reader's stored panel width as consumed: the written string as the number
+// it names. A string naming no number is NaN, which the sizing below rejects --
+// the reading Number() always gave.
 const savedWidthSchema = z.string().transform((raw) => Number(raw));
 
 export const parseSavedWidth = (raw: string | null): number | null =>

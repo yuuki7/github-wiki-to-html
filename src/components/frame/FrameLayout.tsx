@@ -30,12 +30,9 @@ interface FrameLayoutProps {
   sidebarFits: boolean;
 }
 
-// The row's three columns: the sidebar's, the article's own measure,
-// and a third that balances the first, so the article stands centred
-// on the page. While the AI panel stands the third column goes — the
-// article stands against the panel instead — and the first is the
-// sidebar's measure when the sidebar fits, a share of what is left
-// when it does not. On a narrow screen the row is one column.
+// The row's three columns: sidebar, article measure, and a balancing third.
+// While the AI panel stands the third goes and the first is the sidebar's
+// measure if it fits; on a narrow screen the row is one column.
 const rowColumns = (docked: boolean, sidebarFits: boolean): string => {
   if (!docked) {
     return "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)]";
@@ -69,17 +66,9 @@ export default function FrameLayout({
             class, so the regions themselves stay mounted. */}
         <div className={fullscreen ? "hidden" : "contents"}>{header}</div>
         <div ref={rowRef} className="flex min-h-0 min-w-0 flex-1">
-          {/* The panel library hides overflow on the group
-              and scrolls each panel's inner box, which would
-              make the sidebars' sticky positioning inert — a
-              sticky box sticks only inside a scrolling
-              ancestor. In its place the overflow is clipped,
-              through the library's own style prop, which it
-              composes over its defaults: a clip is not a
-              scroll container, so the sidebars still stick,
-              and it keeps the library's other gift — the
-              panels can still shrink below their content, and
-              wide content is still kept off the page. */}
+          {/* The library scrolls each panel's inner box, which makes the
+              sidebars' sticky positioning inert; clipping the group's
+              overflow instead keeps them sticky without a scroll container. */}
           <Group
             className="min-w-0 flex-1"
             orientation="horizontal"

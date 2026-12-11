@@ -30,14 +30,9 @@ export default function Frame({ aiStrings, sidebarMenu, header, footer, children
   const { aiPanelRef, docked, effectivePlacement, narrowScreen, onLayout, rowRef, sidebarFits } =
     useFrameLayout(actorRef);
 
-  // A navigation closes the drawer, as a full load would
-  // leave it closed; the machine is told as the path
-  // changes. The path last told of is remembered here, so
-  // the frame's first standing tells it nothing. The rules
-  // that keyed on the dock's standing — leaving it on a
-  // wide screen takes the drawer with it, fullscreen
-  // leaves it, a narrow screen's drawer is its own
-  // furniture — are the machine's, on its transitions.
+  // A navigation closes the drawer, as a full load would leave it closed; the
+  // machine is told as the path changes (remembered, so the first standing tells
+  // nothing). The rules keyed on the dock's standing are the machine's.
   const stoodPathname = useRef(pathname);
   useEffect(() => {
     if (stoodPathname.current === pathname) {
@@ -48,10 +43,9 @@ export default function Frame({ aiStrings, sidebarMenu, header, footer, children
   }, [pathname, send]);
 
   const fullscreen = effectivePlacement === "fullscreen";
-  // The sidebar stands in the layout on a wide screen, and
-  // beside a docked panel only while the panel leaves it
-  // room; everywhere else the menu is the frame's drawer,
-  // and the article title's toggle is its control.
+  // The sidebar stands in the layout on a wide screen, and beside a docked panel
+  // only while it leaves room; elsewhere the menu is the drawer, controlled by
+  // the article title's toggle.
   const sidebarStands = !narrowScreen && (!docked || sidebarFits);
   const tocToggleShown = sidebarMenu !== null && !sidebarStands;
 

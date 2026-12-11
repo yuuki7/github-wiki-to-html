@@ -13,11 +13,8 @@ import {
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
 
-// Properties of the window arrangement, over generated
-// inputs: the example tests pin the readings that matter;
-// these pin the model's invariants for every input — a
-// fitted window is never nowhere, a written place or size
-// is kept exactly, and no writer writes into its input.
+// Window arrangement properties over generated inputs: a fitted window is never
+// nowhere, a written place or size is kept exactly, and no writer mutates its input.
 
 const screen = fc.record({
   width: fc.integer({ min: 100, max: 4000 }),

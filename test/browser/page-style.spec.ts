@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { computed, near, rgbOf } from "./layout-helpers";
 
-// The design's defaults, pinned: the root type is the
-// browser's own 16px in Tailwind's default stack, and the
-// article body is the typography plugin's prose, at the
-// plugin's own scale. These numbers are the plugin's
-// published defaults, not the site's inventions — a
-// change to them here means the design moved.
+// The design's defaults, pinned: 16px root in Tailwind's stack, and the
+// article body as the typography plugin's prose at its own scale. These
+// are the plugin's published numbers, so a change here means the design moved.
 
 test("the root type is 16px in the default stack, at a 1.5 line height", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -58,10 +55,8 @@ test("inline code is set in the monospace face, a step smaller, between backtick
   await page.goto("/Next-prime-after-11-is-1111111111111111111");
   const selector = ".prose :not(pre) > code";
   expect(await computed(page, selector, "fontFamily")).toContain("ui-monospace");
-  // The plugin sets code at 0.875em of the type around it:
-  // the first code on this page stands in a table cell, at
-  // the table's 14px, so its own size is 12.25px — the
-  // ratio is the contract, not either number alone.
+  // The plugin sets code at 0.875em of its surroundings: this code stands
+  // in a table cell at 14px, so it is 12.25px. The ratio is the contract.
   const sizes = await page.evaluate((selectorText) => {
     const element = document.querySelector(selectorText);
     if (element === null || element.parentElement === null) {
@@ -95,10 +90,9 @@ test("the heading scale steps down: a third-level heading is 1.25em", async ({ p
 test("table cells are padded at the plugin's measure, and the rows are ruled", async ({ page }) => {
   await page.goto("/Bear-arithmetic");
   expect(await computed(page, ".prose table", "fontSize")).toBe("14px");
-  // The plugin pads a cell at 0.5714286em (8px at the
-  // table's 14px), and takes the padding off the outer
-  // edges of the first and last columns — so the cell
-  // measured for the inline padding is an inner one.
+  // The plugin pads a cell at 0.5714286em (8px at the table's 14px) and
+  // removes it from the outer edges of the first and last columns: an
+  // inner cell is the one to measure.
   const cell = ".prose td";
   const paddingTop = parseFloat(await computed(page, cell, "paddingTop"));
   const paddingLeft = parseFloat(

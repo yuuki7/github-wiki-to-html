@@ -6,10 +6,9 @@ import { useAiChat } from "./useAiChat";
 import type { AiStrings } from "../../i18n/ui.ts";
 import { useFrameActions, useFrameState } from "../frame/FrameContext";
 
-// The AI: one question form, answered by a small language
-// model that runs entirely in the reader's browser, through
-// Transformers.js. Conversation state lives in useAiChat; placement
-// lives in the Frame so the box and its draft survive navigation.
+// The AI: one question form answered by a small model in the reader's browser
+// (Transformers.js). Conversation state is useAiChat's; placement is the
+// Frame's, so the box and its draft survive navigation.
 
 export default function Ai({ strings }: { strings: AiStrings }) {
   const { placement, narrowScreen, actorRef } = useFrameState();

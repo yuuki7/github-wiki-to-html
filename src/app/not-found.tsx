@@ -6,15 +6,9 @@ import { NotFoundShell } from "../components/frame/RouteShell";
 import { defaultLanguage } from "../site-config";
 import { licenseHref } from "../page-data/metadata-shared";
 
-// The site's not-found page, at the app root: a static host serves
-// this file (as 404.html) for every path the site does not serve.
-// The framework wraps it in its own document (there is no root
-// layout above it), so it renders the page's content, not a second
-// html and body: the content's language and direction sit on the
-// wrapper, and the title is a head element React lifts into the
-// document's head. The frame is the default language's, with no
-// sidebar menu and no language switcher: a path that serves nothing
-// has no versions.
+// The site's not-found page, at the app root: a static host serves it as
+// 404.html. The framework wraps it in its own document, so it renders content
+// only -- language and direction on the wrapper, the title lifted into the head.
 export default function NotFound() {
   const language = defaultLanguage;
   const ui = uiFor(language);

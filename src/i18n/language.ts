@@ -11,11 +11,8 @@ const RTL_BASE_LANGUAGES = new Set(["ar", "fa", "he", "ur"]);
 export const directionFor = (language: string): "rtl" | "ltr" =>
   RTL_BASE_LANGUAGES.has(language.split("-")[0] ?? "") ? "rtl" : "ltr";
 
-// Whether a value is a language code at all. The platform's
-// language data (Intl.DisplayNames, following ISO 639) is the
-// judge: a value it can only echo back, or cannot parse, is
-// not a code. Language tags built on ISO codes, such as the
-// site's own "zh-hant", pass.
+// Whether a value is a language code at all: Intl.DisplayNames (ISO 639) is
+// the judge -- a value it only echoes back, or cannot parse, is not a code.
 const languageDisplayNames = new Intl.DisplayNames(["en"], {
   type: "language",
 });
@@ -98,11 +95,9 @@ const LANGUAGE_NAMES_IN: Record<string, Record<string, string>> = {
 export const languageNameIn = (language: string, target: string): string =>
   LANGUAGE_NAMES_IN[language]?.[target] ?? languageName(target);
 
-// Language names in the nominative, for the parenthetical in the
-// edit link that names a translation's original language. Most
-// languages use the LANGUAGE_NAMES_IN forms as they are; German's
-// forms there are declined for its notice sentence, so German has
-// its own row here.
+// Names in the nominative, for the parenthetical naming a translation's
+// original. Most languages reuse the forms above; German's there are declined
+// for its notice sentence, so it has its own row.
 const LANGUAGE_NAMES_NOMINATIVE: Record<string, Record<string, string>> = {
   de: {
     en: "Englisch",

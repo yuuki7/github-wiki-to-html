@@ -6,10 +6,9 @@ import { absoluteUrl, pageHref } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { ArticleData } from "../../../lib/github-wiki/schema.ts";
 
-// The article page's model over a fixture collection, built by the
-// same function the site uses: the data the head, the shell and the
-// page are assembled from, pinned with no generated data/md behind
-// it.
+// The article page's model over a fixture collection, built by the same
+// function the site uses: what the head, the shell and the page are assembled
+// from, pinned with no generated data/md behind it.
 
 const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;

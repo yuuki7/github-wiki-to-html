@@ -1,3 +1,8 @@
+// The content layer: the site's pages are the files under data/md/, one per
+// page per language, each GFM with YAML front matter. Reads them once,
+// validates every front matter, and hands entries to the pages; rendering
+// is render-entry's, apart, so reading entries pulls in no renderer.
+
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -11,10 +16,9 @@ import type { SiteConfig } from "../site-config.ts";
 // One entry of the pages collection: a content file, its
 // validated front matter, and its Markdown body.
 export interface PageEntry {
-  // The file's path under data/md/, language directory included,
-  // without the extension: "en/Bear-arithmetic". The same page
-  // exists once per language, so ids must come from the file
-  // path, or the versions would collapse into one.
+  // File path under data/md/, language included, no extension:
+  // "en/Bear-arithmetic". A page exists once per language, so ids come
+  // from the path or the versions collapse into one.
   id: string;
   filePath: string;
   data: PageData;
@@ -24,23 +28,13 @@ export interface PageEntry {
 // The article form of an entry, for the places that work with
 // articles only.
 export type ArticleEntry = PageEntry & { data: ArticleData };
-
-// The content layer: the site's pages are the files under data/md/,
-// one per page per language, each a GFM document with YAML
-// front matter. This module reads them once, validates every
-// file's front matter, and hands the entries to the pages.
-// Rendering an entry is src/pipeline/render-entry.ts, apart from this
-// layer, so that reading the entries pulls in no renderer.
-
 export const mdDir = path.join(process.cwd(), "data", "md");
 
 let entriesCache: PageEntry[] | null = null;
 
-// Every content file under a directory, validated, in path
-// order. The directory is a parameter so that tests read a
-// fixture corpus of their own instead of the generated one:
-// the generated data/md/ exists only after a build, and no
-// test may depend on a build having happened.
+// Every content file under a directory, validated, in path order. The
+// directory is a parameter so tests read their own fixtures: data/md/ exists
+// only after a build, and no test may depend on one.
 export const readEntries = (dir: string): PageEntry[] =>
   walkFiles(dir)
     .filter((full) => full.endsWith(".md"))
@@ -67,13 +61,9 @@ export const getEntries = (): PageEntry[] => {
 // Refuse to build while any page lacks a version in some
 // language; missingVersions in i18n/missing-versions.ts states the rule.
 export const assertComplete = (entries: PageEntry[], config: SiteConfig): void => {
-  // Language values reach the content from the wiki's
-  // META.md, which any editor can rewrite by hand, so they
-  // cannot be held to the site's declared languages — an
-  // original may be written in any language. A value that is
-  // not a language code at all is still worth naming: it is
-  // almost certainly a mistake in META.md. Warn, do not fail:
-  // one editor's typo must not stop the whole build.
+  // Language values come from the wiki's META.md, which any editor may
+  // rewrite: an original may be in any language, so they are not held to
+  // the site's set. A non-code is likely a typo: warn, never fail.
   for (const entry of entries) {
     if (entry.data.kind === "article" || entry.data.kind === "special") {
       if (entry.data.language && !isLanguageCode(entry.data.language)) {

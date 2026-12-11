@@ -7,13 +7,9 @@ import { type AnchorProps, renderTree } from "../../../src/pipeline/render-artic
 import { renderEntry } from "../../../src/pipeline/render-entry.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// The pipeline's output shape, pinned at its boundary: a
-// processed tree becomes markup in which anchors — and only
-// anchors — go through the component the caller names, and
-// an entry renders to its body, its headings and its math
-// flag. The anchor component is a stub here: which component
-// the app passes is the app's business (SiteLink), that the
-// mapping is applied is the pipeline's.
+// The pipeline's output shape at its boundary: a processed tree becomes markup
+// where anchors -- and only anchors -- go through the caller's component, and an
+// entry renders to body, headings and math flag. The component is a stub.
 
 function StubAnchor(props: AnchorProps): ReactNode {
   return createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);

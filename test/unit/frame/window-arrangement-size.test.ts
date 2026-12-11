@@ -39,10 +39,8 @@ test("defaultSize keeps the 3:4 ratio, the width the anchor", () => {
 });
 
 test("defaultSize keeps to a share of the screen in each direction", () => {
-  // A screen only a little narrow: the ratio alone
-  // would give a window covering nearly the whole
-  // height. The height's share binds, and the width
-  // follows it back.
+  // A screen only a little narrow: the ratio alone would cover nearly the whole
+  // height, so the height's share binds and the width follows it back.
   assert.deepEqual(defaultSize({ width: 950, height: 700 }, "narrow"), {
     width: 378,
     height: 504,

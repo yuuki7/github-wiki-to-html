@@ -1,18 +1,8 @@
-// The frame's state machine: the AI assistant's placement
-// and everything that moves with it — the sidebar drawer's
-// openness, the floating window's arrangement and its
-// gestures — as one explicit statechart, in place of the
-// reducer and the judgements that used to be scattered
-// through the frame's hooks. The hooks are bindings now:
-// they feed the machine its environment (the screen's
-// narrowness, the docked panel's fit, the viewport, the
-// page's presses, the reader's navigation) as events, and
-// read its state back.
-//
-// The geometry is window-arrangement's, pure as it always
-// was; the machine decides only when it is written, and
-// to what. The chat's own state is the AI SDK's and is
-// not modelled here.
+// The frame's state machine: the assistant's placement and everything
+// that moves with it -- the drawer's openness, the floating window's
+// arrangement and gestures -- as one statechart. Hooks only bind it to
+// the environment (screen kind, panel fit, viewport, presses, navigation)
+// and read it back; the geometry is window-arrangement's, chat state the AI SDK's.
 
 import { type StateValue, setup } from "xstate";
 // Where the assistant stands: minimized, or one of its three
@@ -64,10 +54,9 @@ export interface FrameContext {
   // on the server).
   viewport: ScreenSize | null;
   arrangement: WindowArrangement;
-  // The page press in flight, if one is: where and when it
-  // began, and whether a drawer stood over the page when
-  // it began (a press that closes a drawer is the drawer's
-  // own, never the window's dismissal).
+  // Page press in flight, if any: where and when it began, and whether a
+  // drawer stood over the page then (closing a drawer is the drawer's,
+  // never the window's dismissal).
   tapStart: TapPoint | null;
   menuStoodAtPress: boolean;
 }
@@ -78,10 +67,8 @@ export interface FrameContext {
 export const effectivePlacementOf = (placement: AiPlacement, narrowScreen: boolean): AiPlacement =>
   placement === "docked" && narrowScreen ? "floating" : placement;
 
-// The placement a state value names: the compound states
-// (docked, floating) carry their window interaction as a
-// substate, so their value is a map with the placement as
-// its one key.
+// The placement a state value names: docked and floating carry their window
+// interaction as a substate, so the value is a map with the placement as key.
 export const placementOf = (value: StateValue): AiPlacement => {
   const keys = typeof value === "string" ? [value] : Object.keys(value);
   if (keys.length !== 1) {
@@ -99,14 +86,9 @@ export const placementOf = (value: StateValue): AiPlacement => {
   return placement;
 };
 
-// The drawer's rule, carried over from the frame's render
-// adjustments: when the reading (docked, effective
-// placement, narrowness) changes, leaving the dock on a
-// wide screen takes the drawer with it — the drawer's
-// control stands only while the panel does. On a narrow
-// screen the drawer is that screen's own furniture, and
-// fullscreen keeps it too. A change of the panel's fit is
-// not in the reading and never closes it.
+// Drawer rule: when docked/effective placement/narrowness changes, leaving
+// the dock on a wide screen closes it; on a narrow screen the drawer is the
+// screen's own, and fullscreen keeps it. A fit change never closes it.
 const drawerOpenAfter = (
   previous: { placement: AiPlacement; narrowScreen: boolean; drawerOpen: boolean },
   next: { placement: AiPlacement; narrowScreen: boolean },
@@ -145,11 +127,8 @@ const closeDrawerForMove = (from: AiPlacement, to: AiPlacement) =>
 const asksFor = (event: FrameEvent, placement: AiPlacement): boolean =>
   event.type === "placement.set" && event.placement === placement;
 
-// The placement events every placement state answers, the
-// source state named so the drawer's rule can read the
-// move. Setting the placement the frame already has is
-// consumed and changes nothing, as the reducer's identical
-// return did.
+// The placement events every placement state answers, the source state named
+// so the drawer's rule can read the move. Re-setting the same placement is consumed.
 const placementEvents = (from: AiPlacement) => ({
   "placement.set": [
     {
@@ -234,11 +213,8 @@ const applyResize = assign({
       : context.arrangement,
 });
 
-// A press ends the window's standing when it was a tap on
-// the page: eligible at its end (the binding reads the
-// page for that), quick and stationary and scroll-free by
-// isTap's judgement, and no drawer stood over the page
-// when it began.
+// A press ends the window when it was a tap on the page: eligible at its end,
+// quick, stationary and scroll-free (isTap), and no drawer stood when it began.
 const tapDismisses = ({ context, event }: { context: FrameContext; event: FrameEvent }) =>
   event.type === "page.pressEnded" &&
   event.eligible &&
@@ -246,16 +222,9 @@ const tapDismisses = ({ context, event }: { context: FrameContext; event: FrameE
   !context.menuStoodAtPress &&
   isTap(context.tapStart, event.point);
 
-// The floating window's interaction, the same under
-// either placement that can show the window in its
-// floating form: the floating placement itself, and the
-// docked placement on a narrow screen. The reader's
-// gestures on the window are its drags and resizes; the
-// page's press is the gesture that puts it away. A press
-// already in flight survives a drag or a resize — the
-// press and the window's own gestures are separate hands
-// — so the drag and resize states record and judge it
-// too, exactly as the listeners they replace did.
+// The floating window's interaction, the same under both placements that can
+// show it (floating, docked on a narrow screen): drags and resizes are the
+// window's, a page press puts it away, and a press in flight survives both.
 const windowInteraction = (from: "docked" | "floating") => ({
   initial: "idle" as const,
   states: {
@@ -283,10 +252,8 @@ const windowInteraction = (from: "docked" | "floating") => ({
         "window.dragMoved": { target: "dragging", actions: applyDrag },
         "window.resizeStarted": { target: "resizing" },
         "window.resized": { target: "resizing", actions: applyResize },
-        // A crossing of the screen's kinds mid-press ends
-        // the press: the listeners it replaces were torn
-        // down and remade at the crossing, and the press
-        // they were following was forgotten.
+        // A crossing of the screen kinds mid-press ends the press: the
+        // listeners it replaces were torn down and remade there.
         "screen.narrowChanged": {
           target: "idle",
           actions: [placementEvents(from)["screen.narrowChanged"].actions, clearPress],
@@ -318,11 +285,9 @@ const windowInteraction = (from: "docked" | "floating") => ({
       },
     },
   },
-  // Taking the default size: once, when the window first
-  // stands in its floating form and the viewport is known.
-  // The standing rectangle reads the same size straight
-  // from the screen until it is taken (see standingRect),
-  // so the taking is a writing, never a visible change.
+  // Taking the default size: once, when the window first stands floating
+  // and the viewport is known. standingRect reads it meanwhile, so the
+  // taking is no visible change.
   always: {
     guard: ({ context }: { context: FrameContext }) =>
       context.arrangement.size === null &&

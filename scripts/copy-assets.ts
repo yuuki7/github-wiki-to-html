@@ -1,11 +1,6 @@
-// Copies the content's non-Markdown files into the built
-// site's assets. Articles reference images by a path relative
-// to their own file (see src/pipeline/markdown.ts, which rewrites the
-// references to /assets/<name>); the files themselves live
-// beside the articles, one copy per language. The copies of
-// one name must be the same file — a name that means two
-// different files in two languages fails the build here
-// instead of serving whichever copy was found last.
+// Copies the content's non-Markdown files into the built site's assets, where
+// the pipeline's rewritten references point (src/pipeline/markdown.ts). One
+// name must be one file in every language, or the build fails here.
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";

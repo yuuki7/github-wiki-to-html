@@ -3,17 +3,9 @@ import { expect, test } from "@playwright/test";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
 
-// The whole export, as an invariant: every page the build
-// wrote is served, and every served page but the redirect
-// stubs stands in the frame. The page-level specs pin
-// behaviour on a handful of pages; this is the smoke layer
-// over the rest — it reads the export's own file list, so
-// a page the build gains is covered the day it appears,
-// and a page that stops being framed, or stops being
-// served, fails here even if no spec visits it. It works
-// at the served-HTML level on purpose: scripts and
-// hydration are the page specs' layer, not the smoke
-// layer's.
+// The whole export as an invariant: every page the build wrote is served, and
+// every served page but a redirect stub stands in the frame. It reads the
+// export's own file list, so a gained or broken page fails here unlisted.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 

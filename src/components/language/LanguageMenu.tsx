@@ -7,17 +7,9 @@ import { languageName } from "../../i18n/language";
 import type { AlternateLink } from "../../routing/urls.ts";
 import SiteLink from "../../view/SiteLink";
 
-// The header's language switcher: a button naming the current
-// language, opening a panel with every language. However many
-// languages the site gains, the header keeps this one control.
-//
-// The panel is Base UI's Popover. Its positioner uses the
-// library's absolute position method, so the panel sits in the
-// page and travels with the button as the page scrolls. The
-// layout hands the menu each page's languages as props, and
-// navigation re-renders it like everything else in the frame.
-// On a home page the panel opens from the button's start
-// edge, elsewhere from its end edge.
+// The header's language switcher: a button naming the current language opens a
+// panel of every language -- one control, however many languages. Base UI's
+// Popover; the panel travels with the button as the page scrolls.
 
 export default function LanguageMenu({
   language,

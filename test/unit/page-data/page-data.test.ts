@@ -8,14 +8,9 @@ import { site } from "../../../src/site-config.ts";
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// The page data's pure cores over a fixture collection the
-// test constructs: two originals and a translation, one
-// unlisted article, the Home specials, and a redirect. The
-// builders that render (src/page-data/home-page-data.ts and
-// src/page-data/article-page-data.ts) are thin over these — the listing
-// of a home page and the language relations of an article —
-// so pinning these pins the data the pages are framed from,
-// with no generated data/md behind it.
+// The page data's pure cores over a fixture collection this test builds: two
+// originals and a translation, an unlisted article, the Home specials, and a
+// redirect. The rendering builders are thin over these, so this pins them.
 
 const entry = (id: string, data: PageEntry["data"]): PageEntry => ({
   id,

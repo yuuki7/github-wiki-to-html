@@ -20,10 +20,8 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   );
   const [status, setStatus] = useState<string | null>(null);
   const [draftText, setDraftText] = useState("");
-  // One transport for the session's life, made once with the
-  // state itself rather than written into a ref during render.
-  // The setter is deliberately absent: the slot is the
-  // create-once idiom, not state that ever changes.
+  // One transport for the session, made once with the state rather than in a
+  // ref during render; the setter is deliberately absent, since it never changes.
   const [transport] = useState(() => new TransformersTransport());
 
   // The error text, read at the moment of the error: the frame

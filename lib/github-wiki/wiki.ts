@@ -13,11 +13,8 @@ import {
   render,
 } from "./tags.ts";
 
-// The wiki converter: one wiki repository in, one Markdown tree with
-// YAML front matter out. It owns the build's orchestration (pages,
-// translations, routes, redirects, special pages, assets), the META.md
-// sync (meta.ts), the history queries (history.ts) and the dialect
-// rewriting (tags.ts).
+// The wiki converter: a wiki repository in, a Markdown tree with front matter
+// out. Owns build orchestration, META.md sync, history queries and dialect rewriting.
 
 class WikiError extends Error {}
 
@@ -136,11 +133,9 @@ export class Wiki implements MetaHost {
 
   // --- Build
 
-  // Builds the whole output tree. Outputs are computed in memory first
-  // and written only when every one succeeded, each via a
-  // same-directory temporary file renamed into place: a crash can mix
-  // old and new files, but never tear an individual file. Files the new
-  // build no longer produces are then removed.
+  // Builds the whole tree. Outputs are computed in memory first, then written
+  // when all succeeded, each by a temp file renamed into place: a crash mixes
+  // files but never tears one. Files no longer produced are removed.
   build(targetDir: string): void {
     const outputs = this.computeOutputs();
     verifyConfined(targetDir, outputs);
@@ -386,11 +381,9 @@ export class Wiki implements MetaHost {
     }
   }
 
-  // The declared language set is a complete matrix: every article, and
-  // every special page that exists, exists in every language in it.
-  // A missing version is not a gap to route around; the build fails,
-  // naming every missing version at once. No set declared, nothing is
-  // required.
+  // The declared language set is a complete matrix: every article and every
+  // existing special page exists in every language in it. A missing version
+  // fails the build, all at once. No set declared, nothing required.
   verifyTranslationCompleteness(
     versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
     translations: readonly TranslationRecord[],
@@ -451,10 +444,8 @@ export class Wiki implements MetaHost {
     return frontMatterBlock(data);
   }
 
-  // The author and dates a page is published with: its META row when it
-  // has one, its git history otherwise. A page with neither cannot be
-  // published: there is no author or date to show. That is fatal, never
-  // a placeholder.
+  // A page's author and dates: its META row when it has one, git history
+  // otherwise. Neither is fatal, never a placeholder.
   authorAndDates(
     page: string,
     slug: string,
@@ -569,11 +560,9 @@ const drainIter = <T>(iterator: Iterator<T>): T[] => {
   return items;
 };
 
-// Front matter as the site reads it: the opening --- line and the YAML
-// that follows; the caller closes it with the second --- line and a
-// blank line before the body. lineWidth 0 keeps long values on one line.
-// Date-like values are quoted: unquoted, they are YAML timestamps, and a
-// reader gets a Date where the interchange format means a string.
+// Front matter as the site reads it: the opening --- line and the YAML; the
+// caller closes it and leaves a blank line. Date-like values are quoted so a
+// reader gets a string, not a YAML timestamp.
 const frontMatterBlock = (data: Record<string, string | boolean>): string => {
   const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
     /^(creation_date|modified_date): (?!['"])(.+)$/gmu,
@@ -703,12 +692,9 @@ const routesByLanguage = (
   return result;
 };
 
-// The URL prefix of one page as linked from a page in the given
-// language. A target with no version in a declared reader's language
-// cannot occur (the completeness check refused such a build); reaching
-// it means the build's checks disagree, and it fails. In an undeclared
-// language the matrix promises nothing, and the link points at the
-// original at the root.
+// The URL prefix of a page linked from this language. A declared reader's
+// language always has a version (completeness refused otherwise); an
+// undeclared one links the root original.
 const routePrefix = (
   slug: string,
   byLanguage: ReadonlyMap<string, boolean>,

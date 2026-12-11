@@ -5,12 +5,9 @@ import { assertNever } from "../assert.ts";
 import { type ArticlePageDataFull, articlePageDataFull } from "./article-page-data.ts";
 import { type HomePageData, homePageData } from "./home-page-data.ts";
 
-// What one path serves, resolved once and read by every layer
-// that needs it: the document's language, the head's metadata,
-// the shell's frame, and the page's body. Before this, each
-// layer resolved the same path itself, so four switches over
-// the route kinds had to agree. Now there is one switch, and
-// the layers only choose what to render from its result.
+// What one path serves, resolved once and read by every layer: the document's
+// language, the head's metadata, the shell's frame, the page's body. One switch
+// over the route kinds, instead of four that had to agree.
 
 // The article page's data once it is known not to be a redirect.
 export type ArticlePageData = Extract<ArticlePageDataFull, { isRedirect: false }>;

@@ -3,11 +3,9 @@ import { test } from "vitest";
 import site from "../../../data/site.json" with { type: "json" };
 import { absoluteUrl, escapeUrlPath, homeHref, pageHref } from "../../../src/routing/urls.ts";
 
-// The URL builders are the one spelling every link, canonical
-// URL and sitemap entry shares, so their rules are pinned
-// here directly: an original lives at the root, a translation
-// under its language, the default language's home is the
-// root itself, and a slug is escaped as one path segment.
+// The URL builders are the one spelling every link, canonical URL and
+// sitemap entry shares: an original at the root, a translation under its
+// language, the default home the root, a slug one escaped segment.
 
 test("escapeUrlPath leaves a plain slug and escapes a segment", () => {
   assert.equal(escapeUrlPath("Bear-arithmetic"), "Bear-arithmetic");

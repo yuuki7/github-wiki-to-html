@@ -54,11 +54,9 @@ test("messageText of a message with no text is empty", () => {
   assert.equal(messageText(message([{ type: "step-start" }])), "");
 });
 
-// The transport, against a fixture model: the model's
-// side of the conversation — what it is sent, and how its
-// streamed reply becomes UI chunks — with no real model,
-// no GPU, and no network. The model is the AI SDK's own
-// test double; the transport under test is the real one.
+// The transport against a fixture model: what the model is sent and how its
+// streamed reply becomes UI chunks, with no real model, GPU or network. The
+// model is the SDK's test double; the transport is the real one.
 
 const userMessage = (text: string): UIMessage => ({
   id: text,

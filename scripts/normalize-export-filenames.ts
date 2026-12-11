@@ -1,17 +1,8 @@
-// Gives exported page files the names a static host looks up.
-//
-// A static host resolves a request by percent-decoding its
-// path once and matching a file, so a page's file must carry
-// the decoded form of its URL — the slug itself. Next.js
-// instead names the file after the route path it built,
-// which escapes the path delimiters in a slug. A slug
-// containing "?" is exported as "A%3FB.html", a name no
-// request ever decodes to, and the page cannot be served.
-// The data/md/ tree records the site's slugs; for each slug whose
-// exported name differs from the slug, this pass renames the
-// page's .html and .txt files to the slug. A rename that
-// would land on a file this pass does not itself move fails
-// the build instead of overwriting it.
+// Gives exported page files the names a static host looks up. A host
+// percent-decodes a request once and matches a file, so a page's file must
+// carry the slug itself; Next.js escapes path delimiters instead (a "?" slug
+// exports as "A%3FB.html", which no request decodes to). Renames the page's
+// .html and .txt files to the slug, and refuses to overwrite anything else.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -22,10 +13,9 @@ const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mdDir = path.join(rootDir, "data", "md");
 const outDir = path.join(rootDir, "out");
 
-// The escaping Next.js applies to a dynamic segment when it
-// builds a static path (escapePathDelimiters with
-// escapeEncoded): the delimiters "/", "#", "?" and "\", plus
-// a literal percent sequence that already spells one of them.
+// The escaping Next.js applies to a dynamic segment in a static path
+// (escapePathDelimiters with escapeEncoded): "/", "#", "?" and "\\", plus a
+// literal percent sequence that already spells one of them.
 const escapeSegment = (segment: string): string =>
   segment.replace(/[/\\#?]|%(?:2f|23|3f|5c)/giu, (char: string) => encodeURIComponent(char));
 

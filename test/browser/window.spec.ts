@@ -1,12 +1,8 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
-// The floating AI window's behaviour in a real browser.
-// The arithmetic is pinned by the unit tests in
-// test/unit/frame/window-arrangement-place.test.ts (and its siblings); what is
-// pinned here is the behaviour those tests cannot see:
-// a window dragged by hand, a screen dragged through
-// the crossing of its kinds, a window that must never
-// be stranded where no control can reach it.
+// The floating AI window in a real browser. The arithmetic is unit-tested;
+// this pins what those tests cannot see: a window dragged by hand, a screen
+// dragged through the crossing, a window never stranded out of reach.
 
 const articlePath = "/LilyPond-sheet-music";
 
@@ -58,11 +54,9 @@ test("an untouched window follows the corner as the browser widens through the c
   expect(near(born.x + born.width, 700 - 24)).toBe(true);
   expect(near(born.y + born.height, 900 - 24)).toBe(true);
 
-  // Through the crossing, step by step: the corner of
-  // the screen it ends on, at the size it was born with.
-  // The corner's margin is one margin on either kind:
-  // the gaps from the right and bottom edges are the
-  // same before the crossing and after it.
+  // Through the crossing, step by step: the corner of the screen it ends
+  // on, at its born size. One margin on either kind, so the gaps from the
+  // right and bottom edges are the same before and after.
   for (const width of [750, 768, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(300);
@@ -246,11 +240,9 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   // the screen the article leaves: no room for the
   // sidebar, and it stays folded.
   await expect(sidebar).toBeHidden();
-  // The article stands against the panel: the gap
-  // between the article's edge and the panel is the
-  // page's own gap, and narrowing the panel moves the
-  // article with it, the gap unchanged — the space the
-  // panel gives up gathers at the page's far edge.
+  // The article stands against the panel: the gap is the page's own, and
+  // narrowing the panel moves the article with it, the gap unchanged --
+  // the space gathers at the page's far edge.
   const article = page.locator("main");
   const articleBefore = await article.boundingBox();
   const panelBefore = await panel.boundingBox();

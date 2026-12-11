@@ -2,10 +2,9 @@
 
 import { Component, type ReactNode } from "react";
 
-// Keeps a failure in the assistant from taking the page with it: a
-// render error inside the panel shows the fallback (with a retry)
-// instead of unmounting the frame. Async failures are the chat's own
-// and arrive as status text, not here.
+// Keeps an assistant failure from taking the page with it: a render error
+// shows the fallback (with a retry) instead of unmounting the frame. Async
+// failures arrive as the chat's status text, not here.
 interface Props {
   fallback: string;
   retryLabel: string;

@@ -7,11 +7,9 @@ import { uiFor } from "../i18n/ui";
 import { rawSite } from "../site-language";
 import SiteLink from "../view/SiteLink";
 
-// The last boundary: it replaces the whole document when the root
-// layout itself fails, so it renders the html and body the layout
-// would have rendered, with the site's language and direction, and
-// the site's own stylesheet. The language is the default one, read
-// raw: the validated configuration is what may have failed.
+// The last boundary: replaces the whole document when the root layout fails,
+// so it renders html and body itself, with the site's language, direction and
+// stylesheet. The language is the default one, read raw: validation may be what failed.
 export default function GlobalError({
   error,
   reset,

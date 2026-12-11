@@ -5,14 +5,9 @@ import ArticleMeta from "./ArticleMeta";
 import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";
 
-// One article page. An old name (a redirect) and a redirect stub
-// are not articles and are rendered by the page component itself
-// (see PathPage); this view only ever gets a real article.
-//
-// An article renders only itself; the head and the shell —
-// the table of contents in the left sidebar, the footer —
-// are its layout's, assembled from the same route view
-// (src/page-data/route-view.ts).
+// One article page. Old names (redirects) and stubs are the page component's
+// (see PathPage); this view only gets a real article. It renders only itself:
+// head and shell are its layout's, from the same route view.
 
 export default function ArticleView({
   entry,
@@ -28,10 +23,9 @@ export default function ArticleView({
           <TocToggle label={data.ui.contents} />
           {entry.data.title}
         </h1>
-        {/* The meta bundle is typed as the props type itself;
-            enumerating its optional fields would pass explicit
-            undefined values, which exactOptionalPropertyTypes
-            rejects. */}
+        {/* The meta bundle is typed as ArticleMetaProps itself; enumerating
+            its optional fields would pass explicit undefined values, which
+            exactOptionalPropertyTypes rejects. */}
         <ArticleMeta {...data.meta}>
           <AiLauncher className="top-1/2 -translate-y-1/2" />
         </ArticleMeta>

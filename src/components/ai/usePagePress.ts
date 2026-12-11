@@ -4,14 +4,9 @@ import { useEffect } from "react";
 import type { FrameEvent } from "../../frame/frame-machine";
 import type { AiPlacement } from "../../frame/frame-machine.ts";
 
-// The page's presses, for the floating window's dismissal: a quick,
-// stationary press on the page puts the window away. Which presses
-// begin and end a tap is judged here, where the targets are;
-// whether the press in flight is one is the machine's judgement,
-// from the points it is given.
-//
-// Interactive controls, the window itself, and an already-open
-// drawer own their presses and are never treated as a page tap.
+// Page presses for the floating window's dismissal: a quick, stationary press
+// puts it away. Which presses begin and end a tap is judged here (the targets),
+// and whether it is one is the machine's. Controls and the drawer own theirs.
 export const usePagePress = (
   send: (event: FrameEvent) => void,
   effectivePlacement: AiPlacement,

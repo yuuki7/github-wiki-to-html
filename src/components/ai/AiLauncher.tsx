@@ -3,13 +3,9 @@
 import { Panda } from "lucide-react";
 import { useFrame } from "../frame/FrameContext";
 
-// The AI's launcher: the panda in the article header — at the
-// date row's right end on an article page, and at the title's
-// right end on the home page. It toggles the box through the
-// frame's state, and its pressed state is that state. Where
-// it stands in its containing block is the caller's word,
-// passed as a class: the header's top corner, or the date
-// row's middle.
+// The AI launcher: the panda in the article header (date row's right end on an
+// article, title's right end on the home). Toggles the box through the frame's
+// state, which is its pressed state; the caller places it by class.
 
 export default function AiLauncher({ className }: { className: string }) {
   const { placement, toggleAi } = useFrame();

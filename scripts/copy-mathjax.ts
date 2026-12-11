@@ -2,17 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Copies MathJax and the Euler font extension from the installed
-// packages into the built site's assets. The site then loads no
-// third-party script at runtime: the reader's browser fetches the
-// components and fonts it needs from our own host, and the site works
-// offline (and its tests work without a CDN).
-//
-// MathJax's loader resolves components and fonts relative to
-// startup.js at run time, from names it builds itself, so the runtime
-// trees are copied whole. What is never fetched is left behind: the
-// font extension's example pages, type definitions, bundler builds and
-// SVG output (the site renders CHTML only).
+// Copies MathJax and its font packages from the installed packages into the
+// built site's assets, so nothing is loaded from a CDN at runtime (and tests
+// work offline). Whole runtime trees: MathJax's loader builds its names itself.
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const assetsDir = path.join(rootDir, "out", "assets");

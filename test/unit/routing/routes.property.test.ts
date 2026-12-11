@@ -12,13 +12,9 @@ import {
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
 
-// Properties of the route table, over generated corpora:
-// routes.test.ts pins the scheme against one fixture
-// corpus it builds by hand; these pin the same scheme for
-// every corpus of the generated shape — complete pages in
-// a generated language set, with redirects of generated
-// names — so the invariants are the scheme's, not the
-// fixture's.
+// Route-table properties over generated corpora: routes.test.ts pins the
+// scheme on one hand-built fixture; these pin it for every corpus of the
+// generated shape -- complete pages, generated languages, generated redirects.
 
 const languagePool = ["en", "ja", "de", "ar", "fr", "zh"] as const;
 
@@ -75,10 +71,8 @@ const redirectEntry = (slug: string, targetSlug: string, language: string): Page
   body: "",
 });
 
-// A corpus of the scheme's own shape: each page slug an
-// original in one declared language with a translation in
-// every other, and redirects with fresh names aimed at
-// pages that exist.
+// A corpus of the scheme's own shape: each slug an original in one declared
+// language, translated into every other, and redirects aimed at pages that exist.
 const corpusArb = (config: SiteConfig) =>
   fc
     .uniqueArray(

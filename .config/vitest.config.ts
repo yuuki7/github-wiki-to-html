@@ -17,10 +17,9 @@ export default defineConfig({
       include: ["lib/**/*.ts", "src/**/*.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
-      // A floor, not a goal: adequacy is the mutation score's
-      // (see stryker.config.ts). These numbers are just under the
-      // measured 87.07/83.51/88.77/86.87 (statements, branches,
-      // functions, lines) so a real loss fails the run.
+      // A floor, not a goal: adequacy is the mutation score's (see
+      // stryker.config.ts). Just under the measured 87.07/83.51/88.77/86.87
+      // (statements, branches, functions, lines), so a real loss fails.
       thresholds: {
         statements: 85,
         branches: 80,

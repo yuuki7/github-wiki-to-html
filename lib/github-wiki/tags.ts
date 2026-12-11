@@ -1,3 +1,9 @@
+// Gollum's Markdown dialect to GFM: wikilinks ([[Page]], [[Page|Text]],
+// ![[image.png]] or [[image.png]] by extension) become Markdown links, or
+// raw HTML anchors inside raw HTML blocks. Raw HTML blocks are parsed
+// together as one HTML5 stream (parse5), since <details> and the like span
+// several blocks; everything else is reserialized by that parser.
+
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { unified } from "unified";
@@ -7,23 +13,6 @@ import remarkMath from "remark-math";
 import { visit } from "unist-util-visit";
 import { type DefaultTreeAdapterMap, parseFragment, serialize } from "parse5";
 import { slugForTitle } from "./slugs.ts";
-
-// Converts the GitHub Wiki Markdown dialect to standard GFM Markdown.
-//
-// Wikilinks use the double-bracket syntax: [[Page]],
-// [[Page|Display]]; images use ![[image.png]] or are recognized by
-// extension: [[image.png]] is taken to be an image.
-//
-// Wiki links become standard Markdown links — except in raw HTML
-// blocks, which the Markdown pipeline would not process. All raw HTML
-// blocks of a page are parsed together as a single HTML5 stream
-// (parse5), because constructs such as <details> routinely span
-// several blocks: parsed in isolation, an element a later block
-// closes would be auto-closed and its closing tag dropped. Wikilinks
-// in text nodes become raw HTML anchors; everything else is
-// reserialized by the parser, which normalizes the markup (supplying
-// an implied <tbody>, for example) rather than preserving the source
-// bytes.
 
 type Tree = DefaultTreeAdapterMap;
 type ParentNode = Tree["parentNode"];
@@ -56,11 +45,8 @@ const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")}
 
 // --- Names and escaping
 
-// The folded comparison key: spaces become hyphens and case is folded,
-// as in gollum's path_compare with its hyphened and case-insensitive
-// lookups enabled. The name is composed (NFC) first: a name read from a
-// macOS filesystem can be decomposed (NFD), and both forms must fold to
-// the same key.
+// Folded name key: spaces to hyphens, case folded, NFC first (gollum's
+// path_compare, hyphened and case-insensitive). macOS may hand out NFD.
 const foldKey = (name: string): string => name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
 
 const buildNameIndex = (names: readonly string[]): Map<string, string> => {
@@ -87,26 +73,20 @@ export const buildLinkIndex = (
 const indexLookup = (index: ReadonlyMap<string, string>, name: string): string | undefined =>
   index.get(name) ?? index.get(foldKey(name));
 
-// The one spelling of a page path: percent-encode the path's UTF-8
-// bytes exactly as encodeURIComponent does, leaving A-Z a-z 0-9 and
-// - _ . ! ~ * ' ( ) as they are. The site's escapeUrlPath must agree,
-// or one page ends up with two different URLs.
+// One spelling of a page path: encodeURIComponent over its UTF-8 bytes.
+// The site's escapeUrlPath must agree, or a page ends up with two URLs.
 const escapeUrlPath = (value: string): string => encodeURIComponent(value);
 
 const escapeMarkdownText = (text: string): string =>
   text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 
-// A URL written as a Markdown link destination, always in the
-// angle-bracket form: inside the brackets a destination ends only at
-// ">", so the characters the URL rule leaves raw can never terminate it
-// early.
+// A URL as a Markdown link destination, always angle-bracketed: there a
+// destination ends only at ">", so raw characters cannot end it early.
 const linkDestination = (url: string): string => `<${url}>`;
 
-// The pipe-separated parts of a wikilink's inner text, each stripped:
-// the target first, then the display text or the image options.
-// Trailing empty parts disappear, as Ruby's split does ([[Page|]] is an
-// ordinary link to Page), while a part that is only spaces before
-// stripping still counts.
+// Pipe parts of a wikilink, stripped: target first, then display text or
+// image options. Trailing empty parts vanish (Ruby's split; [[Page|]] is a
+// plain link to Page), but a part of only spaces before stripping counts.
 const pipeParts = (ref: string): string[] => {
   const parts = ref.split("|");
   while (parts.length > 1 && parts[parts.length - 1] === "") {
@@ -115,10 +95,8 @@ const pipeParts = (ref: string): string[] => {
   return parts.map((part) => part.trim());
 };
 
-// Gollum reads the part after the pipe as image options (width=100,
-// frame, and so on). Standard Markdown cannot express them, so that
-// part becomes the image's alt text instead of being dropped. Segments
-// past the second are ignored, as in gollum's parse_tag_parts.
+// Gollum's post-pipe part is image options (width=100, frame...); Markdown
+// cannot express them, so it becomes alt text. Past the second, ignored.
 const imageParts = (ref: string): [string, string] => {
   const parts = pipeParts(ref);
   if (parts.length >= 2) {
@@ -140,10 +118,9 @@ const tocLiteral = (inner: string): boolean => tocLiterals.has(inner);
 
 // --- Link resolution
 
-// Resolves the wikilinks of one page render against the wiki's link
-// index and the routes of the language being rendered. Both are fixed
-// for a whole page, so the pipeline carries one resolver instead of
-// threading the pair through every step.
+// Resolves one page's wikilinks against the wiki's name index and the
+// rendered language's routes: both fixed per page, so one resolver is
+// carried instead of threading the pair through every step.
 class LinkResolver {
   readonly #linkIndex: LinkIndex | undefined;
   readonly #routes: LinkRoutes | undefined;
@@ -168,10 +145,9 @@ class LinkResolver {
     return [this.resolveLinkTarget(single), single];
   }
 
-  // Canonicalizes a target that names an existing page to that page's
-  // own spelling, when the link index is supplied: GitHub Wiki
-  // resolves internal links leniently (spaces and hyphens folded,
-  // case-insensitive). A target matching nothing is left as written.
+  // Canonicalizes an existing page target to its own spelling: GitHub
+  // Wiki matches leniently (spaces/hyphens folded, case-insensitive).
+  // Unmatched targets stay as written.
   resolveLinkTarget(target: string): string {
     if (
       /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) ||
@@ -234,11 +210,8 @@ interface TypedRange {
   replacement: string;
 }
 
-// The source ranges whose contents are verbatim (code, math, inline
-// HTML) or rewritten (raw HTML blocks), with their replacements. The
-// Markdown parser gives each node its source offsets, so the ranges are
-// cut from the source itself rather than recomputed from line and
-// column.
+// Source ranges that are verbatim (code, math, inline HTML) or rewritten
+// (raw HTML blocks), with replacements, cut from the parser's own offsets.
 const typedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
   const ranges: TypedRange[] = [];
   const htmlBlocks: TypedRange[] = [];
@@ -342,12 +315,9 @@ const splitStream = (serialized: string, marker: string, count: number): string[
   return pieces;
 };
 
-// Rewrites wikilinks in a page's raw HTML blocks. The blocks are joined
-// with unique comment markers and parsed as one HTML5 stream, so an
-// element opened in one block can be closed in a later one; after
-// rewriting, the stream is split at the markers again. If a marker does
-// not survive the round trip, each block is rewritten on its own
-// instead, never worse than per-block parsing.
+// Rewrites wikilinks in raw HTML blocks: blocks joined with unique marker
+// comments and parsed as one stream (an element may span blocks), then
+// split again. If a marker does not survive, each block is done alone.
 const rewriteHtmlStream = (blocks: readonly string[], resolver: LinkResolver): string[] => {
   if (blocks.length === 0) {
     return [];

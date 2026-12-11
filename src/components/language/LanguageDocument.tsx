@@ -3,10 +3,9 @@ import { directionFor } from "../../i18n/language";
 import { uiFor } from "../../i18n/ui";
 import { licenseHref } from "../../page-data/metadata-shared";
 
-// The document of one page: its language and direction, the head
-// links the framework's metadata cannot declare, and the body. The
-// skip link is the body's first focusable element, so a keyboard
-// reader reaches the article without walking the frame.
+// The document of one page: language and direction, the head links the
+// framework's metadata cannot declare, and the body. The skip link comes first,
+// so a keyboard reader reaches the article without walking the frame.
 export default function LanguageDocument({
   language,
   children,

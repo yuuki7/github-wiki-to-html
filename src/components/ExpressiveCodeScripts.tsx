@@ -2,14 +2,9 @@
 
 import { useEffect } from "react";
 
-// Loads Expressive Code's own JavaScript modules once, for
-// the whole shell: they give the code blocks' copy buttons
-// their behaviour. The build writes the modules into a
-// single asset (see scripts/write-expressive-code-modules.ts)
-// rather than into each page, because a page reached by
-// in-place navigation cannot run the scripts its document
-// carries. Loaded once here, the modules watch the document
-// and cover the blocks of every page the reader moves to.
+// Loads Expressive Code's modules once for the whole shell (the copy buttons):
+// the build writes one asset rather than per-page scripts, which in-place
+// navigation cannot run. Loaded once, they cover every page the reader moves to.
 
 const SRC = "/assets/js/expressive-code.js";
 

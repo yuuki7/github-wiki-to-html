@@ -4,14 +4,9 @@ import fc from "fast-check";
 import { tocItems } from "../../../src/pipeline/toc.ts";
 import type { Heading } from "../../../src/pipeline/markdown.ts";
 
-// Properties of the contents list, over generated heading
-// lists: the examples in toc.test.ts pin the spellings;
-// these pin the selection itself — the output is exactly
-// the headings the rule admits (depths two to four, the
-// footnotes heading never), in the order they were given,
-// each carrying its own text and depth under a fragment
-// href — nothing invented, nothing reordered, nothing
-// else dropped.
+// Contents-list properties over generated headings: the examples pin the
+// spellings, these pin the selection -- exactly the headings the rule admits
+// (depths 2-4, never the footnotes), in order, each with its own text and href.
 
 const headingArb = fc.record({
   depth: fc.integer({ min: 0, max: 7 }),

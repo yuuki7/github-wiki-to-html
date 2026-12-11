@@ -1,11 +1,8 @@
 import site from "../data/site.json" with { type: "json" };
 
-// The one module that names data/site.json. The client-side
-// language UI needs only i18next's fallback code, and the
-// server-side configuration (src/site-config.ts) needs the
-// raw value to validate — both take it from here, so the
-// file is named in exactly one place and the Zod validator
-// is not shipped to browsers.
+// The one module that names data/site.json: the client language UI needs only
+// i18next's fallback code, and the server configuration needs the raw value to
+// validate, so the Zod validator never ships to browsers.
 export const rawSite: {
   name: string;
   url: string;

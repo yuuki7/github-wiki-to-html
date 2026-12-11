@@ -7,11 +7,9 @@ import {
   doesSidebarFit,
 } from "../../../src/frame/frame-layout.ts";
 
-// Properties of the frame's sizing judgements: a saved
-// width the reader chose is kept exactly, an unsaved one
-// falls back to the room beside the article and never
-// below the panel's minimum, and a sidebar that fits in a
-// viewport fits in any wider one.
+// Frame sizing properties: a saved width is kept exactly, an unsaved one falls
+// back to the room beside the article and never below the minimum, and a
+// sidebar that fits a viewport fits any wider one.
 
 test("a valid saved width is the target, exactly", () => {
   fc.assert(

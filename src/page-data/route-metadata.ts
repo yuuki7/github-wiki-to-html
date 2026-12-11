@@ -5,13 +5,9 @@ import { homeMetadata } from "./home-metadata.ts";
 import { buildStubMetadata } from "./metadata-shared.ts";
 import type { RouteView } from "./route-view.ts";
 
-// The head of one route, as the framework's Metadata. It reads
-// the same RouteView the shell and the page read, so the head
-// can never describe a different page than the body shows.
-// A redirect stub declares its title and canonical target here
-// like any page; its body adds only the meta refresh and the
-// link. The not-found page has no metadata of its own: it is
-// served under the host's status.
+// The head of one route, as Next's Metadata, read from the same RouteView as
+// the shell and the page, so it cannot describe another page. A stub declares
+// its title and canonical here; not-found has none (the host's status).
 export const metadataForView = (view: RouteView): Metadata => {
   switch (view.kind) {
     case "home":

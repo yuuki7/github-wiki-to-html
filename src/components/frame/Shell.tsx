@@ -10,22 +10,9 @@ import SiteLink from "../../view/SiteLink";
 import ExpressiveCodeScripts from "../ExpressiveCodeScripts";
 import Frame from "./Frame";
 
-// The shell of the app: everything around the article — the
-// scripts, the header with the language switcher, the two
-// sidebars, and the footer. The layouts render it, not the
-// pages, and the framework's navigation keeps the layout
-// standing while the reader moves between pages, so what the
-// reader has in the shell — a half-typed question to the AI
-// above all — is not thrown away by moving.
-//
-// The left sidebar is an <aside> holding the page's menu as a
-// plain list: on a wide screen the menu is a plain sidebar
-// there. Where the menu is not in the layout — on a narrow
-// screen, and on a wide one while the AI panel stands — the
-// same menu opens as the frame's drawer over the page (see
-// TocDrawer), worked by the article title's own button (see
-// TocToggle). A page whose sidebar would be empty passes no
-// content, and the aside stays empty.
+// The app's shell around the article: scripts, the header with the language
+// switcher, the sidebars, the footer. The layouts render it, and framework
+// navigation keeps it standing, so a half-typed AI question survives a move.
 
 interface Props {
   language: string;

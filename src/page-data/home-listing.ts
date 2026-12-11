@@ -19,11 +19,9 @@ export interface HomeListing {
   editLabel: string;
 }
 
-// One language's home page, apart from its rendered body: the
-// article list for its sidebar, the other languages' homes for
-// the switcher and hreflang, and the footer's edit label — a
-// translation's names the original's language. Pure data, so
-// the unit tests can pin it without the renderer.
+// One language's home page apart from its rendered body: the sidebar's article
+// list, the other homes for the switcher and hreflang, and the footer's edit
+// label (a translation's names the original's language). Pure data.
 export const homeListing = (entries: PageEntry[], lang: string): HomeListing => {
   const ui = uiFor(lang);
 

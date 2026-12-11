@@ -12,10 +12,9 @@ export interface FrameStateValue {
   drawerOpen: boolean;
   narrowScreen: boolean;
   actorRef: ActorRefFrom<typeof frameMachine>;
-  // The contents toggle at the article's title stands only
-  // where the menu has no place in the layout: a page with
-  // no menu has nothing for it to open, and where the
-  // sidebar itself stands the menu needs no toggle.
+  // The contents toggle at the title stands only where the menu has no place
+  // in the layout: a page with no menu has nothing to open, and where the
+  // sidebar stands the menu needs no toggle.
   tocToggleShown: boolean;
 }
 

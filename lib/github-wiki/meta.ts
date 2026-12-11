@@ -1,29 +1,14 @@
+// Reads and writes META.md, syncing article rows with git history: one row
+// per name -- an article row per page, a redirect row per renamed-away name,
+// the redirect carrying only its own language and current target. Rows are
+// kept as read (curated author and creation date) with the modified date
+// refreshed from git; language is detected once, never refreshed.
+
 import fs from "node:fs";
 import path from "node:path";
 import { type CommitBounds, commitIsoTime } from "./history.ts";
 import { detectLanguage, normalizeLanguage } from "./language.ts";
 import { slugForTitle, titleForSlug, isSafeSlug } from "./slugs.ts";
-
-// Reads and writes META.md, syncing article rows with git history.
-//
-// META.md holds one row per name: an article row for each page, and a
-// redirect row for each name a page was renamed away from. A redirect
-// row carries only what is its own: the language the page's body had
-// under that name, and the current title it redirects to. The author
-// and dates live on the target's article row alone. Renames are
-// absorbed as redirect rows and retargeted on every further rename, so
-// a redirect always names the current title directly. A redirect row
-// whose language is its target's leaves the cell empty (the target's
-// row already states it) and reading fills it back in, so rows in
-// memory always carry the language itself.
-//
-// Existing article rows are kept (author and creation date are curated
-// by hand) but the modified date is refreshed from git, and rows for
-// missing or deleted pages are rebuilt from history. Language is
-// detected once, when a row is created, and never refreshed: detection
-// is a heuristic, and flipping it would silently rewrite a value a
-// human may already have reviewed.
-
 export interface MetaRow {
   slug: string;
   title: string;
@@ -34,10 +19,9 @@ export interface MetaRow {
   redirectTo: string | null;
 }
 
-// What the sync needs from the wiki, and nothing more: the history
-// queries, the page text, and the build's own settings. Keeping it an
-// interface lets the sync be driven by a fixture in the tests, and
-// keeps Meta and Wiki from depending on each other's classes.
+// What the sync needs from the wiki, no more: history queries, page text and
+// build settings. An interface, so tests can drive it and Meta and Wiki need
+// not depend on each other.
 export interface MetaHost {
   renameHistoryFor(path: string): string[];
   commitBoundsFor(path: string): CommitBounds;
@@ -191,12 +175,9 @@ const legacyFormat = (lines: readonly string[]): boolean =>
     return cells[0] === "Title" && cells.includes(legacyAliasesHeader);
   });
 
-// Rewrites legacy lines in the current form, in memory: each article
-// line keeps its cells with an empty redirect cell, and each alias it
-// lists becomes a redirect row of its own, inheriting the article's
-// language. An alias whose slug an article already bears is dropped
-// (the existing page always wins), and an alias listed by more than one
-// article is dropped with a warning.
+// Rewrites legacy lines in memory: each article keeps its cells with an empty
+// redirect cell, each alias becomes a redirect row in the article's language.
+// Aliases shadowed by an article, or claimed twice, are dropped.
 const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   const articles: string[][] = [];
   const articleSlugs = new Set<string>();
@@ -258,10 +239,8 @@ const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   return rewritten;
 };
 
-// One parsed row, or null for a header, a separator or a blank line.
-// A broken row is a fatal error, not a skip: the sync rewrites META.md
-// from the rows it read, so skipping one would silently lose its
-// curated fields.
+// One parsed row, or null for a header, separator or blank line. A broken row
+// is fatal, not skipped: the sync rewrites META.md from what it read.
 export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
   const location = lineNumber === undefined ? "" : ` (line ${lineNumber})`;
   const cells = splitCells(line);
@@ -314,10 +293,9 @@ export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
 
 const basenameSlug = (page: string): string => path.basename(page, ".md");
 
-// Computes the synced META rows for the given pages, keyed by slug.
-// Writing them back is writeMeta's job, kept separate so that computing
-// a build never mutates the source tree. With prevHead available, pages
-// untouched since prevHead keep their row verbatim (incremental sync).
+// The synced rows for these pages, by slug. Writing is writeMeta's job, so a
+// build never mutates the source tree. With prevHead, untouched pages keep
+// their row verbatim.
 export const syncMeta = (
   host: MetaHost,
   pages: readonly string[],
@@ -439,10 +417,9 @@ const absorbRenames = (
   }
 };
 
-// Flattens every redirect row onto the article row it ultimately
-// names, following chains a hand edit may have written. A target with
-// no row, or a cycle, is a fatal error: absorbing a broken redirect
-// silently would lose it or emit a redirect to nowhere.
+// Flattens each redirect onto the article it ultimately names, through any
+// chain. Missing target or cycle is fatal: absorbing it would lose the
+// redirect or point it nowhere.
 export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null) {
@@ -474,11 +451,9 @@ export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
   }
 };
 
-// Drops redirect rows that name a slug already used by an existing page
-// (generated or ungenerated), or that point at themselves: such a
-// redirect would shadow the page, and the existing page always wins.
-// Comparison is case-insensitive: the output may live on a
-// case-insensitive filesystem.
+// Drops redirect rows that name an existing page (generated or not) or point
+// at themselves: they would shadow the page, which always wins. Compared
+// case-insensitively: output may sit on a case-insensitive filesystem.
 const pruneCollidingAliases = (
   rows: Map<string, MetaRow>,
   pages: readonly string[],
@@ -569,11 +544,9 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
 
 const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
 
-// Writes the rows as the META.md table: newest first by creation date,
-// ties broken by slug. A redirect row sorts by its target's creation
-// date and follows article rows on a tie, so a renamed-away name sits
-// near the page it names. Does nothing when the file already holds
-// exactly this content.
+// Writes the table: newest creation first, slug breaking ties; a redirect
+// sorts by its target's date and follows articles on a tie. No write when
+// the file already holds exactly this.
 export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>): void => {
   const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...rows.values()].sort(

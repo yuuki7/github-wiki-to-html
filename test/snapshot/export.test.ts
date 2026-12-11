@@ -1,13 +1,8 @@
-// The export snapshot check. Every page of the built site
-// must match the canonical DOM captured under
-// `__snapshots__/`, one file per page. The snapshots are a
-// local baseline, not committed: they are captured from a
-// clean build before a change whose contract is that the
-// output does not change — a refactor, a dependency update,
-// a framework migration — and the check run compares the
-// build after the change against them. A page whose
-// snapshot is missing fails the check run, so a new page
-// cannot slip in unrecorded.
+// The export snapshot check: every page of the built site must match the
+// canonical DOM captured under `__snapshots__/`, one file per page. The
+// snapshots are a local baseline, not committed: capture them from a clean build
+// before a change that must not change the output, then compare the build after
+// it. A page without a snapshot fails, so a new page cannot slip in unrecorded.
 
 import fs from "node:fs";
 import path from "node:path";

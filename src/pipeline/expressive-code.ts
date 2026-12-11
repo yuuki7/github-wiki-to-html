@@ -5,10 +5,9 @@ import {
 } from "rehype-expressive-code";
 import { bundledLanguagesInfo } from "shiki";
 
-// The display name of each language Shiki knows, by its ID and
-// by each of its aliases: py is an alias of Python, for example.
-// A language Shiki does not know is missing here, and the
-// language title plugin below falls back to the ID itself.
+// Display name of each language Shiki knows, by ID and alias (py is
+// Python). Unknown languages are missing here; the title plugin below falls
+// back to the ID.
 const languageNames = new Map<string, string>();
 for (const info of bundledLanguagesInfo) {
   languageNames.set(info.id, info.name);
@@ -17,20 +16,14 @@ for (const info of bundledLanguagesInfo) {
   }
 }
 
-// An Expressive Code plugin that titles every code block
-// with its language. Expressive Code shows a frame title
-// only when the block itself sets one, so a block without
-// a title would show nothing. Setting the title here, from
-// the language's display name, keeps the language visible
-// on every block through the title display Expressive Code
-// already has.
+// Titles every code block with its language: Expressive Code shows a frame
+// title only when the block sets one, so this keeps the language visible
+// through the title display it already has.
 const languageTitle = definePlugin({
   name: "Language title",
   hooks: {
-    // Runs after the frames plugin has had its chance to
-    // find a title in the block's meta string or a file name
-    // comment, and fills in the language only when neither
-    // gave one.
+    // After the frames plugin has looked for a title in the meta string or a file
+    // name comment: fills the language in only when neither gave one.
     preprocessCode: ({ codeBlock }) => {
       // Plain text blocks have no language worth showing.
       if (codeBlock.props.title || !codeBlock.language) {
@@ -44,10 +37,8 @@ const languageTitle = definePlugin({
   },
 });
 
-// The Expressive Code options the site renders its code
-// blocks with, shared by the pipeline (src/pipeline/markdown.ts)
-// and the build step that writes out Expressive Code's own
-// JavaScript modules (scripts/write-expressive-code-modules.ts).
+// The options code blocks render with, shared by the pipeline and by the
+// build step that writes Expressive Code's own JavaScript modules.
 export const expressiveCodeBaseOptions: RehypeExpressiveCodeOptions = {
   themes: ["github-light"],
   // The code background is GitHub's code block grey instead
@@ -60,21 +51,15 @@ export const expressiveCodeBaseOptions: RehypeExpressiveCodeOptions = {
   // Code is preserved as written: Expressive Code's own
   // default replaces tabs with spaces.
   tabWidth: 0,
-  // A block in a language Shiki does not know falls back
-  // to plain text by design — the wiki's authors write
-  // whatever languages they write — so the warning that
-  // comes with the fallback is not news and is not logged.
+  // A block in a language Shiki does not know falls back to plain text by
+  // design, so the warning that comes with it is not news and is not logged.
   logger: { warn: () => {} },
   plugins: [languageTitle],
 };
 
-// The options the pipeline renders with. Expressive Code's
-// own JavaScript modules are not emitted into each page:
-// a page reached by the shell's in-place navigation cannot
-// run the scripts its document carries. The shell loads the
-// modules once instead, from the asset the build writes
-// (see scripts/write-expressive-code-modules.ts), and they
-// work on every page from there.
+// The pipeline's options. Expressive Code's modules are not emitted per page:
+// a page reached by in-place navigation cannot run its document's scripts.
+// The shell loads them once from the build's asset instead.
 export const expressiveCodeOptions: RehypeExpressiveCodeOptions = {
   ...expressiveCodeBaseOptions,
   customCreateRenderer: async (options) => {

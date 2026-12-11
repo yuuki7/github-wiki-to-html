@@ -62,6 +62,7 @@ Settled questions — do not re-litigate:
 
 - Work on the requested branch or worktree. Do not alter `main` for work assigned to another branch.
 - Never parse HTML with regular expressions. Use a parser.
+- A comment names a module by its role or symbol, not by file path: a path in a comment goes stale silently, and no standard tool checks it.
 - For Markdown-to-Markdown conversion, judge the result after re-parsing it downstream, not from the output string alone.
 - Review broadly first, deeply second. Tunnel vision on a single interesting point is the failure mode to guard against.
 - Cite the source of every conclusion.

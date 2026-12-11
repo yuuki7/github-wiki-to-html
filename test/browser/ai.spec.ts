@@ -1,20 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
 
-// The assistant's answer path, against a fixture worker.
-// In production the engine is Transformers.js, running a
-// model in a worker on the reader's own machine through
-// the @browser-ai/transformers-js provider: none of that
-// can stand in a formal test, and none of it is the site's
-// own behaviour. What is the site's — asking the provider
-// to load the site's model, on WebGPU first and on WASM
-// when WebGPU cannot run it, with the article as the
-// system message's context, streaming the reply into the
-// conversation, mirroring the exchange, and saying so when
-// the engine cannot run — is pinned here with the Worker
-// replaced, before the page's own scripts run, by a
-// fixture that speaks the provider's protocol, records
-// what it was asked to load and to answer, and answers
-// canned words.
+// The assistant's answer path against a fixture worker (production runs
+// Transformers.js in a worker, not the site's own behaviour): model choice,
+// article context, streaming, mirroring and failure text are pinned here.
 
 const fixtureWorker = (onLoad: string): string => `
 class FixtureWorker {

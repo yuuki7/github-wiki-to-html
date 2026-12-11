@@ -1,15 +1,9 @@
-// How an article's dates are shown, apart from the markup that
-// shows them: whether the modification date is worth a line at
-// all, and how each date is worded.
+// How an article's dates are shown, apart from the markup: whether the
+// modification date deserves a line, and how each date is worded.
 //
-// A date is shown as the date alone, and the ISO form is in its
-// title. The one exception is an article created and last
-// modified on the same day: the two dates would read
-// identically, so both carry their time as well.
-//
-// The day a date falls on is its UTC day: the front matter's dates
-// are UTC instants, and the reader's zone must not turn one day's
-// two dates into two different days.
+// A date shows as the date alone (the ISO form in its title), except when
+// created and modified fall on one day: then both carry their time. The day
+// is UTC, since the front matter's dates are UTC instants.
 
 export interface ArticleDates {
   creationDate: string;

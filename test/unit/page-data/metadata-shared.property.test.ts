@@ -5,22 +5,16 @@ import { buildMetadata, jsonLdScript } from "../../../src/page-data/metadata-sha
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { AlternateLink } from "../../../src/routing/urls.ts";
 
-// Properties of the shared head builders, over generated
-// inputs: the structured data's script body must carry
-// the data exactly, with no literal "<" that could close
-// the script early; and the Metadata's language record
-// must be the alternates it was given, addressed
-// absolutely, with the default reading named only when a
-// default href was given.
+// Shared head builder properties over generated inputs: the script body
+// carries the data exactly with no literal "<", and the language record is
+// the alternates addressed absolutely, the default only when one was given.
 
 test("the structured data round-trips through its script body, with no literal <", () => {
   fc.assert(
     fc.property(fc.dictionary(fc.string(), fc.jsonValue()), (generated) => {
-      // The builders' data is plain JSON-shaped data; the
-      // generated value is normalised through one round
-      // trip so the property speaks about that shape, not
-      // about the generator's own artifacts (-0, a
-      // "__proto__" key) that no builder produces.
+      // The builders take JSON-shaped data; the generated value is normalized
+      // through one round trip so the property speaks about that shape (-0, a
+      // "__proto__" key) and not the generator's artifacts.
       const data = JSON.parse(JSON.stringify(generated)) as Record<string, unknown>;
       const body = jsonLdScript(data);
       assert.ok(!body.includes("<"));

@@ -1,14 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { fixturePrecondition } from "./fixture-pages.ts";
 
-// The controls' behaviour in a real browser: the menus
-// and the drawer opening and closing the way their
-// libraries promise, the assistant's heading offering
-// the moves each of its forms allows, and the form
-// sending what was typed. The window's geometry is
-// window.spec.ts's ground and the stylesheet's measures
-// are layout.spec.ts's; what is pinned here is the
-// wiring between a reader's act and the page's answer.
+// The controls in a real browser: menus and the drawer opening and closing as
+// their libraries promise, the assistant's heading offering each form's moves,
+// and the form sending what was typed. Geometry is the other specs' ground.
 
 test("the language menu closes on Escape", async ({ page }) => {
   await page.goto("/Wikinder");

@@ -5,10 +5,8 @@ import { homeListing } from "../../../src/page-data/home-listing.ts";
 import { pageHref } from "../../../src/routing/urls.ts";
 import type { ArticleEntry, PageEntry } from "../../../src/pipeline/content.ts";
 
-// The home listing's properties, over generated entry
-// lists: it lists exactly the language's listed articles
-// — nothing else, nothing missing — newest first, each
-// under the href the URL builders give it.
+// Home-listing properties over generated entry lists: exactly the language's
+// listed articles, newest first, each under the URL builders' href.
 
 const dates = [
   "2025-12-31T23:59:59Z",

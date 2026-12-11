@@ -9,12 +9,9 @@ import {
 } from "../../../src/frame/frame-machine.ts";
 import type { TapPoint } from "../../../src/frame/window-arrangement.ts";
 
-// The frame machine's transition table, driven directly:
-// the judgements that used to live untested inside
-// useFloatingWindow and the frame's render adjustments —
-// the tap that puts the window away, the drawer the dock's
-// leaving takes with it, the size taken when the window
-// first stands — are pinned here as events and states.
+// The frame machine's transition table, driven directly: the tap that puts the
+// window away, the drawer the dock's leaving takes, the size taken when the
+// window first stands -- pinned as events and states.
 
 type Actor = ReturnType<typeof started>;
 

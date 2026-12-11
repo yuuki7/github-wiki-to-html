@@ -2,11 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-// The document's writing direction, watched where it is written:
-// the layout sets it from the page's language, and a language change
-// is a change of the attribute, which this store observes directly.
-// The server's snapshot is "ltr"; nothing that reads the direction is
-// drawn there.
+// The document's writing direction, watched where it is written: the layout
+// sets it from the page's language, and a change is an attribute change this
+// store observes. Server snapshot "ltr": nothing reading it is drawn there.
 const subscribe = (onStoreChange: () => void): (() => void) => {
   const observer = new MutationObserver(onStoreChange);
   observer.observe(document.documentElement, {

@@ -13,12 +13,9 @@ import {
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
 
-// The route table, built from a fixture corpus: the URL
-// scheme's rules pinned as properties of a table the test
-// itself constructs. No test here reads the generated
-// content — data/md/ exists only after a build, and a test
-// that needs a build first is a test that fails in every
-// fresh worktree.
+// The route table from a fixture corpus: the URL scheme's rules pinned as
+// properties of a table this test constructs. No test reads generated content
+// -- data/md/ exists only after a build, and no test may need one.
 
 const config: SiteConfig = {
   name: "Fixture",
@@ -81,10 +78,9 @@ const redirect = (slug: string, targetSlug: string, language: string): PageEntry
   body: "",
 });
 
-// The fixture corpus: homes in every language; originals in
-// the default language, in Japanese, and in Arabic; an
-// article whose slug is a language code; and redirects of
-// every shape the scheme distinguishes.
+// The fixture corpus: homes in every language; originals in the default
+// language, Japanese and Arabic; an article whose slug is a language code;
+// and redirects of every shape.
 const fixtureEntries: PageEntry[] = [
   ...config.supportedLanguages.map((language) => special("Home", language)),
   ...completePage("Hello", "en"),
@@ -211,11 +207,9 @@ test("a translation lives under its language", () => {
 
 test("a home wins its path over an article whose slug is a language code", () => {
   assert.deepEqual(routeFor(table, ["ja"]), { type: "home", lang: "ja" });
-  // The article is still served in its translations, and its
-  // own prefixed form redirects to the code-less URL — which
-  // the home now owns. The reserved path wins; that is the
-  // scheme's stated rule, pinned here so it cannot change
-  // silently.
+  // The article is still served in its translations, and its prefixed form
+  // redirects to the code-less URL, now the home's. The reserved path wins:
+  // the scheme's rule, pinned so it cannot change silently.
   assert.equal(routeFor(table, ["ja", "ja"])?.type, "article");
   const stub = routeFor(table, ["en", "ja"]);
   assert.equal(stub?.type, "stub");
@@ -331,11 +325,9 @@ test("assertComplete warns about a language that is not a code, and does not fai
   ]);
 });
 
-// The table's shape, stated once as data: every path the
-// fixture corpus serves, with the kind of thing served
-// there. A change to the URL scheme shows up here as a
-// diff a reader can judge, not as a property quietly
-// re-derived from the code under test.
+// The table's shape as data: every path the fixture serves and what stands
+// there. A scheme change shows as a diff a reader can judge, not as a
+// property re-derived from the code under test.
 test("the fixture table is exactly these routes", () => {
   const shape = [...table.entries()]
     .map(([path, route]: [string, Route]) => `${path} ${route.type} ${route.lang}`)

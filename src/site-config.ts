@@ -1,10 +1,8 @@
 import { z } from "zod";
 import { rawSite } from "./site-language.ts";
-// The site's identity as the route table and the completeness
-// check need it: its name, its default language, and every
-// language it is published in. The app builds this from
-// data/site.json; tests build their own, so neither the table
-// nor the check depends on the real site's metadata.
+// The site's identity as the route table and completeness check need it: name,
+// default language, every published language. Built from data/site.json; tests
+// build their own, so neither depends on the real metadata.
 export interface SiteConfig {
   name: string;
   defaultLanguage: string;

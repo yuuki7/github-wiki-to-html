@@ -11,11 +11,9 @@ interface Node {
   childNodes?: Node[];
 }
 
-// The served form of GitHub's code-math, $`...`$: the
-// backticks are spent by the Markdown code span, and what
-// reaches the page is a code element outside any pre with
-// a text "$" standing on each side of it — the exact shape
-// the configuration's findCodeMath looks for.
+// The served form of GitHub code-math, $`...`$: the code span spends the
+// backticks, leaving a code element outside any pre between two "$" text
+// nodes -- the shape findCodeMath looks for.
 const hasCodeMath = (node: Node, inPre = false): boolean => {
   const children = node.childNodes ?? [];
   const here = inPre || node.tagName === "pre";
@@ -38,17 +36,9 @@ const hasCodeMath = (node: Node, inPre = false): boolean => {
   return children.some((child) => hasCodeMath(child, here));
 };
 
-// Mathematics typesetting, end to end: the shell's scripts,
-// the configuration, the typeset pass after hydration, and
-// the Euler font — a requirement of the site, not a
-// preference. The library itself comes from a CDN in
-// production; a formal test must not depend on a third
-// party being up, so the CDN's answers are served here
-// from the same packages, pinned in devDependencies at the
-// versions the shell loads. The startup script is
-// integrity-pinned in the shell, and the local copy is
-// byte-identical, so the pin is exercised too. When the
-// shell's MathJax version moves, the pins move with it.
+// Mathematics typesetting, end to end: the shell's scripts, the config, the
+// typeset pass after hydration and the Euler font (a requirement, not a
+// preference). MathJax is served locally, pinned from devDependencies.
 
 const CONTENT_TYPES: Record<string, string> = {
   ".js": "text/javascript",
@@ -80,14 +70,9 @@ test("mathematics is typeset in the Euler font, code-math included", async ({ pa
     });
   });
 
-  // A page written in the code form of GitHub's math
-  // syntax, $`...`$: the form the shell's own configuration
-  // teaches MathJax to read. In the served HTML the form
-  // has become what findCodeMath looks for — a code element
-  // outside any pre, carrying TeX. That the page carries
-  // such mathematics is the fixture's part of the bargain
-  // (see fixture-pages.ts); check it on the served HTML
-  // before anything is typeset.
+  // A page in GitHub's code form, $`...`$: findCodeMath's shape after the
+  // code span is spent (a code element outside a pre, carrying TeX). That the
+  // page carries mathematics is the fixture's part (see fixture-pages.ts).
   const served = await page.request.get("/Ultimate-math-formulas");
   fixturePrecondition(
     hasCodeMath(parse(await served.text())),
