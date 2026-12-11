@@ -11,7 +11,7 @@ Verification runs where the change was made: whoever produces a change runs the 
 
 Gotchas:
 
-- The TypeScript source is at the repository root: the site in `app/`, `components/`, `lib/`, `scripts/`; the converter in `lib/converter/`, with its CLI in `bin/github-wiki-to-md.ts`. Type checking uses the root `tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
+- The TypeScript source is at the repository root: the site in `src/` (its routes in `src/app/`, its views in `src/components/`), `scripts/`; the `@wikinder/github-wiki` module in `lib/github-wiki/`, with the converter CLI in `bin/github-wiki-to-md.ts`. Type checking uses the root `tsconfig.json`. Preserve its strictness, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; do not weaken compiler options to silence errors.
 - TypeScript tests live in `test/` (unit, site and converter alike) and `test/browser/` (Playwright), and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 

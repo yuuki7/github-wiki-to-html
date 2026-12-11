@@ -6,8 +6,8 @@ import {
   effectivePlacementOf,
   frameMachine,
   placementOf,
-} from "../../lib/frame/frame-machine.ts";
-import type { TapPoint } from "../../lib/frame/window-arrangement.ts";
+} from "../../src/frame/frame-machine.ts";
+import type { TapPoint } from "../../src/frame/window-arrangement.ts";
 
 // The frame machine's transition table, driven directly:
 // the judgements that used to live untested inside

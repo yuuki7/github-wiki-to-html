@@ -9,13 +9,13 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
-    exclude: ["test/snapshot/**", "test/compat/**"],
+    exclude: ["test/snapshot/**", "test/ruby/**"],
     // The unit suite's coverage of the layer it targets: lib/ is the
     // pure logic the unit tests are written against. Components are
     // the browser suite's layer, and app/ the framework's glue.
     coverage: {
       provider: "v8",
-      include: ["lib/**/*.ts"],
+      include: ["lib/**/*.ts", "src/**/*.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
       // A floor, not a goal: adequacy is the mutation score's

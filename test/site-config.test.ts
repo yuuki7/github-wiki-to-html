@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { parseSiteMetadata, site, siteConfig } from "../lib/site-config.ts";
+import { parseSiteMetadata, site, siteConfig } from "../src/site-config.ts";
 
 const fixture = {
   name: "Fixture",

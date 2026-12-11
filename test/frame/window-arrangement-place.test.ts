@@ -6,7 +6,7 @@ import {
   emptyArrangement,
   standingRect,
   takeSize,
-} from "../../lib/frame/window-arrangement.ts";
+} from "../../src/frame/window-arrangement.ts";
 
 // The window's place: the corner it stands at while the
 // reader has not written a place, and the keeping of a

@@ -11,7 +11,7 @@ import {
   messageText,
   prepareSession,
   saveHistory,
-} from "../../lib/ai/ai-client.ts";
+} from "../../src/ai/ai-client.ts";
 
 // The one part of the AI client that is a pure reading of a
 // message is messageText: the text the model is sent, taken

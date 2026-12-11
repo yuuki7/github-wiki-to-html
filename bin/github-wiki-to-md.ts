@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { readSite } from "../lib/converter/site.ts";
-import { Wiki } from "../lib/converter/wiki.ts";
+import { Wiki, readSite } from "../lib/github-wiki/index.ts";
 
 // The converter CLI, run from the repository root:
 //

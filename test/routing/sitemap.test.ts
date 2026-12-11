@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
-import { readEntries } from "../../lib/pipeline/content.ts";
-import { type Route, buildRouteTable, servedPaths } from "../../lib/routing/routes.ts";
-import type { ArticleEntry } from "../../lib/pipeline/content.ts";
-import type { SiteConfig } from "../../lib/site-config.ts";
-import { site, siteConfig } from "../../lib/site-config.ts";
-import { buildSitemap } from "../../lib/routing/sitemap.ts";
+import { readEntries } from "../../src/pipeline/content.ts";
+import { type Route, buildRouteTable, servedPaths } from "../../src/routing/routes.ts";
+import type { ArticleEntry } from "../../src/pipeline/content.ts";
+import type { SiteConfig } from "../../src/site-config.ts";
+import { site, siteConfig } from "../../src/site-config.ts";
+import { buildSitemap } from "../../src/routing/sitemap.ts";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "md");
 

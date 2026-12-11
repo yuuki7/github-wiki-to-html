@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { type UiStrings, aiStringsFor, uiFor } from "../../lib/i18n/ui.ts";
-import { defaultLanguage, supportedLanguages } from "../../lib/site-config.ts";
+import { type UiStrings, aiStringsFor, uiFor } from "../../src/i18n/ui.ts";
+import { defaultLanguage, supportedLanguages } from "../../src/site-config.ts";
 
 // The UiStrings as plain data, with the two functions
 // called on a fixed name, so languages can be compared.

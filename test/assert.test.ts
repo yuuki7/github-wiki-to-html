@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { assertNever } from "../lib/assert.ts";
+import { assertNever } from "../src/assert.ts";
 
 test("assertNever reports the value it was handed", () => {
   assert.throws(

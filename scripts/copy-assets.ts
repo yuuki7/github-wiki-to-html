@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { walkFiles } from "../lib/platform/files.ts";
+import { walkFiles } from "../src/platform/files.ts";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mdDir = path.join(rootDir, "data", "md");

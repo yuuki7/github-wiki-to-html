@@ -11,7 +11,7 @@ import {
   resizeWindow,
   standingRect,
   takeSize,
-} from "../../lib/frame/window-arrangement.ts";
+} from "../../src/frame/window-arrangement.ts";
 
 // Properties of the window arrangement, over generated
 // inputs: the example tests pin the readings that matter;

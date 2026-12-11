@@ -5,7 +5,7 @@ import {
   readSessionStorage,
   writeLocalStorage,
   writeSessionStorage,
-} from "../../lib/platform/storage.ts";
+} from "../../src/platform/storage.ts";
 
 // The storage helpers' contract: a value written is read
 // back, a missing key reads as null, and storage that is

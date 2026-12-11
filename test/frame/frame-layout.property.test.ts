@@ -5,7 +5,7 @@ import {
   MIN_AI_PANEL_WIDTH,
   computeTargetAiPanelWidth,
   doesSidebarFit,
-} from "../../lib/frame/frame-layout.ts";
+} from "../../src/frame/frame-layout.ts";
 
 // Properties of the frame's sizing judgements: a saved
 // width the reader chose is kept exactly, an unsaved one

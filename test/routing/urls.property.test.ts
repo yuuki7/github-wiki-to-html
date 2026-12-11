@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
-import { escapeUrlPath, homeHref, pageHref } from "../../lib/routing/urls.ts";
+import { escapeUrlPath, homeHref, pageHref } from "../../src/routing/urls.ts";
 
 // Properties of the URL builders, over generated inputs:
 // the example tests pin the spellings that matter; these

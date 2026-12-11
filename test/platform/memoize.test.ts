@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
-import { memoize } from "../../lib/platform/memoize.ts";
+import { memoize } from "../../src/platform/memoize.ts";
 
 test("one computation per key, shared by every caller", async () => {
   const calls: string[] = [];

@@ -5,7 +5,7 @@ import {
   emptyArrangement,
   parseArrangement,
   serializeArrangement,
-} from "../../lib/frame/window-arrangement.ts";
+} from "../../src/frame/window-arrangement.ts";
 
 const arrangement: WindowArrangement = {
   place: { left: 40, top: 80 },

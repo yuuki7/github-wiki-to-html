@@ -1,5 +1,5 @@
 /**
- * Mutation testing, scoped to all of lib/: the score is the unit
+ * Mutation testing, scoped to all of lib/ and src/: the score is the unit
  * suite's measured adequacy — read it with `pnpm exec nx
  * test-mutation`, periodically, not in the check chain: it runs
  * minutes, not seconds.
@@ -47,6 +47,7 @@ const config: PartialStrykerOptions = {
     "!app/**",
     "!components/**",
     "!lib/**",
+    "!src/**",
     "!scripts/**",
     "!bin/**",
     "!test/**",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { assertComplete } from "../../lib/pipeline/content.ts";
-import { pageHref } from "../../lib/routing/urls.ts";
+import { assertComplete } from "../../src/pipeline/content.ts";
+import { pageHref } from "../../src/routing/urls.ts";
 import {
   type Route,
   buildRouteTable,
@@ -9,9 +9,9 @@ import {
   redirectRootLanguage,
   routeFor,
   servedPaths,
-} from "../../lib/routing/routes.ts";
-import type { PageEntry } from "../../lib/pipeline/content.ts";
-import type { SiteConfig } from "../../lib/site-config.ts";
+} from "../../src/routing/routes.ts";
+import type { PageEntry } from "../../src/pipeline/content.ts";
+import type { SiteConfig } from "../../src/site-config.ts";
 
 // The route table, built from a fixture corpus: the URL
 // scheme's rules pinned as properties of a table the test

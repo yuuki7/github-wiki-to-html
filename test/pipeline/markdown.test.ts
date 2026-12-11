@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "vitest";
 import type { Element, Root, RootContent } from "hast";
-import { processMarkdown } from "../../lib/pipeline/markdown.ts";
+import { processMarkdown } from "../../src/pipeline/markdown.ts";
 
 const textOf = (node: Root | RootContent): string => {
   if (node.type === "text") {

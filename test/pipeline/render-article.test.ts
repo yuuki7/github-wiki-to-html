@@ -3,9 +3,9 @@ import { type ReactNode, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { test } from "vitest";
 import type { Root } from "hast";
-import { type AnchorProps, renderTree } from "../../lib/pipeline/render-article.ts";
-import { renderEntry } from "../../lib/pipeline/render-entry.ts";
-import type { PageEntry } from "../../lib/pipeline/content.ts";
+import { type AnchorProps, renderTree } from "../../src/pipeline/render-article.ts";
+import { renderEntry } from "../../src/pipeline/render-entry.ts";
+import type { PageEntry } from "../../src/pipeline/content.ts";
 
 // The pipeline's output shape, pinned at its boundary: a
 // processed tree becomes markup in which anchors — and only

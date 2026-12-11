@@ -6,8 +6,8 @@ import {
   languageName,
   languageNameIn,
   languageNameInNominative,
-} from "../../lib/i18n/language.ts";
-import { supportedLanguages } from "../../lib/site-config.ts";
+} from "../../src/i18n/language.ts";
+import { supportedLanguages } from "../../src/site-config.ts";
 
 test("directionFor returns rtl for RTL base languages and ltr otherwise", () => {
   assert.equal(directionFor("ar"), "rtl");

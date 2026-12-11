@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["test/compat/**/*.test.ts"],
+    include: ["test/ruby/**/*.test.ts"],
     testTimeout: 120_000,
   },
 });

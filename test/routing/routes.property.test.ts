@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
-import { pageHref } from "../../lib/routing/urls.ts";
+import { pageHref } from "../../src/routing/urls.ts";
 import {
   type Route,
   buildRouteTable,
   pathsForLanguage,
   routeFor,
   servedPaths,
-} from "../../lib/routing/routes.ts";
-import type { PageEntry } from "../../lib/pipeline/content.ts";
-import type { SiteConfig } from "../../lib/site-config.ts";
+} from "../../src/routing/routes.ts";
+import type { PageEntry } from "../../src/pipeline/content.ts";
+import type { SiteConfig } from "../../src/site-config.ts";
 
 // Properties of the route table, over generated corpora:
 // routes.test.ts pins the scheme against one fixture

@@ -9,20 +9,25 @@
 
 - `.bundle/config` — Bundler config for project-local gem installation
 - `.config/` — Tool configuration (linters, formatters, test runners, mutation, knip)
-- `app/` — Next.js app router
 - `bin/github-wiki-to-md.ts` — Converter CLI
-- `compat/oracle/render.rb` — Gollum compatibility oracle: renders the wiki with gollum-lib, and the converted Markdown with the same engine
-- `components/` — React components
+- `test/ruby/render.rb` — Gollum compatibility oracle: renders the wiki with gollum-lib, and the converted Markdown with the same engine
 - `data/`
   - `md/` — GFM converted from wiki; the converter's output and the site's input
   - `translations/` — Translated GFM by agents
   - `wiki/` — Test wiki repo as submodule; the converter's input
   - `site.json` — Site metadata
-- `lib/` — TypeScript modules; the converter's are under `converter/`
+- `lib/github-wiki/` — The `@wikinder/github-wiki` module: repository, history, META.md, the Gollum dialect, the schema
+- `src/` — The site
+  - `app/` — Next.js app router
+  - `components/` — React components
+  - `pages/`, `pipeline/`, `routing/`, `i18n/`, `frame/`, `ai/`, `platform/`, `view/` — Its modules
 - `out/` — Built static site
 - `public/` — Static assets
 - `scripts/` — Build scripts
-- `test/` — Vitest unit tests and Playwright browser tests
+- `test/`
+  - `ruby/` — The Gollum compatibility check and its Ruby driver
+  - `browser/` — Playwright browser tests
+  - the rest — Vitest unit tests, by subject
 - `.gitignore` — Paths excluded from Git
 - `.gitmodules` — Submodule definition for `data/wiki/`
 - `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to 6
@@ -115,7 +120,7 @@ This project uses the following tools for maintainability:
 - TypeScript: Type checking; the unit tests run on Vitest.
 - Nx: Task runner; its targets are in `project.json`.
 - es-git: Native git bindings (libgit2) for the converter.
-- gollum-lib: The compatibility oracle (Ruby, dev-only; see `compat/`).
+- gollum-lib: The compatibility oracle (Ruby, dev-only; see `test/ruby/`).
 
 ### Test design
 

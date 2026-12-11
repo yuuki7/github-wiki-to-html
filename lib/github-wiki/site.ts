@@ -1,0 +1,45 @@
+import fs from "node:fs";
+import { z } from "zod";
+
+// data/site.json as the converter reads it: only the keys it needs, and
+// only the checks that make a wrong value fail the build instead of
+// producing a wrong site silently. The site has its own, fuller
+// validation of the same file.
+const siteSchema = z.object({
+  language: z.string().min(1),
+  languages: z.array(z.string().min(1)).min(1),
+});
+
+interface ConverterSite {
+  language: string;
+  languages: string[];
+}
+
+export const readSite = (sitePath: string): ConverterSite => {
+  if (!fs.existsSync(sitePath)) {
+    throw new Error(`site metadata not found: ${sitePath}`);
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(fs.readFileSync(sitePath, "utf8"));
+  } catch (error) {
+    throw new Error(`site metadata is not valid JSON: ${(error as Error).message}`);
+  }
+  const parsed = siteSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `${issue.path.join(".") || "site"}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`site metadata: ${issues}`);
+  }
+  const { language, languages } = parsed.data;
+  if (new Set(languages).size !== languages.length) {
+    throw new Error("site metadata: 'languages' contains a duplicate language");
+  }
+  if (!languages.includes(language)) {
+    throw new Error(
+      `site metadata: 'languages' does not include the site language ${JSON.stringify(language)}`,
+    );
+  }
+  return { language, languages };
+};

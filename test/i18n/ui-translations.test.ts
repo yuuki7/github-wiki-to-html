@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { uiResources } from "../../lib/i18n/ui-translations.ts";
-import { siteConfig } from "../../lib/site-config.ts";
+import { uiResources } from "../../src/i18n/ui-translations.ts";
+import { siteConfig } from "../../src/site-config.ts";
 
 test("every supported language has identical, non-empty UI translation keys", () => {
   const defaultLang = siteConfig.defaultLanguage;

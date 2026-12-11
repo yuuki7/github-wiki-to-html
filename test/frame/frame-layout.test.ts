@@ -5,7 +5,7 @@ import {
   computeTargetAiPanelWidth,
   doesSidebarFit,
   parseSavedWidth,
-} from "../../lib/frame/frame-layout.ts";
+} from "../../src/frame/frame-layout.ts";
 
 test("parseSavedWidth reads the stored string as the number it names", () => {
   assert.equal(parseSavedWidth(null), null);

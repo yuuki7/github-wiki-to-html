@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
-import { readEntries, specialPage } from "../../lib/pipeline/content.ts";
-import type { PageEntry } from "../../lib/pipeline/content.ts";
+import { readEntries, specialPage } from "../../src/pipeline/content.ts";
+import type { PageEntry } from "../../src/pipeline/content.ts";
 
 // The content layer, read from a fixture corpus committed
 // beside this test: the reader's contract — which files it

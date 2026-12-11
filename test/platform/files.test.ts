@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "vitest";
-import { walkFiles } from "../../lib/platform/files.ts";
+import { walkFiles } from "../../src/platform/files.ts";
 
 const tree = (): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "walk-files-"));

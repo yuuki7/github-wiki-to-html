@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
-import { buildRouteTable } from "../../lib/routing/routes.ts";
-import { buildSitemap } from "../../lib/routing/sitemap.ts";
-import { absoluteUrl } from "../../lib/routing/urls.ts";
-import type { PageEntry } from "../../lib/pipeline/content.ts";
-import type { SiteConfig } from "../../lib/site-config.ts";
+import { buildRouteTable } from "../../src/routing/routes.ts";
+import { buildSitemap } from "../../src/routing/sitemap.ts";
+import { absoluteUrl } from "../../src/routing/urls.ts";
+import type { PageEntry } from "../../src/pipeline/content.ts";
+import type { SiteConfig } from "../../src/site-config.ts";
 
 // Properties of the sitemap, over generated corpora: the
 // sitemap is built from the route table, so its URLs and

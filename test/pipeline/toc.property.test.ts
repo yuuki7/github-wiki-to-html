@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
-import { tocItems } from "../../lib/pipeline/toc.ts";
-import type { Heading } from "../../lib/pipeline/markdown.ts";
+import { tocItems } from "../../src/pipeline/toc.ts";
+import type { Heading } from "../../src/pipeline/markdown.ts";
 
 // Properties of the contents list, over generated heading
 // lists: the examples in toc.test.ts pin the spellings;

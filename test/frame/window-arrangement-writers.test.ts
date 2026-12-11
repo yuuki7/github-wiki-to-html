@@ -9,7 +9,7 @@ import {
   resizeWindow,
   standingRect,
   takeSize,
-} from "../../lib/frame/window-arrangement.ts";
+} from "../../src/frame/window-arrangement.ts";
 
 // The arrangement's writers — dragging, resizing, and
 // the fitting that is a reading, never a write.

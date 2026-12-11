@@ -1,19 +1,18 @@
 {
   "entry": [
-    "app/**/page.tsx",
-    "app/**/layout.tsx",
-    "app/**/not-found.tsx",
-    "app/**/error.tsx",
-    "app/**/global-error.tsx",
-    "app/**/robots.ts",
-    "app/**/sitemap.ts",
+    "src/app/**/page.tsx",
+    "src/app/**/layout.tsx",
+    "src/app/**/not-found.tsx",
+    "src/app/**/error.tsx",
+    "src/app/**/global-error.tsx",
+    "src/app/**/robots.ts",
+    "src/app/**/sitemap.ts",
     "bin/*.ts",
     "scripts/*.ts",
     "test/**/*.ts"
   ],
   "project": [
-    "app/**/*.{ts,tsx,css}",
-    "components/**/*.{ts,tsx}",
+    "src/**/*.{ts,tsx,css}",
     "lib/**/*.ts",
     "scripts/**/*.ts",
     "bin/**/*.ts",

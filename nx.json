@@ -1,7 +1,10 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "default": [
+      "{projectRoot}/**/*",
+      "sharedGlobals"
+    ],
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/pnpm-lock.yaml",
@@ -9,9 +12,8 @@
       "{workspaceRoot}/project.json"
     ],
     "siteSources": [
-      "{projectRoot}/app/**/*",
-      "{projectRoot}/components/**/*",
       "{projectRoot}/lib/**/*",
+      "{projectRoot}/src/**/*",
       "{projectRoot}/scripts/**/*",
       "{projectRoot}/bin/**/*",
       "{projectRoot}/public/**/*",
@@ -23,9 +25,8 @@
       "!{projectRoot}/public/assets/js/expressive-code.js"
     ],
     "tsSources": [
-      "{projectRoot}/app/**/*",
-      "{projectRoot}/components/**/*",
       "{projectRoot}/lib/**/*",
+      "{projectRoot}/src/**/*",
       "{projectRoot}/scripts/**/*",
       "{projectRoot}/bin/**/*",
       "{projectRoot}/test/**/*",
@@ -47,31 +48,45 @@
           "runtime": "node -e \"const fs=require('node:fs'),c=require('node:crypto'),p=require('node:path');const h=c.createHash('sha256');const w=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){const f=p.join(d,e.name);e.isDirectory()?w(f):(h.update(f),h.update(fs.readFileSync(f)))}};w('data/md');console.log(h.digest('hex'))\""
         }
       ],
-      "outputs": ["{workspaceRoot}/out"]
+      "outputs": [
+        "{workspaceRoot}/out"
+      ]
     },
     "check-exports": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "check-format": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "lint": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "test": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "typecheck": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     },
     "test-coverage": {
       "cache": true,
-      "inputs": ["tsSources"]
+      "inputs": [
+        "tsSources"
+      ]
     }
   },
   "analytics": true

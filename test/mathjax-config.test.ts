@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { mathJaxConfig } from "../lib/mathjax-config.ts";
+import { mathJaxConfig } from "../src/mathjax-config.ts";
 
 // The MathJax configuration the shell puts on window.MathJax
 // before it loads the library: the contract the typesetting

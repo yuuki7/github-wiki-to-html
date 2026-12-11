@@ -39,19 +39,19 @@
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/oxfmt.ignore --check \"{app,components,lib,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
+        "command": "oxfmt --ignore-path .config/oxfmt.ignore --check \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/oxfmt.ignore --write \"{app,components,lib,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
+        "command": "oxfmt --ignore-path .config/oxfmt.ignore --write \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c .config/oxlint.json app components lib scripts bin test .config"
+        "command": "oxlint -c .config/oxlint.json lib src scripts bin test .config"
       }
     },
     "typecheck": {

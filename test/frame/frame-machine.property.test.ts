@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
 import { createActor } from "xstate";
-import { type FrameEvent, frameMachine, placementOf } from "../../lib/frame/frame-machine.ts";
-import { standingRect } from "../../lib/frame/window-arrangement.ts";
-import type { AiPlacement } from "../../lib/frame/frame-machine.ts";
+import { type FrameEvent, frameMachine, placementOf } from "../../src/frame/frame-machine.ts";
+import { standingRect } from "../../src/frame/window-arrangement.ts";
+import type { AiPlacement } from "../../src/frame/frame-machine.ts";
 
 // Properties of the frame machine, over generated event
 // sequences: frame-machine.test.ts pins the transition

@@ -5,7 +5,7 @@ import {
   emptyArrangement,
   standingRect,
   takeSize,
-} from "../../lib/frame/window-arrangement.ts";
+} from "../../src/frame/window-arrangement.ts";
 
 // The window's size: the default the screen gives it, and
 // the taking of that size into the arrangement, once.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { shouldFocusComposer } from "../../lib/frame/composer-focus.ts";
+import { shouldFocusComposer } from "../../src/frame/composer-focus.ts";
 
 test("opening the assistant focuses its composer", () => {
   // From minimized to every open form, on any screen kind.

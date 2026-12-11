@@ -3,7 +3,7 @@
 The static site builder for the wiki: it reads the Markdown (GFM with YAML
 front matter) that the converter writes, and exports a static HTML site that
 any file host can serve. There is no server at runtime. Everything is one
-TypeScript project at the repository root; the converter is `lib/converter/`,
+TypeScript project at the repository root; the converter is `lib/`,
 driven by `bin/github-wiki-to-md.ts`.
 
 ## The shape in one line
@@ -14,22 +14,22 @@ driven by `bin/github-wiki-to-md.ts`.
 
 From the outside in:
 
-- `app/` — the Next.js App Router. One optional catch-all
-  (`app/[[...segments]]`) serves every path, plus the app-level not-found and
-  error pages and the sitemap route. The layout owns the document element and
-  renders the route's head and shell around the page.
-- `components/` — React views. Server components render content; client
+- `src/app/` — the Next.js App Router. One optional catch-all
+  (`src/app/[[...segments]]`) serves every path, plus the app-level not-found
+  and error pages and the sitemap route. The layout owns the document element
+  and renders the route's head and shell around the page.
+- `src/components/` — React views. Server components render content; client
   components (`"use client"`) are the interactive frame, the assistant, the
   menus, and the drawer.
-- `lib/` — the model, framework-free where it can be:
-  - `routing/` — the URL scheme (`urls.ts`), the route table (`routes.ts`),
-    the sitemap (`sitemap.ts`).
-  - `pages/` — route resolution (`route-view.ts`), the head metadata, and the
-    data one page is assembled from.
+- `src/` (the rest) — the site's model, framework-free where it can be:
+  - `page-data/` — route resolution (`route-view.ts`), the head metadata, and
+    the data one page is assembled from.
   - `pipeline/` — reading Markdown entries (`content.ts`), Markdown to hast
     (`markdown.ts`), hast to React (`render-article.ts`), render caching
     (`render-entry.ts`), the table of contents (`toc.ts`), Expressive Code
     options.
+  - `routing/` — the URL scheme (`urls.ts`), the route table (`routes.ts`),
+    the sitemap (`sitemap.ts`).
   - `i18n/` — language identity, the translation-completeness rule, UI
     strings (i18next resources).
   - `frame/` — the assistant's placement state machine and its pure
@@ -38,10 +38,12 @@ From the outside in:
   - `platform/` — the browser-facing helpers (storage, file walking,
     memoization).
   - `view/` — view models and the one shared link component.
-  - `converter/` — the wiki-to-GFM converter (history, META.md sync,
-    the Gollum dialect), with its CLI at `bin/github-wiki-to-md.ts`.
-- `compat/` — the earlier Ruby converter, kept as a dev-only
-  differential oracle.
+- `lib/github-wiki/` is the `@wikinder/github-wiki` module: the wiki
+  repository and history, the META.md sync, the Gollum dialect and the
+  interchange schema, with the converter CLI at
+  `bin/github-wiki-to-md.ts`.
+- `test/ruby/` — the Gollum compatibility check and its dev-only Ruby
+  driver.
 - `scripts/` — build steps run around `next build`: writing Expressive
   Code's modules, copying content and MathJax assets, normalizing exported
   filenames.
@@ -84,15 +86,16 @@ the assistant's draft and loaded model survive a move to another page. Page
 content arrives as server-rendered children: the Markdown pipeline renders the
 article body to React elements (`article-page-data.ts`), and the frame receives
 them as its children. The assistant's model library is imported on the first
-question, not with the page (`lib/ai/ai-client.ts`).
+question, not with the page (`src/ai/ai-client.ts`).
 
 ## Rules the tests enforce
 
-- `lib/` never imports from `components/` (`test/architecture.test.ts`), and
-  only `lib/site-language.ts` names `data/site.json` directly.
-- Converter modules (`lib/converter/history`, `meta`, `site`, `wiki`) never
-  reach a client component: they use the filesystem and the native git
-  bindings.
+- The module (`lib/`) never imports the site (`src/`, `components/` or
+  `app/`), and the site reaches it only through its public entries,
+  `lib/github-wiki/index.ts` and `lib/github-wiki/schema.ts` (`test/architecture.test.ts`). Only
+  `src/site-language.ts` names `data/site.json` directly.
+- The module's git and filesystem modules (`lib/history`, `meta`, `site`,
+  `wiki`) never reach a client component.
 - A client module imports no `node:` builtin and no server-only lib module.
 - Unit tests (`test/**/*.test.ts`, Vitest) build their own fixtures: no test
   reads `data/md/` or needs a build. Browser tests (`test/browser`,

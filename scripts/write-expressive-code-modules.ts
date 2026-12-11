@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRenderer } from "rehype-expressive-code";
-import { expressiveCodeBaseOptions } from "../lib/pipeline/expressive-code.ts";
+import { expressiveCodeBaseOptions } from "../src/pipeline/expressive-code.ts";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outPath = path.join(rootDir, "public", "assets", "js", "expressive-code.js");

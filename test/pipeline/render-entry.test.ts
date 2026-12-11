@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { test } from "vitest";
-import { renderEntry } from "../../lib/pipeline/render-entry.ts";
-import type { AnchorProps } from "../../lib/pipeline/render-article.ts";
-import type { PageEntry } from "../../lib/pipeline/content.ts";
+import { renderEntry } from "../../src/pipeline/render-entry.ts";
+import type { AnchorProps } from "../../src/pipeline/render-article.ts";
+import type { PageEntry } from "../../src/pipeline/content.ts";
 
 // A stand-in for the site's link component: the pipeline only
 // hands anchors to it, and the unit tests render no DOM.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { missingVersions } from "../../lib/i18n/missing-versions.ts";
+import { missingVersions } from "../../src/i18n/missing-versions.ts";
 
 // The completeness rule, against a fixture configuration:
 // the rule is a function of the entries and the declared
