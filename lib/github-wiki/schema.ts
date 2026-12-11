@@ -6,9 +6,9 @@ import { z } from "zod";
 
 const requiredText = z.string().min(1);
 
-// A date as the front matter carries it: ISO 8601, UTC, second precision, and
-// nothing else. Another string form, or a YAML date with fractional seconds,
-// fails the build naming the file; a YAML date is written in that same form.
+// A date as the front matter carries it: ISO 8601, UTC, second precision, nothing
+// else. Another string form, or a YAML date with fractional seconds, fails the build
+// naming the file -- checked before the transform, which would truncate the fraction.
 const dateLike = z
   .union([z.iso.datetime({ offset: false, precision: 0 }), z.date()])
   // The fractional-second complaint is made outside the union:

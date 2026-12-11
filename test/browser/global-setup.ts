@@ -3,9 +3,9 @@ import path from "node:path";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
 
-// An incomplete build otherwise shows up as a page whose scripts never
-// arrive, and every test waits out its timeout. So every built page is read,
-// and every script and stylesheet it names must be on disk.
+// An incomplete build otherwise shows up as pages whose scripts never arrive and
+// every test waiting out its timeout. So every built page is read -- whole at the
+// home page is not whole everywhere -- and missing files fail at once, named.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 

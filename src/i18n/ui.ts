@@ -51,7 +51,7 @@ export interface UiStrings {
 }
 
 // The lookup, language fallback, and interpolation are handled
-// here; the localized resource tables live in ui-translations.ts.
+// here; the localized resource tables are uiResources.
 const i18n = createInstance();
 void i18n.init({
   resources: uiResources,

@@ -1,7 +1,7 @@
 import { uiFor } from "../i18n/ui";
 // The stub's body: the language its link is written in, and the
 // target URL already resolved to the version's own URL form. The rest
-// of the stub's page is its metadata (src/page-data/route-metadata.ts).
+// of the stub's page is its metadata (metadataForView).
 interface RedirectProps {
   // The version the stub stands in for. The default only covers a
   // caller that does not know the language.

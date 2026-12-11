@@ -83,8 +83,8 @@ test("client components do not import node builtins or server-only modules", () 
 
 test("the module is self-contained: lib never imports the site", () => {
   // The module builds on nothing of the site's. A lib module that
-  // reaches into src/, components/ or app/ would make the future
-  // package depend on this application.
+  // reaches into the site would make the future package depend on
+  // this application.
   for (const file of allSourceFiles) {
     if (!relative(file).startsWith(`lib${path.sep}`)) {
       continue;
@@ -97,9 +97,9 @@ test("the module is self-contained: lib never imports the site", () => {
 });
 
 test("the site reaches the module only through its public entries", () => {
-  // github-wiki/index.ts is the converter's API; github-wiki/schema.ts
-  // is the interchange format's (the front matter schema). Anything else
-  // under lib/ is the module's own business.
+  // The converter's API entry and the interchange format's schema
+  // entry are the public ones; anything else in the module is its
+  // own business.
   const publicEntries = new Set(["github-wiki/index.ts", "github-wiki/schema.ts"]);
   for (const file of siteFiles) {
     for (const match of read(file).matchAll(/from\s+["'][^"']*\/lib\/([^"']+)["']/gu)) {

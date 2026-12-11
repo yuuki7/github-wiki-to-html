@@ -1,7 +1,6 @@
-// The MathJax configuration. Typeset (components/Typeset.tsx)
-// puts this object on window.MathJax before it loads the
-// MathJax startup script, so the configuration is in place
-// when MathJax loads.
+// The MathJax configuration. The Typeset component puts this
+// object on window.MathJax before it loads the MathJax startup
+// script, so the configuration is in place when MathJax loads.
 
 // A math item, in the shape the code below builds: its start
 // and end, each on a text node.

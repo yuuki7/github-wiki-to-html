@@ -1,9 +1,8 @@
 // Language codes: detecting a page body's language and normalizing a code to
-// the site's directory form. Chinese becomes "zh" (Simplified) or "zh-hant"
-// (Traditional), decided by counting script-only characters, default Simplified.
-//
-// Detection is a placeholder behind one type (the project expects a local or
-// cloud LLM call later); the heuristic reads writing systems, never ground truth.
+// the site's directory form. Chinese becomes "zh" (Simplified, the default and
+// the larger readership) or "zh-hant" (Traditional), decided by counting
+// script-only characters. Detection is a placeholder behind one type (a local
+// or cloud LLM call later); the heuristic reads writing systems, never truth.
 
 export type LanguageDetector = (text: string) => string;
 
@@ -60,7 +59,7 @@ export const chineseVariant = (code: string, text?: string): string => {
 
 // A language code in the site's directory form: Chinese resolves to "zh" or
 // "zh-hant", region variants of supported languages collapse, and unknown
-// codes pass through lower-cased.
+// codes pass through lower-cased, the form URLs carry language tags in.
 export const normalizeLanguage = (
   code: string | null | undefined,
   text?: string | null,

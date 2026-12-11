@@ -8,8 +8,8 @@ import type { AlternateLink } from "../../routing/urls.ts";
 import SiteLink from "../../view/SiteLink";
 
 // The header's language switcher: a button naming the current language opens a
-// panel of every language -- one control, however many languages. Base UI's
-// Popover; the panel travels with the button as the page scrolls.
+// panel of every language -- one control, however many languages the site
+// gains. The panel is Base UI's Popover.
 
 export default function LanguageMenu({
   language,
@@ -32,6 +32,9 @@ export default function LanguageMenu({
           <ChevronDown className="size-4" aria-hidden />
         </Popover.Trigger>
         <Popover.Portal>
+          {/* Absolute positioning: the panel sits in the page and travels
+              with the button as it scrolls. It opens from the button's
+              start edge on a home page, its end edge elsewhere. */}
           <Popover.Positioner
             className="z-60"
             side="bottom"

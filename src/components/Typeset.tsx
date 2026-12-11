@@ -8,8 +8,8 @@ import { mathJaxConfig } from "../mathjax-config";
 // pages never download MathJax or its fonts.
 
 // Served from the site itself: the build copies the installed
-// MathJax package into the assets (see scripts/copy-mathjax.ts), so
-// nothing is loaded from a third party at run time.
+// MathJax package into the assets, so nothing is loaded from a
+// third party at run time.
 const MATHJAX_STARTUP_SRC = "/assets/mathjax/startup.js";
 
 interface MathJaxGlobal {
@@ -24,8 +24,8 @@ const loadScript = (src: string): Promise<void> =>
     const script = document.createElement("script");
     script.src = src;
     // Not async=false: a dynamically inserted script with async=false holds
-    // back the load event, so a page with math would wait for the CDN (forever
-    // if it is blocked). Typesetting is an enhancement; onload still arrives.
+    // back the load event, so a page with math would wait on MathJax itself
+    // (forever, if the request hangs). Typesetting is an enhancement only.
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);

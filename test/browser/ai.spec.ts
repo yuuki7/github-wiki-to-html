@@ -4,6 +4,9 @@ import { type Page, expect, test } from "@playwright/test";
 // Transformers.js in a worker, not the site's own behaviour): model choice,
 // article context, streaming, mirroring and failure text are pinned here.
 
+// The Worker is replaced before the page's scripts run by a fixture speaking
+// the provider's protocol: it records what it was asked to load and answer,
+// and answers canned words.
 const fixtureWorker = (onLoad: string): string => `
 class FixtureWorker {
   constructor() {

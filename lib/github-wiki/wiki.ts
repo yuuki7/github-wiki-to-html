@@ -561,8 +561,8 @@ const drainIter = <T>(iterator: Iterator<T>): T[] => {
 };
 
 // Front matter as the site reads it: the opening --- line and the YAML; the
-// caller closes it and leaves a blank line. Date-like values are quoted so a
-// reader gets a string, not a YAML timestamp.
+// caller closes it and leaves a blank line. lineWidth 0 keeps long values on
+// one line; date-like values are quoted, or a reader gets a YAML timestamp.
 const frontMatterBlock = (data: Record<string, string | boolean>): string => {
   const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
     /^(creation_date|modified_date): (?!['"])(.+)$/gmu,

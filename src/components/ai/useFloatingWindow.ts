@@ -55,9 +55,9 @@ export const useFloatingWindow = (
 
   const arrangement = useSelector(actorRef, (snapshot) => snapshot.context.arrangement);
 
-  // The arrangement outlives the page: restored once after it stands (storage
-  // is the browser's, so not the machine's initial context), written back on
-  // every move or resize.
+  // The arrangement outlives the page: restored once after it stands --
+  // storage is the browser's, so it cannot be the machine's initial context
+  // without a hydration mismatch -- and written back on every move or resize.
   const arrangementRestored = useRef(false);
   useEffect(() => {
     if (arrangementRestored.current) {

@@ -9,7 +9,7 @@ import SidebarMenu from "../sidebar/SidebarMenu";
 
 // The left sidebar's menu as a drawer, where it is not a plain sidebar (a
 // narrow screen, or a wide one with the AI panel standing): Base UI's Drawer,
-// non-modal, so the page stays the reader's. Focus leaving is not a dismissal.
+// non-modal, so the page behind it stays the reader's to work with.
 
 export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
   const { drawerOpen, setDrawerOpen } = useFrame();
@@ -24,6 +24,9 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
     <Drawer.Root
       open={drawerOpen}
       onOpenChange={(next, details) => {
+        // Focus leaving is not a dismissal: the page behind the drawer is
+        // the reader's -- the AI above all, which focuses its own input
+        // as it opens.
         if (!next && details.reason === "focus-out") {
           details.cancel();
           return;

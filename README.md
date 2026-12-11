@@ -65,9 +65,9 @@ The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <
   - `pnpm exec nx test-changed`
     Runs only the unit tests affected by the files changed since HEAD (a loop accelerator, not a gate).
   - `pnpm exec nx test-coverage`
-    Runs the unit tests with coverage of `lib/`. The thresholds are a floor, not a goal: adequacy is measured by mutation testing.
+    Runs the unit tests with coverage of `lib/` and `src/`. The thresholds are a floor, not a goal: adequacy is measured by mutation testing.
   - `pnpm exec nx test-mutation`
-    Runs mutation testing over `lib/`. Periodic only; not part of `pnpm exec nx test`.
+    Runs mutation testing over `lib/` and `src/`. Periodic only; not part of `pnpm exec nx test`.
   - `pnpm exec nx test-browser`
     Runs the browser tests against the built site (the target builds it first).
   - `pnpm exec nx test-browser-changed`
@@ -131,6 +131,6 @@ This project uses the following tools for maintainability:
 
 - Ground truth stands outside the implementation. Tests are written from the specification, from behaviour verified on the real GitHub Wiki, and from fixtures — never from the implementation's current output. A test that would pass unchanged against a wrong implementation is not a test.
 - Behaviour is pinned at boundaries: URL semantics, the pipeline's output shapes, the DOM contracts. Tests that reach into internals break under refactoring and are not written; where a module cannot be imported by the test runner at all (a framework import in the way), the seam is moved so the boundary can be pinned, as with the pipeline's anchor component.
-- Adequacy is measured, not judged. `pnpm exec nx test-mutation` runs Stryker over the files named in `.config/stryker.config.ts` and reports a mutation score; the baseline and the equivalent mutants are recorded in that file. It runs periodically, not in the check chain — minutes, not seconds.
+- Adequacy is measured, not judged. `pnpm exec nx test-mutation` runs Stryker over the files named in `.config/stryker.config.ts` and reports a mutation score; no baseline is recorded for the current tree yet; that file is where the next periodic run records it, with the equivalent mutants triaged then. It runs periodically, not in the check chain — minutes, not seconds.
 - Property-based tests (fast-check) stand beside the example tests for the pure cores: the examples pin the readings that matter, the properties pin the shape for every generated input.
 - Layers and budgets. The unit suite is the iteration loop: budget 15 seconds (measured 3 seconds). The browser suite runs against the built site: budget 2 minutes (measured 65–75 seconds). The corpus layer is thin by design: the whole-export invariant in `test/browser/export.spec.ts`, and the fixture pages named in `test/browser/fixture-pages.ts`, whose relied-upon properties the tests that rely on them assert as preconditions, so a changed fixture fails as a broken fixture, not as broken code. A change that pushes a suite past its budget is a design question, not a nuisance.

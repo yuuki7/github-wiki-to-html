@@ -30,9 +30,9 @@ interface FrameLayoutProps {
   sidebarFits: boolean;
 }
 
-// The row's three columns: sidebar, article measure, and a balancing third.
-// While the AI panel stands the third goes and the first is the sidebar's
-// measure if it fits; on a narrow screen the row is one column.
+// The row's three columns: sidebar, article measure, and a balancing third,
+// so the article stands centred. While the AI panel stands the third goes;
+// the first is the sidebar's measure if it fits, a share of the rest if not.
 const rowColumns = (docked: boolean, sidebarFits: boolean): string => {
   if (!docked) {
     return "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)]";
@@ -66,9 +66,9 @@ export default function FrameLayout({
             class, so the regions themselves stay mounted. */}
         <div className={fullscreen ? "hidden" : "contents"}>{header}</div>
         <div ref={rowRef} className="flex min-h-0 min-w-0 flex-1">
-          {/* The library scrolls each panel's inner box, which makes the
-              sidebars' sticky positioning inert; clipping the group's
-              overflow instead keeps them sticky without a scroll container. */}
+          {/* The library scrolls each panel's inner box, making the sidebars' sticky positioning
+              inert. Clipping overflow instead, through its style prop over its defaults, keeps
+              them sticky; panels still shrink below their content, wide content off the page. */}
           <Group
             className="min-w-0 flex-1"
             orientation="horizontal"

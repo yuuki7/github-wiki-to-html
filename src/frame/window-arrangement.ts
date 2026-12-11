@@ -1,8 +1,7 @@
 // The floating AI window's arrangement: where it stands, and how big it
 // is. One arrangement serves both screen kinds -- the kind governs the
 // page's layout, not the window's place, and a place kept per kind would
-// throw the window to the corner at every crossing. Size is taken once;
-// place is kept exactly once written, and only fitted for standing.
+// throw the window to the corner at every crossing, a jump, not a move.
 
 import { z } from "zod";
 export interface ScreenSize {
@@ -88,15 +87,17 @@ export const defaultSize = (screen: ScreenSize, kind: ScreenKind): WindowSize =>
   return { width, height };
 };
 
-// Default place: screen's bottom right (bottom left in RTL), a margin in,
-// holding a window of the given size.
+// Default place: the screen's bottom corner (left in RTL), a margin in. Read
+// as the screen stands, never taken once: the crossing is dragged through, and
+// a corner fixed at its first moment strands the window short of the final one.
 export const cornerPlace = (screen: ScreenSize, size: WindowSize, rtl: boolean): WindowPlace => ({
   left: rtl ? windowMargin : screen.width - size.width - windowMargin,
   top: screen.height - size.height - windowMargin,
 });
 
-// Takes the default size once, when the window first stands; a size
-// already taken (here or by the reader) is left as it is.
+// Takes the default size once, when the window first stands: a size read
+// afresh at every drawing would grow and shrink as the reader resizes the
+// browser. A size already taken (here or by the reader) is left as it is.
 export const takeSize = (
   arrangement: WindowArrangement,
   screen: ScreenSize,
@@ -157,8 +158,9 @@ export const fitRect = (rect: WindowRect, screen: ScreenSize): WindowRect => {
   };
 };
 
-// How the window stands: the arrangement's size (this screen's default
-// until taken) at its place, or this screen's corner if none is written.
+// How the window stands: its size (this screen's default until taken) at its
+// place, fitted to the screen; an unwritten place is the corner, a written
+// one kept exactly, so a round trip out and back restores it.
 export const standingRect = (
   arrangement: WindowArrangement,
   screen: ScreenSize,

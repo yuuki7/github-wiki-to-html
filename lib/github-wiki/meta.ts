@@ -1,8 +1,8 @@
 // Reads and writes META.md, syncing article rows with git history: one row
 // per name -- an article row per page, a redirect row per renamed-away name,
-// the redirect carrying only its own language and current target. Rows are
-// kept as read (curated author and creation date) with the modified date
-// refreshed from git; language is detected once, never refreshed.
+// carrying only its own language and current target. A redirect whose
+// language is its target's leaves the cell empty; reading fills it back in,
+// so rows in memory always carry the language itself.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -177,7 +177,7 @@ const legacyFormat = (lines: readonly string[]): boolean =>
 
 // Rewrites legacy lines in memory: each article keeps its cells with an empty
 // redirect cell, each alias becomes a redirect row in the article's language.
-// Aliases shadowed by an article, or claimed twice, are dropped.
+// Shadowed aliases are dropped; claimed twice, dropped with a warning.
 const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   const articles: string[][] = [];
   const articleSlugs = new Set<string>();
@@ -293,9 +293,9 @@ export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
 
 const basenameSlug = (page: string): string => path.basename(page, ".md");
 
-// The synced rows for these pages, by slug. Writing is writeMeta's job, so a
-// build never mutates the source tree. With prevHead, untouched pages keep
-// their row verbatim.
+// The synced rows for these pages, by slug; rows for missing or deleted pages
+// are rebuilt from history. Writing is writeMeta's job, so a build never
+// mutates the source tree; with prevHead, untouched pages keep their row.
 export const syncMeta = (
   host: MetaHost,
   pages: readonly string[],
@@ -504,8 +504,9 @@ const inheritedRow = (
   return null;
 };
 
-// Rebuilds one article row, refreshing git-derived fields and keeping
-// the curated ones.
+// Rebuilds one article row: the modified date is refreshed from git, the
+// curated author and creation date are kept, and the language is never
+// re-detected -- a heuristic flip would silently rewrite a reviewed value.
 const refreshRow = (host: MetaHost, page: string, previous: MetaRow | null): MetaRow => {
   const slug = basenameSlug(page);
   const bounds = host.commitBoundsFor(page);

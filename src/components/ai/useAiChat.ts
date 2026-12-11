@@ -73,9 +73,9 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     }
   }, [messages, chatStatus]);
 
-  // Opening the assistant puts the cursor in the composer, when it
-  // should (see src/frame/composer-focus.ts): the reader opened it
-  // to type. The focus does not scroll the page under the panel.
+  // Opening the assistant puts the cursor in the composer when
+  // shouldFocusComposer says so: the reader opened it to type.
+  // The focus does not scroll the page under the panel.
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const previousPlacement = useRef<AiPlacement>(placement);
   useEffect(() => {

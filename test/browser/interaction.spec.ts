@@ -44,7 +44,7 @@ test("a code block's copy button copies the code and says so in its pill", async
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/Bear-arithmetic");
   // The page carrying a code block is the fixture's part
-  // of the bargain (see fixture-pages.ts).
+  // of the bargain (see the fixture manifest).
   fixturePrecondition(
     (await page.locator(".expressive-code .copy button").count()) > 0,
     "/Bear-arithmetic",

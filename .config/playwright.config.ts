@@ -1,8 +1,8 @@
-// Browser tests against the built site in out/, served as the preview
-// serves it: build first (pnpm exec nx build), then pnpm exec nx test-browser.
-// Paths here are relative to this file (.config/), so they climb one level.
-// The unit tests in test/ pin the arrangement's arithmetic; these pin its
-// behaviour in a real browser, where a wrong reading shows as a wrong window.
+// Browser tests against the built site, served as the preview serves it;
+// pnpm exec nx test-browser builds it first. Paths here are relative to
+// this file, so they climb one level. The unit tests pin the arrangement's
+// arithmetic; these pin its behaviour in a real browser, where a wrong
+// reading shows as a window in the wrong place.
 
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
@@ -10,11 +10,11 @@ export default defineConfig({
   outputDir: "../test-results",
   timeout: 60_000,
   // Two workers: the suite is wait-bound more than CPU-bound, so it measured
-  // barely faster than one (65s vs 67s); a bigger machine can use more. The
-  // budget that matters is two minutes (AGENTS.md, Test design).
+  // barely faster than one (65s vs 67s, 2026-12-07); a bigger machine can use
+  // more. The budget that matters is two minutes (AGENTS.md, Test design).
   workers: 2,
-  // Fails at once, before any test runs, when the built
-  // site is incomplete — see test/browser/global-setup.ts.
+  // The global setup fails at once, before any test runs, when
+  // the built site is incomplete.
   globalSetup: "../test/browser/global-setup.ts",
   use: {
     baseURL: "http://127.0.0.1:4322",
@@ -31,8 +31,8 @@ export default defineConfig({
     cwd: "..",
     url: "http://127.0.0.1:4322",
     // Never reuse a server already on the port: in a worktree tree it may
-    // serve another worktree's build, and the tests would silently run
-    // against the wrong site.
+    // serve another worktree's build, silently testing the wrong site. A
+    // held port is an error the reader can act on; a wrong build is not.
     reuseExistingServer: false,
   },
 });

@@ -1,8 +1,8 @@
-// Gollum's Markdown dialect to GFM: wikilinks ([[Page]], [[Page|Text]],
-// ![[image.png]] or [[image.png]] by extension) become Markdown links, or
-// raw HTML anchors inside raw HTML blocks. Raw HTML blocks are parsed
-// together as one HTML5 stream (parse5), since <details> and the like span
-// several blocks; everything else is reserialized by that parser.
+// Gollum's Markdown dialect to GFM: wikilinks ([[Page]], [[Page|Text]], ![[image.png]]
+// or [[image.png]] by extension) become Markdown links, or raw HTML anchors inside raw
+// HTML blocks. Those blocks are parsed together as one HTML5 stream (parse5), since
+// <details> and the like span several; reserialization normalizes the markup (an
+// implied <tbody>, say), so the source bytes are not preserved.
 
 import { randomBytes } from "node:crypto";
 import path from "node:path";

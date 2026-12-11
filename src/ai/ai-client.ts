@@ -1,7 +1,7 @@
 // The Transformers.js side of the AI: the conversation's mirror in session
 // storage and the chat transport from the AI SDK's useChat to the model.
 // The conversation lives here, not in the component, so it survives
-// navigation. The model runs in a worker (worker.ts) the provider serves.
+// navigation. The model runs in a worker the provider serves.
 
 import {
   type ChatTransport,

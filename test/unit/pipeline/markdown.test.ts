@@ -114,9 +114,9 @@ test("headings give repeated titles distinct slugs and plain text", async () => 
 });
 
 test("the footnotes section's heading is collected as footnote-label", async () => {
-  // The table of contents is what leaves this heading out
-  // (see components/toc/Toc.tsx); the pipeline's contract
-  // is that the heading arrives under this slug.
+  // The table of contents component is what leaves this heading
+  // out; the pipeline's contract is that the heading arrives
+  // under this slug.
   const md = ["A note[^1].", "", "[^1]: the note"].join("\n");
   const { headings } = await processMarkdown(md, process.cwd());
   assert.deepEqual(headings, [{ depth: 2, slug: "footnote-label", text: "Footnotes" }]);

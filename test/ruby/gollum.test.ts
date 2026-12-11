@@ -8,12 +8,11 @@ import { parseFragment } from "parse5";
 import { mdDir, readEntries } from "../../src/pipeline/content.ts";
 
 // The Gollum compatibility check: the real gollum-lib renders the test wiki
-// and the converter's Markdown for the same page goes through the same
-// engine (see render.rb), so the documents compare by meaning.
+// and the converter's Markdown for the same page goes through the same engine
+// (the Ruby oracle's renderer), so the documents compare by meaning.
 
-// The corpus layer, like the browser suite: it needs the wiki submodule,
-// converted Markdown behind it (`pnpm exec nx build-convert`) and the Ruby
-// gems; it is never part of the unit suite.
+// The corpus layer: it needs the wiki submodule, converted Markdown behind it
+// (`pnpm exec nx build-convert`) and the Ruby gems, never the unit suite.
 
 const wikiPath = path.join(import.meta.dirname, "..", "..", "data", "wiki");
 const site = JSON.parse(
@@ -37,14 +36,14 @@ const convertedPages = (): Record<string, string> => {
 };
 
 // Both documents as one canonical string. Renderer decoration, not meaning, is
-// normalized away: class/rel, href spelling (/Page.md vs /Page), image size and
-// alt, code wrappers, gollum's empty heading anchors, whitespace, final newline.
+// normalized away; each normalization is named where it happens below.
 const languagePrefix = /^\/(?:ar|de|en|ja|zh|zh-hant)(?=\/|$)/u;
 
 const normalizeHref = (href: string): string => {
   const decoded = decodeURI(href);
-  // gollum links a page by its title ("/Bear arithmetic"), the
-  // converter by its slug ("/Bear-arithmetic"): one page.
+  // gollum links the page file by its title ("/Bear arithmetic.md"),
+  // the converter the page URL by its slug: compared by page, not
+  // by spelling.
   const withoutMd = decoded.replace(/\.md(?=#|$)/u, "").replaceAll(" ", "-");
   return withoutMd.replace(languagePrefix, "");
 };
@@ -56,6 +55,9 @@ const normalizeSrc = (src: string): string => {
   return decoded.startsWith("/") ? decoded : `/${decoded}`;
 };
 
+// Attributes as compared: class and rel go (gollum decorates wiki links and
+// headings with them), and an image's width, height and alt go (the converter
+// adds the file's size and a name-derived alt; gollum does not).
 const canonicalAttributes = (tagName: string, attrs: { name: string; value: string }[]): string =>
   attrs
     .filter((attr) => {
@@ -110,6 +112,7 @@ const canonical = (html: string): string => {
     }
     const children = (entry.childNodes ?? []).map(walk).join("");
     if (entry.tagName === "a" && children === "") {
+      // gollum puts an empty anchor before each heading.
       return "";
     }
     const attrs = canonicalAttributes(entry.tagName, entry.attrs ?? []);
@@ -118,6 +121,7 @@ const canonical = (html: string): string => {
       // renderer put around it.
       return `PRE(${textOf(entry).replace(/\s+/gu, " ").trim()})`;
     }
+    // A fenced block's trailing newline is the fence's, not the code's.
     const text = entry.tagName === "code" ? children.trimEnd() : children;
     return `<${entry.tagName} ${attrs}>${text}</${entry.tagName}>`;
   };

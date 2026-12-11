@@ -21,9 +21,9 @@ export interface Heading {
   text: string;
 }
 
-// Relative-path images live beside the article file and are served as assets:
-// the build copies them (scripts/copy-assets.ts) and the reference is rewritten.
-// The element carries its size so the page does not move; a missing image warns.
+// Relative-path images live beside the article file, served as assets: the build
+// copies them into the output, the reference rewritten and sized so the page
+// does not move. Missing or unreadable, it warns; the page still publishes.
 const images = (assetDir: string) => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName !== "img") {
