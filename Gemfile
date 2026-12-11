@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Ruby is kept for one thing only: the Gollum compatibility oracle in
-# test/ruby (test-compat), which renders the wiki with the real
+# test/ruby (test-ruby), which renders the wiki with the real
 # gollum-lib and the converter's Markdown with the same Markdown engine.
 # Nothing in the site's build or the converter uses these gems.
 

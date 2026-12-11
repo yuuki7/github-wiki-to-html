@@ -9,7 +9,7 @@
         "parallel": false,
         "commands": [
           "nx run github-wiki-to-html:setup-ts",
-          "nx run github-wiki-to-html:compat-setup"
+          "nx run github-wiki-to-html:setup-ruby"
         ]
       }
     },
@@ -19,7 +19,7 @@
         "command": "pnpm install && pnpm exec playwright install chromium"
       }
     },
-    "compat-setup": {
+    "setup-ruby": {
       "executor": "nx:run-commands",
       "options": {
         "command": "bundle check || bundle install"
@@ -119,10 +119,10 @@
         "command": "vitest run --config .config/vitest.export.config.ts --update"
       }
     },
-    "test-compat": {
+    "test-ruby": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config .config/vitest.compat.config.ts"
+        "command": "vitest run --config .config/vitest.ruby.config.ts"
       }
     },
     // --- Build

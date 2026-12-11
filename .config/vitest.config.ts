@@ -1,15 +1,14 @@
 // The unit suite: `pnpm exec nx test` runs it from the repository root,
 // and it must pass in a fresh worktree with no build behind it. It
-// covers the site's tests and the converter's alike. The export
-// snapshot check has its own config (.config/vitest.export.config.ts)
-// because it needs a built site.
+// covers the site's tests and the lib's alike, under test/unit/. The
+// Ruby oracle and the export snapshot check have their own configs
+// (.config/vitest.ruby.config.ts, .config/vitest.export.config.ts).
 
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["test/**/*.test.ts"],
-    exclude: ["test/snapshot/**", "test/ruby/**"],
+    include: ["test/unit/**/*.test.ts"],
     // The unit suite's coverage of the layer it targets: lib/ is the
     // pure logic the unit tests are written against. Components are
     // the browser suite's layer, and app/ the framework's glue.
