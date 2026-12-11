@@ -1,32 +1,54 @@
 {
-  "entry": [
-    "src/app/**/page.tsx",
-    "src/app/**/layout.tsx",
-    "src/app/**/not-found.tsx",
-    "src/app/**/error.tsx",
-    "src/app/**/global-error.tsx",
-    "src/app/**/robots.ts",
-    "src/app/**/sitemap.ts",
-    "bin/*.ts",
-    "scripts/*.ts",
-    "test/**/*.ts"
-  ],
-  "project": [
-    "src/**/*.{ts,tsx,css}",
-    "lib/**/*.ts",
-    "scripts/**/*.ts",
-    "bin/**/*.ts",
-    "test/**/*.ts",
-    "*.config.ts"
-  ],
+  "workspaces": {
+    "github-wiki-to-md": {
+      "entry": [
+        "bin/*.ts"
+      ],
+      "project": [
+        "bin/**/*.ts"
+      ]
+    },
+    "github-wiki-to-md/github-wiki": {
+      "entry": [
+        "test/**/*.ts"
+      ],
+      "project": [
+        "**/*.ts"
+      ],
+      "stryker": {
+        "config": [
+          "stryker.config.ts"
+        ]
+      }
+    },
+    "md-to-html": {
+      "entry": [
+        "src/app/**/page.tsx",
+        "src/app/**/layout.tsx",
+        "src/app/**/not-found.tsx",
+        "src/app/**/error.tsx",
+        "src/app/**/global-error.tsx",
+        "src/app/**/robots.ts",
+        "src/app/**/sitemap.ts",
+        "scripts/*.ts",
+        "test/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,css}",
+        "scripts/**/*.ts",
+        "test/**/*.ts"
+      ],
+      "stryker": {
+        "config": [
+          "stryker.config.ts"
+        ]
+      }
+    }
+  },
   "ignoreDependencies": [
     "mathjax",
     "@mathjax/mathjax-euler-font-extension",
-    "@mathjax/mathjax-newcm-font"
-  ],
-  "stryker": {
-    "config": [
-      "stryker.config.ts"
-    ]
-  }
+    "@mathjax/mathjax-newcm-font",
+    "eslint-plugin-no-comment-slop"
+  ]
 }

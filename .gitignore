@@ -8,13 +8,13 @@ vendor/bundle/
 next-env.d.ts
 test-results/
 reports/
-test/snapshot/__snapshots__/
-public/assets/js/expressive-code.js
+md-to-html/test/snapshot/__snapshots__/
+md-to-html/public/assets/js/expressive-code.js
 
-out/**
-!out/**/
-!out/index.html
-!out/Wikinder.html
+md-to-html/out/**
+!md-to-html/out/**/
+!md-to-html/out/index.html
+!md-to-html/out/Wikinder.html
 
 data/md/**
 !data/md/**/

@@ -1,163 +1,23 @@
 {
   "$schema": "./node_modules/nx/schemas/project-schema.json",
-  "name": "github-wiki-to-html",
+  "name": "workspace",
   "targets": {
-    // --- Setup
+    // Workspace-level tasks: dependencies, and the unused-code check
+    // that spans every project.
     "setup": {
       "executor": "nx:run-commands",
       "options": {
         "parallel": false,
         "commands": [
-          "nx run github-wiki-to-html:setup-ts",
-          "nx run github-wiki-to-html:setup-ruby"
+          "pnpm install && pnpm exec playwright install chromium",
+          "bundle check || bundle install"
         ]
       }
-    },
-    "setup-ts": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm install && pnpm exec playwright install chromium"
-      }
-    },
-    "setup-ruby": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "bundle check || bundle install"
-      }
-    },
-
-    // --- Checks
-    "check": {
-      "dependsOn": ["typecheck", "lint", "check-exports", "check-format"]
     },
     "check-exports": {
       "executor": "nx:run-commands",
       "options": {
         "command": "knip"
-      }
-    },
-    "check-format": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --check \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \"*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
-      }
-    },
-    "format": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --write \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \"*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
-      }
-    },
-    "lint": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "oxlint -c oxlint.json lib src scripts bin test next.config.ts postcss.config.ts .pnpmfile.mjs"
-      }
-    },
-    "typecheck": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "tsc -p tsconfig.json --noEmit"
-      }
-    },
-
-    // --- Tests
-    "test": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run"
-      }
-    },
-    "test-all": {
-      "dependsOn": ["test", "test-browser"]
-    },
-    "test-browser": {
-      "dependsOn": ["build"],
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "playwright test"
-      }
-    },
-    "test-browser-changed": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "playwright test --only-changed"
-      }
-    },
-    "test-changed": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run --changed"
-      }
-    },
-    "test-coverage": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run --coverage"
-      }
-    },
-    "test-mutation": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "stryker run"
-      }
-    },
-    "test-snapshot": {
-      "dependsOn": ["build"],
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run --config vitest.export.config.ts",
-        "env": {
-          "CI": "true"
-        }
-      }
-    },
-    "test-snapshot-update": {
-      "dependsOn": ["build"],
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run --config vitest.export.config.ts --update"
-      }
-    },
-    "test-ruby": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vitest run --config vitest.ruby.config.ts"
-      }
-    },
-    // --- Build
-    "build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "parallel": false,
-        "commands": [
-          "node scripts/write-expressive-code-modules.ts",
-          "next build",
-          "node scripts/copy-assets.ts",
-          "node scripts/copy-mathjax.ts",
-          "node scripts/normalize-export-filenames.ts"
-        ]
-      }
-    },
-    "build-convert": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "node bin/github-wiki-to-md.ts"
-      }
-    },
-    "build-all": {
-      "executor": "nx:run-commands",
-      "options": {
-        "parallel": false,
-        "commands": ["nx run github-wiki-to-html:build-convert", "nx run github-wiki-to-html:build"]
-      }
-    },
-
-    // --- Preview
-    "server": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm run preview"
       }
     }
   }

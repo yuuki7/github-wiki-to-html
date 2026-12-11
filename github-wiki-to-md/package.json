@@ -1,0 +1,14 @@
+{
+  "name": "github-wiki-to-md",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "github-wiki-to-md": "./bin/github-wiki-to-md.ts"
+  },
+  "dependencies": {
+    "@wikinder/github-wiki": "workspace:*"
+  },
+  "scripts": {
+    "convert": "node bin/github-wiki-to-md.ts"
+  }
+}

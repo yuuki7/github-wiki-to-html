@@ -8,88 +8,73 @@
 ## Directory structure
 
 - `.bundle/config` — Ruby Bundler config for project-local gem installation
-- `bin/github-wiki-to-md.ts` — Wiki -> GFM converter
 - `data/`
   - `md/` — GFM converted from wiki
   - `translations/` — Translated GFM by agents
   - `wiki/` — Test wiki repo as submodule
   - `site.json` — Site metadata
-- `lib/github-wiki/` — `@wikinder/github-wiki` module
-- `src/` — Next.js source
-  - `app/` — App router
-  - `components/` — React components
-- `out/` — Built static site
-- `public/` — Static assets
-- `scripts/` — Build scripts
-- `test/`
-  - `browser/` — Playwright browser tests
-  - `ruby/` — The Gollum compatibility check and its Ruby driver
-  - `snapshot/` — The on-demand export snapshot check
-  - `unit/` — Vitest unit tests, with their fixtures
-- `.gitignore` — Paths excluded from Git
-- `.gitmodules` — Submodule definition for `data/wiki/`
-- `.oxfmtignore` — Paths Oxfmt leaves alone
-- `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to v6
-- `AGENTS.md` — Guidance for agents
-- `Gemfile` — Ruby dependencies
-- `Gemfile.lock` — Locked Ruby dependency versions
-- `LICENSE` — License file
-- `README.md` — This file
-- `TODO.md` — TODO list
-- `knip.json` — Unused-code check settings
-- `next.config.ts` — Next.js config
-- `nx.json` — Nx workspace settings
-- `oxlint.json` — Linter settings
-- `package.json` — NPM dependencies
-- `playwright.config.ts` — Browser-test settings
-- `pnpm-lock.yaml` — Locked NPM dependency versions
-- `pnpm-workspace.yaml` — pnpm workspace settings
-- `postcss.config.ts` — PostCSS (Tailwind) configuration
-- `project.json` — Nx targets for TS
-- `stryker.config.ts` — Mutation-testing settings
-- `tsconfig.json` — TS configuration
-- `vitest.config.ts` / `vitest.export.config.ts` / `vitest.ruby.config.ts` — Test-runner settings (unit, export snapshot, Ruby oracle)
+- `github-wiki-to-md/` — The wiki-to-Markdown stage
+  - `bin/github-wiki-to-md.ts` — CLI
+  - `github-wiki/` — `@wikinder/github-wiki`, the GitHub Wiki module
+    - `index.ts` / `schema.ts` — Its public entries (the API and the front matter schema)
+    - `test/` — Vitest tests
+      - `ruby/` — The Gollum compatibility check and its Ruby driver
+- `md-to-html/` — The Next.js site
+  - `src/`
+    - `app/` — App router
+    - `components/` — React components
+    - `page-data/`, `pipeline/`, `routing/`, `i18n/`, `frame/`, `ai/`, `platform/`, `view/` — Its modules
+  - `public/` — Static assets
+  - `scripts/` — Build scripts
+  - `test/`
+    - `browser/` — Playwright browser tests
+    - `snapshot/` — The on-demand export snapshot check
+    - `unit/` — Vitest unit tests, with their fixtures
+  - `next.config.ts`, `postcss.config.ts`, `tsconfig.json` — The Next.js project's own configuration
+  - `vitest.config.ts`, `playwright.config.ts`, `stryker.config.ts` — Its test settings
+- `.gitignore` / `.gitmodules` / `.oxfmtignore` / `.pnpmfile.mjs` — Repository settings
+- `AGENTS.md` / `README.md` / `TODO.md` / `LICENSE` — Documents
+- `Gemfile`, `Gemfile.lock` — Ruby dependencies (the Gollum oracle's)
+- `knip.json`, `oxlint.json` — Workspace-wide tool settings
+- `nx.json`, `project.json` — Nx workspace and target settings
+- `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` — NPM workspace settings and dependencies
 
 ## Usage
 
-The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <target>` resolves the one project of this workspace). Install the dependencies with the setup targets rather than by hand. Run `pnpm exec nx setup` first, and again whenever the dependency files change.
+The tasks are Nx targets in each project's `project.json`; run them through Nx (`pnpm exec nx <target> <project>`). Install the dependencies with the setup target rather than by hand, and run it again whenever the dependency files change.
 
-- `pnpm exec nx setup`
+- `pnpm exec nx setup workspace`
   Installs the NPM and Ruby dependencies.
-  - `pnpm exec nx setup-ts`
-    Installs the NPM dependencies only.
-  - `pnpm exec nx setup-ruby`
-    Installs the Ruby dependencies only.
-- `pnpm exec nx check`
-  Runs the TypeScript linter and type checks.
-- `pnpm exec nx format`
-  Formats the TypeScript source.
-- `pnpm exec nx test`
-  Runs the TypeScript unit tests (the site's and the lib's).
-  - `pnpm exec nx test-changed`
+- `pnpm exec nx check md-to-html` / `pnpm exec nx check github-wiki-to-md`
+  Runs one project's linter and type checks.
+- `pnpm exec nx format md-to-html` / `pnpm exec nx format github-wiki-to-md`
+  Formats one project's TypeScript source.
+- `pnpm exec nx test md-to-html` / `pnpm exec nx test github-wiki-to-md`
+  Runs one project's unit tests.
+  - `… test-changed <project>`
     Runs only the unit tests affected by the files changed since HEAD (a loop accelerator, not a gate).
-  - `pnpm exec nx test-coverage`
-    Runs the unit tests with coverage of `lib/` and `src/`. The thresholds are a floor, not a goal: adequacy is measured by mutation testing.
-  - `pnpm exec nx test-mutation`
-    Runs mutation testing over `lib/` and `src/`. Periodic only; not part of `pnpm exec nx test`.
-  - `pnpm exec nx test-browser`
+  - `… test-coverage <project>`
+    Runs the unit tests with coverage. The thresholds are a floor, not a goal: adequacy is measured by mutation testing.
+  - `… test-mutation <project>`
+    Runs mutation testing. Periodic only; not part of `test`.
+  - `… test-ruby github-wiki-to-md`
+    Runs the Gollum compatibility check (needs the wiki submodule, converted Markdown and the Ruby gems).
+  - `… test-browser md-to-html`
     Runs the browser tests against the built site (the target builds it first).
-  - `pnpm exec nx test-browser-changed`
+  - `… test-browser-changed md-to-html`
     Runs only the browser test files changed since HEAD (a loop accelerator, not a gate).
-  - `pnpm exec nx test-all`
-    Runs the unit and browser tests.
-  - `pnpm exec nx test-snapshot` / `test-snapshot-update`
-    Compares every exported page of the built site with the snapshots in `test/snapshot/__snapshots__/`, or captures them. The snapshots are a local baseline, not committed: for a change that must not change the output, build and capture the baseline on the clean tree first, then build again after the change and compare. Capture the baseline before the change, never after it.
-- `pnpm exec nx build`
-  Builds the site from the converted Markdown. As side effects, `build-convert` synchronizes the wiki's `META.md` and regenerates `data/md/` and `.cache/head`; review those changes after building.
-  - `pnpm exec nx build-convert`
-    Converts the wiki to Markdown only.
-  - `pnpm exec nx build-all`
-    Converts the wiki, then builds the site.
-- `pnpm exec nx server`
+  - `… test-snapshot md-to-html` / `test-snapshot-update md-to-html`
+    Compares every exported page of the built site with the snapshots, or captures them. The snapshots are a local baseline, not committed: capture the baseline on the clean tree before a change that must not change the output, never after it.
+- `pnpm exec nx convert github-wiki-to-md`
+  Converts the wiki to Markdown. As side effects it synchronizes the wiki's `META.md`, regenerates `data/md/` and records the wiki HEAD in `.cache/head`; review those changes afterwards.
+- `pnpm exec nx build md-to-html`
+  Builds the site from the converted Markdown.
+- `pnpm exec nx run-many -t convert build --parallel=1`
+  Converts the wiki, then builds the site.
+- `pnpm exec nx server md-to-html`
   Starts the preview server.
-
-For a change that only touches the frontend, `pnpm exec nx run-many -t check test build` runs the check, the tests and the build (but the wiki must have been converted at least once: `pnpm exec nx build-convert`).
+- `pnpm exec nx check-exports workspace`
+  Checks the workspace for unused files, exports and dependencies.
 
 Node.js v26 and Ruby v4 are required; the requirements are recorded in the `Gemfile` and `package.json`.
 

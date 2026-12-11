@@ -1,0 +1,79 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "github-wiki-to-md",
+  "targets": {
+    "convert": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run convert",
+        "cwd": "github-wiki-to-md"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test",
+        "cwd": "github-wiki-to-md/github-wiki"
+      }
+    },
+    "test-changed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:changed",
+        "cwd": "github-wiki-to-md/github-wiki"
+      }
+    },
+    "test-coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:coverage",
+        "cwd": "github-wiki-to-md/github-wiki"
+      }
+    },
+    "test-ruby": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:ruby",
+        "cwd": "github-wiki-to-md/github-wiki"
+      }
+    },
+    "test-mutation": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run mutate",
+        "cwd": "github-wiki-to-md/github-wiki"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p github-wiki-to-md/tsconfig.json --noEmit && tsc -p github-wiki-to-md/github-wiki/tsconfig.json --noEmit"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxlint -c oxlint.json github-wiki-to-md"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\""
+      }
+    },
+    "check-format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\""
+      }
+    },
+    "check": {
+      "dependsOn": [
+        "typecheck",
+        "lint",
+        "check-format"
+      ]
+    }
+  }
+}

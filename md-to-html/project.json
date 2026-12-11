@@ -1,0 +1,118 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "md-to-html",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "DATA_DIR=$PWD/../data pnpm run build",
+        "cwd": "md-to-html"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-changed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:changed",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:coverage",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-mutation": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run mutate",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-browser": {
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:browser",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-browser-changed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:browser:changed",
+        "cwd": "md-to-html"
+      }
+    },
+    "test-snapshot": {
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:snapshot",
+        "cwd": "md-to-html",
+        "env": {
+          "CI": "true"
+        }
+      }
+    },
+    "test-snapshot-update": {
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run test:snapshot:update",
+        "cwd": "md-to-html"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p md-to-html/tsconfig.json --noEmit"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxlint -c oxlint.json md-to-html"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"md-to-html/**/*.{ts,tsx,css}\""
+      }
+    },
+    "check-format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"md-to-html/**/*.{ts,tsx,css}\""
+      }
+    },
+    "check": {
+      "dependsOn": [
+        "typecheck",
+        "lint",
+        "check-format"
+      ]
+    },
+    "server": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run preview"
+      }
+    }
+  }
+}

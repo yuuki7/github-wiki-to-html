@@ -188,6 +188,93 @@ pnpmfileChecksum: sha256-I2OM++yaC0vWr7l4sloW0h7gLk4W3p5t0rhFpP2l54Y=
 importers:
 
   .:
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.66.0
+        version: 1.66.0
+      '@stryker-mutator/api':
+        specifier: ^10.1.1
+        version: 10.1.1
+      '@stryker-mutator/core':
+        specifier: ^10.1.1
+        version: 10.1.1(@types/node@26.6.12)
+      '@stryker-mutator/typescript-checker':
+        specifier: ^10.1.1
+        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12))
+      '@stryker-mutator/vitest-runner':
+        specifier: ^10.1.1
+        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12))(vitest@5.1.2)
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint-plugin-no-comment-slop:
+        specifier: ^0.6.1
+        version: 0.6.1
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+      knip:
+        specifier: ^6.55.0
+        version: 6.55.0(@clack/prompts@1.7.0)
+      nx:
+        specifier: ^24.1.1
+        version: 24.1.1(typescript@7.0.2)
+      oxfmt:
+        specifier: ^0.82.0
+        version: 0.82.0
+      oxlint:
+        specifier: ^1.97.0
+        version: 1.97.0
+      serve:
+        specifier: ^14.2.8
+        version: 14.2.8(supports-color@7.2.0)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
+  github-wiki-to-md:
+    dependencies:
+      '@wikinder/github-wiki':
+        specifier: workspace:*
+        version: link:github-wiki
+
+  github-wiki-to-md/github-wiki:
+    dependencies:
+      es-git:
+        specifier: ^0.7.0
+        version: 0.7.0
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
+      remark-gfm:
+        specifier: ^4.0.1
+        version: 4.0.1(supports-color@7.2.0)
+      remark-math:
+        specifier: ^6.0.0
+        version: 6.0.0(supports-color@7.2.0)
+      remark-parse:
+        specifier: ^11.0.0
+        version: 11.0.0(supports-color@7.2.0)
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
+      unist-util-visit:
+        specifier: ^5.2.0
+        version: 5.2.0
+      yaml:
+        specifier: ^2.8.0
+        version: 2.9.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  md-to-html:
     dependencies:
       '@ai-sdk/react':
         specifier: ^4.0.199
@@ -201,21 +288,27 @@ importers:
       '@huggingface/transformers':
         specifier: ^4.3.2
         version: 4.3.2(@types/node@26.6.12)
+      '@wikinder/github-wiki':
+        specifier: workspace:*
+        version: link:../github-wiki-to-md/github-wiki
       '@xstate/react':
         specifier: ^6.1.0
         version: 6.1.0(@types/react@19.3.3)(react@19.3.1)(xstate@5.33.5)
       ai:
         specifier: ^7.1.4
         version: 7.1.4(zod@4.6.7)
-      es-git:
-        specifier: ^0.7.0
-        version: 0.7.0
+      gray-matter:
+        specifier: ^4.0.3
+        version: 4.0.3
       hast-util-to-jsx-runtime:
         specifier: ^2.3.7
         version: 2.3.7(supports-color@7.2.0)
       i18next:
         specifier: ^27.2.11
         version: 27.2.11(typescript@7.0.2)
+      image-size:
+        specifier: ^2.3.0
+        version: 2.3.0
       lucide-react:
         specifier: ^1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -237,97 +330,6 @@ importers:
       rehype-expressive-code:
         specifier: ^0.44.4
         version: 0.44.4
-      remark-math:
-        specifier: ^6.0.0
-        version: 6.0.0(supports-color@7.2.0)
-      remark-smartypants:
-        specifier: ^3.1.0
-        version: 3.1.0
-      unist-util-visit:
-        specifier: ^5.2.0
-        version: 5.2.0
-      xstate:
-        specifier: ^5.33.5
-        version: 5.33.5
-      yaml:
-        specifier: ^2.8.0
-        version: 2.9.1
-    devDependencies:
-      '@mathjax/mathjax-euler-font-extension':
-        specifier: 4.1.3
-        version: 4.1.3
-      '@mathjax/mathjax-newcm-font':
-        specifier: 4.1.3
-        version: 4.1.3
-      '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
-      '@stryker-mutator/api':
-        specifier: ^10.1.1
-        version: 10.1.1
-      '@stryker-mutator/core':
-        specifier: ^10.1.1
-        version: 10.1.1(@types/node@26.6.12)
-      '@stryker-mutator/typescript-checker':
-        specifier: ^10.1.1
-        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12))
-      '@stryker-mutator/vitest-runner':
-        specifier: ^10.1.1
-        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.12))(vitest@5.1.2)
-      '@tailwindcss/postcss':
-        specifier: ^4.3.5
-        version: 4.3.5
-      '@tailwindcss/typography':
-        specifier: ^0.5.20
-        version: 0.5.20(tailwindcss@4.3.5)
-      '@types/hast':
-        specifier: ^3.0.5
-        version: 3.0.5
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      babel-plugin-react-compiler:
-        specifier: ^1.0.0
-        version: 1.0.0
-      eslint-plugin-no-comment-slop:
-        specifier: ^0.6.1
-        version: 0.6.1
-      fast-check:
-        specifier: ^4.11.0
-        version: 4.11.0
-      gray-matter:
-        specifier: ^4.0.3
-        version: 4.0.3
-      image-size:
-        specifier: ^2.3.0
-        version: 2.3.0
-      knip:
-        specifier: ^6.55.0
-        version: 6.55.0(@clack/prompts@1.7.0)
-      mathjax:
-        specifier: 4.1.3
-        version: 4.1.3
-      nx:
-        specifier: ^24.1.1
-        version: 24.1.1(typescript@7.0.2)
-      oxfmt:
-        specifier: ^0.82.0
-        version: 0.82.0
-      oxlint:
-        specifier: ^1.97.0
-        version: 1.97.0
-      parse5:
-        specifier: ^8.1.1
-        version: 8.1.1
       rehype-raw:
         specifier: ^7.0.0
         version: 7.0.0
@@ -343,27 +345,58 @@ importers:
       remark-rehype:
         specifier: ^11.1.2
         version: 11.1.2
-      serve:
-        specifier: ^14.2.8
-        version: 14.2.8(supports-color@7.2.0)
+      remark-smartypants:
+        specifier: ^3.1.0
+        version: 3.1.0
       shiki:
         specifier: ^4.6.1
         version: 4.6.1
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
       unified:
         specifier: ^11.0.5
         version: 11.0.5
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      unist-util-visit:
+        specifier: ^5.2.0
+        version: 5.2.0
+      xstate:
+        specifier: ^5.33.5
+        version: 5.33.5
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@mathjax/mathjax-euler-font-extension':
+        specifier: 4.1.3
+        version: 4.1.3
+      '@mathjax/mathjax-newcm-font':
+        specifier: 4.1.3
+        version: 4.1.3
+      '@tailwindcss/postcss':
+        specifier: ^4.3.5
+        version: 4.3.5
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
+      '@types/hast':
+        specifier: ^3.0.5
+        version: 3.0.5
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      babel-plugin-react-compiler:
+        specifier: ^1.0.0
+        version: 1.0.0
+      mathjax:
+        specifier: 4.1.3
+        version: 4.1.3
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
 
 packages:
 

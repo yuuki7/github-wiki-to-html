@@ -1,4 +1,9 @@
 # pnpm settings for this project.
+
+packages:
+  - github-wiki-to-md
+  - github-wiki-to-md/github-wiki
+  - md-to-html
 #
 # The default minimumReleaseAge (1440 minutes) quarantines
 # versions published within the last day. This project
