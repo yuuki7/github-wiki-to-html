@@ -1,11 +1,6 @@
 import type { SidebarMenuData } from "../../view/sidebar-menu.ts";
 import SiteLink from "../../view/SiteLink";
 
-// The same menu serves as the wide sidebar and the drawer's contents. Keeping
-// its two renderings here makes their link and indentation rules identical.
-
-// A contents item steps in by its depth: each level stands
-// one step further in than the one above it.
 const depthClass = (depth: number): string => {
   if (depth >= 4) {
     return "ms-12";
@@ -16,6 +11,7 @@ const depthClass = (depth: number): string => {
   return "";
 };
 
+// The same menu data serves as the wide sidebar and the drawer's contents.
 export default function SidebarMenu({ data }: { data: SidebarMenuData }) {
   if (data.kind === "toc") {
     return (

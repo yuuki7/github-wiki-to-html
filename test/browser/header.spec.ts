@@ -16,7 +16,6 @@ test("the launcher stands at the date row's right end on an article page", async
   if (launcherBox === null || metaBox === null || headerBox === null) {
     throw new Error("the header's parts have no boxes");
   }
-  // Centred on the date row, at the header's right edge.
   const launcherCentre = launcherBox.y + launcherBox.height / 2;
   const metaCentre = metaBox.y + metaBox.height / 2;
   expect(Math.abs(launcherCentre - metaCentre)).toBeLessThanOrEqual(3);

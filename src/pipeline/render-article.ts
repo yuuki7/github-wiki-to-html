@@ -3,9 +3,8 @@ import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import type { ComponentType, ReactNode } from "react";
 
-// A processed article tree becomes JSX: the one place the tree meets React.
-// The caller names what anchors become (the app passes its router link), so
-// this module stays framework-free and the output shape is unit-testable.
+// Hast tree to JSX: the one place the tree meets React. The caller
+// supplies the anchor component, so no router dependency enters here.
 
 export interface AnchorProps {
   href?: string;

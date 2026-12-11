@@ -1,9 +1,6 @@
-// The site's route table: every URL served, and what stands there -- a home,
-// an article, or a redirect stub. The one place the URL scheme lives; the app
-// only asks it which paths a language has and what a path serves.
-//
-// A pure function of entries and configuration: the app supplies the real
-// ones, tests their own fixtures, so no test needs generated content.
+// The route table: every URL served and what stands there. buildRouteTable
+// is pure over entries and configuration; routeTable builds the real one
+// once.
 
 import { assertComplete, getEntries } from "../pipeline/content.ts";
 import { pageHref } from "./urls.ts";
@@ -32,11 +29,10 @@ const describeRoute = (route: Route): string => {
   return `${route.title} redirect`;
 };
 
-// The map under construction, with the one way to add a path:
-// a path claimed twice by the same layer is a content bug, and
-// is reported with both sources instead of one silently winning.
 type RouteTable = Map<string, Route>;
 
+// Claim a path, failing with both sources on collision. Homes overwrite
+// directly; redirects claim only unserved paths.
 const claimant =
   (table: RouteTable) =>
   (segments: string[], route: Route, source: string): void => {
@@ -50,8 +46,6 @@ const claimant =
     table.set(path, route);
   };
 
-// The articles: an original at the root and its own language's
-// code as a stub to it, a translation under its language.
 const addArticleRoutes = (
   table: RouteTable,
   entries: PageEntry[],
@@ -60,7 +54,6 @@ const addArticleRoutes = (
   for (const entry of entries) {
     if (entry.data.kind === "article") {
       if (entry.data.translation) {
-        // A translation lives under its language.
         add(
           [entry.data.language, entry.data.slug],
           { type: "article", entry, lang: entry.data.language },
@@ -90,9 +83,9 @@ const addArticleRoutes = (
   }
 };
 
-// The homes: the default language's at the root, others under their code,
-// every declared language getting one. Set after the articles and on
-// purpose over a same-named article; the default's code redirects to root.
+// Homes for every declared language, set after articles so a
+// language-named article slug loses to the home; the default code stubs to
+// root.
 const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
   table.set(pathKey([]), { type: "home", lang: config.defaultLanguage });
   for (const lang of config.supportedLanguages) {
@@ -108,9 +101,8 @@ const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
   });
 };
 
-// Language the root form of an old name serves: the language the page's body
-// had there if known, else the target's original. META.md records the same
-// fact, so both sides state one rule.
+// Root language for an old name: its recorded language when supported or
+// the target's own, else the target's original.
 export const redirectRootLanguage = (
   oldNameLanguage: string,
   targetOriginalLanguage: string,
@@ -120,9 +112,8 @@ export const redirectRootLanguage = (
     ? oldNameLanguage
     : targetOriginalLanguage;
 
-// The redirects, last: they claim only paths nothing else serves, since an
-// existing page wins. The root form serves the version the old name's
-// language had; other declared languages serve their own versions.
+// Redirects last, claiming only unserved paths; a missing target original
+// fails the build.
 const addRedirectRoutes = (
   table: RouteTable,
   entries: PageEntry[],
@@ -146,8 +137,7 @@ const addRedirectRoutes = (
       add([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
     }
     if (!table.has(pathKey([rootLang, slug]))) {
-      // The old name addressed with its own language's code
-      // redirects to the code-less form.
+      // The old name under its root language redirects to the code-less form.
       add(
         [rootLang, slug],
         {
@@ -190,9 +180,8 @@ export const buildRouteTable = (
 
 let tableCache: ReadonlyMap<string, Route> | null = null;
 
-// The real site's table, built once from generated content. Building it
-// refuses incomplete translations, so the build fails while any page lacks
-// a version in some language.
+// The real site's table, built once from generated content and cached for
+// the process.
 export const routeTable = (): ReadonlyMap<string, Route> => {
   if (tableCache) {
     return tableCache;
@@ -203,16 +192,14 @@ export const routeTable = (): ReadonlyMap<string, Route> => {
   return tableCache;
 };
 
-// The paths served in one language, as segment lists: the
-// generateStaticParams of that language's pages.
+// Paths served in one language, as segment lists.
 export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string): string[][] =>
   [...table.entries()]
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
 
-// Every path served, as segment lists: generateStaticParams of the one page.
-// Each route belongs to one language, and pathsForLanguage partitions the
-// table by language, so the languages' lists together are the table.
+// Every served path for generateStaticParams, grouped by declared
+// language; routes in undeclared languages are omitted.
 export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] =>
   config.supportedLanguages.flatMap((lang) => pathsForLanguage(table, lang));
 
@@ -233,6 +220,5 @@ export const routeFor = (
   }
 };
 
-// The route for a path's segments against the site's own table.
 export const routeForSegments = (encodedSegments: string[]): Route | undefined =>
   routeFor(routeTable(), encodedSegments);

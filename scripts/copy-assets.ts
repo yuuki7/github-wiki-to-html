@@ -1,6 +1,6 @@
-// Copies the content's non-Markdown files into the built site's assets, where
-// the pipeline's rewritten references point (src/pipeline/markdown.ts). One
-// name must be one file in every language, or the build fails here.
+// Copies the content's non-Markdown files, flattened by name, into the built site's assets, where
+// the Markdown pipeline's rewritten image references point. The same name with different contents
+// anywhere under the content tree fails the build; identical copies collapse.
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";

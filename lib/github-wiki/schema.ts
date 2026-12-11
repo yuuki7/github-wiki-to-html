@@ -1,14 +1,14 @@
 import { z } from "zod";
 
-// The front matter of one content file, as the converter writes it, by page
-// kind. The one source of truth for the shapes: the site's types are inferred
-// from it, so a field cannot be documented here and forgotten there.
+// The front matter of one content file, as the converter writes it, by page kind. The one source of
+// truth for the shapes: the site's types are inferred from it, so a field cannot exist here and be
+// forgotten there.
 
 const requiredText = z.string().min(1);
 
-// A date as the front matter carries it: ISO 8601, UTC, second precision, and
-// nothing else. Another string form, or a YAML date with fractional seconds,
-// fails the build naming the file; a YAML date is written in that same form.
+// A date as the front matter carries it: ISO 8601, UTC, second precision, nothing else. A YAML date
+// with fractional seconds is rejected before the transform, which would truncate the fraction;
+// parsePageData names the file.
 const dateLike = z
   .union([z.iso.datetime({ offset: false, precision: 0 }), z.date()])
   // The fractional-second complaint is made outside the union:
@@ -47,8 +47,8 @@ const redirectSchema = z
     title: requiredText,
     slug: requiredText,
     target_slug: requiredText,
-    // The language the target's body had under this old name,
-    // recorded on the name's META.md row by github-wiki-to-md.
+    // The language the page had under this old name, from its META.md row; empty when it is the
+    // target's language.
     language: z.string(),
   })
   .strict();
@@ -58,8 +58,8 @@ const specialSchema = z
     kind: z.literal("special"),
     title: requiredText,
     slug: requiredText,
-    // The key is omitted by github-wiki-to-md when the site has
-    // no language; missingVersions treats such a page the same way.
+    // Omitted when the converter has no site language; a languageless special counts as no
+    // language's original.
     language: requiredText.optional(),
   })
   .strict();

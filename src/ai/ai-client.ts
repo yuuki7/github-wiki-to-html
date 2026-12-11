@@ -1,7 +1,6 @@
-// The Transformers.js side of the AI: the conversation's mirror in session
-// storage and the chat transport from the AI SDK's useChat to the model.
-// The conversation lives here, not in the component, so it survives
-// navigation. The model runs in a worker (worker.ts) the provider serves.
+// AI chat outside the component: history mirrored in session storage, and
+// the transport from useChat to a model running in a worker this module
+// creates.
 
 import {
   type ChatTransport,
@@ -13,35 +12,33 @@ import {
 } from "ai";
 import { z } from "zod";
 import { readSessionStorage, writeSessionStorage } from "../platform/storage.ts";
-// The model: small, covers the site's languages, and its v4 execution is
-// proven in production. Qwen2.5's was not: NaN logits on the q4f16 WebGPU
-// path and broken session creation on q4, both measured in the field.
+// Small and multilingual, and measured working on Transformers.js v4;
+// Qwen2.5 gave NaN logits on q4f16 WebGPU and broken q4 session creation.
 const modelId = "onnx-community/Qwen3.5-0.8B-ONNX";
 
 const historyStorageKey = "ai-assistant-history";
 
-// The model reads at most this much of the article: its context
-// window must also hold the conversation and the answer.
+// Article characters sent as context; the window must also hold the
+// conversation and answer.
 export const articleTextLimit = 6000;
 
-// How much of the conversation is kept, in messages. Older
-// exchanges are dropped, so a long chat still fits the window.
+// Messages kept in storage and sent to the model; older ones are dropped
+// to fit the window.
 export const historyLimit = 12;
 
 // How long model preparation may go without progress or
 // settlement before it counts as stalled, in milliseconds.
 const preparationStallLimit = 60_000;
 
-// The conversation as the model sees it: one message's text.
+// A message's text parts joined; non-text parts are dropped.
 export const messageText = (message: UIMessage): string =>
   message.parts
     .filter((part) => part.type === "text")
     .map((part) => part.text)
     .join("");
 
-// One stored message the conversation can resume from: reader or assistant,
-// with its parts. The rest is the SDK's shape, carried untouched; the parts
-// are the SDK's to interpret, so they need only be a list.
+// Stored messages are trusted beyond role and a parts list: unknown fields
+// pass through, and parts are the SDK's to interpret.
 const storedMessageSchema = z.looseObject({
   role: z.enum(["user", "assistant"]),
   parts: z.array(z.unknown()),
@@ -75,22 +72,18 @@ export const saveHistory = (messages: UIMessage[]): void => {
   writeSessionStorage(historyStorageKey, JSON.stringify(kept));
 };
 
-// One model the transport may try: the model, how to get its
-// session ready, and how to release it when it cannot be.
 export interface ModelCandidate {
   model: LanguageModel;
-  // Load the model and warm it up, reporting the download as it
-  // goes. Rejects when the device cannot run it.
+  // Load and warm up, reporting download progress; rejects on any failure
+  // to become ready.
   prepare: (report: (progress: number) => void) => Promise<void>;
-  // Let go of what the candidate holds (its worker).
   dispose: () => void;
 }
 
 type CandidateFactory = () => Promise<ModelCandidate>;
 
-// Prepares a Transformers.js session: nothing if available, else the download,
-// reported as it goes. Silence for the stall limit fails (a wedged WebGPU
-// creation never settles); only the first outcome counts, late progress ignored.
+// Prepare a session unless already available. Once creation starts, silence
+// for the stall limit fails it; the first outcome wins.
 export const prepareSession = async (
   model: {
     availability: () => Promise<string>;
@@ -137,8 +130,8 @@ export const prepareSession = async (
   });
 };
 
-// One provider candidate with its worker: created with the candidate (first
-// question, not page load), terminated when it fails, so no worker is left.
+// Worker created lazily on first use and terminated if preparation fails;
+// the winning candidate keeps its worker.
 const transformersCandidate =
   (device: "webgpu" | "wasm", dtype: "q4f16" | "q4"): CandidateFactory =>
   async () => {
@@ -152,15 +145,14 @@ const transformersCandidate =
     };
   };
 
-// The chat transport: useChat's messages become the model's,
-// with the article the reader is on as the system message,
-// and the model's streamed reply becomes UI message chunks.
+// Chat transport: useChat messages plus the current article as instructions
+// become the model's input; its streamed reply becomes UI chunks.
 export class TransformersTransport implements ChatTransport<UIMessage> {
   onProgress: (progress: number | null) => void = () => {};
   articleText: () => string = () => "";
 
-  // Models to try, best first: WebGPU at its precision, then WASM. Each is made
-  // only on its turn, so an untried model's worker and library never load.
+  // Default candidates, tried in order: WebGPU q4f16, then WASM q4. Each is
+  // built only on its turn.
   private readonly makeCandidates: CandidateFactory[];
   private model: LanguageModel | null = null;
 
@@ -170,9 +162,8 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
       : [transformersCandidate("webgpu", "q4f16"), transformersCandidate("wasm", "q4")];
   }
 
-  // The chat hook's handlers, registered as the strings and
-  // the page change under it. Registration is a method, so
-  // the transport stays the one place its fields are written.
+  // Refresh the progress and article-text callbacks as the hook's strings
+  // and page change.
   setHandlers(handlers: {
     onProgress: (progress: number | null) => void;
     articleText: () => string;
@@ -181,9 +172,8 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
     this.articleText = handlers.articleText;
   }
 
-  // First model whose session can be prepared: preparing loads and warms it, so
-  // a device that cannot run it fails here and the next is tried. sendMessages
-  // fails only when neither can run it.
+  // First candidate that prepares wins; if every candidate fails, the last
+  // failure is thrown.
   private async ensureModel(): Promise<LanguageModel> {
     if (this.model) {
       return this.model;
@@ -192,8 +182,6 @@ export class TransformersTransport implements ChatTransport<UIMessage> {
     for (const makeCandidate of this.makeCandidates) {
       let candidate: ModelCandidate | null = null;
       try {
-        // Sequential by design: a candidate is prepared only
-        // after the one before it has failed.
         candidate = await makeCandidate();
         await candidate.prepare((progress) => this.onProgress(progress));
         this.model = candidate.model;

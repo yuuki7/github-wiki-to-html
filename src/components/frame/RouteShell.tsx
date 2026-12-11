@@ -59,8 +59,6 @@ function FramedRoute({
   );
 }
 
-// The home page's left-sidebar menu: its listed articles, or
-// nothing when it has none.
 const homeMenu = (data: HomePageData): SidebarMenuData | null =>
   data.listedPages.length === 0
     ? null
@@ -74,8 +72,6 @@ const homeMenu = (data: HomePageData): SidebarMenuData | null =>
         })),
       };
 
-// The article's left-sidebar menu: its table of contents, or
-// nothing when it has no headings to list.
 const articleMenu = (data: ArticlePageData): SidebarMenuData | null => {
   const headings = tocItems(data.headings);
   return headings.length === 0

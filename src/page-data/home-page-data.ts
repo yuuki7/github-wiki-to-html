@@ -21,9 +21,9 @@ export interface HomePageData {
   hasMath: boolean;
 }
 
-// One language's home page: the sidebar's article list, its body (the Home
-// special page), and its footer, whose edit link names the original's language
-// when the home page is a translation.
+// One language's home page: article list, body from the Home special page
+// (empty when none exists in the language), and footer; its edit link
+// names the original's language for a translation.
 export const buildHomePageData = async (
   entries: PageEntry[],
   lang: string,
@@ -48,7 +48,6 @@ export const buildHomePageData = async (
   };
 };
 
-// One home page per language, however many layers ask for it.
 export const homePageData = memoize(
   (lang: string) => buildHomePageData(getEntries(), lang),
   (lang) => lang,

@@ -11,14 +11,12 @@ import {
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
 
-// The arrangement's writers — dragging, resizing, and
-// the fitting that is a reading, never a write.
+// The arrangement's writers and fitting, and the tap judgement that
+// puts the window away.
 
 test("dragWindow writes the place and leaves the size unwritten", () => {
   const dragged = dragWindow(emptyArrangement, { left: 10, top: 20 });
   assert.deepEqual(dragged, { place: { left: 10, top: 20 }, size: null });
-  // Standing, the size is still the screen's default;
-  // the place is the reader's.
   assert.deepEqual(standingRect(dragged, { width: 1440, height: 900 }, "wide", false), {
     left: 10,
     top: 20,
@@ -41,8 +39,8 @@ test("resizeWindow writes the one size and the place it ends at", () => {
     width: 400,
     height: 300,
   });
-  // The size is the one size, and the place the one
-  // place: the narrow screen stands at them too.
+  // The same place and size on a narrow screen; 800px as narrow is
+  // artificial, past the breakpoint — kind is given, not derived.
   assert.deepEqual(standingRect(resized, { width: 800, height: 900 }, "narrow", false), {
     left: 200,
     top: 150,

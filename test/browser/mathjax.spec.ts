@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { parse } from "parse5";
 import { fixturePrecondition } from "./fixture-pages.ts";
@@ -36,43 +34,19 @@ const hasCodeMath = (node: Node, inPre = false): boolean => {
   return children.some((child) => hasCodeMath(child, here));
 };
 
-// Mathematics typesetting, end to end: the shell's scripts, the config, the
-// typeset pass after hydration and the Euler font (a requirement, not a
-// preference). MathJax is served locally, pinned from devDependencies.
-
-const CONTENT_TYPES: Record<string, string> = {
-  ".js": "text/javascript",
-  ".woff2": "font/woff2",
-  ".json": "application/json",
-  ".css": "text/css",
-};
+// Typesetting end to end: local MathJax (pinned in devDependencies), its
+// config, the post-hydration pass, and the Euler font.
 
 test("mathematics is typeset in the Euler font, code-math included", async ({ page }) => {
-  const unserved: string[] = [];
-  await page.route("https://cdn.jsdelivr.net/npm/**", async (route) => {
-    const rel = new URL(route.request().url()).pathname.replace(/^\/npm\//u, "");
-    // The CDN path maps to the installed package's file:
-    // mathjax@4.1.3/startup.js -> node_modules/mathjax/startup.js
-    // @mathjax/<pkg>@4.1.3/<file> -> node_modules/@mathjax/<pkg>/<file>
-    const match = rel.match(/^(?<pkg>@[^/]+\/[^@/]+|[^@/]+)@[^/]+\/(?<rest>.+)$/u);
-    const file =
-      match?.groups === undefined
-        ? null
-        : path.join(process.cwd(), "node_modules", match.groups.pkg!, match.groups.rest!);
-    if (file === null || !fs.existsSync(file)) {
-      unserved.push(rel);
-      await route.abort();
-      return;
-    }
-    await route.fulfill({
-      body: fs.readFileSync(file),
-      contentType: CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream",
-    });
+  // Requests to cdn.jsdelivr.net are recorded and refused: MathJax must
+  // come from the site itself.
+  const cdnRequests: string[] = [];
+  await page.route("https://cdn.jsdelivr.net/**", async (route) => {
+    cdnRequests.push(route.request().url());
+    await route.abort();
   });
 
-  // A page in GitHub's code form, $`...`$: findCodeMath's shape after the
-  // code span is spent (a code element outside a pre, carrying TeX). That the
-  // page carries mathematics is the fixture's part (see fixture-pages.ts).
+  // Code-math presence is the fixture's part (see the fixture manifest).
   const served = await page.request.get("/Ultimate-math-formulas");
   fixturePrecondition(
     hasCodeMath(parse(await served.text())),
@@ -100,11 +74,10 @@ test("mathematics is typeset in the Euler font, code-math included", async ({ pa
     };
   });
 
-  expect(unserved, "every CDN request served from the pinned packages").toEqual([]);
+  expect(cdnRequests, "no MathJax request leaves the site for a CDN").toEqual([]);
   expect(result.containers).toBeGreaterThan(0);
   expect(result.leftoverCodeMath).toBe(false);
-  // The Euler extension's glyphs, in the Euler face: NE is
-  // the extension's own naming for its font.
+  // Euler glyphs carry the extension's MJX-NE-* font family names.
   expect(result.eulerGlyphFont).toContain("MJX-NE");
   expect(result.eulerFontLoaded).toBe(true);
 });

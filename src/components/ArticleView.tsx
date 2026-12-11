@@ -5,9 +5,7 @@ import ArticleMeta from "./ArticleMeta";
 import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";
 
-// One article page. Old names (redirects) and stubs are the page component's
-// (see PathPage); this view only gets a real article. It renders only itself:
-// head and shell are its layout's, from the same route view.
+// One article page; redirects and stubs never reach this view.
 
 export default function ArticleView({
   entry,
@@ -31,8 +29,6 @@ export default function ArticleView({
         </ArticleMeta>
       </header>
 
-      {/* The entry id is already unique per page and language
-          directory: it changes exactly when the article does. */}
       <Typeset hasMath={data.hasMath} articleKey={entry.id}>
         <div className="prose mx-auto mt-8 w-full">{data.body}</div>
       </Typeset>

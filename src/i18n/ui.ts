@@ -2,10 +2,6 @@ import { createInstance } from "i18next";
 import { defaultLanguage } from "../site-language.ts";
 import { uiResources } from "./ui-translations.ts";
 
-// The interface's strings: the shape each language provides, the i18next
-// instance that looks one up (default language as fallback), and the AI
-// assistant's vocabulary derived from it.
-
 // The strings the AI assistant needs, in its own terms. They are
 // derived from UiStrings, which names the same texts in the
 // site's interface vocabulary.
@@ -50,8 +46,8 @@ export interface UiStrings {
   skipToContent: string;
 }
 
-// The lookup, language fallback, and interpolation are handled
-// here; the localized resource tables live in ui-translations.ts.
+// i18next instance; interpolation is unescaped because React escapes the
+// rendered strings.
 const i18n = createInstance();
 void i18n.init({
   resources: uiResources,
@@ -59,8 +55,8 @@ void i18n.init({
   interpolation: { escapeValue: false },
 });
 
-// The interface strings in a language, falling back to the default
-// language for languages without their own set.
+// UI strings for a language, falling back per key to the default
+// language.
 export const uiFor = (language: string): UiStrings => {
   const t = i18n.getFixedT(language);
   return {
@@ -90,9 +86,7 @@ export const uiFor = (language: string): UiStrings => {
   };
 };
 
-// The AI assistant's strings, in the vocabulary it uses. One
-// mapping for every caller, so the shell and the pages cannot
-// disagree about which UI text is which.
+// The AI assistant's strings, mapped once from the UI vocabulary.
 export const aiStringsFor = (ui: UiStrings): AiStrings => ({
   summarize: ui.aiSummarize,
   loading: ui.aiLoading,

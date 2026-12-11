@@ -3,9 +3,9 @@ import path from "node:path";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
 
-// An incomplete build otherwise shows up as a page whose scripts never
-// arrive, and every test waits out its timeout. So every built page is read,
-// and every script and stylesheet it names must be on disk.
+// An incomplete build otherwise surfaces as per-test timeouts. Every
+// built page's script/link references (absolute paths) are checked on
+// disk up front, and missing files fail at once, named.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
@@ -38,9 +38,9 @@ export default function globalSetup(): void {
         "built. Run `pnpm exec nx build` first, then the browser tests.",
     );
   }
-  // A static host percent-decodes a request once before matching a file, so a
-  // name is decoded before the disk lookup. Missing files are counted once
-  // each, however many pages name them, with one naming page.
+  // Names are percent-decoded once before the disk lookup, as a static
+  // host does. Each missing name is reported once, with a reference
+  // count and one naming page.
   const missing = new Map<string, { pages: number; firstPage: string }>();
   for (const pagePath of htmlFiles(outDir)) {
     const page = path.relative(outDir, pagePath);
@@ -50,7 +50,7 @@ export default function globalSetup(): void {
       try {
         decoded = decodeURIComponent(file);
       } catch {
-        // An undecodable name is missing as it stands.
+        // Undecodable: look the name up as written.
       }
       if (!fs.existsSync(path.join(outDir, decoded))) {
         const entry = missing.get(file) ?? { pages: 0, firstPage: page };

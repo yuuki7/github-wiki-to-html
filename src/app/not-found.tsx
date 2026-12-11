@@ -6,9 +6,9 @@ import { NotFoundShell } from "../components/frame/RouteShell";
 import { defaultLanguage } from "../site-config";
 import { licenseHref } from "../page-data/metadata-shared";
 
-// The site's not-found page, at the app root: a static host serves it as
-// 404.html. The framework wraps it in its own document, so it renders content
-// only -- language and direction on the wrapper, the title lifted into the head.
+// The site's 404.html for a static host. The framework supplies the
+// document, so this renders the wrapper's language/direction, title, license
+// link, skip link, and the framed not-found body.
 export default function NotFound() {
   const language = defaultLanguage;
   const ui = uiFor(language);

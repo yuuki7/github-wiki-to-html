@@ -65,8 +65,7 @@ test("renderEntry returns the headings and the math flag of the body", async () 
     StubAnchor,
   );
   assert.equal(rendered.hasMath, true);
-  // The body's first heading is the page's title, carried
-  // by the front matter; the headings are the ones below it.
+  // Headings below the title level only: the h1 is not collected.
   assert.deepEqual(
     rendered.headings.map(({ depth, slug, text }) => ({ depth, slug, text })),
     [{ depth: 2, slug: "a-section", text: "A section" }],

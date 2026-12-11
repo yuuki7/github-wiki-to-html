@@ -6,9 +6,9 @@ import { absoluteUrl, homeHref } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { ArticleData } from "../../../lib/github-wiki/schema.ts";
 
-// The home page's model over a fixture collection, built by the
-// same function the site uses: the data it renders is pinned here,
-// with no generated data/md behind it.
+// The home page's model over a fixture collection: the listing, the
+// alternates and the rendered home and footer, with no generated
+// content behind it.
 
 const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;

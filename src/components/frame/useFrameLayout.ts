@@ -40,9 +40,9 @@ const measureCharacters = (characters: number): number => {
   return width;
 };
 
-// The frame layout's binding to its machine: narrowness and sidebar fit are its
-// environment, reported as they change; the panel follows the placement, and the
-// reader's column width is kept in storage.
+// Binds layout readings to the frame machine as environment -- narrowness,
+// sidebar fit -- and drives the panel from placement, keeping the reader's
+// column width in storage.
 export const useFrameLayout = (actorRef: ActorRefFrom<typeof frameMachine>) => {
   const send = useCallback(
     (event: FrameEvent) => {
@@ -65,8 +65,9 @@ export const useFrameLayout = (actorRef: ActorRefFrom<typeof frameMachine>) => {
   const effectivePlacement = effectivePlacementOf(placement, narrowScreen);
   const docked = effectivePlacement === "docked";
 
-  // Keep the panel's size in step with its placement. On its first opening,
-  // restore the reader's last width, or use the article's measured column.
+  // Keep the panel's size in step with its placement. Each opening from
+  // collapsed restores the reader's last width, or a width derived from the
+  // article column.
   useEffect(() => {
     const panel = aiPanelRef.current;
     if (!panel) {

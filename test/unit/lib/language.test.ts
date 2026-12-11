@@ -11,7 +11,6 @@ test("Chinese normalizes to a script code, and regions to plain codes", () => {
   assert.equal(normalizeLanguage("zh-TW"), "zh-hant");
   assert.equal(normalizeLanguage("zh-Hans"), "zh");
   assert.equal(normalizeLanguage("en-US", null, ["en"]), "en");
-  // A code naming nothing is nothing.
   assert.equal(normalizeLanguage(null), null);
   assert.equal(normalizeLanguage(""), null);
 });
@@ -26,7 +25,7 @@ test("the Chinese script is read from region codes first", () => {
 test("the script of Chinese text is decided by its characters", () => {
   assert.equal(chineseVariant("zh", "这是我的文章，我们学习汉语，讨论数学问题。"), "zh");
   assert.equal(chineseVariant("zh", "這是我的文章，我們學習漢語，討論數學問題。"), "zh-hant");
-  // No distinguishing character: Simplified, the larger readership.
+  // No distinguishing character, or a tie: Simplified, the larger readership.
   assert.equal(chineseVariant("zh", "你好"), "zh");
   assert.equal(chineseVariant("zh", ""), "zh");
 });

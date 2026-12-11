@@ -1,7 +1,5 @@
-// An exhaustive switch helper: a value of type never has no
-// case left to handle. Reaching it means a union gained a
-// member without every switch over it being updated, which
-// TypeScript reports at the call site.
+// Exhaustiveness guard: a new union member fails compilation at unhandled
+// switches; reaching this at runtime means a value bypassed the types.
 export const assertNever = (value: never): never => {
   throw new Error(`unexpected value: ${JSON.stringify(value)}`);
 };

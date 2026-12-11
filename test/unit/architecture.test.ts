@@ -4,9 +4,9 @@ import path from "node:path";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 
-// The repository's layering, enforced: lib/ is the reusable @wikinder/github-wiki
-// module; the site (src/) reaches it only through its public entries; the module
-// reaches nothing in the site; and one module names data/site.json.
+// The layering, enforced: the converter module reaching nothing in the site;
+// the site reaching it only through its public entries; client components
+// kept off server-only modules; one direct importer of the site metadata.
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -44,19 +44,19 @@ test("only src/site-language.ts imports data/site.json directly", () => {
 });
 
 test("client components do not import node builtins or server-only modules", () => {
+  // Direct imports banned in client components: a hand-kept list, not every server-only
+  // module. These sit on the server side (filesystem, generated content, repository work,
+  // data built from them); a client import would pull that side into the browser bundle.
   const serverOnlyModules = [
-    // The site's data and rendering modules.
     "content",
     "markdown",
     "routes",
     "sitemap",
-    "page-data",
     "article-page-data",
     "home-page-data",
     "render-entry",
     "render-article",
     "site-config",
-    // The module's repository, metadata and schema work.
     "schema",
     "history",
     "meta",
@@ -83,8 +83,8 @@ test("client components do not import node builtins or server-only modules", () 
 
 test("the module is self-contained: lib never imports the site", () => {
   // The module builds on nothing of the site's. A lib module that
-  // reaches into src/, components/ or app/ would make the future
-  // package depend on this application.
+  // reaches into the site would make the future package depend on
+  // this application.
   for (const file of allSourceFiles) {
     if (!relative(file).startsWith(`lib${path.sep}`)) {
       continue;
@@ -97,9 +97,8 @@ test("the module is self-contained: lib never imports the site", () => {
 });
 
 test("the site reaches the module only through its public entries", () => {
-  // github-wiki/index.ts is the converter's API; github-wiki/schema.ts
-  // is the interchange format's (the front matter schema). Anything else
-  // under lib/ is the module's own business.
+  // Only the converter API and the interchange schema are public entries;
+  // every caller outside the module is held to them.
   const publicEntries = new Set(["github-wiki/index.ts", "github-wiki/schema.ts"]);
   for (const file of siteFiles) {
     for (const match of read(file).matchAll(/from\s+["'][^"']*\/lib\/([^"']+)["']/gu)) {

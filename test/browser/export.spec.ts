@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
 
-// The whole export as an invariant: every page the build wrote is served, and
-// every served page but a redirect stub stands in the frame. It reads the
-// export's own file list, so a gained or broken page fails here unlisted.
+// Every exported page is served, and framed unless it is a redirect
+// stub. The file list comes from the export itself, so no page list is
+// maintained here.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
@@ -48,8 +48,8 @@ const isFramed = (document: unknown): boolean =>
   [...walk(document)].some((element) => element.tagName === "header");
 
 test("every exported page is served, and framed unless it is a stub", async ({ request }) => {
-  // The copied third-party assets (MathJax, its font extension) carry
-  // HTML of their own; they are files, not pages of the site.
+  // assets/ (copied MathJax trees and content files) and _next/ hold
+  // files, not site pages; both are excluded.
   const files = [...htmlFiles(outDir)].filter((file) => {
     const relative = path.relative(outDir, file);
     return !relative.startsWith(`assets${path.sep}`) && !relative.startsWith(`_next${path.sep}`);

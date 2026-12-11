@@ -16,9 +16,8 @@ test("buildMetadata with a title alone declares the fixed parts", () => {
     icon: { url: "/assets/images/icon.jpg", type: "image/jpeg" },
   });
   assert.deepEqual(metadata.other, { "color-scheme": "light dark" });
-  // No alternates were given, so no languages and no
-  // canonical are declared; and with no canonical there
-  // is no Open Graph or Twitter card.
+  // Nothing beyond the title was given: no languages, no canonical,
+  // and no card without a type and a canonical.
   assert.deepEqual(metadata.alternates, {});
   assert.equal(metadata.openGraph, undefined);
   assert.equal(metadata.twitter, undefined);
@@ -138,7 +137,6 @@ test("a redirect stub's metadata is its title, canonical target and noindex", ()
   assert.equal(metadata.title, "Old name");
   assert.deepEqual(metadata.alternates?.canonical, absoluteUrl("/ja/New-name"));
   assert.deepEqual(metadata.robots, { index: false, follow: true });
-  // The fixed head fields every page has, without Open Graph.
   assert.deepEqual(metadata.icons, {
     icon: { url: "/assets/images/icon.jpg", type: "image/jpeg" },
   });

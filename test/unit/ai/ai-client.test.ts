@@ -13,9 +13,8 @@ import {
   saveHistory,
 } from "../../../src/ai/ai-client.ts";
 
-// The one part of the AI client that is a pure reading of a
-// message is messageText: the text the model is sent, taken
-// from the message's text parts alone.
+// messageText: the text a message shows, from its text parts alone;
+// reasoning and step parts are not shown.
 
 const message = (parts: UIMessage["parts"]): UIMessage => ({
   id: "1",
@@ -54,9 +53,9 @@ test("messageText of a message with no text is empty", () => {
   assert.equal(messageText(message([{ type: "step-start" }])), "");
 });
 
-// The transport against a fixture model: what the model is sent and how its
-// streamed reply becomes UI chunks, with no real model, GPU or network. The
-// model is the SDK's test double; the transport is the real one.
+// The transport and the history mirror against a fixture model: what the
+// model is sent, how its reply streams back, and what survives a reload —
+// no real model, GPU or network.
 
 const userMessage = (text: string): UIMessage => ({
   id: text,
@@ -69,15 +68,13 @@ interface PromptMessage {
   content: unknown;
 }
 
-// The stream parts the fixture model emits, taken from
-// the mock's own stream type.
+// Derived from the mock's own stream type, so the fixture's parts
+// cannot drift from what the mock emits.
 type ModelStreamPart =
   Awaited<ReturnType<MockLanguageModelV4["doStream"]>>["stream"] extends ReadableStream<infer Part>
     ? Part
     : never;
 
-// A candidate around a fixture model: no session to prepare and
-// nothing to release.
 const candidate = (model: MockLanguageModelV4): ModelCandidate => ({
   model,
   prepare: async () => {},
@@ -111,8 +108,6 @@ const fixtureModel = (deltas: string[], seen: { prompt?: PromptMessage[] }): Moc
     },
   });
 
-// A prompt message's text, whether the conversion kept it
-// as one string (the system message) or as text parts.
 const promptText = (content: unknown): string => {
   if (typeof content === "string") {
     return content;
@@ -246,9 +241,9 @@ test("the conversation's mirror keeps the last exchanges, without the system", (
   }
 });
 
-// Model preparation, against a structural fake: the session's
-// download is the only thing it does, so its reporting and its
-// stall judgement are pinned without a model, a GPU or a network.
+// Model preparation against a structural fake: availability, download
+// reporting and the stall judgement, pinned without a model, a GPU or
+// a network.
 const fakeSessionModel = ({
   availability = "downloadable",
   onProgress,
@@ -309,8 +304,6 @@ test("a stalled session is given up on, and its late progress ignored", async ()
     const outcome = assert.rejects(prepared, /Model preparation stalled/u);
     await vi.advanceTimersByTimeAsync(1000);
     await outcome;
-    // The abandoned session goes on reporting; nothing is shown,
-    // and no timer of it is left behind.
     fake.reports[0]?.(0.9);
     assert.deepEqual(seen, []);
     assert.equal(vi.getTimerCount(), 0);

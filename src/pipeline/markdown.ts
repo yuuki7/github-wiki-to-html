@@ -13,17 +13,16 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import { visit } from "unist-util-visit";
 
-// One heading of a rendered article, for the table of contents:
-// its depth, the id the renderer gave it, and its text.
+// A rendered h2-h6 heading for the contents list: depth, slug id, text.
 export interface Heading {
   depth: number;
   slug: string;
   text: string;
 }
 
-// Relative-path images live beside the article file and are served as assets:
-// the build copies them (scripts/copy-assets.ts) and the reference is rewritten.
-// The element carries its size so the page does not move; a missing image warns.
+// Relative images are flattened to /assets/<basename>, sized to avoid
+// layout shift, and lazy-loaded. Missing files warn; the rewritten
+// reference still publishes.
 const images = (assetDir: string) => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName !== "img") {
@@ -64,9 +63,9 @@ const images = (assetDir: string) => (tree: Root) => {
   });
 };
 
-// Wraps each Markdown table in a focusable sideways-scroll container, before
-// raw HTML is parsed, so an author's own HTML table is left as written. A wide
-// table cannot fit the column; scrolling the wrapper keeps the table's meaning.
+// Wrap Markdown tables in a focusable sideways-scroll container, before
+// raw HTML parsing, so wide tables scroll instead of squashing and stay
+// keyboard-reachable.
 const tableWrap = () => (tree: Root) => {
   visit(tree, "element", (node, index, parent) => {
     if (node.tagName !== "table" || !parent || index === undefined) {
@@ -81,7 +80,6 @@ const tableWrap = () => (tree: Root) => {
   });
 };
 
-// The text of a heading, for the table of contents.
 const headingText = (node: Element): string =>
   node.children
     .map((child) => {
@@ -95,16 +93,15 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
-// Tags whose contents are never mathematics: code is exact text,
-// and script/style are not prose.
+// Tags whose text is not prose math; code-math is detected separately.
 const nonMathTags = new Set(["pre", "code", "script", "style"]);
 
-// The forms MathJax finds: inline $...$ and \(...\), display
-// $$...$$ and \[...\]. An inline $...$ never spans a line.
+// Math forms to detect; inline $...$ stays on one line so stray dollar
+// amounts pair up less often.
 const mathTextPattern = /\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/u;
 
-// GitHub's code math, $`...`$, arrives as a <code> element between
-// two "$" text nodes, which the delimiter search cannot read.
+// Code-math shape: a <code> whose neighbouring text ends and starts with
+// "$".
 const isCodeMath = (
   children: (Root["children"][number] | Element["children"][number])[],
   index: number,
@@ -123,8 +120,7 @@ const isCodeMath = (
   );
 };
 
-// Detects whether the rendered HAST tree contains any mathematics,
-// skipping code/pre/style/script elements.
+// Whether the tree contains math MathJax would find, code-math included.
 const treeHasMath = (tree: Root): boolean => {
   let found = false;
   const walk = (node: Root | Element): void => {
@@ -154,9 +150,9 @@ const treeHasMath = (tree: Root): boolean => {
   return found;
 };
 
-// One article body as a hast tree, with its headings. GFM, smart punctuation,
-// heading ids, then the site's steps (images, table wrapping) and Expressive
-// Code blocks. Math stays as written text for MathJax.
+// Markdown to hast with headings and a hasMath flag: GFM, smart
+// punctuation, table wrapping, code blocks, raw HTML, heading ids, images.
+// Math stays text for MathJax.
 export const processMarkdown = async (
   body: string,
   assetDir: string,

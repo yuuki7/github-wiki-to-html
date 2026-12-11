@@ -1,4 +1,3 @@
-// The AI panel's id within its group. The layout callback
-// receives panel sizes by id, while FrameLayout gives that
-// same id to the panel itself.
+// The AI panel's id, shared so the layout callback and the panel itself
+// cannot disagree on it.
 export const AI_PANEL_ID = "ai";

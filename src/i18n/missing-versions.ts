@@ -1,7 +1,6 @@
 import type { SiteConfig } from "../site-config.ts";
 
-// A page version, as the content entries carry it. Redirects
-// carry no language and are not versions of a page.
+// The fields completeness needs from an entry; redirects are ignored by kind.
 export interface PageVersion {
   kind: string;
   slug: string;
@@ -9,9 +8,8 @@ export interface PageVersion {
   translation?: boolean | undefined;
 }
 
-// The versions missing from these entries, as "Slug (language)". Every original
-// (an untranslated article, a special page in the default language) must exist
-// in every supported language, since pages link to all of them: the build refuses.
+// Missing "Slug (language)" versions: every non-translation article, and
+// each default-language special page, needs every supported language.
 export const missingVersions = (entries: { data: PageVersion }[], config: SiteConfig): string[] => {
   const present = new Set<string>();
   const originals: { slug: string; language: string }[] = [];

@@ -5,8 +5,8 @@ import { renderEntry } from "../../../src/pipeline/render-entry.ts";
 import type { AnchorProps } from "../../../src/pipeline/render-article.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// A stand-in for the site's link component: the pipeline only
-// hands anchors to it, and the unit tests render no DOM.
+// A stand-in link component: rendering is not what these tests pin,
+// only the cache.
 const Anchor = ({ href, children }: AnchorProps) => createElement("a", { href }, children);
 
 const article = (id: string, body: string): PageEntry => ({

@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import { readEntries, specialPage } from "../../../src/pipeline/content.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// The content layer over a fixture corpus committed beside this test: which
-// files the reader takes, in what order, and what it hands over -- without
-// data/md/, which exists only after a build.
+// The content layer over the fixture corpus: which files the reader
+// takes, in what order, what it hands over, and how a special page is
+// chosen — with no generated content behind it.
 
 const fixtureDir = (name: string): string =>
   fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));

@@ -5,7 +5,6 @@ import { absoluteUrl, homeHref, pageHref } from "../routing/urls.ts";
 import type { AlternateLink } from "../routing/urls.ts";
 import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
 
-// One article as the home page's sidebar lists it.
 export interface ListedPage {
   title: string;
   href: string;
@@ -19,9 +18,8 @@ export interface HomeListing {
   editLabel: string;
 }
 
-// One language's home page apart from its rendered body: the sidebar's article
-// list, the other homes for the switcher and hreflang, and the footer's edit
-// label (a translation's names the original's language). Pure data.
+// Home listing: listed articles in this language, newest first, plus
+// language links, canonical URLs and the edit label.
 export const homeListing = (entries: PageEntry[], lang: string): HomeListing => {
   const ui = uiFor(lang);
 
@@ -36,8 +34,7 @@ export const homeListing = (entries: PageEntry[], lang: string): HomeListing => 
       href: pageHref(lang, entry.data.slug, entry.data.translation ?? false),
     }));
 
-  // The other languages' home pages, for the switcher and
-  // hreflang: the site's declared languages, in code order.
+  // Every declared language's home, own included, for switcher and hreflang.
   const languageLinks = supportedLanguages.map((language) => ({
     language,
     href: homeHref(language),

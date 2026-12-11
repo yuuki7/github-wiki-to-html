@@ -51,9 +51,8 @@ test("a table wider than the column scrolls inside its wrapper, not the page", a
     if (table === undefined || table === null || wrapper === undefined || wrapper === null) {
       throw new Error("the page has no wrapped table");
     }
-    // No table in the corpus is wider than the narrow
-    // column, so the width is forced: the contract under
-    // test is the wrapper's, not the corpus's.
+    // Force the table wider than the column so wrapper overflow is
+    // exercised regardless of corpus table widths.
     (table as HTMLElement).style.width = "200%";
     return {
       overflowX: getComputedStyle(wrapper).overflowX,
@@ -154,8 +153,8 @@ test("in a right-to-left language the sidebar stands at the right", async ({ pag
 test("on a narrow screen the header fits its column, and the launcher stands where a thumb can reach it", async ({
   page,
 }) => {
-  // LilyPond's article would prefer to be wider than a
-  // phone; its header must not follow it out of the screen.
+  // This article's wide content (table, images) must not push its
+  // header off a phone-width screen.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/LilyPond-sheet-music");
   const boxes = await page.evaluate(() => {

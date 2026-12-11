@@ -56,8 +56,8 @@ test("the drawer's panel is a fixed measure of the screen and stands over the ar
   if (box === null) {
     throw new Error("the drawer panel has no box");
   }
-  // 85% of the screen, capped at the drawer's own measure:
-  // at 500px the cap is what stands.
+  // Drawer is 85vw capped at max-w-80 (320px); at 500px the cap stands,
+  // since 85vw would be 425px.
   expect(near(box.width, 320, 1)).toBe(true);
   const onTop = await page.evaluate(
     ({ x, y }) => {

@@ -7,8 +7,8 @@ import { test } from "vitest";
 import { Wiki } from "../../../lib/github-wiki/wiki.ts";
 
 // The converter end to end, over a scratch git repository the test builds
-// itself: real history through es-git, the META.md sync, the dialect rewriting
-// and the output tree. No test wiki and no build behind it.
+// itself: real history, the metadata sync, the dialect rewriting and the
+// output tree — not the test wiki, and no site build.
 
 interface Scratch {
   dir: string;
@@ -48,8 +48,6 @@ const walk = (dir: string, base = dir): string[] =>
     return fs.statSync(full).isDirectory() ? walk(full, base) : [path.relative(base, full)];
   });
 
-// A real build: the output tree on disk, and the wiki's side effects
-// (META.md) left in the scratch repository.
 const build = async (
   scratchDir: Scratch,
   options: Parameters<typeof Wiki.open>[1] = {},
@@ -85,7 +83,6 @@ test("a wiki builds into Markdown with front matter, links resolved", async () =
     assert.match(foo, /creation_date: '2025-01-01T00:00:00Z'/u);
     assert.match(foo, /\[Bar\]\(<\/Bar>\)/u);
     assert.match(foo, /!\[kuma\]\(<kuma\.png>\)/u);
-    // The special page, in the site's language, and the asset copy.
     assert.match(outputs.get("en/Home.md") ?? "", /kind: special\n(?:.*\n)*language: en/u);
     assert.equal(outputs.get("en/kuma.png"), "not really a png");
   } finally {
@@ -380,15 +377,13 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     write(scratchDir, "Foo.md", "Foo.");
     write(scratchDir, "Bar.md", "Bar.");
     commit(scratchDir, "initial");
-    // The first build writes META.md; then the state a rename leaves
-    // behind is added: a redirect row standing alone for a name a page
-    // (or the special Home) now bears.
+    // The first build writes the metadata table; then redirect rows are
+    // added for names pages now bear: Foo's row is replaced by one, and
+    // Home's and a free alias's are appended.
     const firstOut = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
     (await Wiki.open(scratchDir.dir)).build(firstOut);
     fs.rmSync(firstOut, { recursive: true, force: true });
     const metaPath = path.join(scratchDir.dir, "META.md");
-    // The page's own row is replaced by the redirect row, the state a
-    // rename leaves before the name is taken again.
     const lines = fs
       .readFileSync(metaPath, "utf8")
       .trimEnd()
@@ -404,7 +399,6 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     const meta = fs.readFileSync(metaPath, "utf8");
     assert.equal(/\[\[Foo\]\][^\n]*\[\[Bar\]\]/u.test(meta), false);
     assert.equal(/\[\[Home\]\][^\n]*\[\[Bar\]\]/u.test(meta), false);
-    // The free alias stays, and is served as a redirect.
     assert.match(meta, /\[\[Free\]\][^\n]*\[\[Bar\]\]/u);
     assert.match(outputs.get("en/Free.md") ?? "", /kind: redirect/u);
     assert.match(outputs.get("en/Foo.md") ?? "", /kind: article/u);
@@ -425,7 +419,6 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
       encoding: "utf8",
     }).trim();
 
-    // A human curates the row, then the page is renamed.
     const metaPath = path.join(scratchDir.dir, "META.md");
     fs.writeFileSync(metaPath, fs.readFileSync(metaPath, "utf8").replace(/fixture/u, "curator"));
     scratchDir.git("mv", "Old-name.md", "New-name.md");
@@ -433,7 +426,6 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
 
     (await Wiki.open(scratchDir.dir, { prevHead: head })).build(outDir);
     const meta = fs.readFileSync(metaPath, "utf8");
-    // The new name inherits the curated author; the old name becomes a redirect.
     assert.match(meta, /\[\[New name\]\][^\n]*curator/u);
     assert.match(meta, /\[\[Old name\]\][^\n]*\[\[New name\]\]/u);
     assert.match(

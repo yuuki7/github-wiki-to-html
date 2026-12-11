@@ -1,15 +1,12 @@
-// Language codes: detecting a page body's language and normalizing a code to
-// the site's directory form. Chinese becomes "zh" (Simplified) or "zh-hant"
-// (Traditional), decided by counting script-only characters, default Simplified.
-//
-// Detection is a placeholder behind one type (the project expects a local or
-// cloud LLM call later); the heuristic reads writing systems, never ground truth.
+// Language codes: detecting a page body's language and normalizing a code to the site's directory
+// form. Chinese is "zh" (Simplified, the default) or "zh-hant" (Traditional): region codes decide
+// directly, otherwise script-only characters are counted. Detection is a writing-system heuristic
+// behind one type, replaceable later.
 
 export type LanguageDetector = (text: string) => string;
 
-// High-frequency characters written differently in the two scripts: only
-// differing forms are listed, so shared characters never vote. Gollum-era
-// data, carried over as it was.
+// Characters whose Simplified and Traditional forms differ, in matching order; shared characters
+// are absent, so they never vote. Carried over from the gollum-era converter as they were.
 const SIMPLIFIED_ONLY =
   "国这为们个汉语学习发现现实现问题时间过还进远运近" +
   "选择题写读听说书让识记讲许论证评访请课谁谢" +
@@ -43,8 +40,8 @@ const countOf = (text: string, characters: string): number => {
   return count;
 };
 
-// Which Chinese script a code names. Region codes decide it
-// directly; any other code is decided by the text.
+// Which Chinese script a lower-cased code names: region codes decide directly; otherwise the text
+// decides, defaulting to Simplified with no text.
 export const chineseVariant = (code: string, text?: string): string => {
   if (["zh-tw", "zh-hk", "zh-mo", "zh-hant"].includes(code)) {
     return "zh-hant";
@@ -58,9 +55,9 @@ export const chineseVariant = (code: string, text?: string): string => {
   return countOf(text, TRADITIONAL_ONLY) > countOf(text, SIMPLIFIED_ONLY) ? "zh-hant" : "zh";
 };
 
-// A language code in the site's directory form: Chinese resolves to "zh" or
-// "zh-hant", region variants of supported languages collapse, and unknown
-// codes pass through lower-cased.
+// A language code in the site's directory form: Chinese resolves to "zh" or "zh-hant", region
+// variants of supported languages collapse, and unknown codes pass through lower-cased, the form
+// URLs carry language tags in. Empty input is null.
 export const normalizeLanguage = (
   code: string | null | undefined,
   text?: string | null,
@@ -77,9 +74,10 @@ export const normalizeLanguage = (
   return supported.includes(base) ? base : downcased;
 };
 
+// Writing-system heuristic, in priority order: kana, Hangul, Arabic, Han;
+// anything else is English. Chinese script is left to normalization.
 export const detectLanguage: LanguageDetector = (text: string): string => {
   if (/[\u3040-\u30ff]/u.test(text)) {
-    // Kana: Japanese, whatever the kanji say.
     return "ja";
   }
   if (/[\uac00-\ud7af]/u.test(text)) {
@@ -89,8 +87,6 @@ export const detectLanguage: LanguageDetector = (text: string): string => {
     return "ar";
   }
   if (/[\u4e00-\u9fff]/u.test(text)) {
-    // Han characters without kana: Chinese, whose script the
-    // normalization step decides.
     return "zh";
   }
   return "en";

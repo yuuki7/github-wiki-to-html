@@ -56,7 +56,7 @@ test("a redirect stub sends the reader to its target, bare", async ({ request })
   expect(body).toContain('http-equiv="refresh"');
   expect(body).toContain('content="0; url=/"');
   expect(body).toContain('rel="canonical"');
-  // No frame: no header, no footer, no scripts of the app.
+  // No frame: no header, no footer.
   expect(body).not.toContain("<header");
   expect(body).not.toContain("<footer");
 });

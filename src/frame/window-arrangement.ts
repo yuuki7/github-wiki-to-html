@@ -1,8 +1,5 @@
-// The floating AI window's arrangement: where it stands, and how big it
-// is. One arrangement serves both screen kinds -- the kind governs the
-// page's layout, not the window's place, and a place kept per kind would
-// throw the window to the corner at every crossing. Size is taken once;
-// place is kept exactly once written, and only fitted for standing.
+// One arrangement for both screen kinds, so crossing the breakpoint does
+// not relocate the window.
 
 import { z } from "zod";
 export interface ScreenSize {
@@ -39,13 +36,12 @@ export const emptyArrangement: WindowArrangement = {
   size: null,
 };
 
-// Stored form read back: the reader's place and size, or nothing when the
-// value is empty or not one (hand-edited, older shape). It outlives the page.
 const storedArrangementSchema = z.object({
   place: z.object({ left: z.number(), top: z.number() }).nullable(),
   size: z.object({ width: z.number(), height: z.number() }).nullable(),
 });
 
+// Stored arrangement, or null when absent, malformed, or empty.
 export const parseArrangement = (raw: string | null): WindowArrangement | null => {
   if (raw === null) {
     return null;
@@ -65,13 +61,10 @@ export const parseArrangement = (raw: string | null): WindowArrangement | null =
 export const serializeArrangement = (arrangement: WindowArrangement): string =>
   JSON.stringify(arrangement);
 
-// Margin from the screen's corner: one margin on either screen kind, since
-// a margin that changed at the crossing would move the window there.
 const windowMargin = 24;
 
-// Default size: fixed 3:4 ratio, bounded by a share of the screen each way
-// (~72%), or a barely narrow screen would be covered whole. Width anchors
-// (max 384 wide); height follows, and passes to anchor if it must.
+// Default size: 3:4; width capped at 384 on wide screens and 72% of the
+// width on narrow ones, height at 72%, inside the corner margins.
 const screenShare = 0.72;
 const maxDefaultWidth = 384;
 
@@ -88,15 +81,17 @@ export const defaultSize = (screen: ScreenSize, kind: ScreenKind): WindowSize =>
   return { width, height };
 };
 
-// Default place: screen's bottom right (bottom left in RTL), a margin in,
-// holding a window of the given size.
+// Default place: bottom corner (left in RTL), one margin in, recomputed
+// from the current screen until the reader drags the window; a corner
+// fixed mid-crossing would strand it short of the final screen.
 export const cornerPlace = (screen: ScreenSize, size: WindowSize, rtl: boolean): WindowPlace => ({
   left: rtl ? windowMargin : screen.width - size.width - windowMargin,
   top: screen.height - size.height - windowMargin,
 });
 
-// Takes the default size once, when the window first stands; a size
-// already taken (here or by the reader) is left as it is.
+// Takes the default size once, when the window first stands: a size read
+// afresh at every drawing would grow and shrink as the reader resizes the
+// browser. A size already taken (here or by the reader) is left as it is.
 export const takeSize = (
   arrangement: WindowArrangement,
   screen: ScreenSize,
@@ -108,9 +103,8 @@ export const takeSize = (
   return { ...arrangement, size: defaultSize(screen, kind) };
 };
 
-// Tap judgement for the gesture that puts the window away: one press, from
-// start to end -- within tapMaxDistance and tapMaxMilliseconds, no scroll.
-// Which presses are eligible is the caller's, read from the page.
+// Tap: within the distance limit on each axis and the time limit, with no
+// vertical scroll.
 const tapMaxDistance = 10;
 const tapMaxMilliseconds = 500;
 
@@ -127,15 +121,11 @@ export const isTap = (start: TapPoint, end: TapPoint): boolean =>
   Math.abs(end.y - start.y) <= tapMaxDistance &&
   end.scrollY === start.scrollY;
 
-// The reader drags the window: the one place is
-// written.
 export const dragWindow = (
   arrangement: WindowArrangement,
   place: WindowPlace,
 ): WindowArrangement => ({ ...arrangement, place });
 
-// The reader resizes the window: the one size is
-// written, and the place it ends at.
 export const resizeWindow = (
   arrangement: WindowArrangement,
   rect: WindowRect,
@@ -144,8 +134,6 @@ export const resizeWindow = (
   size: { width: rect.width, height: rect.height },
 });
 
-// The window's place fitted to the screen for standing: clipped to it, a
-// window larger than it cut down. A reading; the arrangement is untouched.
 export const fitRect = (rect: WindowRect, screen: ScreenSize): WindowRect => {
   const width = Math.min(rect.width, screen.width);
   const height = Math.min(rect.height, screen.height);
@@ -157,8 +145,8 @@ export const fitRect = (rect: WindowRect, screen: ScreenSize): WindowRect => {
   };
 };
 
-// How the window stands: the arrangement's size (this screen's default
-// until taken) at its place, or this screen's corner if none is written.
+// Standing rect: stored size/place or the defaults, fitted to the screen
+// without rewriting the arrangement.
 export const standingRect = (
   arrangement: WindowArrangement,
   screen: ScreenSize,

@@ -1,25 +1,15 @@
 {
+  // Policy: oxlint's defaults, plus only entries measurement proves load-bearing.
+  // The plugins load the TypeScript and React rules; without them the hooks
+  // rules do not exist (probe: a missing-dependency effect drew no finding).
   "plugins": ["typescript", "react"],
-  // Policy: oxlint's defaults, plus the smallest set of
-  // entries that measurement proves load-bearing — nothing
-  // else. Each entry below names the probe that justifies
-  // it; anything not mentioned stays at oxlint's default.
-  //
-  // The plugins load the TypeScript and React rules; with
-  // no plugins the hooks rules below do not exist at all
-  // (probe: a missing-dependency effect drew no finding).
-  //
-  // correctness is oxlint's own default category, raised
-  // to error because oxlint's out-of-box severity is warn
-  // for every rule and the lint run exits 0 on warnings:
-  // without this entry even a `debugger` statement passes
-  // (probe: no-debugger, warning, exit 0).
+  // correctness is oxlint's default category, raised to error: out-of-box severity is warn and the
+  // lint run exits 0 on warnings (probe: a debugger statement passed).
   "categories": {
     "correctness": "error"
   },
-  // The trees are named on the command line, so nothing generated is
-  // reached; the ignore list stays empty (patterns would resolve
-  // inside this file's directory, which no generated file is under).
+  // No ignorePatterns: the lint command names its trees, and patterns here would resolve inside
+  // this directory, where no generated file lives.
   "jsPlugins": ["eslint-plugin-no-comment-slop"],
   "rules": {
     // A comment block is a note, not an essay: an AI-written wall of
@@ -28,14 +18,11 @@
       "max": 3,
       "headerMax": 5
     }],
-    // The lint seat exists for these two hooks rules.
-    // rules-of-hooks is inactive by default (probe: hooks
-    // called conditionally, after an early return, and in
-    // a plain function drew no finding at all).
-    // exhaustive-deps is active by default only as a
-    // warning, which the lint run does not fail on; as an
-    // error, a missing dependency fails the run.
+    // Inactive by default (probe: conditional and post-early-return
+    // hook calls drew no finding).
     "react/rules-of-hooks": "error",
+    // A warning by default, which the lint run does not fail on; as an
+    // error, a missing dependency fails the run.
     "react/exhaustive-deps": "error"
   }
 }

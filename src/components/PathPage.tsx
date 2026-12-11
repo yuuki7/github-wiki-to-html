@@ -6,11 +6,10 @@ import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";
 
 // The one page component behind every route: it asks the route view what a
-// path serves and renders that. The app directory is a single optional
-// catch-all over it, so the route table alone decides paths and languages.
+// path serves and renders that, so one catch-all route leaves path and
+// language decisions to the route view.
 export default async function PathPage({ segments }: { segments: string[] }) {
-  // The segments are the route params as Next.js delivered
-  // them, still percent-encoded; the route table decodes them.
+  // Segments arrive percent-encoded; routeFor decodes them once.
   const view = await routeView(segments);
   switch (view.kind) {
     case "home":

@@ -57,7 +57,7 @@ test("processMarkdown converts dashes, ellipsis, and quotes", async () => {
     ["it's 'fine'", "it’s ‘fine’"],
     // A quote after a word character reads as closing to
     // retext-smartypants, and Japanese prose has no spaces, so an opening
-    // quote inside it closes too. Recorded on purpose: the library differs.
+    // quote inside it closes too. Recorded on purpose: the library closes it anyway.
     ['日本語"English"テスト', "日本語”English”テスト"],
   ];
   for (const [input, expected] of cases) {
@@ -114,9 +114,8 @@ test("headings give repeated titles distinct slugs and plain text", async () => 
 });
 
 test("the footnotes section's heading is collected as footnote-label", async () => {
-  // The table of contents is what leaves this heading out
-  // (see components/toc/Toc.tsx); the pipeline's contract
-  // is that the heading arrives under this slug.
+  // The contents-list selection is what leaves this heading out; the
+  // pipeline's contract is that it arrives under this slug.
   const md = ["A note[^1].", "", "[^1]: the note"].join("\n");
   const { headings } = await processMarkdown(md, process.cwd());
   assert.deepEqual(headings, [{ depth: 2, slug: "footnote-label", text: "Footnotes" }]);
@@ -127,27 +126,21 @@ test("processMarkdown detects math only outside code blocks", async () => {
     (await processMarkdown(md, process.cwd())).hasMath;
   assert.equal(await hasMath("Plain prose."), false);
   assert.equal(await hasMath("`const x = $a$;`"), false);
-  // A fenced block is code too, however math-like its contents.
   assert.equal(await hasMath("```\n$x^2$\n```"), false);
-  // Raw HTML scripts are not prose either.
   assert.equal(await hasMath("<script>$x$</script>"), false);
-  // Every form MathJax reads: inline $...$ and \(...\), display $$...$$ and
-  // \[...\]. Markdown eats a backslash before punctuation, so the
-  // backslash forms are reached through raw HTML.
+  // Inline $...$, and display $$...$$ spanning lines as inline never does.
   assert.equal(await hasMath("Inline $x^2$ math."), true);
-  // Display math: the two dollars span lines, which an inline $...$ never does.
   assert.equal(await hasMath("Display $$x^2$$ math."), true);
   assert.equal(await hasMath("$$\nx^2\n$$"), true);
-  // A code span between text is not code math unless the text
-  // around it carries the dollars.
   assert.equal(await hasMath("A `code` here."), false);
   assert.equal(await hasMath("<style>$x$</style>"), false);
+  // The backslash forms MathJax reads, reached through raw HTML:
+  // Markdown eats a backslash before punctuation.
   assert.equal(await hasMath("<div>\\(x^2\\)</div>"), true);
   assert.equal(await hasMath("<div>\\[x^2\\]</div>"), true);
   // GitHub's code math, including at the very start of a body.
   assert.equal(await hasMath("Code math $`x^2`$."), true);
   assert.equal(await hasMath("$`x^2`$"), true);
-  // An unpaired dollar is not math.
   assert.equal(await hasMath("It costs $5."), false);
 });
 
@@ -239,9 +232,8 @@ test("a plaintext block gets no title, and its code is exact", async () => {
 });
 
 test("a code block in an unknown language is kept as written, unhighlighted", async () => {
-  // Authors write whatever languages they write: the block keeps the
-  // language it named (title included) and renders without highlighting
-  // rather than failing the page.
+  // No title is given here, so the title span's fallback to the named
+  // language is pinned; a titled unknown-language block is not.
   const { tree } = await processMarkdown(
     ["```no-such-language", "x = 1", "```"].join("\n"),
     process.cwd(),

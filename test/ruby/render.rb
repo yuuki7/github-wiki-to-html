@@ -1,27 +1,19 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# The Gollum compatibility oracle, for development only.
-#
-# Renders every Markdown page of a wiki with the real gollum-lib, and
-# renders the converter's Markdown for the same page with the same
-# Markdown engine gollum uses, so the two can be compared after parsing
-# (the comparison itself is the TypeScript side's, in
-# test/compat/gollum.test.ts).
-#
-#   bundle exec ruby compat/oracle/render.rb <wiki path> <converted JSON>
-#
-# The converted JSON maps a page's slug to its converted Markdown body;
-# pages absent from it are not rendered.
+# Gollum compatibility oracle, for development only.
+# Renders each page named in the converted JSON twice: via gollum-lib
+# from the wiki, and via the same Markdown engine from the converter's
+# Markdown. Usage: render.rb <wiki path> <converted JSON>
 
 require 'gollum-lib'
 require 'commonmarker'
 require 'github/markup'
 require 'json'
 
-# gollum-lib renders Markdown through github-markup, whose commonmarker
-# entry targets the 1.x API; this project has commonmarker 2.x (see
-# AGENTS.md), so the whole table is replaced.
+# github-markup's commonmarker entry targets the 1.x API; this project
+# has 2.x. Replace the whole table so no other renderer can be selected
+# by fallback.
 GitHub::Markup::Markdown::MARKDOWN_GEMS.replace(
   'commonmarker' => proc do |content, options: {}|
     Commonmarker.to_html(
@@ -56,8 +48,6 @@ wiki.pages.each do |page|
 
   result[name] = {
     'gollum' => page.formatted_data,
-    # The same Markdown engine, on the converter's Markdown: the
-    # comparison is of what each means, not of how each spells it.
     'converted' => GitHub::Markup.render('page.md', converted[name])
   }
 end

@@ -5,9 +5,8 @@ import type { ArticleEntry } from "../pipeline/content.ts";
 import type { SiteConfig } from "../site-config.ts";
 import { absoluteUrl, homeHref, pageHref } from "./urls.ts";
 
-// Builds the site's sitemap directly from the route table, so the
-// sitemap's URLs and alternates cannot drift from servedPaths.
-// Redirect stubs and redirect-backed old paths are excluded.
+// Sitemap from the route table: the default home and one entry per article
+// slug, other languages as alternates; stubs and old names excluded.
 export const buildSitemap = (
   table: ReadonlyMap<string, Route>,
   config: SiteConfig = defaultSiteConfig,
@@ -15,8 +14,6 @@ export const buildSitemap = (
   const { defaultLanguage, supportedLanguages } = config;
   const urls: MetadataRoute.Sitemap = [];
 
-  // The default language's home page is pinned first, with every
-  // declared language's home as its alternates.
   const homeLanguages: Record<string, string> = {};
   for (const language of supportedLanguages) {
     if (table.has(language === defaultLanguage ? "" : language)) {
@@ -29,8 +26,6 @@ export const buildSitemap = (
     alternates: { languages: homeLanguages },
   });
 
-  // Group article routes by slug. Each route in the table whose entry
-  // is a real article (not a redirect) contributes one language version.
   const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry }[]>();
   for (const route of table.values()) {
     if (route.type === "article" && route.entry.data.kind === "article") {
@@ -73,6 +68,7 @@ export const buildSitemap = (
     };
   });
 
+  // Newest first, slug breaking ties.
   groups.sort((a, b) => {
     const byDate = Temporal.Instant.compare(b.date, a.date);
     return byDate === 0 ? a.slug.localeCompare(b.slug) : byDate;

@@ -10,9 +10,9 @@ import SiteLink from "../../view/SiteLink";
 import ExpressiveCodeScripts from "../ExpressiveCodeScripts";
 import Frame from "./Frame";
 
-// The app's shell around the article: scripts, the header with the language
-// switcher, the sidebars, the footer. The layouts render it, and framework
-// navigation keeps it standing, so a half-typed AI question survives a move.
+// The shell around the article: the Expressive Code script, header with
+// language switcher, sidebars and footer. Framework navigation keeps it
+// standing, so a half-typed AI question survives a move.
 
 interface Props {
   language: string;

@@ -1,6 +1,4 @@
-// Pure layout calculations for the docked AI panel and left sidebar.
-// Extracted from useFrameLayout so the sizing judgements can be tested
-// without a browser DOM.
+// Pure docked-panel and sidebar sizing, testable without a browser DOM.
 
 import { z } from "zod";
 
@@ -8,9 +6,8 @@ export const ARTICLE_COLUMN_CH = 74;
 export const SIDEBAR_PLUS_ARTICLE_CH = 107;
 export const MIN_AI_PANEL_WIDTH = 320;
 
-// The reader's stored panel width as consumed: the written string as the number
-// it names. A string naming no number is NaN, which the sizing below rejects --
-// the reading Number() always gave.
+// Stored width read with Number(); non-numeric and non-positive results
+// are rejected by the sizing below.
 const savedWidthSchema = z.string().transform((raw) => Number(raw));
 
 export const parseSavedWidth = (raw: string | null): number | null =>

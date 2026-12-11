@@ -3,9 +3,8 @@
 import { TableOfContents, X } from "lucide-react";
 import { useFrame } from "../frame/FrameContext";
 
-// The menu control at the article title's head, standing only where the menu
-// has no place in the layout (narrow screen, or wide with the AI panel
-// standing). The icon follows the drawer: contents when closed, cross when open.
+// The menu control at a page title's head, shown only where the menu has no
+// place in the layout.
 
 export default function TocToggle({ label }: { label: string }) {
   const { drawerOpen, setDrawerOpen, tocToggleShown } = useFrame();

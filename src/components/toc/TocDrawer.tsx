@@ -7,9 +7,8 @@ import { useFrame } from "../frame/FrameContext";
 import { useDocumentDirection } from "../hooks/useDocumentDirection";
 import SidebarMenu from "../sidebar/SidebarMenu";
 
-// The left sidebar's menu as a drawer, where it is not a plain sidebar (a
-// narrow screen, or a wide one with the AI panel standing): Base UI's Drawer,
-// non-modal, so the page stays the reader's. Focus leaving is not a dismissal.
+// The sidebar menu as a non-modal drawer where it cannot stand as a
+// sidebar, so the page behind stays usable.
 
 export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
   const { drawerOpen, setDrawerOpen } = useFrame();
@@ -24,6 +23,9 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
     <Drawer.Root
       open={drawerOpen}
       onOpenChange={(next, details) => {
+        // Focus leaving is not a dismissal: the page behind the drawer is
+        // the reader's -- the AI above all, which focuses its own input
+        // as it opens.
         if (!next && details.reason === "focus-out") {
           details.cancel();
           return;
@@ -39,8 +41,8 @@ export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
             data-drawer-popup
             className="pointer-events-auto absolute inset-y-0 start-0 flex w-[85vw] max-w-80 flex-col bg-white shadow-2xl transition-transform duration-300 [&[data-ending-style]]:-translate-x-full [&[data-starting-style]]:-translate-x-full rtl:[&[data-ending-style]]:translate-x-full rtl:[&[data-starting-style]]:translate-x-full"
             onClick={(event) => {
-              // A tap on a link inside the panel closes it
-              // and follows the link, as a reader expects.
+              // A link tap closes the drawer by hand: a contents anchor does
+              // not change the path, so no navigation event would close it.
               if ((event.target as Element).closest("a")) {
                 setDrawerOpen(false);
               }

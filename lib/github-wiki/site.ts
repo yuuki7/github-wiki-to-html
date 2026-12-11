@@ -1,9 +1,8 @@
 import fs from "node:fs";
 import { z } from "zod";
 
-// data/site.json as the converter reads it: the keys it needs, and the checks
-// that make a wrong value fail the build instead of producing a wrong site.
-// The site validates the same file more fully on its own.
+// data/site.json as the converter reads it: only the language keys, checked so a wrong value fails
+// the build instead of producing a wrong site. The site validates the whole file on its own.
 const siteSchema = z.object({
   language: z.string().min(1),
   languages: z.array(z.string().min(1)).min(1),

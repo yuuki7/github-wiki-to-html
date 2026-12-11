@@ -1,8 +1,7 @@
-// The article body's baseline against fixtures: the typography plugin's
-// standard values for what Markdown produces (heading scale, quotation rule,
-// thematic break, image overflow), regardless of whether the test wiki holds
-// such an element -- the wiki is a corpus, not a contract. Each test stands
-// the element up in a document linking the built stylesheet, in the body's nesting.
+// Article-body baseline against fixtures, not the corpus: the typography
+// plugin's values for Markdown elements (headings, quotation, break,
+// image, disclosure), plus the contents indent. Each fixture links the
+// built stylesheet inside a prose container.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -80,8 +79,9 @@ test("the heading scale reaches the fourth level; the fifth and sixth stand at t
   page,
 }) => {
   await fixture(page, "<h4>Four</h4><h5>Five</h5><h6>Six</h6>");
-  // Root type is 16px, the scale in em of it. The plugin styles headings to
-  // the fourth level; below that a heading is the body's size and line height.
+  // h4 is 1em/1.5; h5 and h6 fall back to body size and line height
+  // (16px/28px). Top margins are zero: h4 as first child, h5/h6 by
+  // preflight.
   expect(await computed(page, "h4", "fontSize")).toBe("16px");
   expect(await computed(page, "h4", "lineHeight")).toBe("24px");
   expect(await computed(page, "h5", "fontSize")).toBe("16px");
@@ -94,8 +94,8 @@ test("the heading scale reaches the fourth level; the fifth and sixth stand at t
 });
 
 test("a quotation is ruled at its start edge, inset by a character", async ({ page }) => {
-  // The rule is a fixed quarter rem, the inset one whole character of the
-  // quotation's type. The fixture sets 32px so the inset is whole pixels.
+  // Rule fixed at 0.25rem (4px); inset is 1em, here 32px at the
+  // fixture's 32px type.
   await fixture(
     page,
     '<blockquote style="font-size: 32px"><p>quoted</p>' +
@@ -108,9 +108,8 @@ test("a quotation is ruled at its start edge, inset by a character", async ({ pa
     expect(await computed(page, selector, "paddingLeft")).toBe("32px");
     expect(await computed(page, selector, "marginLeft")).toBe("0px");
   }
-  // The outer quotation opens the article body, so the
-  // plugin's first-child rule leaves it no top margin;
-  // the nested one keeps the plugin's own spacing.
+  // Outer quotation is the prose container's first child: no top margin.
+  // Nested keeps the plugin's 1.6em, here 51.2px.
   expect(await computed(page, "blockquote", "marginTop")).toBe("0px");
   expect(await computed(page, "blockquote blockquote", "marginTop")).toBe("51.2px");
 });
@@ -160,7 +159,6 @@ test("an image wider than the column shrinks to it, keeping its shape", async ({
   });
   expect(Math.abs(boxes.wide.width - boxes.column.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(boxes.wide.height - boxes.wide.width / 2)).toBeLessThanOrEqual(1);
-  // A small image stands at its own size, unstretched.
   expect(boxes.small.width).toBe(100);
   expect(boxes.small.height).toBe(50);
 });
@@ -172,9 +170,9 @@ test("a disclosure's summary invites the press", async ({ page }) => {
 });
 
 test("a fourth-level contents item steps in three steps", async ({ page }) => {
-  // The second and third depths are pinned on a corpus page
-  // in menus.spec.ts; no corpus page reaches the fourth.
-  // The item carries the class the menu itself renders.
+  // Depths 2 and 3 are pinned on a corpus page; no corpus page reaches
+  // depth 4, so the class the menu renders there (ms-12, depth 4 and
+  // deeper) is stood up directly.
   await fixture(page, '<ul><li class="ms-12">deep</li></ul>');
   expect(await computed(page, "li", "marginLeft")).toBe("48px");
 });

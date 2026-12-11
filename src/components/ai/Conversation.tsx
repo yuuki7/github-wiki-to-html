@@ -22,8 +22,8 @@ interface Props {
   onInputKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
 }
 
-// Conversation output and composer. Model state and transport stay
-// in Ai; this component owns only the repeated transcript/form UI.
+// Conversation transcript and composer. Chat state and transport stay in
+// useAiChat; this owns only their presentation.
 export default function Conversation({
   messages,
   status,

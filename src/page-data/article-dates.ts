@@ -1,9 +1,5 @@
-// How an article's dates are shown, apart from the markup: whether the
-// modification date deserves a line, and how each date is worded.
-//
-// A date shows as the date alone (the ISO form in its title), except when
-// created and modified fall on one day: then both carry their time. The day
-// is UTC, since the front matter's dates are UTC instants.
+// Article dates in UTC: date alone, except same-day created/modified
+// pairs, which also show the time. Modified shows only when it differs.
 
 export interface ArticleDates {
   creationDate: string;
@@ -33,8 +29,6 @@ export interface FormattedArticleDates {
   modified?: string;
 }
 
-// The dates as the reader reads them, in the article's language.
-// Every date is shown in UTC, the zone the dates are written in.
 export const formatArticleDates = (dates: ArticleDates, locale: string): FormattedArticleDates => {
   const dateFmt = new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",

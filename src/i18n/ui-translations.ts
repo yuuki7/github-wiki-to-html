@@ -1,4 +1,5 @@
-// UI translation resources used by i18next. Kept separate from language and URL logic.
+// UI strings by language. Keys must match what uiFor reads; the loose
+// record type does not check completeness.
 export const uiResources: Record<string, { translation: Record<string, string> }> = {
   en: {
     translation: {

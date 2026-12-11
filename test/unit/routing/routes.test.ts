@@ -13,9 +13,9 @@ import {
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
 
-// The route table from a fixture corpus: the URL scheme's rules pinned as
-// properties of a table this test constructs. No test reads generated content
-// -- data/md/ exists only after a build, and no test may need one.
+// The route table over a hand-built fixture corpus, with assertComplete
+// and redirectRootLanguage: the URL scheme pinned on entries this test
+// constructs, with no generated content behind it.
 
 const config: SiteConfig = {
   name: "Fixture",
@@ -49,8 +49,9 @@ const translation = (slug: string, language: string, originalLanguage: string): 
     original_language: originalLanguage,
   });
 
-// One original and its translations in every other fixture
-// language: a complete page, as assertComplete requires.
+// One original and its translations in every other fixture language: a
+// complete page, as assertComplete requires. originalLanguage is one of
+// the declared languages.
 const completePage = (slug: string, originalLanguage: string): PageEntry[] =>
   config.supportedLanguages.map((language) =>
     language === originalLanguage
@@ -80,7 +81,7 @@ const redirect = (slug: string, targetSlug: string, language: string): PageEntry
 
 // The fixture corpus: homes in every language; originals in the default
 // language, Japanese and Arabic; an article whose slug is a language code;
-// and redirects of every shape.
+// redirects in the default, another declared, and an undeclared language.
 const fixtureEntries: PageEntry[] = [
   ...config.supportedLanguages.map((language) => special("Home", language)),
   ...completePage("Hello", "en"),
@@ -122,13 +123,12 @@ test("routeFor finds nothing outside the table", () => {
 
 test("routeFor decodes a segment once, and a malformed one serves nothing", () => {
   assert.equal(routeFor(table, ["Hello"])?.type, "article");
-  // Next.js delivers params percent-encoded; a slug with a space
-  // arrives as one segment with %20, decoded back to the slug.
+  // Params arrive percent-encoded: the Japanese slug as one segment,
+  // decoded back to the slug.
   assert.equal(
     routeFor(table, ["%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E8%A8%98%E4%BA%8B"])?.type,
     "article",
   );
-  // Not a valid escape: an answer of not-found, never a throw.
   assert.equal(routeFor(table, ["a%"]), undefined);
   assert.equal(routeFor(table, ["%E6%97"]), undefined);
 });
@@ -137,8 +137,6 @@ test("routeFor decodes percent-encoded segments exactly once", () => {
   const encoded = encodeURIComponent("日本語の記事");
   assert.equal(routeFor(table, [encoded]), routeFor(table, ["日本語の記事"]));
   assert.equal(routeFor(table, ["ja", encoded]), routeFor(table, ["ja", "日本語の記事"]));
-  // Twice-encoded is a different, unknown slug: the decode
-  // happens once, at this boundary, and no more.
   assert.equal(routeFor(table, [encodeURIComponent(encoded)]), undefined);
 });
 
@@ -207,9 +205,9 @@ test("a translation lives under its language", () => {
 
 test("a home wins its path over an article whose slug is a language code", () => {
   assert.deepEqual(routeFor(table, ["ja"]), { type: "home", lang: "ja" });
-  // The article is still served in its translations, and its prefixed form
-  // redirects to the code-less URL, now the home's. The reserved path wins:
-  // the scheme's rule, pinned so it cannot change silently.
+  // Only the ja translation and the en stub are checked here; the ar and
+  // de translations stand in the table-shape test below. The home's win
+  // is no reservation in the scheme: the stub points at the home's URL.
   assert.equal(routeFor(table, ["ja", "ja"])?.type, "article");
   const stub = routeFor(table, ["en", "ja"]);
   assert.equal(stub?.type, "stub");
@@ -241,8 +239,8 @@ test("a redirect's other languages serve those languages' versions", () => {
 });
 
 test("a redirect in an undeclared language falls back to the target's own", () => {
-  // "Ancien" was the French name of Hello; French is not a
-  // declared language, so the root form serves the original.
+  // French is undeclared: the root serves the target's original, no
+  // fr-prefixed path exists, and declared languages serve theirs.
   const root = routeFor(table, ["Ancien"]);
   assert.equal(root?.type, "article");
   assert.equal(root?.lang, "en");
@@ -308,8 +306,8 @@ test("assertComplete warns about a language that is not a code, and does not fai
           }
         : entry,
     ),
-    // A redirect's language is the old page's, not a translation
-    // language: it is never warned about.
+    // The warning check examines article and special entries only, so a
+    // redirect's language is never warned about.
     redirect("With-language", "Hello", "not a code"),
   ];
   const warnings: string[] = [];
@@ -325,9 +323,9 @@ test("assertComplete warns about a language that is not a code, and does not fai
   ]);
 });
 
-// The table's shape as data: every path the fixture serves and what stands
-// there. A scheme change shows as a diff a reader can judge, not as a
-// property re-derived from the code under test.
+// The table's shape as data: path, type and language only; entry and
+// redirect target are not in the shape. A scheme change shows as a diff
+// a reader can judge.
 test("the fixture table is exactly these routes", () => {
   const shape = [...table.entries()]
     .map(([path, route]: [string, Route]) => `${path} ${route.type} ${route.lang}`)
@@ -376,8 +374,6 @@ test("the fixture table is exactly these routes", () => {
 });
 
 test("a language's home path is the empty segment list", () => {
-  // The default language's home stands at the root, whose segment
-  // list is empty; splitting "" would give one empty segment.
   assert.ok(
     pathsForLanguage(table, config.defaultLanguage).some((segments) => segments.length === 0),
   );
@@ -385,12 +381,8 @@ test("a language's home path is the empty segment list", () => {
 
 test("the root of an old name is served in the language it had, when known", () => {
   const supported = ["ar", "de", "en", "ja"];
-  // The old name's language is the target's own.
   assert.equal(redirectRootLanguage("en", "en", supported), "en");
-  // It is another declared language: the old URL named that version.
   assert.equal(redirectRootLanguage("ja", "en", supported), "ja");
-  // It is undeclared: the root serves the target's original.
   assert.equal(redirectRootLanguage("fr", "en", supported), "en");
-  // It is empty (META.md leaves it out when it matches the target).
   assert.equal(redirectRootLanguage("", "en", supported), "en");
 });

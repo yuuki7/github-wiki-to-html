@@ -22,10 +22,11 @@ import { useDocumentDirection } from "../hooks/useDocumentDirection";
 import { useViewportSize } from "../hooks/useViewportSize";
 import { usePagePress } from "./usePagePress";
 
-// Binds the floating window to the frame's machine: the arrangement is the
-// machine's context and the gestures (drag, resize, page press) its events;
-// the geometry is the pure window-arrangement. Chat state stays outside.
 const arrangementStorageKey = "ai-window-arrangement";
+
+// Binds the floating window to the frame machine: arrangement in its
+// context, gestures as its events, geometry in pure helpers. Chat state
+// stays outside.
 
 export const useFloatingWindow = (
   actorRef: ActorRefFrom<typeof frameMachine>,
@@ -44,9 +45,8 @@ export const useFloatingWindow = (
   const screenKind: ScreenKind = narrowScreen ? "narrow" : "wide";
   const effectivePlacement = effectivePlacementOf(placement, narrowScreen);
 
-  // The viewport is the machine's environment too: the
-  // window takes its default size from it when it first
-  // stands, which is the machine's to judge.
+  // The viewport is machine environment too: it supplies the window's
+  // default size when the window first stands floating.
   useEffect(() => {
     if (viewport !== null) {
       send({ type: "viewport.changed", viewport });
@@ -55,9 +55,8 @@ export const useFloatingWindow = (
 
   const arrangement = useSelector(actorRef, (snapshot) => snapshot.context.arrangement);
 
-  // The arrangement outlives the page: restored once after it stands (storage
-  // is the browser's, so not the machine's initial context), written back on
-  // every move or resize.
+  // The arrangement outlives the page: restored once on mount and written
+  // back whenever it changes.
   const arrangementRestored = useRef(false);
   useEffect(() => {
     if (arrangementRestored.current) {
@@ -70,8 +69,8 @@ export const useFloatingWindow = (
     }
   }, [send]);
   useEffect(() => {
-    // Nothing to keep before there is an arrangement; writing the
-    // empty one would erase the stored one on the first render.
+    // Before any arrangement exists, writing it would erase the stored one
+    // on the first render.
     if (arrangement.place === null && arrangement.size === null) {
       return;
     }

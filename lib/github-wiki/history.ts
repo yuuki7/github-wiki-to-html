@@ -1,8 +1,7 @@
 import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
 
-// The wiki's git history: HEAD tree, the commits that touched each page
-// (following renames), the rename map, and paths changed between refs. One
-// walk serves every question -- bounds and renames are readings of its diffs.
+// The wiki's git history. One revwalk builds the index behind commit bounds and the rename map --
+// both are readings of its diffs; HEAD tree, page text and changed paths are answered directly.
 
 interface CommitInfo {
   id: string;
@@ -32,8 +31,7 @@ const drain = <T>(iterator: Iterator<T>): T[] => {
   return items;
 };
 
-// A commit's publication time, second precision, as the front matter
-// carries it.
+// A commit's committer time at second precision, the form front matter dates carry.
 export const commitIsoTime = isoSecond;
 
 export class History {
@@ -67,21 +65,18 @@ export class History {
     return this.headCommit().tree();
   }
 
-  // The git object an entry names, read through this history's
-  // repository.
   entryObject(entry: TreeEntry): GitObject {
     return entry.toObject(this.#repo);
   }
 
-  // Looks up a path in the HEAD tree. GitHub Wiki is flat, so a plain
-  // tree lookup always suffices.
+  // Looks up a path in the given tree, HEAD's by default. The wiki is flat, so callers pass plain
+  // file names.
   treeEntry(path: string, tree?: Tree): TreeEntry | null {
     return (tree ?? this.headTree()).getPath(path);
   }
 
-  // The text of a page or file in the wiki, with line endings
-  // normalized to LF and invalid UTF-8 replaced, so the parser and the
-  // readers of the text can treat it as plain text.
+  // The text of a wiki file, LF-normalized with invalid UTF-8 replaced (and warned about); a
+  // missing or non-blob entry reads as empty.
   textFor(name: string): string {
     const entry = this.treeEntry(name);
     if (!entry || entry.type() !== "Blob") {
@@ -97,9 +92,8 @@ export class History {
     return content;
   }
 
-  // The earliest and latest commits that touched a page, following its
-  // renames. When META.md has no row for the page, these commits are
-  // the source of its author and dates.
+  // The earliest and latest commits that touched a page, following its renames; the fallback source
+  // of its creation and modified dates.
   commitBoundsFor(path: string): CommitBounds {
     const { bounds } = this.ensureIndex();
     let earliest: CommitInfo | null = null;
@@ -136,8 +130,8 @@ export class History {
     }
   }
 
-  // The paths changed between two refs, or null for "everything
-  // changed" (no ref, or a ref that names no commit).
+  // Paths changed between a ref and HEAD, or null for "everything changed" (no ref, or a ref that
+  // does not resolve).
   changedPaths(fromRef: string | null): string[] | null {
     if (fromRef === null) {
       return null;
@@ -165,7 +159,7 @@ export class History {
     return [...paths];
   }
 
-  // The commit a ref names, if any.
+  // The object id a ref names, or null when resolution fails for any reason.
   revParse(ref: string): string | null {
     try {
       return this.#repo.revparseSingle(ref);
@@ -188,8 +182,8 @@ export class History {
     }
   }
 
-  // Every path in a tree, in preorder. The wiki is flat, but the walk
-  // is general, so a root commit's bounds do not depend on that.
+  // Every file path in a tree, recursing into subtrees: a root commit's
+  // bounds must not assume the wiki is flat.
   private treePaths(tree: Tree): string[] {
     const paths: string[] = [];
     const walk = (treeId: string, prefix: string): void => {
@@ -234,7 +228,6 @@ export class History {
       };
       const parents = this.parentsOf(id);
       if (parents.length === 0) {
-        // A root commit creates every path in its tree.
         for (const path of this.treePaths(commit.tree())) {
           record(path, info);
         }
@@ -256,8 +249,8 @@ export class History {
           const older = delta.oldFile().path();
           const newer = delta.newFile().path();
           if (delta.status() === "Renamed" && older && newer) {
-            // First seen wins, and the walk starts at HEAD, so the
-            // most recent rename is recorded first.
+            // First seen wins. The walk's order is unspecified, so a name renamed more than once
+            // keeps whichever predecessor the walk reaches first.
             if (!renames.has(newer)) {
               renames.set(newer, older);
             }
@@ -280,9 +273,8 @@ export class History {
 
 const normalizeText = (text: string): string => text.replaceAll(/\r\n?/gu, "\n");
 
-// Warns when a commit deletes one .md file and adds another and the
-// rename detector found no link between them: the telltale shape of
-// "rename and fully rewrite". Diagnostics only; no effect on the rows.
+// Warns when a commit deletes and adds .md files the rename detector could not link: the shape of
+// "rename and fully rewrite", whose alias must be added to META.md by hand. Diagnostics only.
 const warnUnlinkedRename = (
   plain: readonly (readonly [string, string | null])[],
   marked: ReadonlySet<string>,

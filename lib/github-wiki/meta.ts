@@ -1,8 +1,7 @@
-// Reads and writes META.md, syncing article rows with git history: one row
-// per name -- an article row per page, a redirect row per renamed-away name,
-// the redirect carrying only its own language and current target. Rows are
-// kept as read (curated author and creation date) with the modified date
-// refreshed from git; language is detected once, never refreshed.
+// Reads and writes META.md, syncing article rows with git history: one row per name -- an article
+// row per page, a redirect row per renamed-away name carrying its language and current target. A
+// redirect whose language is its target's leaves the cell empty; reading fills it back in when the
+// chain resolves.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,9 +18,8 @@ export interface MetaRow {
   redirectTo: string | null;
 }
 
-// What the sync needs from the wiki, no more: history queries, page text and
-// build settings. An interface, so tests can drive it and Meta and Wiki need
-// not depend on each other.
+// What the sync needs from the wiki, no more: history queries, page text and build settings. An
+// interface, so tests can drive it and the sync need not depend on the converter class.
 export interface MetaHost {
   renameHistoryFor(path: string): string[];
   commitBoundsFor(path: string): CommitBounds;
@@ -46,7 +44,8 @@ const metaTableHeader = [
   `| ${META_HEADERS.map(() => "---").join(" | ")} |`,
 ];
 
-// Escapes a value for one META.md table cell.
+// Escapes a value for one META.md table cell; newlines collapse to spaces and the value is trimmed,
+// so the round trip is lossy.
 export const escapeCell = (text: string | null | undefined): string =>
   (text ?? "")
     .replaceAll("\\", "\\\\")
@@ -54,9 +53,9 @@ export const escapeCell = (text: string | null | undefined): string =>
     .replaceAll(/[\r\n]+/gu, " ")
     .trim();
 
-// Splits a table line into cells, undressing the backslash escapes.
-// Handles "\\" and "\|" as two-character sequences; a backslash
-// followed by any other byte is kept verbatim.
+// Splits a table line into trimmed cells, undoing backslash escapes: "\\" and "\|" are
+// two-character sequences, any other backslash is kept verbatim. A line that is not a table row
+// yields no cells.
 export const splitCells = (line: string): string[] => {
   const body = line.replace(/\n$/u, "");
   if (!body.startsWith("|") || !body.endsWith("|")) {
@@ -82,8 +81,6 @@ export const splitCells = (line: string): string[] => {
   return cells.map((cell) => cell.trim());
 };
 
-// One META.md table line for the given raw cell values, escaped and
-// padded the way writing emits them.
 export const tableLine = (values: readonly string[]): string => {
   const inner = values
     .map((value) => escapeCell(value))
@@ -92,8 +89,8 @@ export const tableLine = (values: readonly string[]): string => {
   return `|${inner}|`;
 };
 
-// The rows already in META.md, keyed by slug. Empty when ignoreMeta is
-// set or the file does not exist.
+// The rows already in META.md, keyed by slug, legacy format converted and redirect languages
+// inherited; a duplicate row is fatal. Empty when ignoreMeta is set or the file does not exist.
 export const loadMeta = (
   metaPath: string,
   { ignoreMeta = false }: { ignoreMeta?: boolean } = {},
@@ -102,12 +99,11 @@ export const loadMeta = (
   if (ignoreMeta || !fs.existsSync(metaPath)) {
     return rows;
   }
-  // Strip invalid bytes up front so a hand-corrupted line cannot throw.
+  // Invalid UTF-8 decodes to U+FFFD rather than throwing here; a structurally broken row still
+  // fails in parseRow.
   let lines = fs
     .readFileSync(metaPath, "utf8")
     .split("\n")
-    // Node's UTF-8 decoding already replaced invalid bytes with
-    // U+FFFD, as the Ruby reader scrubbed them.
     .map((line) => line.replace(/\r$/u, ""));
   if (lines.at(-1) === "") {
     lines = lines.slice(0, -1);
@@ -144,8 +140,8 @@ const inheritRedirectLanguages = (rows: Map<string, MetaRow>): void => {
   }
 };
 
-// The article row a redirect row ultimately names, following any chain
-// of redirect rows; null when the chain is broken or cyclic.
+// The article row a redirect row ultimately names, following any chain of redirect rows; null when
+// the chain is broken or cyclic. An article row itself yields null.
 const redirectTargetRow = (rows: ReadonlyMap<string, MetaRow>, row: MetaRow): MetaRow | null => {
   const seen = new Set([row.slug]);
   let current = row;
@@ -167,17 +163,17 @@ const redirectTargetRow = (rows: ReadonlyMap<string, MetaRow>, row: MetaRow): Me
   return null;
 };
 
-// Whether the file still uses the legacy Aliases column, judged by its
-// header row alone.
+// Whether the file still uses the legacy Aliases column: any row starting with Title and naming
+// that column decides it.
 const legacyFormat = (lines: readonly string[]): boolean =>
   lines.some((line) => {
     const cells = splitCells(line);
     return cells[0] === "Title" && cells.includes(legacyAliasesHeader);
   });
 
-// Rewrites legacy lines in memory: each article keeps its cells with an empty
-// redirect cell, each alias becomes a redirect row in the article's language.
-// Aliases shadowed by an article, or claimed twice, are dropped.
+// Rewrites legacy lines in memory: each article keeps its cells with an empty redirect cell, each
+// alias becomes a redirect row in the article's language. An alias shadowed by a page is dropped;
+// claimed twice, the first claim stands and later ones warn.
 const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   const articles: string[][] = [];
   const articleSlugs = new Set<string>();
@@ -202,8 +198,8 @@ const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   const rewritten = [...metaTableHeader];
   for (const cells of articles) {
     if (cells.length !== META_HEADERS.length) {
-      // A row of the wrong width passes through untouched, so the parse
-      // raises its usual error for it.
+      // A row of the wrong width is re-emitted as-is in shape, so the parse raises its usual error
+      // for it.
       rewritten.push(tableLine(cells));
       continue;
     }
@@ -239,8 +235,8 @@ const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   return rewritten;
 };
 
-// One parsed row, or null for a header, separator or blank line. A broken row
-// is fatal, not skipped: the sync rewrites META.md from what it read.
+// One parsed row, or null for a header, separator, blank or non-table line. A broken row is fatal,
+// not skipped: the sync rewrites META.md from what it read.
 export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
   const location = lineNumber === undefined ? "" : ` (line ${lineNumber})`;
   const cells = splitCells(line);
@@ -293,9 +289,9 @@ export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
 
 const basenameSlug = (page: string): string => path.basename(page, ".md");
 
-// The synced rows for these pages, by slug. Writing is writeMeta's job, so a
-// build never mutates the source tree. With prevHead, untouched pages keep
-// their row verbatim.
+// The synced rows for these pages, by slug; a page with no usable row is rebuilt from history, a
+// deleted page's row is dropped. This only computes: the caller writes META.md back. With prevHead,
+// untouched pages keep their row.
 export const syncMeta = (
   host: MetaHost,
   pages: readonly string[],
@@ -307,9 +303,9 @@ export const syncMeta = (
   const changed = prevHead === null || ignoreMeta ? null : host.changedPaths(prevHead);
 
   if (changed !== null && changed.length === 0) {
-    // No page changed since prevHead, but META.md itself may have
-    // drifted (reverted or hand-edited). Keep the rows already read,
-    // but rebuild rows for pages they no longer cover.
+    // No page changed since prevHead, but META.md itself may have drifted (reverted or
+    // hand-edited). Keep the rows already read, but rebuild rows for pages they no longer cover.
+    // Deleted pages' rows still drop, and renames are still absorbed and pruned.
     const stillCurrent = new Set(pages.map(basenameSlug));
     for (const [slug, row] of previously) {
       rows.set(slug, row);
@@ -354,9 +350,9 @@ export const syncMeta = (
   return rows;
 };
 
-// Turns every name a page was renamed away from into a redirect row for
-// that page, and retargets redirect rows whose target was itself
-// renamed away, so a redirect always names the current title directly.
+// Turns names a page was renamed away from into redirect rows for it (language: the page's current
+// one), and retargets redirects whose target was itself renamed away. A name claimed by two pages,
+// or held by an article row, gets no redirect.
 const absorbRenames = (
   host: MetaHost,
   pages: readonly string[],
@@ -417,9 +413,8 @@ const absorbRenames = (
   }
 };
 
-// Flattens each redirect onto the article it ultimately names, through any
-// chain. Missing target or cycle is fatal: absorbing it would lose the
-// redirect or point it nowhere.
+// Flattens each redirect onto the article it ultimately names, through any chain. Missing target or
+// cycle is fatal: keeping it would point the redirect nowhere.
 export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null) {
@@ -451,9 +446,9 @@ export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
   }
 };
 
-// Drops redirect rows that name an existing page (generated or not) or point
-// at themselves: they would shadow the page, which always wins. Compared
-// case-insensitively: output may sit on a case-insensitive filesystem.
+// Drops redirect rows that name a generated or ungenerated page, point at themselves, or have an
+// unsafe slug (warned): the page always wins over a redirect. Compared case-insensitively: output
+// may sit on a case-insensitive filesystem.
 const pruneCollidingAliases = (
   rows: Map<string, MetaRow>,
   pages: readonly string[],
@@ -504,8 +499,9 @@ const inheritedRow = (
   return null;
 };
 
-// Rebuilds one article row, refreshing git-derived fields and keeping
-// the curated ones.
+// Rebuilds one article row. With a previous row, only the modified date refreshes from git; author,
+// creation date and language are kept, never re-detected -- a heuristic flip would silently rewrite
+// a reviewed value.
 const refreshRow = (host: MetaHost, page: string, previous: MetaRow | null): MetaRow => {
   const slug = basenameSlug(page);
   const bounds = host.commitBoundsFor(page);
@@ -522,7 +518,8 @@ const refreshRow = (host: MetaHost, page: string, previous: MetaRow | null): Met
   return buildRow(host, page, bounds);
 };
 
-// Builds a fresh article row from git history and the page's text.
+// Builds a fresh article row from git history (author and dates; fatal with no history) and the
+// page's detected language.
 const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow => {
   const slug = basenameSlug(page);
   const resolved = bounds ?? host.commitBoundsFor(page);
@@ -544,9 +541,9 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
 
 const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
 
-// Writes the table: newest creation first, slug breaking ties; a redirect
-// sorts by its target's date and follows articles on a tie. No write when
-// the file already holds exactly this.
+// Writes the table: newest creation first, slug breaking ties; a redirect sorts by its target's
+// date and follows articles on a tie, so redirects must already be resolved to articles. No write
+// when the file already holds exactly this.
 export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>): void => {
   const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...rows.values()].sort(
@@ -586,8 +583,6 @@ export const writtenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>
   return target && target.language === row.language ? "" : row.language;
 };
 
-// The creation date a row sorts by: its own, or, for a redirect row,
-// its target's.
 export const sortDate = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
   if (row.redirectTo === null) {
     return row.creationDate;
@@ -595,8 +590,8 @@ export const sortDate = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): stri
   return rows.get(slugForTitle(row.redirectTo))?.creationDate ?? "";
 };
 
-// Writes via a temporary file so a crash mid-write can never leave
-// META.md truncated or half-written for the next invocation.
+// Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
+// META.md or the new one, never a torn file.
 const writeAtomically = (metaPath: string, content: string): void => {
   const temp = `${metaPath}.tmp.${process.pid}`;
   try {
@@ -609,8 +604,7 @@ const writeAtomically = (metaPath: string, content: string): void => {
   }
 };
 
-// A language for a fresh row: the detection placeholder, normalized to
-// the site's language form.
+// A language for a fresh row: detected from the text, normalized to the site's language form.
 const languageForText = (text: string, supported: readonly string[]): string => {
   const raw = detectLanguage(text);
   return normalizeLanguage(raw, text, supported) ?? "en";

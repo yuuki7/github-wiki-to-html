@@ -1,7 +1,6 @@
-// The content layer: the site's pages are the files under data/md/, one per
-// page per language, each GFM with YAML front matter. Reads them once,
-// validates every front matter, and hands entries to the pages; rendering
-// is render-entry's, apart, so reading entries pulls in no renderer.
+// Content layer: pages are data/md/ files, one per page per language, GFM
+// with YAML front matter, validated on read. Rendering lives apart, so
+// reading entries pulls in no renderer.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -13,28 +12,22 @@ import { parsePageData } from "../../lib/github-wiki/schema.ts";
 import type { ArticleData, PageData } from "../../lib/github-wiki/schema.ts";
 import type { SiteConfig } from "../site-config.ts";
 
-// One entry of the pages collection: a content file, its
-// validated front matter, and its Markdown body.
 export interface PageEntry {
-  // File path under data/md/, language included, no extension:
-  // "en/Bear-arithmetic". A page exists once per language, so ids come
-  // from the path or the versions collapse into one.
+  // Path under data/md/ without extension, language included, so language
+  // versions keep distinct ids.
   id: string;
   filePath: string;
   data: PageData;
   body: string;
 }
 
-// The article form of an entry, for the places that work with
-// articles only.
 export type ArticleEntry = PageEntry & { data: ArticleData };
 export const mdDir = path.join(process.cwd(), "data", "md");
 
 let entriesCache: PageEntry[] | null = null;
 
-// Every content file under a directory, validated, in path order. The
-// directory is a parameter so tests read their own fixtures: data/md/ exists
-// only after a build, and no test may depend on one.
+// Every .md file under a directory, validated, in path order. The
+// directory is a parameter so tests use fixtures, not generated content.
 export const readEntries = (dir: string): PageEntry[] =>
   walkFiles(dir)
     .filter((full) => full.endsWith(".md"))
@@ -49,7 +42,7 @@ export const readEntries = (dir: string): PageEntry[] =>
       };
     });
 
-// The site's own entries, read once from data/md/.
+// The site's entries, read once and cached for the process.
 export const getEntries = (): PageEntry[] => {
   if (entriesCache) {
     return entriesCache;
@@ -58,12 +51,11 @@ export const getEntries = (): PageEntry[] => {
   return entriesCache;
 };
 
-// Refuse to build while any page lacks a version in some
-// language; missingVersions in i18n/missing-versions.ts states the rule.
+// Warn on implausible language codes; refuse to build with missing
+// versions.
 export const assertComplete = (entries: PageEntry[], config: SiteConfig): void => {
-  // Language values come from the wiki's META.md, which any editor may
-  // rewrite: an original may be in any language, so they are not held to
-  // the site's set. A non-code is likely a typo: warn, never fail.
+  // Codes come from editor-written metadata, so any language Intl can name
+  // passes, not only the site's set; a non-code warns, never fails.
   for (const entry of entries) {
     if (entry.data.kind === "article" || entry.data.kind === "special") {
       if (entry.data.language && !isLanguageCode(entry.data.language)) {
@@ -88,9 +80,9 @@ export const assertComplete = (entries: PageEntry[], config: SiteConfig): void =
   }
 };
 
-// A special page (Home, _Footer, and the like) in the given
-// language, falling back to the fallback language's version
-// when the page has not been translated into the given one.
+// A special page (Home, _Footer, and the like) in the given language,
+// falling back to the fallback language's version when the page has not
+// been translated into the given one; undefined when neither exists.
 export const specialPage = (
   entries: PageEntry[],
   slug: string,

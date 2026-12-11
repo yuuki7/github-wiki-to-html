@@ -6,10 +6,9 @@ import { useCallback, useSyncExternalStore } from "react";
 // md breakpoint (48rem) the layout stacks into one column,
 // in the stylesheet's variants and in this query alike.
 export const NARROW_SCREEN_QUERY = "(width < 48rem)";
+// Server snapshot is false: the first render assumes a wide screen.
 const serverSnapshot = (): boolean => false;
 
-// Subscribes to a CSS media query and keeps the current match
-// state in sync across viewport changes.
 export const useMediaQuery = (queryString: string): boolean => {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {

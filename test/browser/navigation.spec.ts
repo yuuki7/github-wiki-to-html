@@ -1,8 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
-// Navigation in the built site: the frame (header, sidebars, root layout) is
-// the reader's place, and moving replaces only the article. A mark left on the
-// window must survive every move, across languages too.
+// Client-side navigation keeps the frame: a mark left on window must
+// survive every move, across languages too.
 
 const markWindow = async (page: Page) => {
   await page.evaluate(() => {
@@ -18,8 +17,8 @@ test("moving between articles in one language keeps the frame", async ({ page })
   await page.goto("/Wikinder.html");
   await markWindow(page);
 
-  // An article page's own links are the reader's path to
-  // the next article: the first internal one in the body.
+  // Follow the first body link to another article (skipping self-links
+  // and fragments), as a reader would.
   const links = page.locator("main a[href^='/']");
   const count = await links.count();
   let moved = false;
@@ -85,7 +84,6 @@ test("the language menu offers the page's other languages, not its own", async (
     "/zh-hant/Wikinder",
     "/zh/Wikinder",
   ]);
-  // The current language stands in the panel as text.
   await expect(panel).toContainText("English");
 });
 

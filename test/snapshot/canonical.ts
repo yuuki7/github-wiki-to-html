@@ -1,8 +1,6 @@
-// Canonical form of a built page for the export snapshot check: compared as
-// canonical DOM, not bytes. It drops what is not content or not stable between
-// two builds -- comments, scripts other than JSON-LD (they carry the build id
-// and chunk graph), image preloads -- and normalizes build ids, chunk names and
-// React ids in values and text alike. What remains is the page.
+// Canonical DOM of a built page for the snapshot check. Drops comments,
+// doctype, non-JSON-LD scripts and image preloads; normalizes build
+// ids, chunk names and React ids; sorts attributes.
 
 import { parse } from "parse5";
 

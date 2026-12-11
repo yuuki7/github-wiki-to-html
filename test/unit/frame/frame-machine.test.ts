@@ -9,9 +9,9 @@ import {
 } from "../../../src/frame/frame-machine.ts";
 import type { TapPoint } from "../../../src/frame/window-arrangement.ts";
 
-// The frame machine's transition table, driven directly: the tap that puts the
-// window away, the drawer the dock's leaving takes, the size taken when the
-// window first stands -- pinned as events and states.
+// The frame machine driven directly: placement, drawer, tap, drag and
+// resize, and the size taken when the window first stands — pinned as
+// events and states.
 
 type Actor = ReturnType<typeof started>;
 
@@ -340,9 +340,8 @@ test("a docked window on a narrow screen takes its size; a wide dock does not", 
   send(actor, { type: "placement.set", placement: "docked" });
   send(actor, { type: "viewport.changed", viewport: { width: 1200, height: 800 } });
   assert.equal(context(actor).arrangement.size, null);
-  // At the crossing the window first stands, and the size
-  // is taken from the screen as it is at that moment: the
-  // narrow rule, not the wide one.
+  // Artificial crossing: the viewport stays 1200 wide while the narrow
+  // flag flips, so the size is taken by the narrow rule at that moment.
   send(actor, { type: "screen.narrowChanged", narrowScreen: true });
   assert.deepEqual(context(actor).arrangement.size, { width: 432, height: 576 });
 });

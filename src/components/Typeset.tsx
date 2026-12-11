@@ -3,13 +3,9 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { mathJaxConfig } from "../mathjax-config";
 
-// MathJax's typesetting for one article body: loaded on demand
-// only on pages whose content contains mathematics, so math-free
-// pages never download MathJax or its fonts.
-
-// Served from the site itself: the build copies the installed
-// MathJax package into the assets (see scripts/copy-mathjax.ts), so
-// nothing is loaded from a third party at run time.
+// MathJax typesetting for one article body, loaded only when the content
+// contains mathematics. Served from the site itself: the build copies
+// MathJax and its fonts into the assets.
 const MATHJAX_STARTUP_SRC = "/assets/mathjax/startup.js";
 
 interface MathJaxGlobal {
@@ -24,8 +20,8 @@ const loadScript = (src: string): Promise<void> =>
     const script = document.createElement("script");
     script.src = src;
     // Not async=false: a dynamically inserted script with async=false holds
-    // back the load event, so a page with math would wait for the CDN (forever
-    // if it is blocked). Typesetting is an enhancement; onload still arrives.
+    // back the load event, so a page with math would wait on MathJax itself
+    // (forever, if the request hangs). Typesetting is an enhancement only.
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
@@ -92,9 +88,8 @@ export default function Typeset({
     return () => {
       cancelled = true;
     };
-    // ArticleKey is a deliberate re-run trigger, not a value
-    // the body reads: a new article re-typesets even when
-    // hasMath is unchanged.
+    // articleKey is a deliberate re-run trigger: a new article re-typesets
+    // even when hasMath is unchanged.
   }, [hasMath, articleKey]);
   return <div ref={ref}>{children}</div>;
 }

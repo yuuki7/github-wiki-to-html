@@ -5,8 +5,9 @@ import { homeListing } from "../../../src/page-data/home-listing.ts";
 import { pageHref } from "../../../src/routing/urls.ts";
 import type { ArticleEntry, PageEntry } from "../../../src/pipeline/content.ts";
 
-// Home-listing properties over generated entry lists: exactly the language's
-// listed articles, newest first, each under the URL builders' href.
+// Home-listing properties over generated entries: exactly the language's
+// listed articles, newest first by creation date, each href from the URL
+// builders with its translation flag.
 
 const dates = [
   "2025-12-31T23:59:59Z",
@@ -54,7 +55,6 @@ test("the listing is exactly the language's listed articles, newest first", () =
           entry.data.language === lang &&
           (entry.data.listed ?? true),
       );
-      // Exactly those pages, each under its own href.
       assert.deepEqual(
         listedPages.map((page) => page.title).sort(),
         expected.map((entry) => entry.data.title).sort(),
@@ -63,7 +63,6 @@ test("the listing is exactly the language's listed articles, newest first", () =
         const entry = expected.find((e) => e.data.title === page.title)!;
         assert.equal(page.href, pageHref(lang, entry.data.slug, entry.data.translation ?? false));
       }
-      // Newest first: the creation dates never rise.
       const listedDates = listedPages.map(
         (page) => expected.find((e) => e.data.title === page.title)!.data.creation_date,
       );

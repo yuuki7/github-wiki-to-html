@@ -115,7 +115,8 @@ test("a redirect writes its language only when it differs from its target's", ()
   ]);
   assert.equal(writtenLanguage(rows.get("Same")!, rows), "");
   assert.equal(writtenLanguage(rows.get("Other")!, rows), "en");
-  // A redirect sorts by its target's creation date.
+  // sortDate falls through to the target here: the redirect's own
+  // creationDate is empty, so ignoring a stated one is not pinned.
   rows.get("New")!.creationDate = "2025-01-01T00:00:00Z";
   assert.equal(sortDate(rows.get("Same")!, rows), "2025-01-01T00:00:00Z");
 });
