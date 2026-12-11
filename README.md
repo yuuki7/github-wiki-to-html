@@ -7,27 +7,40 @@
 
 ## Directory structure
 
-- `.config/` — Tool configuration: the oxlint and oxfmt settings, the Vitest configs, Playwright, Stryker and knip
+- `.bundle/config` — Bundler config for project-local gem installation
+- `.config/` — Tool configuration (linters, formatters, test runners, mutation, knip)
 - `app/` — Next.js app router
-- `bin/` — `github-wiki-to-md.ts`, the converter CLI
-- `compat/` — The Gollum compatibility oracle: a small Ruby driver (dev-only gems) that renders the wiki with the real gollum-lib
+- `bin/github-wiki-to-md.ts` — Converter CLI
+- `compat/oracle/render.rb` — Gollum compatibility oracle: renders the wiki with gollum-lib, and the converted Markdown with the same engine
 - `components/` — React components
 - `data/`
-  - `md/` — GFM converted from the wiki: the converter's output and the site's input
+  - `md/` — GFM converted from wiki; the converter's output and the site's input
   - `translations/` — Translated GFM by agents
-  - `wiki/` — Test wiki repository as a git submodule: the converter's input
+  - `wiki/` — Test wiki repo as submodule; the converter's input
   - `site.json` — Site metadata
-- `lib/` — TypeScript modules: the site's (`pages/`, `pipeline/`, `routing/`, `i18n/`, `frame/`, `ai/`, `platform/`, `view/`) and the converter's (`converter/`)
-- `public/` — Static assets, served as they are
+- `lib/` — TypeScript modules; the converter's are under `converter/`
+- `out/` — Built static site
+- `public/` — Static assets
 - `scripts/` — Build scripts
-- `test/` — Vitest unit tests (the site's, the converter's) and Playwright browser tests
-- `out/` — The built static site
-- `.gitignore` / `.gitmodules` / `.pnpmfile.mjs` — Repository settings that git or pnpm reads from the root
-- `AGENTS.md` / `README.md` / `TODO.md` / `LICENSE` / `ARCHITECTURE.md` — Documents
-- `Gemfile`, `Gemfile.lock` — The Ruby oracle's dependencies
-- `next.config.ts`, `postcss.config.ts`, `tsconfig.json` — The Next.js project's own configuration (the framework reads these from the root)
-- `nx.json`, `project.json` — Nx workspace and target settings
-- `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` — NPM dependencies
+- `test/` — Vitest unit tests and Playwright browser tests
+- `.gitignore` — Paths excluded from Git
+- `.gitmodules` — Submodule definition for `data/wiki/`
+- `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to 6
+- `AGENTS.md` — Guidance for agents
+- `ARCHITECTURE.md` — How the site is put together
+- `Gemfile` — Ruby dependencies (the Gollum oracle's)
+- `Gemfile.lock` — Locked Ruby dependency versions
+- `LICENSE` — License file
+- `README.md` — This file
+- `TODO.md` — TODO list
+- `next.config.ts` — Next.js configuration
+- `nx.json` — Nx workspace settings
+- `package.json` — NPM dependencies
+- `pnpm-lock.yaml` — Locked NPM dependency versions
+- `pnpm-workspace.yaml` — pnpm workspace settings
+- `postcss.config.ts` — PostCSS (Tailwind) configuration
+- `project.json` — Nx targets for TS
+- `tsconfig.json` — TS configuration
 
 ## Usage
 
