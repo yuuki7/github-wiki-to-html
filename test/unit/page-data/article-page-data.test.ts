@@ -6,9 +6,8 @@ import { absoluteUrl, pageHref } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { ArticleData } from "../../../lib/github-wiki/schema.ts";
 
-// The article page's model over a fixture collection, built by the same
-// function the site uses: what the head, the shell and the page are assembled
-// from, pinned with no generated data/md behind it.
+// The article page's model over a fixture collection: what head, shell
+// and page are assembled from, with no generated content behind it.
 
 const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;
@@ -57,7 +56,6 @@ test("an article's model carries its URL, byline, headings and footer", async ()
   assert.equal(data.meta.creationDate, "2025-01-01T00:00:00Z");
   assert.deepEqual(data.headings, [{ depth: 2, slug: "a-heading", text: "A heading" }]);
   assert.equal(data.hasMath, false);
-  // The default version is the original, here the page itself.
   assert.equal(data.xDefaultHref, absoluteUrl(pageHref("en", "Bear")));
   assert.equal(data.footer.editHref.endsWith("/Bear"), true);
   assert.equal(data.footer.editLabel, uiFor("en").editPage);
@@ -73,7 +71,8 @@ test("a translation's model points at its original and names its language", asyn
   assert.equal(data.xDefaultHref, absoluteUrl(pageHref("en", "Bear")));
   assert.deepEqual(data.meta.translation?.originalLanguage, "en");
   assert.equal(data.meta.translation?.originalHref, pageHref("en", "Bear"));
-  // The edit label names the original's language.
+  // Only that the label is not the plain one is pinned here; which
+  // language it names is not.
   assert.notEqual(data.footer.editLabel, uiFor("ja").editPage);
 });
 

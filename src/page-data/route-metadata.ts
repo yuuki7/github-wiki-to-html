@@ -5,9 +5,7 @@ import { homeMetadata } from "./home-metadata.ts";
 import { buildStubMetadata } from "./metadata-shared.ts";
 import type { RouteView } from "./route-view.ts";
 
-// The head of one route, as Next's Metadata, read from the same RouteView as
-// the shell and the page, so it cannot describe another page. A stub declares
-// its title and canonical here; not-found has none (the host's status).
+// Head metadata for a route view; not-found adds none of its own.
 export const metadataForView = (view: RouteView): Metadata => {
   switch (view.kind) {
     case "home":

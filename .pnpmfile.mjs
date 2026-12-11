@@ -1,11 +1,7 @@
-// pnpm satisfies a package's peer dependencies from the
-// project that installs it, so the Stryker TypeScript
-// checker would receive this project's TypeScript 7, whose
-// release has no classic compiler API for the checker to
-// run on. Convert the checker's peer into its own regular
-// dependency on TypeScript 6 (see pnpm-workspace.yaml).
-// Remove this file once the checker supports the
-// project's own TypeScript.
+// pnpm satisfies peer dependencies from the installing project, so Stryker's TypeScript checker
+// would get this project's TypeScript 7, which has no classic compiler API. Convert its peer into
+// its own dependency on TypeScript 6; the workspace settings carry the other half. Remove once the
+// checker supports the project's TypeScript.
 function readPackage(pkg) {
   if (
     pkg.name === "@stryker-mutator/typescript-checker" &&

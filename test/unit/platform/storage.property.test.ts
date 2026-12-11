@@ -8,10 +8,6 @@ import {
   writeSessionStorage,
 } from "../../../src/platform/storage.ts";
 
-// Storage properties over generated keys and values: a value written is the
-// value read, the last write wins, the two stores stay apart, and an unwritten
-// key is null. Each run installs fresh in-memory stores.
-
 interface Store {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
@@ -46,7 +42,6 @@ test("a value written is read back, in either store, for any key and value", () 
       withStores(() => {
         writeLocalStorage(key, value);
         assert.equal(readLocalStorage(key), value);
-        // The other store has not seen it.
         assert.equal(readSessionStorage(key), null);
         writeSessionStorage(key, value);
         assert.equal(readSessionStorage(key), value);

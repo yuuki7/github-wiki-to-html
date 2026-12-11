@@ -18,8 +18,6 @@ interface Props {
   children: ReactNode;
 }
 
-// One control in the panel's heading: a button that moves the
-// assistant to another placement.
 const Control = ({
   label,
   target,
@@ -45,7 +43,6 @@ const icon = (Icon: typeof X): ReactNode => (
   <Icon className="block size-4" strokeWidth={1.75} aria-hidden />
 );
 
-// The panel's heading: the panda, and the controls at its end.
 const Heading = ({ controls }: { controls: ReactNode }) => (
   <div className="mb-3 grid touch-none grid-cols-[1fr_auto_1fr] items-center select-none">
     <h2 className="col-start-2 leading-none">
@@ -56,8 +53,8 @@ const Heading = ({ controls }: { controls: ReactNode }) => (
   </div>
 );
 
-// The chat surface knows its three forms — docked panel, floating window,
-// full screen — but knows nothing about how the conversation is produced.
+// The chat surface's forms -- minimized, docked, floating, full screen --
+// without knowing how the conversation is produced.
 export default function AiSurface({
   placement,
   setPlacement,
@@ -77,8 +74,6 @@ export default function AiSurface({
     resizeStop,
   } = useFloatingWindow(actorRef, placement, narrowScreen);
 
-  // Each control by the placement it moves to; a form shows the
-  // ones that make sense from where it stands.
   const controls: Record<"float" | "dock" | "fullscreen" | "minimize", ReactNode> = {
     float: (
       <Control label={labels.float} target="floating" onSelect={setPlacement}>
@@ -170,7 +165,6 @@ export default function AiSurface({
           </div>
         );
       default:
-        // Minimized: the launcher is the only AI on the page.
         return null;
     }
   };

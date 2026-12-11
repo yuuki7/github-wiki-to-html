@@ -13,8 +13,7 @@ test("the home title keeps its corner clear for the launcher; an article's title
   expect(near(homePadding, 44, 0.6)).toBe(true);
   await page.goto("/Wikinder");
   expect(await computed(page, "article header h1", "paddingRight")).toBe("0px");
-  // The article's launcher stands in its date row instead,
-  // and the row keeps its dates clear of it.
+  // Date row reserves pe-11 (44px) at its end for the launcher.
   const metaPadding = parseFloat(await computed(page, "article header p", "paddingRight"));
   expect(near(metaPadding, 44, 0.6)).toBe(true);
 });
@@ -92,8 +91,8 @@ test("the full screen takes the whole viewport, and the page's regions go", asyn
   expect(near(box.y, 0, 1)).toBe(true);
   expect(near(box.width, 1200, 1)).toBe(true);
   expect(near(box.height, 900, 1)).toBe(true);
-  // The conversation stands in a column of the prose
-  // measure, centred in the screen.
+  // Conversation column is 65ch wide (measured in the panel's type);
+  // centring is not asserted here.
   const measure = await measureCh(page, panel, 65);
   const logWidth = await page.evaluate(() => {
     const log = document.querySelector("[data-ai-log]");
@@ -140,9 +139,8 @@ test("the docked panel is ruled off from the article at its start edge", async (
   expect(await rgbOf(page, panel, "borderLeftColor")).toBe("rgb(229, 231, 235)");
 });
 
-// A conversation restored from the session's stored history: bubble colours,
-// sides and breathing are the design's, pinned here because no engine is needed
-// to render them -- the history is seeded before the page loads.
+// Seeds stored history (UIMessage parts in sessionStorage) before load,
+// so bubble design and speaker names render without an engine.
 const seedHistory = async (page: Page) => {
   await page.addInitScript(() => {
     const messages = [
@@ -187,16 +185,13 @@ test("the conversation's bubbles stand on their sides, in their colours, breathi
       const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
       return `rgb(${r!}, ${g!}, ${b!})`;
     }, property);
-  // Tailwind v4 states sky-500 in oklch; in sRGB it is
-  // #00a6f4, not the v3 palette's #0ea5e9.
   expect(await colour(0, "backgroundColor")).toBe("rgb(0, 166, 244)");
   expect(await colour(0, "color")).toBe("rgb(255, 255, 255)");
   // Chromium computes the flex ends to their logical
   // names: self-end is "flow-end", self-start "flow-start".
   expect(await read(0, "alignSelf")).toBe("flow-end");
   expect(await read(0, "borderRadius")).toBe("24px");
-  // A run on one side stays close; a change of speaker
-  // breathes.
+  // Same-speaker gap is 4px; speaker change is 16px.
   expect(await read(1, "marginTop")).toBe("4px");
   expect(await colour(2, "backgroundColor")).toBe("rgb(243, 244, 246)");
   expect(await colour(2, "color")).toBe("rgb(0, 0, 0)");
@@ -218,9 +213,8 @@ test("the send button is a disc: faint and idle while the field is empty, dark o
   expect(await rgbOf(page, 'form button[type="submit"]', "backgroundColor")).toBe(
     "rgb(243, 244, 246)",
   );
-  // A fully rounded disc: Tailwind's rounded-full computes
-  // to an enormous radius, so the contract is that the
-  // radius reaches at least half the disc.
+  // rounded-full computes to a huge radius; pin at least half the 32px
+  // disc, i.e. 16px.
   const radius = parseFloat(await computed(page, 'form button[type="submit"]', "borderRadius"));
   expect(radius).toBeGreaterThanOrEqual(16);
   const box = await send.boundingBox();
@@ -243,7 +237,6 @@ test("each bubble names its speaker for readers who do not see its colour", asyn
   await page.click(launcher);
   const bubbles = page.locator("[data-role]");
   await bubbles.first().waitFor({ state: "visible" });
-  // The history seeds two user messages, one assistant message, then a user one.
   await expect(bubbles.nth(0)).toContainText("You:");
   await expect(bubbles.nth(2)).toContainText("Assistant:");
   await expect(bubbles.nth(3)).toContainText("You:");

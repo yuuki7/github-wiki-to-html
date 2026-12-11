@@ -1,18 +1,14 @@
-// Language identity: what a language code is, how a language is
-// named (in itself and inside another language's sentence), and
-// which writing direction it runs in.
-
 type SupportedLanguage = "ar" | "de" | "en" | "ja" | "zh" | "zh-hant";
 
 const RTL_BASE_LANGUAGES = new Set(["ar", "fa", "he", "ur"]);
 
-// The writing direction of a language: right-to-left for Arabic and
-// its RTL peers, left-to-right for everything else.
+// Direction by base language subtag, so regional variants follow their
+// language.
 export const directionFor = (language: string): "rtl" | "ltr" =>
   RTL_BASE_LANGUAGES.has(language.split("-")[0] ?? "") ? "rtl" : "ltr";
 
-// Whether a value is a language code at all: Intl.DisplayNames (ISO 639) is
-// the judge -- a value it only echoes back, or cannot parse, is not a code.
+// Loose language-tag check: anything Intl.DisplayNames can name counts,
+// including regional tags.
 const languageDisplayNames = new Intl.DisplayNames(["en"], {
   type: "language",
 });
@@ -33,12 +29,12 @@ const LANGUAGE_NAMES: Record<string, string> = {
   de: "Deutsch",
 } satisfies Record<SupportedLanguage, string>;
 
-// A language's own name for itself, for the language switcher.
+// Own-language name for the switcher; unknown codes display as themselves.
 export const languageName = (language: string): string => LANGUAGE_NAMES[language] ?? language;
 
-// Language names as written in another language, for sentences
-// that name a language inside a text in a different one. The
-// German forms are the declined names its notice sentence needs.
+// Language names inside another language's sentence; unknown pairs fall
+// back to the target's own name. German forms are declined for the
+// translation notice's "Aus dem ..." only.
 const LANGUAGE_NAMES_IN: Record<string, Record<string, string>> = {
   en: {
     en: "English",
@@ -90,14 +86,12 @@ const LANGUAGE_NAMES_IN: Record<string, Record<string, string>> = {
   },
 } satisfies Record<SupportedLanguage, Record<SupportedLanguage, string>>;
 
-// The name of the target language as written in the given
-// language, falling back to the target's own name for itself.
 export const languageNameIn = (language: string, target: string): string =>
   LANGUAGE_NAMES_IN[language]?.[target] ?? languageName(target);
 
-// Names in the nominative, for the parenthetical naming a translation's
-// original. Most languages reuse the forms above; German's there are declined
-// for its notice sentence, so it has its own row.
+// Nominative names for the edit link's parenthetical only; other languages
+// reuse the forms above, German needs its own row because those are
+// declined. Unknown pairs fall back through them to the own name.
 const LANGUAGE_NAMES_NOMINATIVE: Record<string, Record<string, string>> = {
   de: {
     en: "Englisch",
@@ -109,7 +103,5 @@ const LANGUAGE_NAMES_NOMINATIVE: Record<string, Record<string, string>> = {
   },
 };
 
-// The name of the target language in the nominative, as written
-// in the given language.
 export const languageNameInNominative = (language: string, target: string): string =>
   LANGUAGE_NAMES_NOMINATIVE[language]?.[target] ?? languageNameIn(language, target);

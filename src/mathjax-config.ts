@@ -2,16 +2,12 @@
 // object on window.MathJax before it loads the MathJax startup
 // script, so the configuration is in place when MathJax loads.
 
-// A math item, in the shape the code below builds: its start
-// and end, each on a text node.
+// Minimal hand-written shapes for the MathJax objects this config touches.
 interface MathItem {
   start: { node: Text; delim: string; n: number };
   end: { node: Text; delim: string; n: number };
 }
 
-// The pieces of the MathJax document that the code-math
-// action below works with: the math item class, the TeX
-// input processor, and the document's list of math items.
 interface MathDocument {
   options: {
     MathItem: new (math: string, jax: object, display: boolean) => MathItem;
@@ -20,8 +16,6 @@ interface MathDocument {
   math: { push: (item: MathItem) => void };
 }
 
-// The configuration itself, as MathJax reads it from
-// window.MathJax.
 export interface MathJaxConfig {
   startup: { typeset: boolean };
   loader: { load: string[]; paths: Record<string, string> };
@@ -38,15 +32,14 @@ export const mathJaxConfig: MathJaxConfig = {
   startup: {
     // MathJax does not typeset on its own: on a full load it races hydration
     // and a warm cache can make it finish first, after which hydration throws
-    // the typeset article away. The shell typesets once the page is in place.
+    // the typeset article away. The Typeset component typesets after hydration.
     typeset: false,
   },
 
   loader: {
     load: ["input/tex", "output/chtml"],
-    // Font packages served beside MathJax: the base it resolves them
-    // against, and the Euler extension's name, built from
-    // output.fontExtensions below.
+    // Local font packages: the base MathJax resolves fonts against, and the
+    // Euler extension beside it.
     paths: {
       fonts: "/assets/mathjax-fonts",
       "mathjax-euler-extension": "/assets/mathjax-euler-extension",
@@ -54,8 +47,8 @@ export const mathJaxConfig: MathJaxConfig = {
   },
 
   tex: {
-    // Authors write inline math as $...$, in addition to the
-    // default \(...\).
+    // Inline math: $...$ for authors, keeping the default \(...\)
+    // alongside.
     inlineMath: [
       ["\\(", "\\)"],
       ["$", "$"],
@@ -63,15 +56,14 @@ export const mathJaxConfig: MathJaxConfig = {
   },
 
   output: {
-    // Use the Euler font.
     fontExtensions: ["mathjax-euler"],
   },
 
   options: {
     renderActions: {
-      // GitHub code-math, $`...`$, arrives as a <code> between two "$" text
-      // nodes, unreadable by the delimiter search: turn each into a math
-      // item before it runs, and take the "$"s away.
+      // GitHub code-math $`...`$: convert each inline <code> between "$"s to
+      // a math item at priority 9, before the delimiter search runs, and
+      // strip the "$"s.
       findCodeMath: [
         9,
         (doc) => {

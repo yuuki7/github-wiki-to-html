@@ -13,9 +13,6 @@ import {
   render,
 } from "./tags.ts";
 
-// The wiki converter: a wiki repository in, a Markdown tree with front matter
-// out. Owns build orchestration, META.md sync, history queries and dialect rewriting.
-
 class WikiError extends Error {}
 
 const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${extension}`));
@@ -47,6 +44,9 @@ const basenameSlug = (page: string): string => path.basename(page, ".md");
 
 const defaultUngenerated = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
 
+// The wiki converter: a wiki repository in, a Markdown tree with front
+// matter out -- articles, translations, specials, redirects and image
+// assets. Building also rewrites the wiki's META.md.
 export class Wiki implements MetaHost {
   readonly #history: History;
   readonly #ungeneratedPages: ReadonlySet<string>;
@@ -113,8 +113,6 @@ export class Wiki implements MetaHost {
     return this.#history.headId();
   }
 
-  // --- MetaHost
-
   renameHistoryFor(page: string): string[] {
     return this.#history.renameHistoryFor(page);
   }
@@ -131,11 +129,9 @@ export class Wiki implements MetaHost {
     return this.#history.changedPaths(fromRef);
   }
 
-  // --- Build
-
-  // Builds the whole tree. Outputs are computed in memory first, then written
-  // when all succeeded, each by a temp file renamed into place: a crash mixes
-  // files but never tears one. Files no longer produced are removed.
+  // Builds the whole tree: outputs are computed in memory first, then written via temp files
+  // renamed into place, so a crash mixes old and new files but never tears one. Stale generated
+  // files are removed, and META.md is written back last.
   build(targetDir: string): void {
     const outputs = this.computeOutputs();
     verifyConfined(targetDir, outputs);
@@ -213,8 +209,8 @@ export class Wiki implements MetaHost {
       outputs.set(relative, content);
     }
 
-    // Image assets are language-neutral, but pages reference them by
-    // relative name, so every language directory gets its own copy.
+    // Image assets are language-neutral, but pages reference them by relative name, so every
+    // emitted language directory gets its own copy, carried as text like every other output.
     for (const entry of this.rootEntries()) {
       if (!imageAssetExtensions.has(path.extname(entry.name()).toLowerCase())) {
         continue;
@@ -232,11 +228,8 @@ export class Wiki implements MetaHost {
     return outputs;
   }
 
-  // --- Pages and assets
-
-  // Every file at the repository root, the only place GitHub Wiki keeps
-  // files: subdirectory files are unsupported and ignored, and dotfiles
-  // are never wiki pages or assets.
+  // Root entries that can be pages or assets: subtrees are unsupported and ignored, dotfiles are
+  // never wiki pages or assets.
   rootEntries() {
     const tree = this.#history.headTree();
     const entries = [];
@@ -249,8 +242,8 @@ export class Wiki implements MetaHost {
     return entries;
   }
 
-  // The pages this build generates, in order: the safe Markdown pages
-  // at the repository root that are not ungenerated.
+  // The pages this build generates, sorted: root Markdown pages that are not ungenerated. An unsafe
+  // slug is silently not a page.
   collectPages(): string[] {
     return this.rootEntries()
       .map((entry) => entry.name())
@@ -260,9 +253,8 @@ export class Wiki implements MetaHost {
       .sort();
   }
 
-  // The wiki's link index: every page and image asset at the root, for
-  // canonicalizing wikilink targets the way GitHub Wiki resolves them.
-  // All .md files count, generated or not.
+  // The wiki's link index for canonicalizing wikilink targets: every root .md name, generated or
+  // not, and every root image asset. Other files are not indexed.
   linkIndex(): LinkIndex {
     this.#linkIndex ??= buildLinkIndex(
       this.rootEntries()
@@ -276,8 +268,6 @@ export class Wiki implements MetaHost {
     return this.#linkIndex;
   }
 
-  // --- Originals, translations and versions
-
   originalRecords(
     pages: readonly string[],
     meta: ReadonlyMap<string, MetaRow>,
@@ -289,9 +279,9 @@ export class Wiki implements MetaHost {
     return records;
   }
 
-  // The effective language of an original page: the META row's language
-  // when one exists, a detection result otherwise, always normalized
-  // (Chinese gains its script variant from the body).
+  // The effective language of an original page: the META row's language when it names one, a
+  // detection result otherwise, always normalized (Chinese gains its script variant from the body),
+  // falling back to English.
   pageLanguage(page: string, meta: ReadonlyMap<string, MetaRow>): string {
     const slug = basenameSlug(page);
     const text = this.textFor(page);
@@ -337,8 +327,8 @@ export class Wiki implements MetaHost {
     language: string,
     originals: ReadonlyMap<string, OriginalPage>,
   ): TranslationRecord {
-    // A file name read from disk may be decomposed (NFD), as macOS
-    // stores names, where the wiki's names are composed (NFC).
+    // A file name read from disk may come back decomposed (NFD) on macOS, where the wiki's names
+    // are composed (NFC); normalize before comparing.
     const slug = basenameSlug(file).normalize("NFC");
     if (!isSafeSlug(slug)) {
       throw new WikiError(`translations: ${language}/${slug}.md is not a safe page name`);
@@ -361,8 +351,6 @@ export class Wiki implements MetaHost {
     return { slug, language, title, body, special };
   }
 
-  // --- Routes
-
   verifyNoLanguageCollisions(
     originals: ReadonlyMap<string, OriginalPage>,
     meta: ReadonlyMap<string, MetaRow>,
@@ -381,9 +369,9 @@ export class Wiki implements MetaHost {
     }
   }
 
-  // The declared language set is a complete matrix: every article and every
-  // existing special page exists in every language in it. A missing version
-  // fails the build, all at once. No set declared, nothing required.
+  // The declared language set is a complete matrix: every article, and every existing special page
+  // (its original counting as the site language's version), exists in every language in it. All
+  // missing versions fail the build at once. No set declared, nothing required.
   verifyTranslationCompleteness(
     versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
     translations: readonly TranslationRecord[],
@@ -420,8 +408,6 @@ export class Wiki implements MetaHost {
     }
   }
 
-  // --- Rendering
-
   renderPage(name: string, routes?: LinkRoutes): string {
     return render(this.textFor(name), { linkIndex: this.linkIndex(), routes });
   }
@@ -444,8 +430,8 @@ export class Wiki implements MetaHost {
     return frontMatterBlock(data);
   }
 
-  // A page's author and dates: its META row when it has one, git history
-  // otherwise. Neither is fatal, never a placeholder.
+  // A page's author and dates: its META row when it has one, git history otherwise (author from the
+  // latest commit). With neither, the build fails rather than inventing a placeholder.
   authorAndDates(
     page: string,
     slug: string,
@@ -526,8 +512,8 @@ export class Wiki implements MetaHost {
     return `${frontMatterBlock(data)}---\n\n${body}`;
   }
 
-  // One redirect per redirect row, written in the directory of the
-  // language the page's body had under that name.
+  // One redirect per redirect row, in the directory of the row's normalized language -- the
+  // language the page had under that name, as recorded.
   redirectOutputs(meta: ReadonlyMap<string, MetaRow>): Map<string, string> {
     const outputs = new Map<string, string>();
     for (const row of meta.values()) {
@@ -550,8 +536,8 @@ export class Wiki implements MetaHost {
   }
 }
 
-// --- Helpers
-
+// es-git's iterators are Iterator objects without Symbol.iterator, so
+// they cannot be spread or used in for...of; this drains one.
 const drainIter = <T>(iterator: Iterator<T>): T[] => {
   const items: T[] = [];
   for (let next = iterator.next(); next.done !== true; next = iterator.next()) {
@@ -560,9 +546,9 @@ const drainIter = <T>(iterator: Iterator<T>): T[] => {
   return items;
 };
 
-// Front matter as the site reads it: the opening --- line and the YAML; the
-// caller closes it and leaves a blank line. lineWidth 0 keeps long values on
-// one line; date-like values are quoted, or a reader gets a YAML timestamp.
+// Front matter as the site reads it: the opening --- line and the YAML; the caller closes it and
+// leaves a blank line. lineWidth 0 keeps long values on one line; the two date values are quoted so
+// they stay strings.
 const frontMatterBlock = (data: Record<string, string | boolean>): string => {
   const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
     /^(creation_date|modified_date): (?!['"])(.+)$/gmu,
@@ -571,9 +557,9 @@ const frontMatterBlock = (data: Record<string, string | boolean>): string => {
   return `---\n${yaml}`;
 };
 
-// Splits a translation file into its optional front matter title and
-// its body. The front matter is YAML between '---' lines at the very
-// start of the file; title is the only key read.
+// Splits a translation file into its optional front matter title and its body. The front matter is
+// the block between '---' lines at the very start; only its title line is read and the rest is
+// discarded. Without a closing line, the whole file is body.
 const splitTranslationSource = (source: string): { title: string | null; body: string } => {
   const content = source.replaceAll(/\r\n?/gu, "\n");
   if (!content.startsWith("---\n")) {
@@ -601,9 +587,7 @@ const splitTranslationSource = (source: string): { title: string | null; body: s
   return { title: titleLine ? translationTitle(titleLine) : null, body };
 };
 
-// Reads a front matter 'title:' line, removing one layer of matching
-// quotes when present. Only this one key is read, so no full YAML
-// parse is needed.
+// Reads a front matter 'title:' line, removing one layer of matching quotes without unescaping.
 const translationTitle = (line: string): string | null => {
   let value = line.slice("title:".length).trim();
   if (value === "") {
@@ -619,8 +603,8 @@ const translationTitle = (line: string): string | null => {
   return value === "" ? null : value;
 };
 
-// Which languages each page exists in: slug -> language -> true when
-// that version is a translation, false for the original.
+// Which languages each page exists in: slug -> language -> true when that version is a translation,
+// false for the original. Special pages are not versions here.
 const versionMap = (
   originals: ReadonlyMap<string, OriginalPage>,
   translations: readonly TranslationRecord[],
@@ -643,8 +627,8 @@ const versionMap = (
   return versions;
 };
 
-// Every language this build emits anything in: the originals'
-// languages, the translations' languages, and the site language.
+// Every language with article, special or asset output: the originals' languages, the translations'
+// languages, and the site language. Redirect-only languages are not counted.
 const activeLanguages = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   translations: readonly TranslationRecord[],
@@ -665,9 +649,9 @@ const activeLanguages = (
   return [...languages].sort();
 };
 
-// For every emitted language, the routes its pages link with:
-// slug -> the URL prefix a link to that slug must use from a page in
-// this language.
+// For every emitted language, the routes its pages link with: slug -> the URL prefix a link to that
+// slug must use from a page in this language. Redirect slugs route to their own language's
+// directory.
 const routesByLanguage = (
   languages: readonly string[],
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
@@ -692,9 +676,9 @@ const routesByLanguage = (
   return result;
 };
 
-// The URL prefix of a page linked from this language. A declared reader's
-// language always has a version (completeness refused otherwise); an
-// undeclared one links the root original.
+// The URL prefix of a page linked from this language: the language prefix for a translation, empty
+// for the original. A declared language with no version throws -- completeness is checked before
+// routes are built; an undeclared language links the original.
 const routePrefix = (
   slug: string,
   byLanguage: ReadonlyMap<string, boolean>,
@@ -711,8 +695,8 @@ const routePrefix = (
   return isTranslation ? `/${language}` : "";
 };
 
-// Refuses to build when any output path would escape the output
-// directory, before any filesystem write happens.
+// Refuses empty or escaping output paths, checked lexically before any filesystem write; symlinks
+// inside the tree are not followed or checked.
 const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
   const base = path.resolve(targetDir);
   for (const key of outputs.keys()) {
@@ -726,9 +710,8 @@ const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, string>)
   }
 };
 
-// Removes generated files the build no longer produces, at any depth,
-// plus .tmp files left by a crashed write. Other files stay untouched,
-// and directories left empty are removed too.
+// Removes files the build no longer produces: any .md, image or .tmp file under the output tree not
+// in the output set, hand-placed or not. Other files stay; directories left empty are removed.
 const cleanupStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
   const base = path.resolve(targetDir);
   const keep = new Set(outputs.keys());

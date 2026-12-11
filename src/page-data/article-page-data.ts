@@ -31,9 +31,8 @@ export type ArticlePageDataFull =
       hasMath: boolean;
     };
 
-// One article page. A redirect entry carries no page of its
-// own — the caller renders the stub instead — so for one,
-// only the redirect's own fields are filled.
+// Article page data; redirect entries return only their target, for the
+// caller to render as a stub.
 export const buildArticlePageDataFull = async (
   entry: PageEntry,
   entries: PageEntry[],
@@ -43,9 +42,8 @@ export const buildArticlePageDataFull = async (
   const base = articleRelations(entry, entries, lang);
 
   if (base.isRedirect || entry.data.kind !== "article") {
-    // A redirect's entry always names its target (the schema requires
-    // target_slug), and callers turn other non-article entries away: anything
-    // else here is broken, so fail rather than invent a destination.
+    // Only articles and redirects belong here; anything else without a
+    // target is a caller bug, so fail.
     const { targetHref } = base;
     if (targetHref === undefined) {
       throw new Error(`${entry.id}: non-article entry without a redirect target`);
@@ -58,8 +56,6 @@ export const buildArticlePageDataFull = async (
 
   const rendered = await renderEntry(entry, SiteLink);
 
-  // The footer's edit link: a translation's names the language
-  // its original is written in.
   const editLabel = base.isTranslation
     ? ui.editPageFrom(languageNameInNominative(lang, base.originalLanguage ?? lang))
     : ui.editPage;
@@ -93,9 +89,7 @@ export const buildArticlePageDataFull = async (
   };
 };
 
-// One article page per entry and language, however many layers ask
-// for it: the entry is the same object everywhere, and the language
-// is the route's.
+// One page per language and entry id, shared by head, shell and page.
 export const articlePageDataFull = memoize(
   (entry: PageEntry, lang: string) => buildArticlePageDataFull(entry, getEntries(), lang),
   (entry, lang) => `${lang}/${entry.id}`,

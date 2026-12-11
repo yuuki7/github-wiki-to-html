@@ -30,9 +30,9 @@ interface FrameLayoutProps {
   sidebarFits: boolean;
 }
 
-// The row's three columns: sidebar, article measure, and a balancing third,
-// so the article stands centred. While the AI panel stands the third goes;
-// the first is the sidebar's measure if it fits, a share of the rest if not.
+// The row's columns: sidebar, article measure, balancing third, so the
+// article stands centred. Docking removes the third; the first keeps the
+// sidebar's measure only while it fits.
 const rowColumns = (docked: boolean, sidebarFits: boolean): string => {
   if (!docked) {
     return "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)]";
@@ -42,9 +42,8 @@ const rowColumns = (docked: boolean, sidebarFits: boolean): string => {
     : "grid-cols-[minmax(0,1fr)_minmax(0,65ch)_0px]";
 };
 
-// The frame controller owns machine state and the context that
-// consumers read. This component owns only the concrete panel
-// and grid arrangement, keeping layout markup out of that controller.
+// Frame owns machine state and context; this owns only the panel and grid
+// arrangement, keeping layout markup out of Frame.
 export default function FrameLayout({
   aiStrings,
   sidebarMenu,
@@ -61,14 +60,13 @@ export default function FrameLayout({
   return (
     <>
       <div className="flex min-h-dvh flex-col gap-6 px-4">
-        {/* While the assistant fills the screen the page's
-            own regions go; the wrappers carry that as a
-            class, so the regions themselves stay mounted. */}
+        {/* Fullscreen hides header, article row and footer by class, so
+            they stay mounted under the assistant. */}
         <div className={fullscreen ? "hidden" : "contents"}>{header}</div>
         <div ref={rowRef} className="flex min-h-0 min-w-0 flex-1">
-          {/* The library scrolls each panel's inner box, making the sidebars' sticky positioning
-              inert. Clipping overflow instead, through its style prop over its defaults, keeps
-              them sticky; panels still shrink below their content, wide content off the page. */}
+          {/* The library scrolls each panel's inner box, making sticky
+              sidebars inert. Clipping overflow on the group and panels keeps
+              them sticky and clips wide content instead of scrolling it. */}
           <Group
             className="min-w-0 flex-1"
             orientation="horizontal"

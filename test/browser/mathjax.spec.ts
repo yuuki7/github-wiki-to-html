@@ -34,22 +34,19 @@ const hasCodeMath = (node: Node, inPre = false): boolean => {
   return children.some((child) => hasCodeMath(child, here));
 };
 
-// Mathematics typesetting, end to end: the shell's scripts, the config, the
-// typeset pass after hydration and the Euler font (a requirement, not a
-// preference). MathJax is served locally, pinned from devDependencies.
+// Typesetting end to end: local MathJax (pinned in devDependencies), its
+// config, the post-hydration pass, and the Euler font.
 
 test("mathematics is typeset in the Euler font, code-math included", async ({ page }) => {
-  // MathJax is served from the site itself, so no request may leave for a
-  // CDN: one that does is a regression, recorded here and refused.
+  // Requests to cdn.jsdelivr.net are recorded and refused: MathJax must
+  // come from the site itself.
   const cdnRequests: string[] = [];
   await page.route("https://cdn.jsdelivr.net/**", async (route) => {
     cdnRequests.push(route.request().url());
     await route.abort();
   });
 
-  // A page in GitHub's code form, $`...`$: findCodeMath's shape after the
-  // code span is spent (a code element outside a pre, carrying TeX). That the
-  // page carries mathematics is the fixture's part (see the fixture manifest).
+  // Code-math presence is the fixture's part (see the fixture manifest).
   const served = await page.request.get("/Ultimate-math-formulas");
   fixturePrecondition(
     hasCodeMath(parse(await served.text())),
@@ -80,8 +77,7 @@ test("mathematics is typeset in the Euler font, code-math included", async ({ pa
   expect(cdnRequests, "no MathJax request leaves the site for a CDN").toEqual([]);
   expect(result.containers).toBeGreaterThan(0);
   expect(result.leftoverCodeMath).toBe(false);
-  // The Euler extension's glyphs, in the Euler face: NE is
-  // the extension's own naming for its font.
+  // Euler glyphs carry the extension's MJX-NE-* font family names.
   expect(result.eulerGlyphFont).toContain("MJX-NE");
   expect(result.eulerFontLoaded).toBe(true);
 });

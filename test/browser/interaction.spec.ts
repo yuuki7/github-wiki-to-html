@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { fixturePrecondition } from "./fixture-pages.ts";
 
-// The controls in a real browser: menus and the drawer opening and closing as
-// their libraries promise, the assistant's heading offering each form's moves,
-// and the form sending what was typed. Geometry is the other specs' ground.
+// Controls in a real browser: menu and drawer open/close and focus
+// behaviour, the assistant heading's per-form moves, and sending typed
+// text. Geometry belongs to the layout specs.
 
 test("the language menu closes on Escape", async ({ page }) => {
   await page.goto("/Wikinder");
@@ -43,8 +43,6 @@ test("a code block's copy button copies the code and says so in its pill", async
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/Bear-arithmetic");
-  // The page carrying a code block is the fixture's part
-  // of the bargain (see the fixture manifest).
   fixturePrecondition(
     (await page.locator(".expressive-code .copy button").count()) > 0,
     "/Bear-arithmetic",
@@ -57,8 +55,8 @@ test("a code block's copy button copies the code and says so in its pill", async
     throw new Error("the copy button carries no code");
   }
   await button.click();
-  // The feedback is Expressive Code's own: its module puts a
-  // .feedback pill in the button's live region and shows it.
+  // Feedback is Expressive Code's own .feedback pill, shown via its
+  // show class.
   const feedback = page.locator(".expressive-code .copy .feedback").first();
   await expect(feedback).toHaveText("Copied!");
   await expect(feedback).toHaveClass(/show/u);
@@ -130,7 +128,6 @@ test("each form of the assistant offers the moves that form allows", async ({ pa
   expect(floatingNarrow).not.toContain("Dock");
   expect(floatingNarrow).not.toContain("Float");
 
-  // Docked on a wide screen: float is offered, dock is not.
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/LilyPond-sheet-music");
   await page.click('button[aria-label="AI"]');
@@ -141,7 +138,6 @@ test("each form of the assistant offers the moves that form allows", async ({ pa
   expect(docked).toContain("Minimize");
   expect(docked).not.toContain("Dock");
 
-  // Floated from the dock, the way back is offered.
   await page.click('[data-ai-panel] button[aria-label="Float"]');
   await page.locator("[data-ai-frame] > div").waitFor({ state: "visible" });
   const floatingWide = await labels("[data-ai-frame] > div");

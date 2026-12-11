@@ -3,9 +3,9 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Wiki, readSite } from "../lib/github-wiki/index.ts";
 
-// The converter CLI, run from the repository root: node bin/github-wiki-to-md.ts
-// [--ignore-meta]. Reads data/wiki, data/site.json and data/translations, writes
-// data/md; the wiki's META.md and .cache/head are written back as a side effect.
+// The converter CLI (`pnpm exec nx build-convert`, from the repository root). Reads data/wiki,
+// data/site.json and data/translations, writes data/md; as side effects it rewrites the wiki's
+// META.md and records the wiki HEAD in .cache/head.
 
 const root = process.cwd();
 const paths = {
@@ -16,9 +16,8 @@ const paths = {
   cache: path.join(root, ".cache", "head"),
 };
 
-// Pages not generated.
+// Not generated as articles; Home and _Footer still emit as special pages.
 const ungeneratedPages = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
-// Pages not listed on the home page.
 const unlistedPages = new Set(["Wikinder", "Wikinder-Japan"]);
 
 const { values } = parseArgs({
@@ -33,8 +32,8 @@ const { values } = parseArgs({
 
 const site = readSite(paths.site);
 
-// The previous wiki HEAD, for the incremental META.md sync: only a
-// well-formed commit id counts; anything else means a full sync.
+// The previous wiki HEAD, for the incremental META.md sync: only a 40-hex commit id counts;
+// anything else means a full sync.
 const prevHead = ((): string | null => {
   if (!fs.existsSync(paths.cache)) {
     return null;
@@ -55,7 +54,5 @@ const wiki = await Wiki.open(paths.wiki, {
 
 wiki.build(paths.markdown);
 
-// Record the wiki's current HEAD; the next build reads it back as
-// prevHead.
 fs.mkdirSync(path.dirname(paths.cache), { recursive: true });
 fs.writeFileSync(paths.cache, `${wiki.head}\n`);

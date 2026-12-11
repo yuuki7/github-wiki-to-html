@@ -1,12 +1,12 @@
 import { type Page, expect, test } from "@playwright/test";
 
-// The assistant's answer path against a fixture worker (production runs
-// Transformers.js in a worker, not the site's own behaviour): model choice,
-// article context, streaming, mirroring and failure text are pinned here.
+// Answer path against a fixture worker, so no real model loads: model
+// choice, article context, history mirroring, failure text, and the WASM
+// fallback are pinned here.
 
-// The Worker is replaced before the page's scripts run by a fixture speaking
-// the provider's protocol: it records what it was asked to load and answer,
-// and answers canned words.
+// Fixture speaking the Transformers.js worker protocol: records load
+// requests and messages, answers canned words. Installed via
+// addInitScript, before page scripts.
 const fixtureWorker = (onLoad: string): string => `
 class FixtureWorker {
   constructor() {
@@ -52,9 +52,9 @@ class FixtureWorker {
 window.Worker = FixtureWorker;
 `;
 
-// A load that succeeds — except on WebGPU in a browser
-// that has none, where it fails the way the real load
-// would, so the transport's WASM fallback is what answers.
+// Succeeds, unless WebGPU is requested and navigator.gpu is absent: then
+// it errors, exercising the transport's WASM fallback. Progress events
+// mimic a real load.
 const ANSWERING_LOAD = `
   if (data.data.device === "webgpu" && !navigator.gpu) {
     this.deliver({ status: "error", data: "the fixture has no WebGPU" });
@@ -120,7 +120,7 @@ test("the assistant answers, asked with the article as its system message", asyn
   expect(asked?.messages?.[0]?.content).toContain("Wiki hosts");
   expect(asked?.messages?.at(-1)?.content).toBe("What is this page about?");
 
-  // The settled exchange is mirrored for the next load.
+  // The answer is mirrored into session history.
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("ai-assistant-history")))
     .toContain("A canned answer.");
@@ -149,8 +149,6 @@ test("a browser without WebGPU still gets an answer, from the WASM model", async
   });
   await answer.waitFor({ state: "visible" });
 
-  // The WebGPU load was refused, and the WASM model was
-  // loaded in its place.
   const asked = await readFixture(page);
   expect(asked?.loads.map((load) => load.device)).toEqual(["webgpu", "wasm"]);
 });

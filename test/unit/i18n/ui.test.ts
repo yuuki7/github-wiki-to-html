@@ -3,8 +3,8 @@ import { test } from "vitest";
 import { type UiStrings, aiStringsFor, uiFor } from "../../../src/i18n/ui.ts";
 import { defaultLanguage, supportedLanguages } from "../../../src/site-config.ts";
 
-// The UiStrings as plain data, with the two functions
-// called on a fixed name, so languages can be compared.
+// The compared subset of UiStrings as plain data, its two functions
+// called on a fixed name; the rest are outside this snapshot.
 const snapshot = (ui: UiStrings) => ({
   editPage: ui.editPage,
   editPageFrom: ui.editPageFrom("Japanese"),
@@ -28,7 +28,6 @@ test("uiFor gives every supported language a complete set of strings", () => {
       assert.equal(typeof value, "string", `${language}.${key}`);
       assert.notEqual(value, "", `${language}.${key}`);
     }
-    // The two interpolated strings carry the name given.
     assert.ok(strings.editPageFrom.includes("Japanese"));
     assert.ok(strings.translationNotice.includes("Japanese"));
   }

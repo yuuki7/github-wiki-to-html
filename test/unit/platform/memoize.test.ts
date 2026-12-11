@@ -12,15 +12,12 @@ test("one computation per key, shared by every caller", async () => {
     },
     (key) => key,
   );
-  // Concurrent callers share the first call's promise.
   const [a, b] = await Promise.all([twice("ab"), twice("ab")]);
   assert.equal(a, 2);
   assert.equal(b, 2);
   assert.deepEqual(calls, ["ab"]);
-  // A later caller reads the same result without recomputing.
   assert.equal(await twice("ab"), 2);
   assert.deepEqual(calls, ["ab"]);
-  // Another key is another computation.
   assert.equal(await twice("abc"), 3);
   assert.deepEqual(calls, ["ab", "abc"]);
 });

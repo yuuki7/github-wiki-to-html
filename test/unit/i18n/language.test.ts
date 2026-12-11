@@ -44,7 +44,6 @@ test("languageName gives each supported language its own name", () => {
   for (const language of supportedLanguages) {
     assert.notEqual(languageName(language), language);
   }
-  // A language the site does not support is echoed back.
   assert.equal(languageName("fr"), "fr");
 });
 
@@ -55,8 +54,8 @@ test("languageNameIn names a language as another language writes it", () => {
   // German's forms in the table are the declined ones its
   // notice sentence needs.
   assert.equal(languageNameIn("de", "ja"), "Japanischen");
-  // A language with no row of its own falls back to the
-  // target's own name for itself.
+  // A writing language with no row falls back to the target's own
+  // name for itself.
   assert.equal(languageNameIn("fr", "ja"), "日本語");
 });
 
@@ -64,14 +63,13 @@ test("languageNameInNominative undoes the German declension only", () => {
   assert.equal(languageNameInNominative("de", "ja"), "Japanisch");
   assert.equal(languageNameInNominative("de", "en"), "Englisch");
   assert.equal(languageNameInNominative("de", "de"), "Deutsch");
-  // Every other language reads the same as languageNameIn.
   assert.equal(languageNameInNominative("en", "ja"), "Japanese");
   assert.equal(languageNameInNominative("ja", "de"), "ドイツ語");
 });
 
 test("every language pair has a written name, in both directions", () => {
-  // The tables are data, but a blank entry is a bug, not a style:
-  // a sentence naming a language would lose the name.
+  // The tables are data, but a blank entry is a bug, not a style: a
+  // sentence naming a language, and the switcher's label, would lose it.
   for (const language of supportedLanguages) {
     assert.notEqual(languageName(language).trim(), "", language);
     for (const target of supportedLanguages) {

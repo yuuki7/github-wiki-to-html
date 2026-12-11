@@ -9,10 +9,6 @@ import {
 } from "./metadata-shared.ts";
 import type { AlternateLink } from "../routing/urls.ts";
 
-// A home page's head: the site's name for its title, its
-// own canonical URL, and every language's home as its
-// alternates. The structured data is the WebSite block.
-
 export const homeMetadata = (data: {
   languageLinks: AlternateLink[];
   canonical: string;

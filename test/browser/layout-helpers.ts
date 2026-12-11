@@ -1,14 +1,12 @@
-// The design's contracts in a real browser: Tailwind and the typography
-// plugin's defaults (65ch prose, the md breakpoint, layer order), pinned to
-// the rendered page so a break fails here, not at a reader. Measured as
-// computed style and geometry, never screenshot pixels.
+// Measurement helpers for the layout specs: computed style and geometry,
+// never screenshot pixels. Contracts are pinned by the specs that call
+// these.
 
 import type { Page } from "@playwright/test";
 export const near = (a: number, b: number, by = 2) => Math.abs(a - b) <= by;
 
-// Width of `chs` characters in the type of `selector`, measured on a probe
-// inside it: a ch is the width of the type it is measured in, so every
-// measure here is taken in its own type.
+// Width of chCount ch in the font of the element matching selector, via
+// a probe inside it. Pass the element whose type defines the measure.
 export const measureCh = (page: Page, targetSelector: string, chCount: number): Promise<number> =>
   page.evaluate(
     ({ selector, chs }) => {

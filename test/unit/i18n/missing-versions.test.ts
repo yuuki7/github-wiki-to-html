@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { missingVersions } from "../../../src/i18n/missing-versions.ts";
 
-// The completeness rule, against a fixture configuration:
-// the rule is a function of the entries and the declared
-// languages, not of the real site's metadata.
+// The completeness rule, against a fixture configuration: the rule is a
+// function of the entries, the declared languages and the default
+// language, not of the real site's metadata.
 const fixtureConfig = {
   name: "Fixture",
   defaultLanguage: "en",
@@ -52,7 +52,6 @@ test("missingVersions treats a non-default-language special as no original", () 
 });
 
 test("missingVersions lists the missing versions in sorted order", () => {
-  // Insertion order is B before A; the answer is the sorted list.
   const entries = [
     { kind: "article", slug: "B", language: "en" },
     { kind: "article", slug: "A", language: "en" },

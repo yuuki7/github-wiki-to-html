@@ -1,26 +1,23 @@
-// Browser tests against the built site, served as the preview serves it;
-// pnpm exec nx test-browser builds it first. Paths here are relative to
-// this file, so they climb one level. The unit tests pin the arrangement's
-// arithmetic; these pin its behaviour in a real browser, where a wrong
-// reading shows as a window in the wrong place.
+// Browser tests against the built site, served as the preview serves it; pnpm exec nx test-browser
+// builds it first. Paths here are relative to this file, so they climb one level.
 
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "../test/browser",
   outputDir: "../test-results",
   timeout: 60_000,
-  // Two workers: the suite is wait-bound more than CPU-bound, so it measured
-  // barely faster than one (65s vs 67s, 2026-12-07); a bigger machine can use
-  // more. The budget that matters is two minutes (AGENTS.md, Test design).
+  // Two workers: the suite is wait-bound more than CPU-bound, so it measured barely faster than one
+  // (65s vs 67s, 2026-12-07); kept because it costs nothing and a bigger machine can use more. The
+  // budget is two minutes (README, Test design).
   workers: 2,
-  // The global setup fails at once, before any test runs, when
-  // the built site is incomplete.
+  // Fails before any test runs when out/ lacks index.html or a script/stylesheet a built page
+  // references, instead of every test timing out.
   globalSetup: "../test/browser/global-setup.ts",
+  // Keep a failed test's trace and screenshot: the console messages and
+  // the network record live in the trace, without which a failure shows
+  // only that the page broke, never why.
   use: {
     baseURL: "http://127.0.0.1:4322",
-    // Keep a failed test's trace and screenshot: the console messages and the
-    // network record live in the trace, without which a failure shows only
-    // that the page broke, never why.
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

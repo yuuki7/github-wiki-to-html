@@ -41,8 +41,8 @@ test("dates on the same UTC day both carry their time", () => {
 });
 
 test("the day is the UTC day, whatever offset the instant is written with", () => {
-  // 2025-01-02T00:30+09:00 is still 2025-01-01 in UTC, the day
-  // the other date falls on.
+  // 2025-01-02T00:30+09:00 is still 2025-01-01 in UTC, the day the other
+  // date falls on — and earlier than it: sameDay does not look at order.
   const dates = {
     creationDate: "2025-01-01T23:00:00Z",
     modifiedDate: "2025-01-02T00:30:00+09:00",

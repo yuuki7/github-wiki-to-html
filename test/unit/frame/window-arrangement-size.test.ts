@@ -15,7 +15,6 @@ test("defaultSize keeps the 3:4 ratio, the width the anchor", () => {
     width: 384,
     height: 512,
   });
-  // A bigger wide screen does not make a bigger window.
   assert.deepEqual(defaultSize({ width: 2560, height: 1440 }, "wide"), {
     width: 384,
     height: 512,
@@ -26,8 +25,6 @@ test("defaultSize keeps the 3:4 ratio, the width the anchor", () => {
     width: 281,
     height: 375,
   });
-  // A tall thin browser window does not make a tall thin
-  // window: the ratio holds.
   assert.deepEqual(defaultSize({ width: 500, height: 1200 }, "narrow"), {
     width: 360,
     height: 480,
@@ -39,9 +36,9 @@ test("defaultSize keeps the 3:4 ratio, the width the anchor", () => {
 });
 
 test("defaultSize keeps to a share of the screen in each direction", () => {
-  // A screen only a little narrow: the ratio alone would cover nearly the whole
+  // A screen only a little narrow: the ratio height would pass the screen's
   // height, so the height's share binds and the width follows it back.
-  assert.deepEqual(defaultSize({ width: 950, height: 700 }, "narrow"), {
+  assert.deepEqual(defaultSize({ width: 750, height: 700 }, "narrow"), {
     width: 378,
     height: 504,
   });
@@ -49,7 +46,6 @@ test("defaultSize keeps to a share of the screen in each direction", () => {
     width: 486,
     height: 648,
   });
-  // A wide but short screen: the same bound.
   assert.deepEqual(defaultSize({ width: 1440, height: 500 }, "wide"), {
     width: 270,
     height: 360,
@@ -58,19 +54,17 @@ test("defaultSize keeps to a share of the screen in each direction", () => {
 
 test("defaultSize at the breakpoint and on very small screens", () => {
   // The first wide width: the wide anchor applies in full.
-  assert.deepEqual(defaultSize({ width: 961, height: 900 }, "wide"), {
+  assert.deepEqual(defaultSize({ width: 768, height: 900 }, "wide"), {
     width: 384,
     height: 512,
   });
-  // A small narrow screen where neither share binds after
-  // the ratio: the width's share leads.
+  // The width's share leads; the height lands exactly on its share.
   assert.deepEqual(defaultSize({ width: 300, height: 400 }, "narrow"), {
     width: 216,
     height: 288,
   });
-  // A screen smaller than the margins leave room for in
-  // the ratio's direction: the height's share binds and
-  // the width follows it back, the ratio kept.
+  // Both shares are 144: the height's share cuts the ratio height back
+  // and the width follows, ratio kept.
   assert.deepEqual(defaultSize({ width: 200, height: 200 }, "narrow"), {
     width: 108,
     height: 144,
@@ -79,9 +73,8 @@ test("defaultSize at the breakpoint and on very small screens", () => {
 
 test("defaultSize never passes its shares, over a sweep of screens", () => {
   for (const kind of ["wide", "narrow"] as const) {
-    // A wide screen is wide: its widths start past the
-    // breakpoint. A narrow screen's start at a phone's.
-    const firstWidth = kind === "wide" ? 961 : 300;
+    // Wide widths start at the breakpoint (768); narrow ones at a small phone's.
+    const firstWidth = kind === "wide" ? 768 : 300;
     for (let width = firstWidth; width <= 2600; width += 137) {
       for (let height = 400; height <= 1600; height += 149) {
         const size = defaultSize({ width, height }, kind);
@@ -91,7 +84,6 @@ test("defaultSize never passes its shares, over a sweep of screens", () => {
           `${kind} ${width}x${height}: height ${size.height}`,
         );
         assert.ok(size.width > 0 && size.height > 0);
-        // The ratio, within the rounding of the anchors.
         assert.ok(
           Math.abs(size.width / size.height - 0.75) < 0.02,
           `${kind} ${width}x${height}: ratio ${size.width}/${size.height}`,
@@ -104,8 +96,6 @@ test("defaultSize never passes its shares, over a sweep of screens", () => {
 test("takeSize writes the size once, from the screen it stands on", () => {
   const taken = takeSize(emptyArrangement, { width: 800, height: 900 }, "narrow");
   assert.deepEqual(taken.size, { width: 486, height: 648 });
-  // Taken is taken: no later screen, of either kind,
-  // writes it again.
   assert.equal(takeSize(taken, { width: 1440, height: 900 }, "wide"), taken);
   assert.equal(takeSize(taken, { width: 500, height: 700 }, "narrow"), taken);
 });

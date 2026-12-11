@@ -3,7 +3,6 @@ import { test } from "vitest";
 import { shouldFocusComposer } from "../../../src/frame/composer-focus.ts";
 
 test("opening the assistant focuses its composer", () => {
-  // From minimized to every open form, on any screen kind.
   for (const next of ["docked", "floating", "fullscreen"] as const) {
     assert.equal(shouldFocusComposer("minimized", next, false), true, next);
   }

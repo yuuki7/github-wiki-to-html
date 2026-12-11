@@ -6,9 +6,9 @@ import { escapeUrlPath, pageHref } from "../../../src/routing/urls.ts";
 import { supportedLanguages } from "../../../src/site-config.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// Article language-relation properties over generated entries: the layout and
-// the page read the same function, so the switcher and hreflang cannot
-// disagree -- one link per declared language, original at the root.
+// Article language-relation properties: one link per declared language
+// with the original at the root — the same list for switcher and hreflang
+// — and a redirect's target in the stub's language.
 
 const slugArb = fc
   .string({ minLength: 1, maxLength: 10 })

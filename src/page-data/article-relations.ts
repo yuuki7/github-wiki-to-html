@@ -11,9 +11,8 @@ export interface ArticleRelations {
   isTranslation: boolean;
 }
 
-// The language relationships one article entry carries: its original language,
-// this page in every supported language, and, for a redirect, the target in the
-// stub's language. Pure data, so tests can pin it without a renderer.
+// An entry's language relationships: original language, per-language links
+// (none for redirects), and a redirect's target.
 export const articleRelations = (
   entry: PageEntry,
   entries: PageEntry[],
@@ -21,16 +20,16 @@ export const articleRelations = (
 ): ArticleRelations => {
   const isRedirect = entry.data.kind === "redirect";
 
-  // An original's own language is the one it is written in; a
-  // translation names the language it was written from.
+  // Original language: original_language when recorded, else the entry's
+  // own.
   const originalLanguage =
     entry.data.kind === "article"
       ? (entry.data.original_language ?? entry.data.language)
       : undefined;
 
-  // The original lives at the root, every translation under its
-  // language code. The same list serves the switcher and
-  // hreflang, so the two cannot disagree.
+  // For non-redirects, links to every supported language (original at the
+  // root, translations under their code) for switcher and hreflang;
+  // redirects get none.
   const articleLinks = isRedirect
     ? []
     : supportedLanguages.map((language) => ({

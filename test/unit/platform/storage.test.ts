@@ -7,9 +7,9 @@ import {
   writeSessionStorage,
 } from "../../../src/platform/storage.ts";
 
-// The storage helpers' contract: a written value reads back, a missing key is
-// null, and absent or throwing storage never breaks the caller (reads fall back
-// to null). Node has no Web Storage, so each test installs and removes its own.
+// The storage helpers' contract: a written value reads back, a missing key
+// is null, and absent or throwing storage never breaks the caller. Globals
+// are installed per test so those cases can be staged.
 
 interface Store {
   getItem: (key: string) => string | null;
@@ -58,7 +58,6 @@ test("a value written is read back, per store, and a missing key is null", () =>
     assert.equal(readLocalStorage("width"), "320");
     assert.equal(readSessionStorage("history"), "[]");
     assert.equal(readLocalStorage("never-written"), null);
-    // The two stores are separate worlds.
     assert.equal(readSessionStorage("width"), null);
   } finally {
     install(undefined, undefined);

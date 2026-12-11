@@ -1,16 +1,18 @@
+// Copies MathJax and its font packages into the built site's assets, so
+// nothing loads from a CDN at runtime and tests work offline. Trees are
+// copied whole apart from the pruning below: MathJax's loader builds its
+// file names itself.
+
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Copies MathJax and its font packages from the installed packages into the
-// built site's assets, so nothing is loaded from a CDN at runtime (and tests
-// work offline). Whole runtime trees: MathJax's loader builds its names itself.
-
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const assetsDir = path.join(rootDir, "out", "assets");
 
-// Directories and files of the packages that no browser request can
-// reach, for the configuration the site renders with.
+// Package parts no browser request can reach under the site's MathJax configuration (loader paths
+// and font extensions): examples, type definitions, and the module formats and SVG output it does
+// not load.
 const unused = (relative: string): boolean => {
   const parts = relative.split(path.sep);
   if (parts.some((part) => ["examples", "def", "cjs", "mjs", "svg"].includes(part))) {
@@ -22,6 +24,7 @@ const unused = (relative: string): boolean => {
 
 const copies: [from: string, to: string][] = [
   ["mathjax", "mathjax"],
+  // Font extension the configuration enables.
   ["@mathjax/mathjax-euler-font-extension", "mathjax-euler-extension"],
   // The default font, resolved through the `fonts` loader path.
   ["@mathjax/mathjax-newcm-font", path.join("mathjax-fonts", "mathjax-newcm-font")],
@@ -31,7 +34,6 @@ for (const [from, to] of copies) {
   const source = path.join(rootDir, "node_modules", from);
   const destination = path.join(assetsDir, to);
   fs.rmSync(destination, { recursive: true, force: true });
-  // The package is a pnpm symlink; copy what it points at.
   fs.cpSync(source, destination, {
     recursive: true,
     dereference: true,

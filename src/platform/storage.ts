@@ -1,5 +1,5 @@
-// Safe Web Storage helpers that swallow errors when storage is
-// unavailable (SSR, private browsing, or quota exceeded).
+// Web Storage access that never throws: unavailable storage reads as
+// missing and writes are dropped.
 
 const readFrom = (kind: "local" | "session", key: string): string | null => {
   try {
@@ -14,9 +14,7 @@ const writeTo = (kind: "local" | "session", key: string, value: string): void =>
   try {
     const store = kind === "local" ? globalThis.localStorage : globalThis.sessionStorage;
     store?.setItem(key, value);
-  } catch {
-    // Storage unavailable; caller keeps running with in-memory state.
-  }
+  } catch {}
 };
 
 export const readLocalStorage = (key: string): string | null => readFrom("local", key);

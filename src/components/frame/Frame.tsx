@@ -11,9 +11,6 @@ import { FrameContextProvider, type FrameActionsValue, type FrameStateValue } fr
 import FrameLayout from "./FrameLayout";
 import { useFrameLayout } from "./useFrameLayout";
 
-// Binds the frame state machine and browser layout readings
-// to the shared controls that survive route transitions.
-
 interface FrameProps {
   aiStrings: AiStrings;
   sidebarMenu: SidebarMenuData | null;
@@ -22,6 +19,8 @@ interface FrameProps {
   children: ReactNode;
 }
 
+// Owns the frame machine and publishes its state and commands to the shell
+// controls that survive route transitions.
 export default function Frame({ aiStrings, sidebarMenu, header, footer, children }: FrameProps) {
   const [snapshot, send, actorRef] = useMachine(frameMachine);
   const placement = placementOf(snapshot.value);
@@ -30,9 +29,8 @@ export default function Frame({ aiStrings, sidebarMenu, header, footer, children
   const { aiPanelRef, docked, effectivePlacement, narrowScreen, onLayout, rowRef, sidebarFits } =
     useFrameLayout(actorRef);
 
-  // A navigation closes the drawer, as a full load would leave it closed; the
-  // machine is told as the path changes (remembered, so the first standing tells
-  // nothing). The rules keyed on the dock's standing are the machine's.
+  // A navigation closes the drawer, as a full load would; the first standing
+  // is remembered so it tells the machine nothing.
   const stoodPathname = useRef(pathname);
   useEffect(() => {
     if (stoodPathname.current === pathname) {
@@ -43,9 +41,8 @@ export default function Frame({ aiStrings, sidebarMenu, header, footer, children
   }, [pathname, send]);
 
   const fullscreen = effectivePlacement === "fullscreen";
-  // The sidebar stands in the layout on a wide screen, and beside a docked panel
-  // only while it leaves room; elsewhere the menu is the drawer, controlled by
-  // the article title's toggle.
+  // The sidebar stands on a wide screen, and beside a docked panel only
+  // while it fits; elsewhere the menu is the drawer.
   const sidebarStands = !narrowScreen && (!docked || sidebarFits);
   const tocToggleShown = sidebarMenu !== null && !sidebarStands;
 

@@ -1,7 +1,6 @@
-// A function's results, computed once per key and shared by every
-// caller: the first call starts the work, the others await the same
-// promise. The page-data builders use it so that the head, the shell
-// and the page of one route cannot render the same page three times.
+// Memoized async results by caller-supplied key, shared across callers;
+// failures stay cached. Page-data builders use it so head, shell and page
+// build once.
 export const memoize = <Args extends unknown[], Result>(
   compute: (...args: Args) => Promise<Result>,
   keyOf: (...args: Args) => string,

@@ -6,9 +6,9 @@ import LanguageDocument from "../../components/language/LanguageDocument";
 import { metadataForView } from "../../page-data/route-metadata";
 import { routeView } from "../../page-data/route-view";
 
-// The one root layout, over every path. The route view resolves what a path
-// serves once -- the document's language, the head, the frame -- so they cannot
-// disagree, and the frame stays in place across pages and languages.
+// The one root layout, over every path. Layout, metadata and page each read
+// the route view -- language, head and frame -- so they cannot disagree, and
+// the frame stays in place across pages and languages.
 
 export default async function Layout({
   children,

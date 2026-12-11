@@ -7,21 +7,22 @@ import { test } from "vitest";
 import { parseFragment } from "parse5";
 import { mdDir, readEntries } from "../../src/pipeline/content.ts";
 
-// The Gollum compatibility check: the real gollum-lib renders the test wiki
-// and the converter's Markdown for the same page goes through the same engine
-// (the Ruby oracle's renderer), so the documents compare by meaning.
+// Gollum compatibility: gollum-lib renders each wiki page; the
+// converter's Markdown renders through the same (patched) Markdown
+// engine; canonical forms must match.
 
-// The corpus layer: it needs the wiki submodule, converted Markdown behind it
-// (`pnpm exec nx build-convert`) and the Ruby gems, never the unit suite.
+// Corpus layer, run via pnpm exec nx test-ruby, never in the unit run:
+// needs the wiki submodule, converted Markdown (pnpm exec nx
+// build-convert), and the Ruby gems.
 
 const wikiPath = path.join(import.meta.dirname, "..", "..", "data", "wiki");
 const site = JSON.parse(
   fs.readFileSync(path.join(import.meta.dirname, "..", "..", "data", "site.json"), "utf8"),
 ) as { language: string };
 
-// The pages to compare, by slug: the original of every article, and the
-// special pages in the site's language. Their Markdown is what gollum's
-// own render of the wiki page is compared with.
+// Pages compared, by slug: every article original, plus special pages
+// in the site language. Slugs absent from the wiki are skipped by the
+// oracle.
 const convertedPages = (): Record<string, string> => {
   const pages: Record<string, string> = {};
   for (const entry of readEntries(mdDir)) {
@@ -35,10 +36,11 @@ const convertedPages = (): Record<string, string> => {
   return pages;
 };
 
-// Both documents as one canonical string. Renderer decoration, not meaning, is
-// normalized away; each normalization is named where it happens below.
+// Converter hrefs carry a language prefix; gollum's do not.
 const languagePrefix = /^\/(?:ar|de|en|ja|zh|zh-hant)(?=\/|$)/u;
 
+// Percent-decoded first, so encoded and plain spellings of one target
+// compare equal.
 const normalizeHref = (href: string): string => {
   const decoded = decodeURI(href);
   // gollum links the page file by its title ("/Bear arithmetic.md"),
@@ -48,16 +50,16 @@ const normalizeHref = (href: string): string => {
   return withoutMd.replace(languagePrefix, "");
 };
 
-// An image's source as one absolute path: the converter writes it
-// relative to the page, gollum absolute.
+// Src as a root-relative path: the converter writes it without the
+// leading slash gollum writes.
 const normalizeSrc = (src: string): string => {
   const decoded = decodeURI(src);
   return decoded.startsWith("/") ? decoded : `/${decoded}`;
 };
 
-// Attributes as compared: class and rel go (gollum decorates wiki links and
-// headings with them), and an image's width, height and alt go (the converter
-// adds the file's size and a name-derived alt; gollum does not).
+// class/rel dropped on every tag (gollum decorates links/headings;
+// converter classes elsewhere uncompared); image width/height/alt go
+// (only converter adds them). Sorted by name: order is not meaning.
 const canonicalAttributes = (tagName: string, attrs: { name: string; value: string }[]): string =>
   attrs
     .filter((attr) => {
@@ -88,6 +90,8 @@ const textOf = (node: { value?: string; childNodes?: unknown[] }): string =>
     .map((child) => textOf(child as { value?: string; childNodes?: unknown[] }))
     .join("");
 
+// Canonical string for both documents: renderer decoration is
+// normalized away below; each rule is commented where it applies.
 const canonical = (html: string): string => {
   const walk = (node: unknown): string => {
     if (typeof node !== "object" || node === null) {
@@ -101,9 +105,11 @@ const canonical = (html: string): string => {
       childNodes?: unknown[];
     };
     if (entry.nodeName === "#text") {
+      // Whitespace runs fold: renderer line breaks are not meaning.
       const text = (entry.value ?? "").replace(/\s+/gu, " ");
       return text.trim() === "" ? "" : `T:${text}`;
     }
+    // Comments and doctype are not content.
     if (entry.nodeName === "#comment" || entry.nodeName === "#documentType") {
       return "";
     }
@@ -112,7 +118,8 @@ const canonical = (html: string): string => {
     }
     const children = (entry.childNodes ?? []).map(walk).join("");
     if (entry.tagName === "a" && children === "") {
-      // gollum puts an empty anchor before each heading.
+      // Empty anchors are dropped (gollum emits one before each heading;
+      // a converted empty link would also vanish).
       return "";
     }
     const attrs = canonicalAttributes(entry.tagName, entry.attrs ?? []);
@@ -121,7 +128,7 @@ const canonical = (html: string): string => {
       // renderer put around it.
       return `PRE(${textOf(entry).replace(/\s+/gu, " ").trim()})`;
     }
-    // A fenced block's trailing newline is the fence's, not the code's.
+    // Inline code's trailing whitespace is not part of the code.
     const text = entry.tagName === "code" ? children.trimEnd() : children;
     return `<${entry.tagName} ${attrs}>${text}</${entry.tagName}>`;
   };
@@ -143,8 +150,6 @@ const oracle = (): Record<string, { gollum: string; converted: string }> => {
   }
 };
 
-// The pages whose canonical forms still differ, with a short context of
-// the first difference, for the failure message.
 const differing = (rendered: Record<string, { gollum: string; converted: string }>) => {
   const found: { page: string; expected: string; actual: string }[] = [];
   for (const [page, { gollum, converted }] of Object.entries(rendered)) {

@@ -7,8 +7,7 @@ import { shouldFocusComposer } from "../../frame/composer-focus";
 import type { AiPlacement } from "../../frame/frame-machine.ts";
 import type { AiStrings } from "../../i18n/ui.ts";
 
-// Owns the chat session, transport wiring, history persistence,
-// and input/scroll handlers for the AI assistant.
+// The AI assistant's chat session and composer behaviour.
 export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   // False on the server and through hydration, true once the
   // page stands in the browser: the store's server snapshot is
@@ -20,8 +19,9 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   );
   const [status, setStatus] = useState<string | null>(null);
   const [draftText, setDraftText] = useState("");
-  // One transport for the session, made once with the state rather than in a
-  // ref during render; the setter is deliberately absent, since it never changes.
+  // One transport for the session, made once with the state: a ref
+  // written during render can be discarded or replayed. The setter is
+  // deliberately absent, since it never changes.
   const [transport] = useState(() => new TransformersTransport());
 
   // The error text, read at the moment of the error: the frame
@@ -73,11 +73,10 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
     }
   }, [messages, chatStatus]);
 
-  // Opening the assistant puts the cursor in the composer when
-  // shouldFocusComposer says so: the reader opened it to type.
-  // The focus does not scroll the page under the panel.
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const previousPlacement = useRef<AiPlacement>(placement);
+  // Opening the assistant focuses the composer when shouldFocusComposer
+  // allows it, without scrolling the page.
   useEffect(() => {
     const focus = shouldFocusComposer(
       previousPlacement.current,

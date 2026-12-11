@@ -16,19 +16,18 @@ for (const info of bundledLanguagesInfo) {
   }
 }
 
-// Titles every code block with its language: Expressive Code shows a frame
-// title only when the block sets one, so this keeps the language visible
-// through the title display it already has.
+// Title untitled code blocks with their language, through the frame title
+// display.
 const languageTitle = definePlugin({
   name: "Language title",
   hooks: {
-    // After the frames plugin has looked for a title in the meta string or a file
-    // name comment: fills the language in only when neither gave one.
+    // Runs after the frames plugin extracts any title, so only untitled
+    // blocks get the language.
     preprocessCode: ({ codeBlock }) => {
-      // Plain text blocks have no language worth showing.
       if (codeBlock.props.title || !codeBlock.language) {
         return;
       }
+      // Plain text blocks have no language worth showing.
       if (codeBlock.language === "plaintext") {
         return;
       }
@@ -41,9 +40,8 @@ const languageTitle = definePlugin({
 // build step that writes Expressive Code's own JavaScript modules.
 export const expressiveCodeBaseOptions: RehypeExpressiveCodeOptions = {
   themes: ["github-light"],
-  // The code background is GitHub's code block grey instead
-  // of the theme's white, so a block reads as a block on
-  // the page.
+  // GitHub's code grey for code and editor backgrounds, instead of the
+  // theme's white.
   styleOverrides: {
     codeBackground: "#f6f8fa",
     frames: { editorBackground: "#f6f8fa" },
@@ -51,8 +49,8 @@ export const expressiveCodeBaseOptions: RehypeExpressiveCodeOptions = {
   // Code is preserved as written: Expressive Code's own
   // default replaces tabs with spaces.
   tabWidth: 0,
-  // A block in a language Shiki does not know falls back to plain text by
-  // design, so the warning that comes with it is not news and is not logged.
+  // Unknown languages fall back to plain text by design; that warning is
+  // expected, so warn logging is off entirely.
   logger: { warn: () => {} },
   plugins: [languageTitle],
 };

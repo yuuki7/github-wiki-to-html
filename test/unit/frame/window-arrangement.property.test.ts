@@ -13,8 +13,9 @@ import {
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
 
-// Window arrangement properties over generated inputs: a fitted window is never
-// nowhere, a written place or size is kept exactly, and no writer mutates its input.
+// Window arrangement properties: fitted and standing rects stay inside the
+// screen; a written place and size that fit stand as written; the corner keeps
+// its margin; the default size keeps ratio and shares; no writer mutates.
 
 const screen = fc.record({
   width: fc.integer({ min: 100, max: 4000 }),
@@ -38,7 +39,6 @@ test("a fitted rect stands inside its screen, at no more than the screen's size"
       assert.ok(fitted.left >= 0 && fitted.top >= 0);
       assert.ok(fitted.left + fitted.width <= s.width);
       assert.ok(fitted.top + fitted.height <= s.height);
-      // Fitting a fitted rect changes nothing.
       assert.deepEqual(fitRect(fitted, s), fitted);
     }),
   );
@@ -126,7 +126,8 @@ test("the default size keeps the three-to-four ratio and the screen's shares", (
       if (k === "wide") {
         assert.ok(size.width <= 384);
       }
-      // The ratio, up to the two roundings.
+      // One rounding, in whichever direction derives the other: the exact
+      // bound on |4w - 3h| is 2, and 4 leaves slack.
       assert.ok(Math.abs(size.width * 4 - size.height * 3) <= 4);
     }),
   );

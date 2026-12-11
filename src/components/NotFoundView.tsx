@@ -4,9 +4,8 @@ import { homeHref } from "../routing/urls";
 import AiLauncher from "./ai/AiLauncher";
 import SiteLink from "../view/SiteLink";
 
-// The page for a path the site does not serve, framed by the shell (see
-// RouteShell): an article-shaped body titled with the fact, and a link home.
-// Served in the default language -- the path has none of its own.
+// The not-found body: a title and a link home, in the default language --
+// the path has none of its own.
 export default function NotFoundView() {
   const ui = uiFor(defaultLanguage);
   return (

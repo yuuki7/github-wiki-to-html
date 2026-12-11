@@ -5,16 +5,16 @@ import { buildMetadata, jsonLdScript } from "../../../src/page-data/metadata-sha
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { AlternateLink } from "../../../src/routing/urls.ts";
 
-// Shared head builder properties over generated inputs: the script body
-// carries the data exactly with no literal "<", and the language record is
-// the alternates addressed absolutely, the default only when one was given.
+// Shared head builder properties: jsonLdScript's body round-trips with no
+// literal "<"; alternates are absolute, canonical and x-default pass through
+// as given; the Open Graph card needs both a type and a canonical.
 
 test("the structured data round-trips through its script body, with no literal <", () => {
   fc.assert(
     fc.property(fc.dictionary(fc.string(), fc.jsonValue()), (generated) => {
-      // The builders take JSON-shaped data; the generated value is normalized
-      // through one round trip so the property speaks about that shape (-0, a
-      // "__proto__" key) and not the generator's artifacts.
+      // jsonLdScript takes JSON-shaped data; the generated value is
+      // normalized through one round trip so the property speaks about
+      // that shape (-0, a "__proto__" key), not the generator's artifacts.
       const data = JSON.parse(JSON.stringify(generated)) as Record<string, unknown>;
       const body = jsonLdScript(data);
       assert.ok(!body.includes("<"));
@@ -64,8 +64,6 @@ test("the metadata's languages are the alternates given, addressed absolutely", 
         } else {
           assert.equal(metadata.alternates?.canonical, undefined);
         }
-        // The Open Graph card stands only with both a type
-        // and a canonical URL to name.
         assert.equal(metadata.openGraph !== undefined, Boolean(ogType && canonical));
       },
     ),

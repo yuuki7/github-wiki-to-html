@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { computed, near, rgbOf } from "./layout-helpers";
 
-// The design's defaults, pinned: 16px root in Tailwind's stack, and the
-// article body as the typography plugin's prose at its own scale. These
-// are the plugin's published numbers, so a change here means the design moved.
+// Design defaults pinned as rendered: Tailwind root type, the
+// typography plugin's prose scale, and the site's own date-row and
+// frame measures.
 
 test("the root type is 16px in the default stack, at a 1.5 line height", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -27,7 +27,7 @@ test("prose spaces its children with its own margins; the first child carries no
 }) => {
   await page.goto("/Bear-arithmetic");
   expect(await computed(page, ".prose > :first-child", "marginTop")).toBe("0px");
-  // A paragraph that follows something stands 1.25em below it.
+  // A paragraph after a paragraph stands 1.25em (20px) below it.
   const following = await page.evaluate(() => {
     const paragraph = [...document.querySelectorAll(".prose p")].find(
       (p) => p.previousElementSibling?.tagName === "P",
@@ -55,8 +55,8 @@ test("inline code is set in the monospace face, a step smaller, between backtick
   await page.goto("/Next-prime-after-11-is-1111111111111111111");
   const selector = ".prose :not(pre) > code";
   expect(await computed(page, selector, "fontFamily")).toContain("ui-monospace");
-  // The plugin sets code at 0.875em of its surroundings: this code stands
-  // in a table cell at 14px, so it is 12.25px. The ratio is the contract.
+  // Plugin sets code at 0.875em of its parent; the ratio is the
+  // contract, wherever the first inline code stands.
   const sizes = await page.evaluate((selectorText) => {
     const element = document.querySelector(selectorText);
     if (element === null || element.parentElement === null) {
@@ -90,9 +90,8 @@ test("the heading scale steps down: a third-level heading is 1.25em", async ({ p
 test("table cells are padded at the plugin's measure, and the rows are ruled", async ({ page }) => {
   await page.goto("/Bear-arithmetic");
   expect(await computed(page, ".prose table", "fontSize")).toBe("14px");
-  // The plugin pads a cell at 0.5714286em (8px at the table's 14px) and
-  // removes it from the outer edges of the first and last columns: an
-  // inner cell is the one to measure.
+  // Cell padding is 0.5714286em (8px at 14px); outer column edges lose
+  // their side padding, so paddingLeft is measured on an inner cell.
   const cell = ".prose td";
   const paddingTop = parseFloat(await computed(page, cell, "paddingTop"));
   const paddingLeft = parseFloat(
@@ -108,11 +107,7 @@ test("the date row is set a step smaller, in grey", async ({ page }) => {
   await page.goto("/Wikinder");
   const meta = "article header p";
   expect(await computed(page, meta, "fontSize")).toBe("14px");
-  // Tailwind v4's gray-500, stated in oklch; in sRGB it
-  // is #6a7282, not the v3 palette's #6b7280.
   expect(await rgbOf(page, meta, "color")).toBe("rgb(106, 114, 130)");
-  // A modified date stands as its own time element, marked
-  // as the modified one.
   const modified = await page.evaluate(() => {
     const element = document.querySelector("article header time[data-modified]");
     return element?.getAttribute("dateTime") ?? null;

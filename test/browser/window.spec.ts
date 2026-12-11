@@ -1,8 +1,8 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
-// The floating AI window in a real browser. The arithmetic is unit-tested;
-// this pins what those tests cannot see: a window dragged by hand, a screen
-// dragged through the crossing, a window never stranded out of reach.
+// Floating AI window in a real browser; arithmetic is unit-tested. Here:
+// hand dragging, resizing across the narrow/wide crossing, and never
+// stranding out of reach.
 
 const articlePath = "/LilyPond-sheet-music";
 
@@ -54,9 +54,8 @@ test("an untouched window follows the corner as the browser widens through the c
   expect(near(born.x + born.width, 700 - 24)).toBe(true);
   expect(near(born.y + born.height, 900 - 24)).toBe(true);
 
-  // Through the crossing, step by step: the corner of the screen it ends
-  // on, at its born size. One margin on either kind, so the gaps from the
-  // right and bottom edges are the same before and after.
+  // Resize through the crossing (750, 768, 1100, 1440): corner-anchored
+  // at its initial size, 24px margin on either screen kind.
   for (const width of [750, 768, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(300);
@@ -67,7 +66,6 @@ test("an untouched window follows the corner as the browser widens through the c
     expect(near(box.y + box.height, 900 - 24)).toBe(true);
   }
 
-  // And back: the narrow corner again, exactly.
   await page.setViewportSize({ width: 700, height: 900 });
   await page.waitForTimeout(300);
   const back = await boxOf(aiWindow);
@@ -100,7 +98,6 @@ test("a window dragged to the middle does not jump at the crossing, in either di
   expect(near(narrowed.width, dragged.width)).toBe(true);
   expect(near(narrowed.height, dragged.height)).toBe(true);
 
-  // Widening back: the dragged place, exactly.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
   const back = await boxOf(aiWindow);
@@ -138,8 +135,8 @@ test("a window dragged on a narrow screen is not snapped to the corner when the 
 test("the default size keeps to a share of the screen, on screens only a little narrow or a little short", async ({
   page,
 }) => {
-  // Narrow, and not tall: the ratio alone would cover
-  // nearly the whole height.
+  // 700x700 narrow: 3:4 default, height capped at 72% of 700 (504), so
+  // 378x504; the 0.73 bounds pin the cap.
   await page.setViewportSize({ width: 700, height: 700 });
   let aiWindow = await openWindow(page);
   let box = await boxOf(aiWindow);
@@ -151,8 +148,8 @@ test("the default size keeps to a share of the screen, on screens only a little 
   await page.setViewportSize({ width: 800, height: 900 });
   await page.waitForTimeout(300);
   box = await boxOf(aiWindow);
-  // The size was taken at the first screen: it does not
-  // grow into the second screen's default.
+  // Size taken at 700x700 is kept at 800x900, not retaken as that
+  // screen's 384x512 default.
   expect(near(box.width, 378)).toBe(true);
   expect(near(box.height, 504)).toBe(true);
 
@@ -213,9 +210,8 @@ test("a docked box stands as the window on a narrow screen, and docks again when
   await page.waitForTimeout(400);
   await page.setViewportSize({ width: 500, height: 900 });
   await page.waitForTimeout(400);
-  // Not the full screen: the floating window, standing
-  // over the page, which keeps its own layout — the page's
-  // header stands, and no panel stands in the layout.
+  // Docked placement falls back to floating on a narrow screen; the
+  // page keeps its layout.
   await expect(page.locator("[data-ai-frame] > div")).toBeVisible();
   await expect(page.locator("header").first()).toBeVisible();
   await expect(panel).toBeHidden();
@@ -236,13 +232,11 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   await panel.waitFor({ state: "visible" });
   await page.waitForTimeout(400);
   const sidebar = page.locator("aside").first();
-  // At the stylesheet's own width the panel takes all
-  // the screen the article leaves: no room for the
-  // sidebar, and it stays folded.
+  // At its default width the panel leaves no room for the sidebar,
+  // which stays folded.
   await expect(sidebar).toBeHidden();
-  // The article stands against the panel: the gap is the page's own, and
-  // narrowing the panel moves the article with it, the gap unchanged --
-  // the space gathers at the page's far edge.
+  // Narrowing the panel moves the article with it: the article-panel
+  // gap is unchanged, and the article shifts right.
   const article = page.locator("main");
   const articleBefore = await article.boundingBox();
   const panelBefore = await panel.boundingBox();
@@ -251,9 +245,8 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   }
   const gapBefore = panelBefore.x - (articleBefore.x + articleBefore.width);
 
-  // Draw the panel narrow — drag its divider toward the
-  // screen's edge — and the sidebar stands again beside
-  // the article.
+  // Drag the divider 800px toward the edge: enough to leave the
+  // sidebar room.
   const divider = page.locator("[data-separator]");
   const dividerBox = await divider.boundingBox();
   if (dividerBox === null) {
@@ -277,7 +270,6 @@ test("the sidebar stands again when the docked panel is drawn narrow enough to l
   expect(Math.abs(gapAfter - gapBefore)).toBeLessThanOrEqual(3);
   expect(articleAfter.x).toBeGreaterThan(articleBefore.x + 100);
 
-  // Widen the panel again, and the sidebar folds away.
   const dividerBox2 = await divider.boundingBox();
   if (dividerBox2 === null) {
     throw new Error("the divider has no box");
@@ -316,7 +308,7 @@ test("the window's place and size survive a reload", async ({ page }) => {
   await dragWindowTo(page, aiWindow, 40, 80);
   const dragged = await boxOf(aiWindow);
 
-  // The arrangement is the reader's, so a new document keeps it.
+  // Arrangement persists in localStorage, so a reload keeps it.
   await page.reload();
   await page.click('button[aria-label="AI"]');
   const reopened = page.locator("[data-ai-frame] > div");

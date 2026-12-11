@@ -8,9 +8,8 @@ import { site } from "../../../src/site-config.ts";
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// The page data's pure cores over a fixture collection this test builds: two
-// originals and a translation, an unlisted article, the Home specials, and a
-// redirect. The rendering builders are thin over these, so this pins them.
+// The page data's data-only cores over a fixture collection: originals,
+// a translation, an unlisted article, the Home specials, and a redirect.
 
 const entry = (id: string, data: PageEntry["data"]): PageEntry => ({
   id,
@@ -102,8 +101,8 @@ test("a translation's home listing names only its own language, under its prefix
     ["/ja/Bear"],
   );
   assert.equal(listing.canonical, absoluteUrl("/ja"));
-  // The edit link names the original's language: the label
-  // is the "edit this page from ..." form, not the plain one.
+  // Only that the label is not the plain one is pinned here; which
+  // language it names is not.
   assert.notEqual(listing.editLabel, uiFor("ja").editPage);
 });
 

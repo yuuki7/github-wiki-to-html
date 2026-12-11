@@ -7,9 +7,9 @@ import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
 
-// Sitemap properties over generated corpora: it is built from the route
-// table, so its URLs and alternates must be the table's own -- one entry per
-// article, homes first, newest first -- for every corpus, not one fixture.
+// Sitemap properties over generated complete pages: one home entry
+// first, then one entry per article, newest first by modified date,
+// each URL among its alternates with x-default naming the original.
 
 const languagePool = ["en", "ja", "de", "ar"] as const;
 
@@ -85,13 +85,11 @@ test("a generated sitemap has one entry per article, its URL among its alternate
       for (const entry of sitemap) {
         assert.ok(entry.url.startsWith(absoluteUrl("/")), entry.url);
       }
-      // The home stands first.
       assert.equal(sitemap[0]?.url, absoluteUrl("/"));
       for (const entry of sitemap.slice(1)) {
         const languages = entry.alternates?.languages ?? {};
-        // Every language the page is served in is an
-        // alternate, the default reading is named, and the
-        // entry's own URL is one of the alternates.
+        // Every served language is an alternate, x-default names the
+        // original, and the entry's own URL is among them.
         assert.deepEqual(
           Object.keys(languages).sort(),
           [...config.supportedLanguages, "x-default"].sort(),

@@ -12,9 +12,9 @@ import {
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
 
-// Route-table properties over generated corpora: routes.test.ts pins the
-// scheme on one hand-built fixture; these pin it for every corpus of the
-// generated shape -- complete pages, generated languages, generated redirects.
+// Route-table properties over generated corpora: the example fixture pins
+// the scheme on one hand-built corpus; these pin it across generated
+// complete pages, languages and redirects.
 
 const languagePool = ["en", "ja", "de", "ar", "fr", "zh"] as const;
 
@@ -27,7 +27,7 @@ const encodable = fc.string().filter((s) => {
   }
 });
 
-// A slug is one path segment: non-empty, and no slash.
+// Generated slugs stay one path segment: non-empty, no slash.
 const slugArb = encodable.filter((s) => s.length > 0 && !s.includes("/"));
 
 const configArb: fc.Arbitrary<SiteConfig> = fc
@@ -72,7 +72,8 @@ const redirectEntry = (slug: string, targetSlug: string, language: string): Page
 });
 
 // A corpus of the scheme's own shape: each slug an original in one declared
-// language, translated into every other, and redirects aimed at pages that exist.
+// language, translated into every other, and redirects aimed at pages that
+// exist — in declared or undeclared languages, with no specials generated.
 const corpusArb = (config: SiteConfig) =>
   fc
     .uniqueArray(
@@ -189,8 +190,6 @@ test("every declared language has its home, and the default's code redirects to 
       const stub = routeFor(table, [config.defaultLanguage]);
       assert.equal(stub?.type, "stub");
       assert.equal(stub?.type === "stub" ? stub.redirectTo : null, "/");
-      // And each original's own-language prefix is the stub
-      // back to its code-less URL.
       for (const entry of entries) {
         if (entry.data.kind === "article" && !entry.data.translation) {
           const prefixed = routeFor(table, [

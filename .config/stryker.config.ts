@@ -1,10 +1,8 @@
-/**
- * Mutation testing over lib/ and src/: the score is the unit suite's measured adequacy, read
- * with `pnpm exec nx test-mutation` periodically -- minutes, not the check chain. Speed
- * comes from per-test coverage and incremental mode (local cache, not committed). No
- * baseline is recorded for this tree (the last, 69.84% on 2026-12-08, predates the
- * TypeScript converter); next run record one here, triaging equivalents/survivors.
- */
+/** Mutation testing over the converter's and the site's TypeScript modules
+ * (not components): the score is the unit suite's measured adequacy, read
+ * with `pnpm exec nx test-mutation` periodically -- minutes, not the check
+ * chain. Speed comes from per-test coverage and incremental mode (local
+ * cache, not committed). */
 import type { PartialStrykerOptions } from "@stryker-mutator/api/core";
 
 const config: PartialStrykerOptions = {
@@ -16,7 +14,6 @@ const config: PartialStrykerOptions = {
   testRunner: "vitest",
   coverageAnalysis: "perTest",
   incremental: true,
-  // Concurrency is left unset, so each machine uses its own cores.
   vitest: {
     configFile: ".config/vitest.config.ts",
     dir: ".",
@@ -39,8 +36,8 @@ const config: PartialStrykerOptions = {
     "!postcss.config.ts",
     "!data/site.json",
     "!package.json",
-    // The build directory cannot be copied into the sandbox by file, and
-    // nothing in it is mutated or tested.
+    // Build output and vendored gems: nothing in them is mutated or tested, and the sandbox copy
+    // must not carry them.
     ".next/**",
     "out/**",
     "vendor/**",

@@ -94,7 +94,7 @@ test("a date given as a Date is normalized to the canonical string", () => {
 });
 
 test("rejects dates outside the strict ISO form", () => {
-  // Fractional seconds have no canonical form.
+  // The canonical form is second-precision UTC; anything else is refused.
   assert.throws(
     () => parsePageData({ ...article, creation_date: "2025-01-01T00:00:00.500Z" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter: creation_date:/u,
@@ -107,13 +107,11 @@ test("rejects dates outside the strict ISO form", () => {
       ),
     /en\/Example\.md: invalid front matter: creation_date:/u,
   );
-  // An offset other than Z is not the canonical form.
   assert.throws(
     () =>
       parsePageData({ ...article, creation_date: "2025-01-01T00:00:00+09:00" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter: creation_date:/u,
   );
-  // Not a date at all.
   assert.throws(
     () => parsePageData({ ...article, creation_date: "yesterday" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter: creation_date:/u,
@@ -133,8 +131,8 @@ test("a redirect parses as stated, with no defaults added", () => {
 });
 
 test("a redirect's language may be empty, the elided form", () => {
-  // The redirect row's language is empty when it is the
-  // same as the target's (see github-wiki-to-md's META rules).
+  // The schema also accepts the elided empty form, as written in the
+  // metadata table.
   assert.deepEqual(parsePageData({ ...redirect, language: "" }, "ja/Old-name.md"), {
     ...redirect,
     language: "",
@@ -171,12 +169,10 @@ test("the rejection names the file, the field and every issue", () => {
     () => parsePageData({ ...article, title: "", slug: "" }, "en/Example.md"),
     /^Error: en\/Example\.md: invalid front matter: title: [^;]+; slug: /u,
   );
-  // A non-object has no field to name: the whole front matter is it.
   assert.throws(
     () => parsePageData("just a string", "en/Example.md"),
     /en\/Example\.md: invalid front matter: front matter: /u,
   );
-  // The fractional-second rejection says what is wrong with the date.
   assert.throws(
     () =>
       parsePageData(

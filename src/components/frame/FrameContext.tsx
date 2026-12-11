@@ -5,8 +5,8 @@ import type { ActorRefFrom } from "xstate";
 import type { AiPlacement } from "../../frame/frame-machine.ts";
 import type { frameMachine } from "../../frame/frame-machine";
 
-// Keep commands separate from the snapshot so each consumer
-// depends on the narrowest frame contract it needs.
+// Commands and snapshot are separate contexts; useFrame joins them for
+// consumers that need both.
 export interface FrameStateValue {
   placement: AiPlacement;
   drawerOpen: boolean;

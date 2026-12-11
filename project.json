@@ -51,7 +51,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c .config/oxlint.json lib src scripts bin test .config"
+        "command": "oxlint -c .config/oxlint.json lib src scripts bin test .config next.config.ts postcss.config.ts .pnpmfile.mjs"
       }
     },
     "typecheck": {

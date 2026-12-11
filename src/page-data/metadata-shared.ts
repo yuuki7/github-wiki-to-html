@@ -4,9 +4,8 @@ import { absoluteUrl } from "../routing/urls.ts";
 import type { AlternateLink } from "../routing/urls.ts";
 import type { ArticleMetaProps } from "../view/article-meta.ts";
 
-// What the home and article heads share: icon and license, the organization
-// both structured-data kinds name, and the Metadata builder. Next serializes it
-// into the head; the license link and stylesheet are the root layout's.
+// Shared head pieces: icon, license, organization, and the Metadata
+// builder. The license link and stylesheet live in the root layout.
 
 export const iconUrl = absoluteUrl("/assets/images/icon.jpg");
 export const licenseHref = "https://creativecommons.org/licenses/by/4.0/";
@@ -18,7 +17,8 @@ export const organizationData = (): Record<string, string> => ({
   logo: iconUrl,
 });
 
-// The part of the head every page has, whatever it serves.
+// Head fields shared by home, article and stub metadata; telephone
+// detection off, so numbers in text are not turned into phone links.
 const fixedMetadata = {
   authors: [{ name: site.name }],
   formatDetection: { telephone: false },
@@ -83,9 +83,8 @@ export const buildMetadata = ({
   };
 };
 
-// A redirect stub's head: its title, the target as its canonical
-// URL, and no indexing. The stub's own body adds the meta refresh
-// that sends the reader on.
+// Redirect stub head: title, target as canonical, noindex but follow; the
+// body adds the meta refresh.
 export const buildStubMetadata = ({
   title,
   targetHref,

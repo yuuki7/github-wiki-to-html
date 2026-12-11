@@ -1,8 +1,6 @@
-// Writes Expressive Code's own modules (the copy button) into the one asset the
-// shell loads on every page: in-place navigation cannot run the scripts a
-// page's document carries, so the pipeline emits none and the shell loads this
-// instead. Generated from the same expressiveCodeBaseOptions the pipeline
-// renders with, so it cannot drift from the markup it serves.
+// Generated asset: Expressive Code's own modules (the copy button), written into the one asset the
+// shell loads on every page. Generated in the same build from the same expressiveCodeBaseOptions
+// the pipeline renders with, so the two cannot drift.
 
 import fs from "node:fs";
 import path from "node:path";

@@ -3,9 +3,9 @@ import { test } from "vitest";
 import site from "../../../data/site.json" with { type: "json" };
 import { absoluteUrl, escapeUrlPath, homeHref, pageHref } from "../../../src/routing/urls.ts";
 
-// The URL builders are the one spelling every link, canonical URL and
-// sitemap entry shares: an original at the root, a translation under its
-// language, the default home the root, a slug one escaped segment.
+// The URL builders are the one spelling every link, canonical and sitemap
+// entry shares: original at the root, translation under its language, slug
+// one escaped segment, absoluteUrl joining site URL and path.
 
 test("escapeUrlPath leaves a plain slug and escapes a segment", () => {
   assert.equal(escapeUrlPath("Bear-arithmetic"), "Bear-arithmetic");

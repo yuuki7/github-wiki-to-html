@@ -1,15 +1,14 @@
 import { z } from "zod";
 import { rawSite } from "./site-language.ts";
-// The site's identity as the route table and completeness check need it: name,
-// default language, every published language. Built from data/site.json; tests
-// build their own, so neither depends on the real metadata.
+// Site identity for routing and completeness checks. Importing this
+// module validates the real data/site.json.
 export interface SiteConfig {
   name: string;
   defaultLanguage: string;
   supportedLanguages: string[];
 }
 
-// data/site.json as the site consumes it, after validation.
+// Validated site metadata: languages sorted, URL trailing slashes stripped.
 export interface SiteMetadata {
   name: string;
   url: string;
@@ -32,7 +31,8 @@ const siteSchema = z
       try {
         return new URL(value);
       } catch {
-        // The URL schema reports the malformed value itself.
+        // Malformed URLs are already reported by the schema; skip the extra
+        // checks.
         return null;
       }
     };

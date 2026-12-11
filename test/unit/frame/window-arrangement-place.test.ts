@@ -38,13 +38,14 @@ test("cornerPlace does not fit the window to the screen", () => {
 });
 
 test("the corner's margin is the same on either kind of screen", () => {
-  // The gap to the screen's right and bottom edges, read through standingRect on
-  // an untouched arrangement, does not change at the crossing.
+  // Place unwritten: the corner's margin, read through standingRect, is the
+  // same at 767 narrow and 768 wide as on either kind. (The size was taken
+  // at 800 narrow, past the breakpoint: kind is given, not derived.)
   const taken = takeSize(emptyArrangement, { width: 800, height: 900 }, "narrow");
   for (const [screen, kind] of [
     [{ width: 800, height: 900 }, "narrow"],
-    [{ width: 959, height: 900 }, "narrow"],
-    [{ width: 961, height: 900 }, "wide"],
+    [{ width: 767, height: 900 }, "narrow"],
+    [{ width: 768, height: 900 }, "wide"],
     [{ width: 1440, height: 900 }, "wide"],
   ] as const) {
     const rect = standingRect(taken, screen, kind, false);
@@ -61,18 +62,16 @@ test("an unwritten place follows the corner as the screen widens, through the cr
     width: 486,
     height: 648,
   });
-  // Still narrow, wider: the corner of the screen as it
-  // stands, at the same size.
   assert.deepEqual(standingRect(taken, { width: 900, height: 900 }, "narrow", false), {
     left: 390,
     top: 228,
     width: 486,
     height: 648,
   });
-  // The crossing is passed through, not landed on: the place at the wide screen
-  // is that screen's corner, not the first moment's.
-  assert.deepEqual(standingRect(taken, { width: 961, height: 900 }, "wide", false), {
-    left: 451,
+  // The narrow widths above pass the breakpoint: kind is given to the
+  // reading, not derived from the width.
+  assert.deepEqual(standingRect(taken, { width: 768, height: 900 }, "wide", false), {
+    left: 258,
     top: 228,
     width: 486,
     height: 648,
@@ -83,8 +82,6 @@ test("an unwritten place follows the corner as the screen widens, through the cr
     width: 486,
     height: 648,
   });
-  // And back: the narrow corner again, the size still
-  // the size that was taken.
   assert.deepEqual(standingRect(taken, { width: 800, height: 900 }, "narrow", false), {
     left: 290,
     top: 228,
@@ -104,7 +101,6 @@ test("an unwritten place stands at the left corner in a right-to-left language",
 });
 
 test("a dragged place does not move at the crossing, in either direction", () => {
-  // Dragged to the middle of a narrow screen.
   const onNarrow = dragWindow(takeSize(emptyArrangement, { width: 390, height: 844 }, "narrow"), {
     left: 50,
     top: 100,
@@ -117,13 +113,10 @@ test("a dragged place does not move at the crossing, in either direction", () =>
     width: 281,
     height: 375,
   });
-  // Dragged to the middle of a wide screen.
   const onWide = dragWindow(takeSize(emptyArrangement, { width: 1440, height: 900 }, "wide"), {
     left: 400,
     top: 200,
   });
-  // Narrowing does not throw it to the narrow corner
-  // either.
   assert.deepEqual(standingRect(onWide, { width: 800, height: 900 }, "narrow", false), {
     left: 400,
     top: 200,
@@ -137,8 +130,6 @@ test("a dragged place survives the round trip exactly, in both directions", () =
     left: 100,
     top: 50,
   });
-  // Out to the narrow screen and back: the place the
-  // reader made, exactly.
   standingRect(dragged, { width: 390, height: 844 }, "narrow", false);
   assert.deepEqual(standingRect(dragged, { width: 1440, height: 900 }, "wide", false), {
     left: 100,
@@ -164,16 +155,12 @@ test("a dragged place past a smaller screen's edge is fitted for standing, and k
     left: 1000,
     top: 388,
   });
-  // On the narrow screen the window is drawn back
-  // inside — for standing.
   assert.deepEqual(standingRect(dragged, { width: 390, height: 844 }, "narrow", false), {
     left: 6,
     top: 332,
     width: 384,
     height: 512,
   });
-  // The arrangement keeps the reader's place exactly,
-  // and the wide screen gives it back untouched.
   assert.deepEqual(dragged.place, { left: 1000, top: 388 });
   assert.deepEqual(standingRect(dragged, { width: 1440, height: 900 }, "wide", false), {
     left: 1000,
