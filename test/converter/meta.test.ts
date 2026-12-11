@@ -1,0 +1,150 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import {
+  escapeCell,
+  loadMeta,
+  parseRow,
+  resolveRedirectRows,
+  sortDate,
+  splitCells,
+  tableLine,
+  writtenLanguage,
+  type MetaRow,
+} from "../../lib/converter/meta.ts";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const row = (values: Partial<MetaRow> & { slug: string }): MetaRow => ({
+  title: values.slug,
+  author: "",
+  creationDate: "",
+  modifiedDate: "",
+  language: "",
+  redirectTo: null,
+  ...values,
+});
+
+test("a cell round-trips through its escapes", () => {
+  assert.equal(escapeCell("O-|Chan"), "O-\\|Chan");
+  assert.equal(escapeCell("back\\slash"), "back\\\\slash");
+  assert.equal(escapeCell("two\nlines"), "two lines");
+  const line = tableLine(["[[Title]]", "O-|Chan", "", "", "ja", ""]);
+  assert.deepEqual(splitCells(line), ["[[Title]]", "O-|Chan", "", "", "ja", ""]);
+});
+
+test("a table line is not a row: headers, separators and blanks are skipped", () => {
+  assert.equal(
+    parseRow("| Title | Author | Creation date | Modified date | Language | Redirect to |"),
+    null,
+  );
+  assert.equal(parseRow("| --- | --- | --- | --- | --- | --- |"), null);
+  assert.equal(parseRow("|  |"), null);
+  assert.equal(parseRow(""), null);
+});
+
+test("a row is read into its fields, redirect included", () => {
+  const parsed = parseRow(
+    "| [[Old name]] | t | 2024-01-01T00:00:00Z | 2024-01-02T00:00:00Z | ja | [[New name]] |",
+  );
+  assert.deepEqual(parsed, {
+    slug: "Old-name",
+    title: "Old name",
+    author: "t",
+    creationDate: "2024-01-01T00:00:00Z",
+    modifiedDate: "2024-01-02T00:00:00Z",
+    language: "ja",
+    redirectTo: "New name",
+  });
+});
+
+test("a broken row fails, naming the reason and the line", () => {
+  assert.throws(() => parseRow("| [[A]] | t |", 3), /too few cells \(line 3\)/u);
+  assert.throws(
+    () => parseRow("| [[A]] | a | b | c | d | e | f |", 4),
+    /extra cell\(s\) \(line 4\)/u,
+  );
+  assert.throws(() => parseRow("| A | a | b | c | d | |"), /without a \[\[Title\]\] cell/u);
+  assert.throws(() => parseRow("| [[]] | a | b | c | d | |"), /empty \[\[\]\] cell/u);
+  assert.throws(
+    () => parseRow("| [[A]] | a | b | c | d | no-target |"),
+    /without a \[\[Title\]\] target/u,
+  );
+  assert.throws(() => parseRow("| [[A]] | a | b | c | d | [[]] |"), /empty \[\[\]\] target/u);
+});
+
+test("a stored file with a duplicate row is refused", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "meta-"));
+  try {
+    const metaPath = path.join(dir, "META.md");
+    fs.writeFileSync(
+      metaPath,
+      "| Title | Author | Creation date | Modified date | Language | Redirect to |\n" +
+        "| --- | --- | --- | --- | --- | --- |\n" +
+        "| [[Same]] | a | b | c | en | |\n" +
+        "| [[Same]] | a | b | c | en | |\n",
+    );
+    assert.throws(() => loadMeta(metaPath), /duplicate row for \[\[Same\]\] on line 4/u);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a redirect's empty language cell is filled from its target on load", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "meta-"));
+  try {
+    const metaPath = path.join(dir, "META.md");
+    fs.writeFileSync(
+      metaPath,
+      "| Title | Author | Creation date | Modified date | Language | Redirect to |\n" +
+        "| --- | --- | --- | --- | --- | --- |\n" +
+        "| [[New name]] | t | 2024-01-01T00:00:00Z | 2024-01-01T00:00:00Z | ja | |\n" +
+        "| [[Old name]] | | | | | [[New name]] |\n",
+    );
+    assert.equal(loadMeta(metaPath).get("Old-name")?.language, "ja");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a redirect writes its language only when it differs from its target's", () => {
+  const rows = new Map<string, MetaRow>([
+    ["New", row({ slug: "New", title: "New", language: "ja" })],
+    ["Same", row({ slug: "Same", title: "Same", language: "ja", redirectTo: "New" })],
+    ["Other", row({ slug: "Other", title: "Other", language: "en", redirectTo: "New" })],
+  ]);
+  assert.equal(writtenLanguage(rows.get("Same")!, rows), "");
+  assert.equal(writtenLanguage(rows.get("Other")!, rows), "en");
+  // A redirect sorts by its target's creation date.
+  rows.get("New")!.creationDate = "2025-01-01T00:00:00Z";
+  assert.equal(sortDate(rows.get("Same")!, rows), "2025-01-01T00:00:00Z");
+});
+
+test("a redirect chain is flattened onto its article", () => {
+  const rows = new Map<string, MetaRow>([
+    ["A", row({ slug: "A", title: "A", redirectTo: "B" })],
+    ["B", row({ slug: "B", title: "B", redirectTo: "C" })],
+    ["C", row({ slug: "C", title: "C" })],
+  ]);
+  resolveRedirectRows(rows);
+  assert.equal(rows.get("A")?.redirectTo, "C");
+  assert.equal(rows.get("B")?.redirectTo, "C");
+});
+
+test("a redirect cycle or a dangling target fails", () => {
+  assert.throws(
+    () =>
+      resolveRedirectRows(
+        new Map([
+          ["A", row({ slug: "A", title: "A", redirectTo: "B" })],
+          ["B", row({ slug: "B", title: "B", redirectTo: "A" })],
+        ]),
+      ),
+    /redirect cycle at \[\[A\]\]/u,
+  );
+  assert.throws(
+    () =>
+      resolveRedirectRows(new Map([["A", row({ slug: "A", title: "A", redirectTo: "Nowhere" })]])),
+    /redirects to \[\[Nowhere\]\], which has no row/u,
+  );
+});

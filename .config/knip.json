@@ -1,0 +1,29 @@
+{
+  "entry": [
+    "app/**/page.tsx",
+    "app/**/layout.tsx",
+    "app/**/not-found.tsx",
+    "app/**/error.tsx",
+    "app/**/global-error.tsx",
+    "app/**/robots.ts",
+    "app/**/sitemap.ts",
+    "bin/*.ts",
+    "scripts/*.ts",
+    "test/**/*.ts"
+  ],
+  "project": [
+    "app/**/*.{ts,tsx,css}",
+    "components/**/*.{ts,tsx}",
+    "lib/**/*.ts",
+    "scripts/**/*.ts",
+    "bin/**/*.ts",
+    "test/**/*.ts",
+    ".config/*.ts"
+  ],
+  "ignoreDependencies": [
+    "mathjax",
+    "@mathjax/mathjax-euler-font-extension",
+    "@mathjax/mathjax-newcm-font"
+  ],
+  "ignoreBinaries": ["rbs", "rubocop", "rbs-inline", "steep", "ruby"]
+}

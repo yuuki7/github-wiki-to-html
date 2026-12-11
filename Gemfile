@@ -1,26 +1,18 @@
 # frozen_string_literal: true
 
+# Ruby is kept for one thing only: the Gollum compatibility oracle in
+# compat/oracle (test-compat), which renders the wiki with the real
+# gollum-lib and the converter's Markdown with the same Markdown engine.
+# Nothing in the site's build or the converter uses these gems.
+
 source 'https://rubygems.org'
 
 ruby '~> 4.0'
 
-gem 'base64', '~> 0.3.0'
+gem 'gollum-lib', '~> 6.1'
 gem 'commonmarker', '~> 2.10.1'
-gem 'nokogiri', '~> 1.19'
-gem 'rugged', '~> 1.9'
-gem 'whatlanguage', '~> 3.0'
-
-group :development do
-  gem 'gollum-lib', '~> 6.1'
-  gem 'rake', '~> 13.4.2'
-  gem 'rbs', '~> 4.2.0'
-  gem 'rbs-inline', '~> 0.14.0'
-  gem 'rspec', '~> 3.13'
-  gem 'rubocop', '~> 1.92.1'
-  gem 'rubocop-rake', '~> 0.7.1'
-  gem 'rubocop-rbs_inline', '~> 2.0.0'
-  gem 'rubocop-rspec', '~> 3.10'
-  gem 'steep', '~> 2.1.0'
-  gem 'webrick', '~> 1.9.2'
-  gem 'yard', '~> 0.9.45'
-end
+# Required by gollum-lib and github-markup at load time, without being
+# declared by them: Ruby 4 no longer ships them as default gems.
+gem 'ostruct', '~> 0.6'
+gem 'rdoc', '~> 6.14'
+gem 'base64', '~> 0.3.0'

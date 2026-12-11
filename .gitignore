@@ -1,7 +1,7 @@
 .DS_Store
 .cache/
 .nx/
-github-wiki-to-md/.gem_rbs_collection/
+compat/.gem_rbs_collection/
 .next/
 .yardoc/
 node_modules/
@@ -10,13 +10,13 @@ vendor/bundle/
 next-env.d.ts
 test-results/
 reports/
-md-to-html/test/snapshot/__snapshots__/
-md-to-html/public/assets/js/expressive-code.js
+test/snapshot/__snapshots__/
+public/assets/js/expressive-code.js
 
-md-to-html/out/**
-!md-to-html/out/**/
-!md-to-html/out/index.html
-!md-to-html/out/Wikinder.html
+out/**
+!out/**/
+!out/index.html
+!out/Wikinder.html
 
 data/md/**
 !data/md/**/

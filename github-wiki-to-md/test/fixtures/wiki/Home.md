@@ -1,3 +1,0 @@
-[[About]]
-
-Fixture landing page.

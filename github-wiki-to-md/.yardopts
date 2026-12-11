@@ -1,4 +1,0 @@
--o github-wiki-to-md/docs
---markup markdown
---tag rbs
---exclude github-wiki-to-md/sig/.*
