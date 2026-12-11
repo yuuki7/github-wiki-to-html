@@ -22,33 +22,13 @@
     "compat-setup": {
       "executor": "nx:run-commands",
       "options": {
-        "parallel": false,
-        "commands": [
-          "bundle check || bundle install",
-          "rbs --collection compat/rbs_collection.yaml collection install"
-        ]
+        "command": "bundle check || bundle install"
       }
     },
 
     // --- Checks
     "check": {
       "dependsOn": ["typecheck", "lint", "check-exports", "check-format"]
-    },
-    "check-ruby": {
-      "executor": "nx:run-commands",
-      "options": {
-        // A sequence: each command's failure stops the rest.
-        "parallel": false,
-        "commands": [
-          "rubocop --config compat/.rubocop.yaml --fail-level convention",
-          "rbs-inline --output=compat/sig/generated --base=compat/lib compat/lib",
-          "rbs --collection compat/rbs_collection.yaml -I compat/sig validate",
-          "steep check --steepfile compat/Steepfile"
-        ]
-      }
-    },
-    "check-all": {
-      "dependsOn": ["check", "check-ruby"]
     },
     "check-exports": {
       "executor": "nx:run-commands",
@@ -89,7 +69,7 @@
       }
     },
     "test-all": {
-      "dependsOn": ["test", "test-browser", "compat-test"]
+      "dependsOn": ["test", "test-browser"]
     },
     "test-browser": {
       "dependsOn": ["build"],
@@ -145,13 +125,6 @@
         "command": "vitest run --config .config/vitest.compat.config.ts"
       }
     },
-    "compat-test": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "bundle exec rspec --options compat/.rspec compat/test/wikinder/github/wiki.rb"
-      }
-    },
-
     // --- Build
     "build": {
       "executor": "nx:run-commands",

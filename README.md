@@ -10,7 +10,7 @@
 - `.config/` — Tool configuration: the oxlint and oxfmt settings, the Vitest configs, Playwright, Stryker and knip
 - `app/` — Next.js app router
 - `bin/` — `github-wiki-to-md.ts`, the converter CLI
-- `compat/` — The earlier Ruby implementation of the converter, kept as a dev-only differential oracle (with its RBS signatures and RSpec tests)
+- `compat/` — The Gollum compatibility oracle: a small Ruby driver (dev-only gems) that renders the wiki with the real gollum-lib
 - `components/` — React components
 - `data/`
   - `md/` — GFM converted from the wiki: the converter's output and the site's input
@@ -34,17 +34,13 @@
 The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <target>` resolves the one project of this workspace). Install the dependencies with the setup targets rather than by hand. Run `pnpm exec nx setup` first, and again whenever the dependency files change.
 
 - `pnpm exec nx setup`
-  Installs the Ruby & NPM dependencies and the RBS collection.
+  Installs the Ruby (oracle) and NPM dependencies.
   - `pnpm exec nx setup-ts`
     Installs the NPM dependencies and the browser only.
   - `pnpm exec nx compat-setup`
-    Installs the Ruby oracle's dependencies and the RBS collection only.
+    Installs the Ruby oracle's dependencies only.
 - `pnpm exec nx check`
   Runs the TypeScript linter and type checks.
-  - `pnpm exec nx check-ruby`
-    Runs the Ruby oracle's linter and type checks.
-  - `pnpm exec nx check-all`
-    Runs both.
 - `pnpm exec nx format`
   Formats the TypeScript source.
 - `pnpm exec nx test`
@@ -59,10 +55,8 @@ The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <
     Runs the browser tests. They run against the built site, so `pnpm exec nx build` must be run first.
   - `pnpm exec nx test-browser-changed`
     Runs only the browser test files changed since HEAD (a loop accelerator, not a gate).
-  - `pnpm exec nx compat-test`
-    Runs the Ruby oracle's tests.
   - `pnpm exec nx test-all`
-    Runs the unit, browser and Ruby tests.
+    Runs the unit and browser tests.
   - `pnpm exec nx test-snapshot` / `test-snapshot-update`
     Compares every exported page of the built site with the snapshots in `test/snapshot/__snapshots__/`, or captures them. The snapshots are a local baseline, not committed: for a change that must not change the output, build and capture the baseline on the clean tree first, then build again after the change and compare. Capture the baseline before the change, never after it.
 - `pnpm exec nx build`
@@ -104,12 +98,11 @@ An article URL looks like `/Hello-world`. Its Japanese translation is at `/ja/He
 
 This project uses the following tools for maintainability:
 
-- RuboCop: Ruby linter and formatter.
-- RBS & Steep: Ruby type checking.
-- Oxfmt: HTML/CSS/JS/TS formatter.
-- Nx: Task runner for the TypeScript side; its targets are in `project.json`.
-- TypeScript: Every TypeScript project's type checking; its unit tests run on Vitest.
-- es-git: Native git bindings (libgit2) for the converter, in TypeScript.
+- Oxlint & Oxfmt: TypeScript linter and formatter.
+- TypeScript: Type checking; the unit tests run on Vitest.
+- Nx: Task runner; its targets are in `project.json`.
+- es-git: Native git bindings (libgit2) for the converter.
+- gollum-lib: The compatibility oracle (Ruby, dev-only; see `compat/`).
 
 ### Test design
 

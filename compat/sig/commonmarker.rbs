@@ -1,9 +1,0 @@
-module Commonmarker
-  def self.parse: (String, options: Hash[Symbol, Hash[Symbol, bool | Integer | String]]) -> Node
-
-  class Node
-    def type: () -> Symbol
-    def source_position: () -> Hash[Symbol, Integer]
-    def walk: () { (Node) -> void } -> void
-  end
-end

@@ -1,13 +1,13 @@
 # compat
 
-The earlier Ruby implementation of the converter, kept as a dev-only
-differential oracle: it converts the same wiki to the same Markdown tree, so a
-change to the TypeScript converter can be compared against it on the real
-corpus. Nothing in the site's build uses it; `pnpm exec nx build-convert` runs
-`bin/github-wiki-to-md.ts`.
+The Gollum compatibility oracle, and the only Ruby left in the repository.
 
-It is installed and run through the repository's Gemfile (Bundler) and its own
-tooling here: `pnpm exec nx check-ruby` and `pnpm exec nx compat-test`.
+`oracle/render.rb` renders every Markdown page of the wiki with the real
+gollum-lib, and the converter's Markdown for the same page with the same
+Markdown engine gollum uses. `test/compat/gollum.test.ts` compares the two
+documents by meaning (`pnpm exec nx test-compat`), so the TypeScript converter
+is checked against the implementation whose dialect it reproduces.
 
-The plan is to replace this oracle with a gollum-lib compatibility harness
-(see TODO.md), then retire the Ruby code entirely.
+It needs the wiki submodule, converted Markdown behind it
+(`pnpm exec nx build-convert`) and the Ruby gems (`pnpm exec nx compat-setup`).
+It is never part of the unit suite.

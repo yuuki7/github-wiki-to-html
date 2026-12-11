@@ -1,1 +1,0 @@
-Fixture footer text.
