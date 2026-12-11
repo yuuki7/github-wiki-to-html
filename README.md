@@ -52,7 +52,7 @@ The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <
   - `pnpm exec nx test-mutation`
     Runs mutation testing over `lib/`. Periodic only; not part of `pnpm exec nx test`.
   - `pnpm exec nx test-browser`
-    Runs the browser tests. They run against the built site, so `pnpm exec nx build` must be run first.
+    Runs the browser tests against the built site (the target builds it first).
   - `pnpm exec nx test-browser-changed`
     Runs only the browser test files changed since HEAD (a loop accelerator, not a gate).
   - `pnpm exec nx test-all`

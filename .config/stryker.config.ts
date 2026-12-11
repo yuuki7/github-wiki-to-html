@@ -1,39 +1,21 @@
 /**
- * Mutation testing, scoped to all of lib/ and the MathJax
- * config script: the score is the unit suite's measured
- * adequacy — read it with `bundle exec rake
- * test:ts:mutation`, periodically, not in the check
- * chain: it runs minutes, not seconds.
+ * Mutation testing, scoped to all of lib/: the score is the unit
+ * suite's measured adequacy — read it with `pnpm exec nx
+ * test-mutation`, periodically, not in the check chain: it runs
+ * minutes, not seconds.
  *
- * Speed comes from per-test coverage (a mutant runs only
- * the tests that cover it) and from incremental mode,
- * which re-tests only what changed since the last run.
- * The incremental cache is local state, not committed.
- * Concurrency is left unset, so each machine uses its own
- * cores.
+ * Speed comes from per-test coverage (a mutant runs only the
+ * tests that cover it) and from incremental mode, which re-tests
+ * only what changed since the last run. The incremental cache is
+ * local state, not committed. Concurrency is left unset, so each
+ * machine uses its own cores.
  *
- * Baseline, measured 2026-12-08 on the full scope on
- * the Mac (the standing seat for this measurement):
- * 69.84% overall — 688 killed, 2 timed out, 200
- * survived, 98 without coverage, 571 rejected or
- * errored (557 by the TypeScript checker, 14 at
- * runtime). The VM measured 69.64% the same day; the
- * difference is two mutants that timed out on the Mac
- * instead of surviving. The first scoped baseline (four
- * pure cores, 2026-12-07) was 96.49%; its two survivors,
- * both in storage.ts, are equivalent mutants — removing
- * the optional chain from `store?.getItem` /
- * `store?.setItem` changes nothing, because with the
- * store absent the direct call throws into the same
- * try/catch that already swallows it. Under per-test
- * coverage, mathjax-config.ts scored 0.00 with every
- * mutant uncovered: its test loaded the configuration as
- * a classic script by URL, outside the instrumented
- * module graph, so no test was mapped to it. That figure
- * is a coverage-mapping artifact, not an absence of
- * tests. The configuration has since become a lib module
- * its test imports directly; the score above stands as
- * the recorded baseline until the next periodic run.
+ * No baseline is recorded for the current tree. The last recorded
+ * one (69.84% overall, measured 2026-12-08 on the Mac) predates the
+ * TypeScript rewrite of the converter and the flattening into one
+ * project, so it says nothing about this tree: take a fresh
+ * baseline at the next periodic run and record it here, with the
+ * equivalents and survivors triaged then rather than assumed.
  *
  * The plugins are named explicitly because the default
  * glob discovery locates them as siblings of the core

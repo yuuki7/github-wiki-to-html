@@ -1,9 +1,7 @@
 .DS_Store
 .cache/
 .nx/
-compat/.gem_rbs_collection/
 .next/
-.yardoc/
 node_modules/
 vendor/bundle/
 *.tsbuildinfo

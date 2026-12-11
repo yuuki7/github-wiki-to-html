@@ -24,6 +24,5 @@
     "mathjax",
     "@mathjax/mathjax-euler-font-extension",
     "@mathjax/mathjax-newcm-font"
-  ],
-  "ignoreBinaries": ["rbs", "rubocop", "rbs-inline", "steep", "ruby"]
+  ]
 }

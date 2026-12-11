@@ -72,10 +72,6 @@
     "test-coverage": {
       "cache": true,
       "inputs": ["tsSources"]
-    },
-    "test-converter": {
-      "cache": true,
-      "inputs": ["tsSources"]
     }
   },
   "analytics": true
