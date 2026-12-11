@@ -1,6 +1,6 @@
 // Copies the content's non-Markdown files into the built
 // site's assets. Articles reference images by a path relative
-// to their own file (see lib/pipeline/markdown.ts, which rewrites the
+// to their own file (see src/pipeline/markdown.ts, which rewrites the
 // references to /assets/<name>); the files themselves live
 // beside the articles, one copy per language. The copies of
 // one name must be the same file — a name that means two

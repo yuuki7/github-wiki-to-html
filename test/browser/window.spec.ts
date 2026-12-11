@@ -2,7 +2,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 
 // The floating AI window's behaviour in a real browser.
 // The arithmetic is pinned by the unit tests in
-// test/frame/window-arrangement-place.test.ts (and its siblings); what is
+// test/unit/frame/window-arrangement-place.test.ts (and its siblings); what is
 // pinned here is the behaviour those tests cannot see:
 // a window dragged by hand, a screen dragged through
 // the crossing of its kinds, a window that must never

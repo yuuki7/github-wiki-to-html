@@ -4,7 +4,7 @@
 // to be included once per page, but this site's pages are
 // reached by in-place navigation, which cannot run the
 // scripts a page's document carries; so the pipeline does
-// not emit them into pages (see lib/pipeline/expressive-code.ts),
+// not emit them into pages (see src/pipeline/expressive-code.ts),
 // the shell loads this asset once instead (see
 // components/ExpressiveCodeScripts.tsx), and the modules
 // work on every page from there. The asset is generated

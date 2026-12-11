@@ -1,7 +1,7 @@
 import { uiFor } from "../i18n/ui";
 // The stub's body: the language its link is written in, and the
 // target URL already resolved to the version's own URL form. The rest
-// of the stub's page is its metadata (lib/pages/route-metadata.ts).
+// of the stub's page is its metadata (src/page-data/route-metadata.ts).
 interface RedirectProps {
   // The version the stub stands in for. The default only covers a
   // caller that does not know the language.
@@ -13,7 +13,7 @@ import SiteLink from "../view/SiteLink";
 // A redirect stub: a minimal page that sends the reader to its
 // target at once. Its head — the title, the canonical URL at the
 // target, no indexing, the icon and the color scheme — is the
-// route view's metadata (lib/pages/route-metadata.ts), like every
+// route view's metadata (src/page-data/route-metadata.ts), like every
 // page's. What is left here is the stub's own body: the meta
 // refresh that moves the reader, hoisted into the head by React,
 // and the link for a reader whose browser does not follow it.

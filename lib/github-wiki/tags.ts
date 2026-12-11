@@ -48,7 +48,11 @@ const tocLiterals = new Set(["_TOC_", "__TOC__"]);
 // piped link can legitimately run long. The negated class keeps the
 // scan linear, and a match can never span lines.
 const wikilinkPattern = /!?\[\[([^[\]\n]+)\]\]/gu;
-const imageExtensions = /\.(png|jpe?g|gif|webp|svg)([?#].*)?$/iu;
+// The image file extensions the wiki recognizes, in one place: the
+// dialect decides image targets by them, and the build copies the assets
+// by them. A suffixed extension (a query or fragment) still counts.
+export const imageFileExtensions = ["png", "jpg", "jpeg", "gif", "webp", "svg"] as const;
+const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")})([?#].*)?$`, "iu");
 
 // --- Names and escaping
 
@@ -129,7 +133,7 @@ const imageTarget = (ref: string): boolean => {
     return false;
   }
   const target = ref.includes("|") ? (ref.split("|", 2)[0] ?? "").trim() : ref;
-  return imageExtensions.test(target);
+  return imageExtensionPattern.test(target);
 };
 
 const tocLiteral = (inner: string): boolean => tocLiterals.has(inner);

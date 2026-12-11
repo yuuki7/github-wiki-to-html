@@ -179,7 +179,7 @@ const treeHasMath = (tree: Root): boolean => {
 // unified one: GFM parsing, smart punctuation, heading ids,
 // then the site's own steps — image references and table
 // wrapping — and code blocks rendered by Expressive Code.
-// The tree becomes JSX in lib/render-article.tsx. Math is
+// The tree becomes JSX in src/pipeline/render-article.ts. Math is
 // left as the $...$ text the authors wrote; MathJax renders
 // it in the reader's browser, as the site has always done.
 export const processMarkdown = async (

@@ -6,7 +6,7 @@ import HomeView from "./HomeView";
 import RedirectStub from "./RedirectStub";
 
 // The one page component behind every route: it asks the
-// route view (lib/pages/route-view.ts) what a path serves and
+// route view (src/page-data/route-view.ts) what a path serves and
 // renders that. The app directory is a single optional
 // catch-all over this component, so the route table alone
 // decides which paths exist and what language each is served

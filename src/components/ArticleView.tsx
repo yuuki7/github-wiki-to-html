@@ -12,7 +12,7 @@ import Typeset from "./Typeset";
 // An article renders only itself; the head and the shell —
 // the table of contents in the left sidebar, the footer —
 // are its layout's, assembled from the same route view
-// (lib/pages/route-view.ts).
+// (src/page-data/route-view.ts).
 
 export default function ArticleView({
   entry,

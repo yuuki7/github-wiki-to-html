@@ -7,7 +7,7 @@ import { metadataForView } from "../../page-data/route-metadata";
 import { routeView } from "../../page-data/route-view";
 
 // The one root layout, over every path the site serves. The
-// route view (lib/pages/route-view.ts) resolves what a path
+// route view (src/page-data/route-view.ts) resolves what a path
 // serves once: the document's language, the head, and the
 // frame all read it from there, so they cannot disagree. The
 // head and shell are rendered here too, so the frame stays

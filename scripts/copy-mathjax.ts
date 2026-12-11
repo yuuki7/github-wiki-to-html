@@ -31,6 +31,8 @@ const unused = (relative: string): boolean => {
 const copies: [from: string, to: string][] = [
   ["mathjax", "mathjax"],
   ["@mathjax/mathjax-euler-font-extension", "mathjax-euler-extension"],
+  // The default font, resolved through the `fonts` loader path.
+  ["@mathjax/mathjax-newcm-font", path.join("mathjax-fonts", "mathjax-newcm-font")],
 ];
 
 for (const [from, to] of copies) {

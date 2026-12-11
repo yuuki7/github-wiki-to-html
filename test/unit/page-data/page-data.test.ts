@@ -11,8 +11,8 @@ import type { PageEntry } from "../../../src/pipeline/content.ts";
 // The page data's pure cores over a fixture collection the
 // test constructs: two originals and a translation, one
 // unlisted article, the Home specials, and a redirect. The
-// builders that render (lib/pages/home-page-data.ts and
-// lib/pages/article-page-data.ts) are thin over these — the listing
+// builders that render (src/page-data/home-page-data.ts and
+// src/page-data/article-page-data.ts) are thin over these — the listing
 // of a home page and the language relations of an article —
 // so pinning these pins the data the pages are framed from,
 // with no generated data/md behind it.

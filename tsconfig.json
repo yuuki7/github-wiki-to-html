@@ -32,7 +32,6 @@
     "node_modules",
     "out",
     "vendor",
-    "compat",
     "reports",
     "test-results",
     ".cache"

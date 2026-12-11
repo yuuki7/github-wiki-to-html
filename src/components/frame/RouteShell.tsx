@@ -110,7 +110,7 @@ export async function NotFoundShell({ children }: { children: ReactNode }) {
 }
 
 // The shell for one route, rendered by the layout around the page.
-// The route view (lib/pages/route-view.ts) has already decided what
+// The route view (src/page-data/route-view.ts) has already decided what
 // the path serves, so this only chooses the frame for it: redirect
 // stubs send the reader elsewhere at once and are left bare, and a
 // path the table does not serve is the not-found page, framed like

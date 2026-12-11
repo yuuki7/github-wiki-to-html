@@ -29,7 +29,7 @@ export type ArticleEntry = PageEntry & { data: ArticleData };
 // one per page per language, each a GFM document with YAML
 // front matter. This module reads them once, validates every
 // file's front matter, and hands the entries to the pages.
-// Rendering an entry is lib/render-entry.ts, apart from this
+// Rendering an entry is src/pipeline/render-entry.ts, apart from this
 // layer, so that reading the entries pulls in no renderer.
 
 export const mdDir = path.join(process.cwd(), "data", "md");

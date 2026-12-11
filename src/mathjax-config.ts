@@ -51,10 +51,14 @@ export const mathJaxConfig: MathJaxConfig = {
 
   loader: {
     load: ["input/tex", "output/chtml"],
-    // The Euler font extension is served beside MathJax (the build
-    // copies both into the assets), under the name the font-extension
-    // loader builds from output.fontExtensions below.
-    paths: { "mathjax-euler-extension": "/assets/mathjax-euler-extension" },
+    // The font packages are served beside MathJax (the build copies them
+    // into the assets): the base MathJax resolves font packages against,
+    // and the Euler extension's own name, which the font loader builds
+    // from output.fontExtensions below.
+    paths: {
+      fonts: "/assets/mathjax-fonts",
+      "mathjax-euler-extension": "/assets/mathjax-euler-extension",
+    },
   },
 
   tex: {

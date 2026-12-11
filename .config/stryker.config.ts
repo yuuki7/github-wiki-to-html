@@ -44,8 +44,6 @@ const config: PartialStrykerOptions = {
   mutate: ["lib/**/*.ts", "src/**/*.ts"],
   ignorePatterns: [
     "**",
-    "!app/**",
-    "!components/**",
     "!lib/**",
     "!src/**",
     "!scripts/**",

@@ -5,7 +5,13 @@ import { type CommitBounds, History, commitIsoTime } from "./history.ts";
 import { detectLanguage, normalizeLanguage } from "./language.ts";
 import { type MetaHost, type MetaRow, syncMeta, writeMeta } from "./meta.ts";
 import { isSafeSlug, slugForTitle, titleForSlug } from "./slugs.ts";
-import { type LinkIndex, type LinkRoutes, buildLinkIndex, render } from "./tags.ts";
+import {
+  type LinkIndex,
+  type LinkRoutes,
+  buildLinkIndex,
+  imageFileExtensions,
+  render,
+} from "./tags.ts";
 
 // The wiki converter: one wiki repository in, one Markdown tree with
 // YAML front matter out. It owns the build's orchestration (pages,
@@ -15,7 +21,7 @@ import { type LinkIndex, type LinkRoutes, buildLinkIndex, render } from "./tags.
 
 class WikiError extends Error {}
 
-const imageExtensions = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"]);
+const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${extension}`));
 
 export interface WikiOptions {
   ungeneratedPages?: ReadonlySet<string>;
@@ -215,7 +221,7 @@ export class Wiki implements MetaHost {
     // Image assets are language-neutral, but pages reference them by
     // relative name, so every language directory gets its own copy.
     for (const entry of this.rootEntries()) {
-      if (!imageExtensions.has(path.extname(entry.name()).toLowerCase())) {
+      if (!imageAssetExtensions.has(path.extname(entry.name()).toLowerCase())) {
         continue;
       }
       const object = this.#history.entryObject(entry);
@@ -270,7 +276,7 @@ export class Wiki implements MetaHost {
         .map(basenameSlug),
       this.rootEntries()
         .map((entry) => entry.name())
-        .filter((name) => imageExtensions.has(path.extname(name).toLowerCase())),
+        .filter((name) => imageAssetExtensions.has(path.extname(name).toLowerCase())),
     );
     return this.#linkIndex;
   }

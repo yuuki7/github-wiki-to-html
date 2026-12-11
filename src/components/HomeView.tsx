@@ -7,7 +7,7 @@ import Typeset from "./Typeset";
 // One language's home page: its article, inside the shell
 // its layout renders. The head and the shell — the article
 // list in the left sidebar, the footer — are the layout's,
-// assembled from the same route view (lib/pages/route-view.ts).
+// assembled from the same route view (src/page-data/route-view.ts).
 
 export default function HomeView({ language, data }: { language: string; data: HomePageData }) {
   return (

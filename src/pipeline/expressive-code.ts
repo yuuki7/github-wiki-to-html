@@ -45,7 +45,7 @@ const languageTitle = definePlugin({
 });
 
 // The Expressive Code options the site renders its code
-// blocks with, shared by the pipeline (lib/pipeline/markdown.ts)
+// blocks with, shared by the pipeline (src/pipeline/markdown.ts)
 // and the build step that writes out Expressive Code's own
 // JavaScript modules (scripts/write-expressive-code-modules.ts).
 export const expressiveCodeBaseOptions: RehypeExpressiveCodeOptions = {
