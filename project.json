@@ -39,13 +39,13 @@
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/oxfmt.ignore --check \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
+        "command": "oxfmt --ignore-path .config/oxfmt.ignore --check \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/oxfmt.ignore --write \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\""
+        "command": "oxfmt --ignore-path .config/oxfmt.ignore --write \"{lib,src,scripts,bin,test}/**/*.{css,js,ts,tsx}\" \".config/*.ts\" next.config.ts postcss.config.ts .pnpmfile.mjs"
       }
     },
     "lint": {
