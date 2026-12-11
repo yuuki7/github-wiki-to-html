@@ -41,7 +41,7 @@ const config: PartialStrykerOptions = {
   },
   checkers: ["typescript"],
   tsconfigFile: "tsconfig.json",
-  mutate: ["lib/**/*.ts"],
+  mutate: ["lib/**/*.ts", "src/**/*.ts"],
   ignorePatterns: [
     "**",
     "!app/**",
@@ -60,7 +60,6 @@ const config: PartialStrykerOptions = {
     "!package.json",
     ".next/**",
     "out/**",
-    "compat/**",
     "vendor/**",
   ],
 };
