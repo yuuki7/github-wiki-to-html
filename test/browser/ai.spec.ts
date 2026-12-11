@@ -1,8 +1,7 @@
-import { type Page, expect, test } from "@playwright/test";
-
 // Answer path against a fixture worker, so no real model loads: model
 // choice, article context, history mirroring, failure text, and the WASM
 // fallback are pinned here.
+import { type Page, expect, test } from "@playwright/test";
 
 // Fixture speaking the Transformers.js worker protocol: records load
 // requests and messages, answers canned words. Installed via

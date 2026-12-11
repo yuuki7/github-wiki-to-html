@@ -1,3 +1,6 @@
+// Gollum compatibility: gollum-lib renders each wiki page; the
+// converter's Markdown renders through the same (patched) Markdown
+// engine; canonical forms must match.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -6,10 +9,6 @@ import path from "node:path";
 import { test } from "vitest";
 import { parseFragment } from "parse5";
 import { mdDir, readEntries } from "../../src/pipeline/content.ts";
-
-// Gollum compatibility: gollum-lib renders each wiki page; the
-// converter's Markdown renders through the same (patched) Markdown
-// engine; canonical forms must match.
 
 // Corpus layer, run via pnpm exec nx test-ruby, never in the unit run:
 // needs the wiki submodule, converted Markdown (pnpm exec nx

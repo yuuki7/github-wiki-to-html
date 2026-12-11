@@ -5,11 +5,9 @@ import { type Heading, processMarkdown } from "./markdown.ts";
 import { type AnchorProps, renderTree } from "./render-article.ts";
 import type { PageEntry } from "./content.ts";
 
-// One entry rendered to React body, headings and hasMath; images resolve
-// beside the entry's file under data/md/.
-
-// Cached by entry object for the process; the first Anchor wins, and
-// failures stay cached.
+// One entry rendered to React body, headings and hasMath, images resolving
+// beside the entry's file under data/md/. Cached by entry object for the
+// process; the first Anchor wins, and failures stay cached.
 const renderedCache = new WeakMap<
   PageEntry,
   Promise<{ body: ReactNode; headings: Heading[]; hasMath: boolean }>
