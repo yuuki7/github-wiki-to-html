@@ -8,9 +8,9 @@
 
 > **readSite**(`sitePath`): `ConverterSite`
 
-Defined in: github-wiki-to-md/lib/site.ts:17
+Defined in: github-wiki-to-md/lib/site.ts:24
 
-Reads and validates data/site.json: the language and the supported languages.
+Reads and validates data/site.json.
 
 ## Parameters
 
@@ -18,6 +18,10 @@ Reads and validates data/site.json: the language and the supported languages.
 
 `string`
 
+The file's path.
+
 ## Returns
 
 `ConverterSite`
+
+The language and the supported languages.

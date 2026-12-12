@@ -8,9 +8,9 @@
 
 > **basenameSlug**(`page`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:15
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:22
 
-A root file name's slug: the name without its `.md` extension.
+A file name's slug.
 
 ## Parameters
 
@@ -18,6 +18,10 @@ A root file name's slug: the name without its `.md` extension.
 
 `string`
 
+A file name.
+
 ## Returns
 
 `string`
+
+The name without `.md` or any directory.

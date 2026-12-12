@@ -8,9 +8,9 @@
 
 > **verifyNoLanguageCollisions**(`originals`, `meta`, `languages`): `void`
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:56
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:75
 
-Refuses a page or alias slug that names a language this build emits: the first path segment would be ambiguous.
+Refuses a page or alias slug that names an emitted language.
 
 ## Parameters
 
@@ -18,13 +18,19 @@ Refuses a page or alias slug that names a language this build emits: the first p
 
 `ReadonlyMap`\<`string`, [`OriginalPage`](../../pages/interfaces/OriginalPage.md)\>
 
+The original pages.
+
 ### meta
 
-`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/interfaces/MetaRow.md)\>
+`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
+
+The META rows.
 
 ### languages
 
 readonly `string`[]
+
+The languages emitted.
 
 ## Returns
 

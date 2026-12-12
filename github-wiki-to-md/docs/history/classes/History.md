@@ -6,7 +6,7 @@
 
 # Class: History
 
-Defined in: github-wiki-to-md/lib/history.ts:39
+Defined in: github-wiki-to-md/lib/history/index.ts:18
 
 The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths.
 
@@ -16,7 +16,9 @@ The wiki's git history through es-git: one walk feeds commit bounds, renames and
 
 > **changedPaths**(`fromRef`): `string`[] \| `null`
 
-Defined in: github-wiki-to-md/lib/history.ts:142
+Defined in: github-wiki-to-md/lib/history/index.ts:121
+
+Paths changed since a ref; null means everything changed.
 
 #### Parameters
 
@@ -32,9 +34,11 @@ Defined in: github-wiki-to-md/lib/history.ts:142
 
 ### commitBoundsFor()
 
-> **commitBoundsFor**(`path`): [`CommitBounds`](../interfaces/CommitBounds.md)
+> **commitBoundsFor**(`path`): [`CommitBounds`](../support/interfaces/CommitBounds.md)
 
-Defined in: github-wiki-to-md/lib/history.ts:104
+Defined in: github-wiki-to-md/lib/history/index.ts:84
+
+The oldest and newest commits touching a path, renames followed.
 
 #### Parameters
 
@@ -44,7 +48,7 @@ Defined in: github-wiki-to-md/lib/history.ts:104
 
 #### Returns
 
-[`CommitBounds`](../interfaces/CommitBounds.md)
+[`CommitBounds`](../support/interfaces/CommitBounds.md)
 
 ***
 
@@ -52,7 +56,9 @@ Defined in: github-wiki-to-md/lib/history.ts:104
 
 > **entryObject**(`entry`): `GitObject`
 
-Defined in: github-wiki-to-md/lib/history.ts:70
+Defined in: github-wiki-to-md/lib/history/index.ts:53
+
+The git object a tree entry names.
 
 #### Parameters
 
@@ -70,7 +76,9 @@ Defined in: github-wiki-to-md/lib/history.ts:70
 
 > **headCommit**(): `Commit`
 
-Defined in: github-wiki-to-md/lib/history.ts:62
+Defined in: github-wiki-to-md/lib/history/index.ts:43
+
+The HEAD commit.
 
 #### Returns
 
@@ -82,7 +90,9 @@ Defined in: github-wiki-to-md/lib/history.ts:62
 
 > **headId**(): `string`
 
-Defined in: github-wiki-to-md/lib/history.ts:58
+Defined in: github-wiki-to-md/lib/history/index.ts:38
+
+The HEAD commit id.
 
 #### Returns
 
@@ -94,7 +104,9 @@ Defined in: github-wiki-to-md/lib/history.ts:58
 
 > **headTree**(): `Tree`
 
-Defined in: github-wiki-to-md/lib/history.ts:66
+Defined in: github-wiki-to-md/lib/history/index.ts:48
+
+The HEAD tree.
 
 #### Returns
 
@@ -102,29 +114,13 @@ Defined in: github-wiki-to-md/lib/history.ts:66
 
 ***
 
-### parentsOf()
-
-> **parentsOf**(`commitId`): `string`[]
-
-Defined in: github-wiki-to-md/lib/history.ts:181
-
-#### Parameters
-
-##### commitId
-
-`string`
-
-#### Returns
-
-`string`[]
-
-***
-
 ### renameHistoryFor()
 
 > **renameHistoryFor**(`path`): `string`[]
 
-Defined in: github-wiki-to-md/lib/history.ts:124
+Defined in: github-wiki-to-md/lib/history/index.ts:104
+
+The names a path was renamed from, most recent first.
 
 #### Parameters
 
@@ -138,29 +134,11 @@ Defined in: github-wiki-to-md/lib/history.ts:124
 
 ***
 
-### revParse()
-
-> **revParse**(`ref`): `string` \| `null`
-
-Defined in: github-wiki-to-md/lib/history.ts:170
-
-#### Parameters
-
-##### ref
-
-`string`
-
-#### Returns
-
-`string` \| `null`
-
-***
-
 ### rootEntries()
 
 > **rootEntries**(): `TreeEntry`[]
 
-Defined in: github-wiki-to-md/lib/history.ts:75
+Defined in: github-wiki-to-md/lib/history/index.ts:58
 
 Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 
@@ -174,7 +152,9 @@ Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 
 > **textFor**(`name`): `string`
 
-Defined in: github-wiki-to-md/lib/history.ts:87
+Defined in: github-wiki-to-md/lib/history/index.ts:68
+
+A file's text, LF-normalized with invalid UTF-8 replaced.
 
 #### Parameters
 
@@ -192,7 +172,9 @@ Defined in: github-wiki-to-md/lib/history.ts:87
 
 > **treeEntry**(`path`, `tree?`): `TreeEntry` \| `null`
 
-Defined in: github-wiki-to-md/lib/history.ts:81
+Defined in: github-wiki-to-md/lib/history/index.ts:63
+
+A path in the HEAD tree, or in the given one.
 
 #### Parameters
 
@@ -214,7 +196,7 @@ Defined in: github-wiki-to-md/lib/history.ts:81
 
 > `static` **open**(`path`): `Promise`\<`History`\>
 
-Defined in: github-wiki-to-md/lib/history.ts:49
+Defined in: github-wiki-to-md/lib/history/index.ts:28
 
 #### Parameters
 

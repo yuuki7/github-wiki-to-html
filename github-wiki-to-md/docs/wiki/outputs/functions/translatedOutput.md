@@ -8,32 +8,44 @@
 
 > **translatedOutput**(`host`, `record`, `original`, `meta`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:122
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:127
 
-A translated article: the original's metadata, the translation's title, its links in its language.
+A translated article's output.
 
 ## Parameters
 
 ### host
 
-[`OutputHost`](../interfaces/OutputHost.md)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md)
+
+The wiki.
 
 ### record
 
 [`TranslationRecord`](../../translations/interfaces/TranslationRecord.md)
 
+The translation.
+
 ### original
 
 [`OriginalPage`](../../pages/interfaces/OriginalPage.md) \| `undefined`
 
+The page it translates, by slug.
+
 ### meta
 
-`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/interfaces/MetaRow.md)\>
+`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
+
+The META rows.
 
 ### routes?
 
-[`LinkRoutes`](../../../tags/type-aliases/LinkRoutes.md)
+[`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md)
+
+The language's link routes.
 
 ## Returns
 
 `string`
+
+Front matter, then the rendered body.

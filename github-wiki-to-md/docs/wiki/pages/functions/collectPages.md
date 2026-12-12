@@ -8,10 +8,11 @@
 
 > **collectPages**(`history`, `ungeneratedPages`): `string`[]
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:34
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:51
 
-The pages this build generates, sorted: root Markdown pages that are not
-ungenerated. An unsafe slug is silently not a page.
+/**
+ * The pages this build generates.
+ *
 
 ## Parameters
 
@@ -19,10 +20,18 @@ ungenerated. An unsafe slug is silently not a page.
 
 [`History`](../../../history/classes/History.md)
 
+The repository.
+ *
+
 ### ungeneratedPages
 
 `ReadonlySet`\<`string`\>
 
+Pages never emitted as articles.
+ *
+
 ## Returns
 
 `string`[]
+
+Sorted root Markdown page names with safe slugs.

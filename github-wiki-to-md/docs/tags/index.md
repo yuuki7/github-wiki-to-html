@@ -6,19 +6,32 @@
 
 # tags
 
-## Interfaces
+## References
 
-- [LinkIndex](interfaces/LinkIndex.md)
+### buildLinkIndex
 
-## Type Aliases
+Re-exports [buildLinkIndex](names/functions/buildLinkIndex.md)
 
-- [LinkRoutes](type-aliases/LinkRoutes.md)
+***
 
-## Variables
+### imageFileExtensions
 
-- [imageFileExtensions](variables/imageFileExtensions.md)
+Re-exports [imageFileExtensions](names/variables/imageFileExtensions.md)
 
-## Functions
+***
 
-- [buildLinkIndex](functions/buildLinkIndex.md)
-- [render](functions/render.md)
+### LinkIndex
+
+Re-exports [LinkIndex](names/interfaces/LinkIndex.md)
+
+***
+
+### LinkRoutes
+
+Re-exports [LinkRoutes](names/type-aliases/LinkRoutes.md)
+
+***
+
+### render
+
+Re-exports [render](render/functions/render.md)

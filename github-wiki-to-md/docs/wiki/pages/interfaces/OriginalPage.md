@@ -16,7 +16,9 @@ One original page: its file name in the wiki, and its own language.
 
 > **language**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:11
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:13
+
+The language the page is written in.
 
 ***
 
@@ -24,4 +26,6 @@ Defined in: github-wiki-to-md/lib/wiki/pages.ts:11
 
 > **page**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:10
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:11
+
+The file name in the wiki.

@@ -8,11 +8,11 @@
 
 > **pageLanguage**(`history`, `page`, `meta`, `supportedLanguages`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:62
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:85
 
-The effective language of a page: the META row's when it names one, a
-detection result otherwise, always normalized (Chinese gains its script
-variant from the body), and English as the fallback.
+/**
+ * The effective language of a page.
+ *
 
 ## Parameters
 
@@ -20,18 +20,32 @@ variant from the body), and English as the fallback.
 
 [`History`](../../../history/classes/History.md)
 
+The repository.
+ *
+
 ### page
 
 `string`
 
+The page file name.
+ *
+
 ### meta
 
-`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/interfaces/MetaRow.md)\>
+`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
+
+The META rows.
+ *
 
 ### supportedLanguages
 
 readonly `string`[]
 
+The site's declared languages.
+ *
+
 ## Returns
 
 `string`
+
+The META language, or a normalized detection, English by default.

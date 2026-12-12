@@ -8,21 +8,30 @@
 
 > **redirectOutputs**(`host`, `meta`): `Map`\<`string`, `string`\>
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:160
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:176
 
-One redirect per redirect row, in the directory of the row's normalized
-language: the language the page had under that name, as recorded.
+/**
+ * One redirect page per redirect row.
+ *
 
 ## Parameters
 
 ### host
 
-[`OutputHost`](../interfaces/OutputHost.md)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md)
+
+The wiki.
+ *
 
 ### meta
 
-`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/interfaces/MetaRow.md)\>
+`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
+
+The META rows.
+ *
 
 ## Returns
 
 `Map`\<`string`, `string`\>
+
+Output path to content, in each row's normalized language directory.

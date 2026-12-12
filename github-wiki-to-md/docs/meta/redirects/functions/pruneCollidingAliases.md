@@ -1,0 +1,31 @@
+[**@wikinder/github-wiki**](../../../index.md)
+
+***
+
+[@wikinder/github-wiki](../../../index.md) / [meta/redirects](../index.md) / pruneCollidingAliases
+
+# Function: pruneCollidingAliases()
+
+> **pruneCollidingAliases**(`rows`, `pages`, `ungeneratedPages`): `void`
+
+Defined in: github-wiki-to-md/lib/meta/redirects.ts:145
+
+Drops redirect rows that would shadow a page or point at themselves.
+
+## Parameters
+
+### rows
+
+`Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\>
+
+### pages
+
+readonly `string`[]
+
+### ungeneratedPages
+
+`ReadonlySet`\<`string`\>
+
+## Returns
+
+`void`

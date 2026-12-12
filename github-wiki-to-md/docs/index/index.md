@@ -16,4 +16,4 @@ Re-exports [readSite](../site/functions/readSite.md)
 
 ### Wiki
 
-Re-exports [Wiki](../wiki/wiki/classes/Wiki.md)
+Re-exports [Wiki](../wiki/classes/Wiki.md)

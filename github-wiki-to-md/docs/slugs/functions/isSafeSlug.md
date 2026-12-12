@@ -8,9 +8,9 @@
 
 > **isSafeSlug**(`slug`): `boolean`
 
-Defined in: github-wiki-to-md/lib/slugs.ts:13
+Defined in: github-wiki-to-md/lib/slugs.ts:28
 
-Whether a slug is usable as one path segment: no separators, not hidden, not too long.
+Whether a slug is usable as one path segment.
 
 ## Parameters
 
@@ -18,6 +18,10 @@ Whether a slug is usable as one path segment: no separators, not hidden, not too
 
 `string`
 
+The slug.
+
 ## Returns
 
 `boolean`
+
+False for separators, parent references, hidden or empty names, and over-long ones.

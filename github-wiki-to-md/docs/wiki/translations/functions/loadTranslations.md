@@ -8,12 +8,11 @@
 
 > **loadTranslations**(`translationsDir`, `supportedLanguages`, `siteLanguage`, `originals`): [`TranslationRecord`](../interfaces/TranslationRecord.md)[]
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:23
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:31
 
-Reads the translation files supplied as data: one directory per language,
-one Markdown file per page, named by the original's slug (`Home` and
-`_Footer` name the special pages). A file that cannot belong is refused,
-not dropped: a silent hole would make the dataset look complete.
+/**
+ * Reads the translation files supplied as data.
+ *
 
 ## Parameters
 
@@ -21,18 +20,32 @@ not dropped: a silent hole would make the dataset look complete.
 
 `string` \| `null`
 
+The directory, one subdirectory per language.
+ *
+
 ### supportedLanguages
 
 readonly `string`[]
+
+The site's declared languages.
+ *
 
 ### siteLanguage
 
 `string` \| `null`
 
+The site's language, which may not restate specials.
+ *
+
 ### originals
 
 `ReadonlyMap`\<`string`, [`OriginalPage`](../../pages/interfaces/OriginalPage.md)\>
 
+The original pages, by slug.
+ *
+
 ## Returns
 
 [`TranslationRecord`](../interfaces/TranslationRecord.md)[]
+
+The records, or none when no directory was given.

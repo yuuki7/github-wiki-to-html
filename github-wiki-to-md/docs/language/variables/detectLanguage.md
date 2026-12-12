@@ -8,6 +8,16 @@
 
 > `const` **detectLanguage**: [`LanguageDetector`](../type-aliases/LanguageDetector.md)
 
-Defined in: github-wiki-to-md/lib/language.ts:76
+Defined in: github-wiki-to-md/lib/language.ts:94
 
-Detects a text's language from its writing system (the placeholder detector).
+The placeholder language detector: writing systems only.
+
+## Param
+
+**text**
+
+A page body.
+
+## Returns
+
+An ISO 639 code, `en` when nothing matches.

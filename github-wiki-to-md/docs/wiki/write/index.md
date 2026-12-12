@@ -8,5 +8,4 @@
 
 ## Functions
 
-- [cleanupStaleFiles](functions/cleanupStaleFiles.md)
-- [verifyConfined](functions/verifyConfined.md)
+- [writeOutputs](functions/writeOutputs.md)

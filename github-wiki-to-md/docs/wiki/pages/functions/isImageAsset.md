@@ -8,9 +8,9 @@
 
 > **isImageAsset**(`name`): `boolean`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:20
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:32
 
-Whether a root file name is an image asset the wiki copies.
+Whether a root file name is an image asset.
 
 ## Parameters
 
@@ -18,6 +18,10 @@ Whether a root file name is an image asset the wiki copies.
 
 `string`
 
+The file name.
+
 ## Returns
 
 `boolean`
+
+True for a known image extension, either case.

@@ -6,12 +6,13 @@
 
 # Function: linkIndexOf()
 
-> **linkIndexOf**(`history`): [`LinkIndex`](../../../tags/interfaces/LinkIndex.md)
+> **linkIndexOf**(`history`): [`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:46
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:65
 
-The wiki's link index for canonicalizing wikilink targets: every root
-`.md` name, generated or not, and every root image asset.
+/**
+ * The wiki's link index.
+ *
 
 ## Parameters
 
@@ -19,6 +20,11 @@ The wiki's link index for canonicalizing wikilink targets: every root
 
 [`History`](../../../history/classes/History.md)
 
+The repository.
+ *
+
 ## Returns
 
-[`LinkIndex`](../../../tags/interfaces/LinkIndex.md)
+[`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
+
+Every root page name and image asset, for lenient link lookup.

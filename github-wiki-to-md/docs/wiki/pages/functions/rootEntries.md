@@ -8,10 +8,11 @@
 
 > **rootEntries**(`history`): `TreeEntry`[]
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:27
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:41
 
-Root entries that can be pages or assets: subtrees are unsupported and
-ignored, and dotfiles are never wiki pages or assets.
+/**
+ * Root entries that may be pages or assets.
+ *
 
 ## Parameters
 
@@ -19,6 +20,11 @@ ignored, and dotfiles are never wiki pages or assets.
 
 [`History`](../../../history/classes/History.md)
 
+The repository.
+ *
+
 ## Returns
 
 `TreeEntry`[]
+
+The entries, subtrees and dotfiles left out.

@@ -8,24 +8,32 @@
 
 > **translatedSpecialOutput**(`host`, `record`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:107
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:92
 
-A translated special page (Home, _Footer).
+A translated special page's output.
 
 ## Parameters
 
 ### host
 
-[`OutputHost`](../interfaces/OutputHost.md)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md)
+
+The wiki.
 
 ### record
 
 [`TranslationRecord`](../../translations/interfaces/TranslationRecord.md)
 
+The translation.
+
 ### routes?
 
-[`LinkRoutes`](../../../tags/type-aliases/LinkRoutes.md)
+[`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md)
+
+The language's link routes.
 
 ## Returns
 
 `string`
+
+Front matter, then the rendered body.

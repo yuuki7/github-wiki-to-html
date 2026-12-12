@@ -8,11 +8,11 @@
 
 > **verifyTranslationCompleteness**(`versions`, `translations`, `supportedLanguages`, `siteLanguage`, `rootNames`): `void`
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:79
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:102
 
-The declared language set is a complete matrix: every article, and every
-existing special page, exists in every language in it. All missing
-versions fail the build at once; with no set declared, nothing is required.
+/**
+ * Refuses a missing version in a declared language.
+ *
 
 ## Parameters
 
@@ -20,21 +20,35 @@ versions fail the build at once; with no set declared, nothing is required.
 
 `ReadonlyMap`\<`string`, `ReadonlyMap`\<`string`, `boolean`\>\>
 
+The version map.
+ *
+
 ### translations
 
 readonly [`TranslationRecord`](../../translations/interfaces/TranslationRecord.md)[]
+
+The translations.
+ *
 
 ### supportedLanguages
 
 readonly `string`[]
 
+The declared set; none declared, nothing required.
+ *
+
 ### siteLanguage
 
 `string` \| `null`
 
+The site's language, counting as the specials' version.
+ *
+
 ### rootNames
 
 `ReadonlySet`\<`string`\>
+
+The root file names, for whether Home or _Footer exist.
 
 ## Returns
 

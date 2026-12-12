@@ -10,10 +10,14 @@
 
 - [History](classes/History.md)
 
-## Interfaces
+## References
 
-- [CommitBounds](interfaces/CommitBounds.md)
+### CommitBounds
 
-## Variables
+Re-exports [CommitBounds](support/interfaces/CommitBounds.md)
 
-- [commitIsoTime](variables/commitIsoTime.md)
+***
+
+### commitIsoTime
+
+Re-exports [commitIsoTime](support/variables/commitIsoTime.md)

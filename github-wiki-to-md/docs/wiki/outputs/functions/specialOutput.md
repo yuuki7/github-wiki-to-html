@@ -8,28 +8,38 @@
 
 > **specialOutput**(`host`, `name`, `fileName`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:89
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:58
 
-A special page (Home, _Footer) in the site's language, when it has one.
+A special page's output, in the site's language when it has one.
 
 ## Parameters
 
 ### host
 
-[`OutputHost`](../interfaces/OutputHost.md)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md)
+
+The wiki.
 
 ### name
 
 `string`
 
+The page name (`Home`, `_Footer`).
+
 ### fileName
 
 `string`
 
+Its file name.
+
 ### routes?
 
-[`LinkRoutes`](../../../tags/type-aliases/LinkRoutes.md)
+[`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md)
+
+The language's link routes.
 
 ## Returns
 
 `string`
+
+Front matter, then the rendered body.

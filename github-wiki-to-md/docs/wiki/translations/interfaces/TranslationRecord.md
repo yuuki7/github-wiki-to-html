@@ -16,7 +16,9 @@ One translation file: the original's slug, its language, its optional title, its
 
 > **body**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:13
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:17
+
+The translated Markdown.
 
 ***
 
@@ -24,7 +26,9 @@ Defined in: github-wiki-to-md/lib/wiki/translations.ts:13
 
 > **language**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:11
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:13
+
+The translation's language.
 
 ***
 
@@ -32,7 +36,9 @@ Defined in: github-wiki-to-md/lib/wiki/translations.ts:11
 
 > **slug**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:10
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:11
+
+The original page's slug.
 
 ***
 
@@ -40,7 +46,9 @@ Defined in: github-wiki-to-md/lib/wiki/translations.ts:10
 
 > **special**: `boolean`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:14
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:19
+
+Whether it restates a special page.
 
 ***
 
@@ -48,4 +56,6 @@ Defined in: github-wiki-to-md/lib/wiki/translations.ts:14
 
 > **title**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:12
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:15
+
+The translated title, when the file has one.

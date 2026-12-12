@@ -8,9 +8,9 @@
 
 > **chineseVariant**(`code`, `text?`): `string`
 
-Defined in: github-wiki-to-md/lib/language.ts:45
+Defined in: github-wiki-to-md/lib/language.ts:51
 
-Which Chinese script a code names: region codes decide it, any other code is decided by the text.
+Which Chinese script a code names.
 
 ## Parameters
 
@@ -18,10 +18,16 @@ Which Chinese script a code names: region codes decide it, any other code is dec
 
 `string`
 
+A Chinese code: `zh`, a region variant, or `zh-hant`.
+
 ### text?
 
 `string`
 
+The text that decides the script when the code names no region.
+
 ## Returns
 
 `string`
+
+`zh` (Simplified) or `zh-hant` (Traditional).

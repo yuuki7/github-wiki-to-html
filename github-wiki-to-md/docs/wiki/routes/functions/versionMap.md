@@ -8,9 +8,9 @@
 
 > **versionMap**(`originals`, `translations`): [`VersionMap`](../type-aliases/VersionMap.md)
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:12
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:18
 
-The language matrix of the build, from the originals and the translations.
+Which languages each page exists in.
 
 ## Parameters
 
@@ -18,10 +18,16 @@ The language matrix of the build, from the originals and the translations.
 
 `ReadonlyMap`\<`string`, [`OriginalPage`](../../pages/interfaces/OriginalPage.md)\>
 
+The original pages.
+
 ### translations
 
 readonly [`TranslationRecord`](../../translations/interfaces/TranslationRecord.md)[]
 
+The translations.
+
 ## Returns
 
 [`VersionMap`](../type-aliases/VersionMap.md)
+
+Slug to language to "is a translation".
