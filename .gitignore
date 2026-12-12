@@ -11,7 +11,6 @@ reports/
 md-to-html/test/snapshot/__snapshots__/
 md-to-html/public/assets/js/expressive-code.js
 
-github-wiki-to-md/docs/
 md-to-html/out/**
 !md-to-html/out/**/
 !md-to-html/out/index.html
