@@ -2,7 +2,7 @@
 title: 終極數學公式
 ---
 
-[[證明|Proofs of ultimate math formulas]]
+[證明](</zh-hant/Proofs-of-ultimate-math-formulas>)
 
 ## 展開與因式分解
 
@@ -124,4 +124,4 @@ $`e^{i\theta} = \cos \theta + i \sin \theta`$ （歐拉公式）
 
 $`(\cos \theta + i \sin \theta)^n = \cos n\theta + i \sin n\theta`$ （棣美弗公式）
 
-[[#math|Math]]
+[#math](</zh-hant/Math>)

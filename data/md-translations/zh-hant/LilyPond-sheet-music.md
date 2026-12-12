@@ -2,7 +2,7 @@
 title: LilyPond 樂譜
 ---
 
-[[#yuuki|yuuki]] [[#music|Music]]
+[#yuuki](</zh-hant/yuuki>) [#music](</Music>)
 
 把樂譜記譜法形式化為字串，是很有趣的。
 

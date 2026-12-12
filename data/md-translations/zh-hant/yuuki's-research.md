@@ -2,7 +2,7 @@
 title: yuuki 的研究
 ---
 
-< [[yuuki]]
+< [yuuki](</zh-hant/yuuki>)
 
 ## 字串生成
 

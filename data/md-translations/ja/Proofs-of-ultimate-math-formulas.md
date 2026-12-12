@@ -2,7 +2,7 @@
 title: 究極の数学公式の証明
 ---
 
-< [[Ultimate math formulas]]
+< [Ultimate math formulas](</ja/Ultimate-math-formulas>)
 
 ## 展開と因数分解
 
@@ -181,4 +181,4 @@ $`f = \cos x`$
 
 $`g = \sin x`$
 
-[[#math|Math]]
+[#math](</ja/Math>)

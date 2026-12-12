@@ -2,13 +2,13 @@
 title: Wikinder Japan
 ---
 
-< [[About|Wikinder]]
+< [About](</Wikinder>)
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">Website</th>
     <td>
       <a href="https://linktr.ee/wikinderjp">linktr.ee/wikinderjp</a>
     </td>
   </tr>
-</table>
+</tbody></table>

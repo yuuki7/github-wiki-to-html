@@ -2,7 +2,7 @@
 title: 究極の数学公式
 ---
 
-[[証明|Proofs of ultimate math formulas]]
+[証明](</ja/Proofs-of-ultimate-math-formulas>)
 
 ## 展開と因数分解
 
@@ -124,4 +124,4 @@ $`e^{i\theta} = \cos \theta + i \sin \theta`$ （オイラーの公式）
 
 $`(\cos \theta + i \sin \theta)^n = \cos n\theta + i \sin n\theta`$ （ド・モアブルの公式）
 
-[[#math|Math]]
+[#math](</ja/Math>)

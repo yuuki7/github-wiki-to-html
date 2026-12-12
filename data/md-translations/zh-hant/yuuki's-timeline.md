@@ -2,7 +2,7 @@
 title: yuuki的時間線
 ---
 
-< [[yuuki]]
+< [yuuki](</zh-hant/yuuki>)
 
 | 日期 | 年齡 | 事件 |
 | --- | --- | --- |

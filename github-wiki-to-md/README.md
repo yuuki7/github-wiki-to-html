@@ -13,6 +13,7 @@
     - `pages.ts` — Reading the repository's pages: root entries, page list, link index, originals, language
     - `routes.ts` — The language matrix and per-language link routes, with their checks
     - `translations.ts` — Reading the translations directory
+    - `links.ts` — Re-routing a translation's internal links to its language
     - `wiki.ts` — The `Wiki` class: options, opening, and the build's orchestration
     - `write.ts` — Confined writing and stale-output cleanup
   - `history.ts` — Git history through es-git: the HEAD tree, page text, commit bounds, renames, changed paths

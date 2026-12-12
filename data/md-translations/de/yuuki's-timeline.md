@@ -2,7 +2,7 @@
 title: yuukis Zeitleiste
 ---
 
-< [[yuuki]]
+< [yuuki](</de/yuuki>)
 
 | Datum | Alter | Ereignis |
 | --- | --- | --- |

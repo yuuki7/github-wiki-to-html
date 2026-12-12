@@ -2,7 +2,7 @@
 title: براهين الصيغ الرياضية النهائية
 ---
 
-< [[Ultimate math formulas]]
+< [Ultimate math formulas](</ar/Ultimate-math-formulas>)
 
 ## التوسيع والتحليل إلى عوامل
 
@@ -181,4 +181,4 @@ $`f = \cos x`$
 
 $`g = \sin x`$
 
-[[#math|Math]]
+[#math](</ar/Math>)

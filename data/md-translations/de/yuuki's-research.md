@@ -2,7 +2,7 @@
 title: yuukis Forschung
 ---
 
-< [[yuuki]]
+< [yuuki](</de/yuuki>)
 
 ## Erzeugung von Zeichenketten
 

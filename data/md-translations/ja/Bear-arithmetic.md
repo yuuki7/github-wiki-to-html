@@ -75,7 +75,7 @@ $n$ を整数とする。このとき、
 | 🧸🧸🧸🧸🧸 | 🧸🧸<br>🧸🧸<br>🧸🧸<br>🧸🧸 |
 | 🧸🧸🧸🧸🧸🧸🧸 | 🧸🧸🧸<br>🧸🧸🧸<br>🧸🧸🧸 |
 
-[[#math|Math]] [[#yuuki|yuuki]]
+[#math](</ja/Math>) [#yuuki](</ja/yuuki>)
 
 ## 注
 

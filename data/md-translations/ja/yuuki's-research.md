@@ -2,7 +2,7 @@
 title: yuukiの研究
 ---
 
-< [[yuuki]]
+< [yuuki](</ja/yuuki>)
 
 ## 文字列の生成
 

@@ -3,9 +3,9 @@ title: Wikinder
 ---
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">المؤسس</th>
-    <td>[[bear]]</td>
+    <td><a href="/ar/bear">bear</a></td>
   </tr>
   <tr>
     <th scope="row">تاريخ التأسيس</th>
@@ -17,9 +17,9 @@ title: Wikinder
       <a href="https://linktr.ee/wikinder">linktr.ee/wikinder</a>
     </td>
   </tr>
-</table>
+</tbody></table>
 
-- [[اليابان|Wikinder Japan]]
+- [اليابان](</ar/Wikinder-Japan>)
 
 ## استضافة الويكي
 

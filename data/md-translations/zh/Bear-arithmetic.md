@@ -75,7 +75,7 @@ title: 熊的算术
 | 🧸🧸🧸🧸🧸 | 🧸🧸<br>🧸🧸<br>🧸🧸<br>🧸🧸 |
 | 🧸🧸🧸🧸🧸🧸🧸 | 🧸🧸🧸<br>🧸🧸🧸<br>🧸🧸🧸 |
 
-[[#math|Math]] [[#yuuki|yuuki]]
+[#math](</zh/Math>) [#yuuki](</zh/yuuki>)
 
 ## 注释
 

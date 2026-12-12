@@ -1,4 +1,4 @@
-[[关于Wikinder|Wikinder]] · [Linktree](https://linktr.ee/wikinder)
+[关于Wikinder](</zh/Wikinder>) · [Linktree](https://linktr.ee/wikinder)
 
 $(a + b)^2 = a^2 + 2ab + b^2$
 

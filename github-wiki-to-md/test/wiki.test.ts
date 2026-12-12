@@ -137,7 +137,12 @@ test("a translation directory names its languages, and is checked", async () => 
     write(scratchDir, "Foo.md", "Foo.");
     commit(scratchDir, "initial");
     fs.mkdirSync(path.join(translations, "ja"));
-    fs.writeFileSync(path.join(translations, "ja", "Foo.md"), "---\ntitle: フー\n---\n\n本文。");
+    // GFM, translated from the converted page: a wikilink is not resolved
+    // again, and a page link is rerouted to this language.
+    fs.writeFileSync(
+      path.join(translations, "ja", "Foo.md"),
+      "---\ntitle: フー\n---\n\n本文 [[Bar]] [Foo](/Foo)。",
+    );
     fs.writeFileSync(path.join(translations, "ja", "Home.md"), "ホーム。");
 
     const { outputs, outDir } = await build(scratchDir, {
@@ -151,6 +156,10 @@ test("a translation directory names its languages, and is checked", async () => 
     assert.match(translated, /title: フー/u);
     assert.match(translated, /original_language: en/u);
     assert.match(translated, /translation: true/u);
+    // The wiki dialect is not applied to a translation...
+    assert.match(translated, /\[\[Bar\]\]/u);
+    // ...and internal links are rerouted to the translation's own versions.
+    assert.match(translated, /\[Foo\]\(\/ja\/Foo\)/u);
     assert.equal(outputs.has("ja/Bar.md"), false);
   } finally {
     remove(scratchDir.dir);

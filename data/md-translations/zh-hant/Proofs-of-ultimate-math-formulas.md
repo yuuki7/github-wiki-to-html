@@ -2,7 +2,7 @@
 title: 終極數學公式的證明
 ---
 
-< [[Ultimate math formulas]]
+< [Ultimate math formulas](</zh-hant/Ultimate-math-formulas>)
 
 ## 展開與因式分解
 
@@ -181,4 +181,4 @@ $`f = \cos x`$
 
 $`g = \sin x`$
 
-[[#math|Math]]
+[#math](</zh-hant/Math>)

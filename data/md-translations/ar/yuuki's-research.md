@@ -2,7 +2,7 @@
 title: أبحاث yuuki
 ---
 
-< [[yuuki]]
+< [yuuki](</ar/yuuki>)
 
 ## توليد السلاسل
 

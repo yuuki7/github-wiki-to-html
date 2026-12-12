@@ -7,16 +7,16 @@ title: 熊
 </p>
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">出生日期</th>
     <td>2009</td>
   </tr>
   <tr>
     <th scope="row">職業</th>
-    <td>[[Wikinder]]的創始人</td>
+    <td><a href="/zh-hant/Wikinder">Wikinder</a>的創始人</td>
   </tr>
   <tr>
     <th scope="row">身高</th>
     <td>60 cm (24 in)</td>
   </tr>
-</table>
+</tbody></table>

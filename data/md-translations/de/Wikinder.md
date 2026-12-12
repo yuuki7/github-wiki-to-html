@@ -3,9 +3,9 @@ title: Wikinder
 ---
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">Gründer</th>
-    <td>[[bear]]</td>
+    <td><a href="/de/bear">bear</a></td>
   </tr>
   <tr>
     <th scope="row">Gründungsdatum</th>
@@ -17,9 +17,9 @@ title: Wikinder
       <a href="https://linktr.ee/wikinder">linktr.ee/wikinder</a>
     </td>
   </tr>
-</table>
+</tbody></table>
 
-- [[Japan|Wikinder Japan]]
+- [Japan](</Wikinder-Japan>)
 
 ## Wiki-Hosts
 

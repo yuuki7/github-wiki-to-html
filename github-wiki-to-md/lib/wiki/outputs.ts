@@ -7,8 +7,9 @@
 import type { MetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import { slugForTitle, titleForSlug } from "../slugs.ts";
-import { type LinkRoutes, render } from "../tags/index.ts";
+import type { LinkRoutes } from "../tags/index.ts";
 import { WikiError } from "./errors.ts";
+import { rerouteLinks } from "./links.ts";
 import { authorAndDates, frontMatterBlock, renderPage } from "./front-matter.ts";
 import { basenameSlug } from "./pages.ts";
 import type { OutputHost } from "./output-host.ts";
@@ -99,7 +100,8 @@ export const translatedSpecialOutput = (
     slug: record.slug,
     language: record.language,
   };
-  return `${frontMatterBlock(data)}---\n\n${render(record.body, { linkIndex: host.linkIndex(), routes })}`;
+  const body = routes ? rerouteLinks(record.body, routes, host.supportedLanguages) : record.body;
+  return `${frontMatterBlock(data)}---\n\n${body}`;
 };
 
 /**
@@ -151,7 +153,7 @@ export const translatedOutput = (
   if (host.unlistedPages.has(record.slug)) {
     data.listed = false;
   }
-  const body = render(record.body, { linkIndex: host.linkIndex(), routes });
+  const body = routes ? rerouteLinks(record.body, routes, host.supportedLanguages) : record.body;
   return `${frontMatterBlock(data)}---\n\n${body}`;
 };
 

@@ -75,7 +75,7 @@ Eine Zahl ist zusammengesetzt, wenn sie zu einem Rechteck umgeordnet werden kann
 | 🧸🧸🧸🧸🧸 | 🧸🧸<br>🧸🧸<br>🧸🧸<br>🧸🧸 |
 | 🧸🧸🧸🧸🧸🧸🧸 | 🧸🧸🧸<br>🧸🧸🧸<br>🧸🧸🧸 |
 
-[[#math|Math]] [[#yuuki|yuuki]]
+[#math](</de/Math>) [#yuuki](</de/yuuki>)
 
 ## Anmerkungen
 

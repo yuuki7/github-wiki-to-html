@@ -2,7 +2,7 @@
 title: Ultimative mathematische Formeln
 ---
 
-[[Beweise|Proofs of ultimate math formulas]]
+[Beweise](</de/Proofs-of-ultimate-math-formulas>)
 
 ## Ausmultiplizieren und Faktorisieren
 
@@ -124,4 +124,4 @@ $`e^{i\theta} = \cos \theta + i \sin \theta`$ (Eulersche Formel)
 
 $`(\cos \theta + i \sin \theta)^n = \cos n\theta + i \sin n\theta`$ (Formel von De Moivre)
 
-[[#math|Math]]
+[#math](</de/Math>)

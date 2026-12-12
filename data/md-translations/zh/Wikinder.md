@@ -3,9 +3,9 @@ title: Wikinder
 ---
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">创始人</th>
-    <td>[[bear]]</td>
+    <td><a href="/zh/bear">bear</a></td>
   </tr>
   <tr>
     <th scope="row">创立日期</th>
@@ -17,9 +17,9 @@ title: Wikinder
       <a href="https://linktr.ee/wikinder">linktr.ee/wikinder</a>
     </td>
   </tr>
-</table>
+</tbody></table>
 
-- [[日本|Wikinder Japan]]
+- [日本](</zh/Wikinder-Japan>)
 
 ## Wiki托管
 

@@ -7,16 +7,16 @@ title: الدب
 </p>
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">تاريخ الولادة</th>
     <td>2009</td>
   </tr>
   <tr>
     <th scope="row">المهنة</th>
-    <td>مؤسس [[Wikinder]]</td>
+    <td>مؤسس <a href="/ar/Wikinder">Wikinder</a></td>
   </tr>
   <tr>
     <th scope="row">الطول</th>
     <td>60 cm (24 in)</td>
   </tr>
-</table>
+</tbody></table>

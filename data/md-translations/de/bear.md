@@ -7,16 +7,16 @@ title: Bär
 </p>
 
 <table>
-  <tr>
+  <tbody><tr>
     <th scope="row">Geburtsdatum</th>
     <td>2009</td>
   </tr>
   <tr>
     <th scope="row">Beruf</th>
-    <td>Gründer von [[Wikinder]]</td>
+    <td>Gründer von <a href="/de/Wikinder">Wikinder</a></td>
   </tr>
   <tr>
     <th scope="row">Größe</th>
     <td>60 cm (24 in)</td>
   </tr>
-</table>
+</tbody></table>

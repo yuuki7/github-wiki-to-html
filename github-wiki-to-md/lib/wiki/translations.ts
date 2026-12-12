@@ -1,6 +1,7 @@
 /**
  * The translations directory: one record per file, refused when it cannot
- * belong (unknown language, no original, the original's own language).
+ * belong (unknown language, no original, the original's own language). A
+ * translation is GFM, translated from the converted page, never wiki dialect.
  * @packageDocumentation
  */
 
@@ -19,7 +20,7 @@ export interface TranslationRecord {
   language: string;
   /** The translated title, when the file has one. */
   title: string | null;
-  /** The translated Markdown. */
+  /** The translated GFM. */
   body: string;
   /** Whether it restates a special page. */
   special: boolean;

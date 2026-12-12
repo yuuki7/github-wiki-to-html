@@ -2,7 +2,7 @@
 title: نوتات LilyPond الموسيقية
 ---
 
-[[#yuuki|yuuki]] [[#music|Music]]
+[#yuuki](</ar/yuuki>) [#music](</Music>)
 
 من المثير للاهتمام صياغة التدوين الموسيقي على هيئة سلاسل نصية.
 

@@ -2,7 +2,7 @@
 title: Beweise der ultimativen mathematischen Formeln
 ---
 
-< [[Ultimate math formulas]]
+< [Ultimate math formulas](</de/Ultimate-math-formulas>)
 
 ## Ausmultiplizieren und Faktorisieren
 
@@ -181,4 +181,4 @@ $`f = \cos x`$
 
 $`g = \sin x`$
 
-[[#math|Math]]
+[#math](</de/Math>)

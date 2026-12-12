@@ -2,7 +2,7 @@
 title: yuukiの年表
 ---
 
-< [[yuuki]]
+< [yuuki](</ja/yuuki>)
 
 | 日付 | 年齢 | 出来事 |
 | --- | --- | --- |

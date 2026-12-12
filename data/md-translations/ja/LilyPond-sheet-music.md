@@ -2,7 +2,7 @@
 title: LilyPondの楽譜
 ---
 
-[[#yuuki|yuuki]] [[#music|Music]]
+[#yuuki](</ja/yuuki>) [#music](</Music>)
 
 楽譜の記法を文字列として形式化するのは面白い。
 

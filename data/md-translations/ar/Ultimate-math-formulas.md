@@ -2,7 +2,7 @@
 title: الصيغ الرياضية النهائية
 ---
 
-[[البراهين|Proofs of ultimate math formulas]]
+[البراهين](</ar/Proofs-of-ultimate-math-formulas>)
 
 ## التوسيع والتحليل إلى عوامل
 
@@ -124,4 +124,4 @@ $`e^{i\theta} = \cos \theta + i \sin \theta`$ (صيغة أويلر)
 
 $`(\cos \theta + i \sin \theta)^n = \cos n\theta + i \sin n\theta`$ (صيغة دي موافر)
 
-[[#math|Math]]
+[#math](</ar/Math>)
