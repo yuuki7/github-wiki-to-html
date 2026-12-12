@@ -6,6 +6,8 @@
 
 # tags
 
+The dialect conversion's public surface.
+
 ## References
 
 ### buildLinkIndex

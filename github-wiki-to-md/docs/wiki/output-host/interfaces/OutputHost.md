@@ -6,7 +6,7 @@
 
 # Interface: OutputHost
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:7
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:10
 
 What rendering a page needs from the wiki, and nothing more.
 
@@ -20,7 +20,7 @@ What rendering a page needs from the wiki, and nothing more.
 
 > **siteLanguage**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:19
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:22
 
 The site's default language.
 
@@ -30,7 +30,7 @@ The site's default language.
 
 > **supportedLanguages**: readonly `string`[]
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:15
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:18
 
 The languages the site declares.
 
@@ -40,7 +40,7 @@ The languages the site declares.
 
 > **unlistedPages**: `ReadonlySet`\<`string`\>
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:17
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:20
 
 Pages kept out of the home list.
 
@@ -50,7 +50,7 @@ Pages kept out of the home list.
 
 > **commitBoundsFor**(`page`): [`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:13
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:16
 
 The commits touching a page.
 
@@ -70,7 +70,7 @@ The commits touching a page.
 
 > **linkIndex**(): [`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:11
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:14
 
 The wiki's link index.
 
@@ -84,7 +84,7 @@ The wiki's link index.
 
 > **textFor**(`name`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:9
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:12
 
 A page's text.
 

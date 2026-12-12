@@ -8,7 +8,7 @@
 
 > **indexLookup**(`index`, `name`): `string` \| `undefined`
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:84
+Defined in: github-wiki-to-md/lib/tags/names.ts:92
 
 Exact spelling first, then the folded key.
 

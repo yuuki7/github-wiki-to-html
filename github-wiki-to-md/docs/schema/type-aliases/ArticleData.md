@@ -8,6 +8,6 @@
 
 > **ArticleData** = `z.infer`\<*typeof* `articleSchema`\>
 
-Defined in: github-wiki-to-md/lib/schema.ts:70
+Defined in: github-wiki-to-md/lib/schema.ts:75
 
 One article's front matter, as parsed.

@@ -10,9 +10,7 @@
 
 Defined in: github-wiki-to-md/lib/wiki/pages.ts:85
 
-/**
- * The effective language of a page.
- *
+The effective language of a page.
 
 ## Parameters
 
@@ -21,28 +19,24 @@ Defined in: github-wiki-to-md/lib/wiki/pages.ts:85
 [`History`](../../../history/classes/History.md)
 
 The repository.
- *
 
 ### page
 
 `string`
 
 The page file name.
- *
 
 ### meta
 
 `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
 
 The META rows.
- *
 
 ### supportedLanguages
 
 readonly `string`[]
 
 The site's declared languages.
- *
 
 ## Returns
 

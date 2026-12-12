@@ -8,11 +8,9 @@
 
 > **linkIndexOf**(`history`): [`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:65
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:66
 
-/**
- * The wiki's link index.
- *
+The wiki's link index.
 
 ## Parameters
 
@@ -21,7 +19,6 @@ Defined in: github-wiki-to-md/lib/wiki/pages.ts:65
 [`History`](../../../history/classes/History.md)
 
 The repository.
- *
 
 ## Returns
 

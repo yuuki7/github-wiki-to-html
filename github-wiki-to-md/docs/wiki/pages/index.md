@@ -6,6 +6,9 @@
 
 # wiki/pages
 
+Reading the wiki's pages: root entries, the generated page list, the
+link index, the originals and their languages.
+
 ## Interfaces
 
 - [OriginalPage](interfaces/OriginalPage.md)

@@ -8,7 +8,7 @@
 
 > **translatedOutput**(`host`, `record`, `original`, `meta`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:127
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:124
 
 A translated article's output.
 

@@ -8,7 +8,7 @@
 
 > **tableLine**(`values`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:96
+Defined in: github-wiki-to-md/lib/meta/row.ts:97
 
 One META.md table line for raw cell values.
 

@@ -8,11 +8,9 @@
 
 > **rootEntries**(`history`): `TreeEntry`[]
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:41
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:44
 
-/**
- * Root entries that may be pages or assets.
- *
+Root entries that may be pages or assets.
 
 ## Parameters
 
@@ -21,7 +19,6 @@ Defined in: github-wiki-to-md/lib/wiki/pages.ts:41
 [`History`](../../../history/classes/History.md)
 
 The repository.
- *
 
 ## Returns
 

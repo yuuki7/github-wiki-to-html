@@ -6,6 +6,9 @@
 
 # history/support
 
+The history's shared pieces: the commit types, the es-git iterator
+drain, and the time and text normalizations.
+
 ## Interfaces
 
 - [CommitBounds](interfaces/CommitBounds.md)

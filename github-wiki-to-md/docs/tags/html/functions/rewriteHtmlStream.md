@@ -8,7 +8,7 @@
 
 > **rewriteHtmlStream**(`blocks`, `resolver`): `string`[]
 
-Defined in: github-wiki-to-md/lib/tags/html.ts:57
+Defined in: github-wiki-to-md/lib/tags/html.ts:62
 
 Raw HTML blocks as one parse5 stream, wikilinks in text nodes rewritten.
 

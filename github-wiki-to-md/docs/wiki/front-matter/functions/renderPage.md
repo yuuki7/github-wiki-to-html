@@ -8,7 +8,7 @@
 
 > **renderPage**(`host`, `name`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:41
+Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:42
 
 One page's body as GFM.
 

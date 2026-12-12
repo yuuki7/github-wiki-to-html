@@ -8,7 +8,7 @@
 
 > **loadMeta**(`metaPath`, `options?`): `Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\>
 
-Defined in: github-wiki-to-md/lib/meta/table.ts:15
+Defined in: github-wiki-to-md/lib/meta/table.ts:18
 
 The rows already in META.md.
 

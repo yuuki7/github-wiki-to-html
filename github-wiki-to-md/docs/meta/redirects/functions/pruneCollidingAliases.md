@@ -8,7 +8,7 @@
 
 > **pruneCollidingAliases**(`rows`, `pages`, `ungeneratedPages`): `void`
 
-Defined in: github-wiki-to-md/lib/meta/redirects.ts:145
+Defined in: github-wiki-to-md/lib/meta/redirects.ts:151
 
 Drops redirect rows that would shadow a page or point at themselves.
 

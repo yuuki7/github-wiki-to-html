@@ -8,7 +8,7 @@
 
 > **specialOutput**(`host`, `name`, `fileName`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:58
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:59
 
 A special page's output, in the site's language when it has one.
 

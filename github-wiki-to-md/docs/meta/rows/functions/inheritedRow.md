@@ -8,7 +8,7 @@
 
 > **inheritedRow**(`host`, `previously`, `page`, `slug`): [`MetaRow`](../../row/interfaces/MetaRow.md) \| `null`
 
-Defined in: github-wiki-to-md/lib/meta/rows.ts:34
+Defined in: github-wiki-to-md/lib/meta/rows.ts:36
 
 The article row to inherit for a page: its slug, then its former names.
 

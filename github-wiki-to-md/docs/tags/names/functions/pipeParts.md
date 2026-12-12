@@ -8,7 +8,7 @@
 
 > **pipeParts**(`ref`): `string`[]
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:108
+Defined in: github-wiki-to-md/lib/tags/names.ts:116
 
 A wikilink's pipe parts, stripped, trailing empties dropped.
 

@@ -8,7 +8,7 @@
 
 > **buildOutputs**(`host`): `object`
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:129
+Defined in: github-wiki-to-md/lib/wiki/build.ts:140
 
 Every output the build produces, and the synced META rows to write back.
 

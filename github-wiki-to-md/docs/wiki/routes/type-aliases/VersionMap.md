@@ -8,6 +8,6 @@
 
 > **VersionMap** = `Map`\<`string`, `Map`\<`string`, `boolean`\>\>
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:9
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:15
 
-Which languages each page exists in: slug -> language -> true for a translation, false for the original.
+Which languages each page exists in: slug to language, true for a translation.

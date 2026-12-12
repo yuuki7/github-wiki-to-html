@@ -8,7 +8,7 @@
 
 > **typedRanges**(`source`, `resolver`): [`TypedRange`](../interfaces/TypedRange.md)[]
 
-Defined in: github-wiki-to-md/lib/tags/ranges.ts:26
+Defined in: github-wiki-to-md/lib/tags/ranges.ts:29
 
 Verbatim and rewritten source ranges, cut at the parser's offsets.
 

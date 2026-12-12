@@ -8,7 +8,7 @@
 
 > **writtenLanguage**(`row`, `rows`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/write.ts:69
+Defined in: github-wiki-to-md/lib/meta/write.ts:71
 
 The language cell to write for a row.
 

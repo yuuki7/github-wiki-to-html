@@ -8,7 +8,7 @@
 
 > **basenameSlug**(`page`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/rows.ts:12
+Defined in: github-wiki-to-md/lib/meta/rows.ts:15
 
 A file name's slug: no directory, no .md.
 

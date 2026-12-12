@@ -6,6 +6,9 @@
 
 # history
 
+The wiki's git history. One revwalk builds the index behind commit bounds and the rename map --
+both are readings of its diffs; HEAD tree, page text and changed paths are answered directly.
+
 ## Classes
 
 - [History](classes/History.md)

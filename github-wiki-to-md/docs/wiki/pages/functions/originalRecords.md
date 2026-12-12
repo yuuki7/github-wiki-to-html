@@ -8,7 +8,7 @@
 
 > **originalRecords**(`history`, `pages`, `meta`, `supportedLanguages`): `Map`\<`string`, [`OriginalPage`](../interfaces/OriginalPage.md)\>
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:109
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:108
 
 The original pages of this build.
 

@@ -8,7 +8,7 @@
 
 > **verifyNoLanguageCollisions**(`originals`, `meta`, `languages`): `void`
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:75
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:78
 
 Refuses a page or alias slug that names an emitted language.
 

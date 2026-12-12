@@ -6,7 +6,7 @@
 
 # Interface: MetaHost
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:6
+Defined in: github-wiki-to-md/lib/meta/host.ts:9
 
 What the sync needs from the wiki: history queries, page text and build settings.
 
@@ -20,7 +20,7 @@ What the sync needs from the wiki: history queries, page text and build settings
 
 > **supportedLanguages**: readonly `string`[]
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:14
+Defined in: github-wiki-to-md/lib/meta/host.ts:17
 
 The languages the site declares.
 
@@ -30,7 +30,7 @@ The languages the site declares.
 
 > **ungeneratedPages**: `ReadonlySet`\<`string`\>
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:16
+Defined in: github-wiki-to-md/lib/meta/host.ts:19
 
 Pages never emitted as articles.
 
@@ -40,7 +40,7 @@ Pages never emitted as articles.
 
 > **changedPaths**(`fromRef`): `string`[] \| `null`
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:18
+Defined in: github-wiki-to-md/lib/meta/host.ts:21
 
 Paths changed since a ref.
 
@@ -60,7 +60,7 @@ Paths changed since a ref.
 
 > **commitBoundsFor**(`path`): [`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:10
+Defined in: github-wiki-to-md/lib/meta/host.ts:13
 
 The commits touching a path.
 
@@ -80,7 +80,7 @@ The commits touching a path.
 
 > **renameHistoryFor**(`path`): `string`[]
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:8
+Defined in: github-wiki-to-md/lib/meta/host.ts:11
 
 The names a path was renamed from.
 
@@ -100,7 +100,7 @@ The names a path was renamed from.
 
 > **textFor**(`name`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:12
+Defined in: github-wiki-to-md/lib/meta/host.ts:15
 
 A page's text.
 

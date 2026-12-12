@@ -8,7 +8,7 @@
 
 > **articleFrontMatter**(`host`, `page`, `meta`, `language`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:24
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:26
 
 An article's front matter.
 

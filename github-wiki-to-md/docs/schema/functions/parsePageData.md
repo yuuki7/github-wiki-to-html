@@ -8,7 +8,7 @@
 
 > **parsePageData**(`data`, `filePath`): \{ `author`: `string`; `creation_date`: `string`; `kind`: `"article"`; `language`: `string`; `listed?`: `boolean`; `modified_date`: `string`; `original_language?`: `string`; `slug`: `string`; `title`: `string`; `translation?`: `boolean`; \} \| \{ `kind`: `"redirect"`; `language`: `string`; `slug`: `string`; `target_slug`: `string`; `title`: `string`; \} \| \{ `kind`: `"special"`; `language?`: `string`; `slug`: `string`; `title`: `string`; \}
 
-Defined in: github-wiki-to-md/lib/schema.ts:81
+Defined in: github-wiki-to-md/lib/schema.ts:85
 
 Validates one content file's front matter.
 

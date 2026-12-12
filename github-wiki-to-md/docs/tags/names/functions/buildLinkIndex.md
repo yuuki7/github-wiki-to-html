@@ -8,7 +8,7 @@
 
 > **buildLinkIndex**(`pageSlugs`, `assetNames`): [`LinkIndex`](../interfaces/LinkIndex.md)
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:75
+Defined in: github-wiki-to-md/lib/tags/names.ts:83
 
 The lenient name index for a wiki's pages and assets.
 

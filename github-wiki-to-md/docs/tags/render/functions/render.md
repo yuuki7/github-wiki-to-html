@@ -8,7 +8,7 @@
 
 > **render**(`source`, `options?`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/render.ts:14
+Defined in: github-wiki-to-md/lib/tags/render.ts:17
 
 Converts one page of GitHub Wiki Markdown to GFM.
 

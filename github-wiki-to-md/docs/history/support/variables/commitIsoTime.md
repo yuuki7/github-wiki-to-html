@@ -8,7 +8,7 @@
 
 > `const` **commitIsoTime**: (`time`) => `string` = `isoSecond`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:48
+Defined in: github-wiki-to-md/lib/history/support.ts:51
 
 A commit time at the front matter's precision: ISO 8601, UTC, seconds.
 

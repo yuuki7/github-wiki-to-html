@@ -6,7 +6,7 @@
 
 # Interface: LinkIndex
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:12
+Defined in: github-wiki-to-md/lib/tags/names.ts:15
 
 A wiki's names for lenient link lookup: pages and files, by exact and folded key.
 
@@ -16,7 +16,7 @@ A wiki's names for lenient link lookup: pages and files, by exact and folded key
 
 > **files**: `ReadonlyMap`\<`string`, `string`\>
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:16
+Defined in: github-wiki-to-md/lib/tags/names.ts:19
 
 Asset names by exact and folded key.
 
@@ -26,6 +26,6 @@ Asset names by exact and folded key.
 
 > **pages**: `ReadonlyMap`\<`string`, `string`\>
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:14
+Defined in: github-wiki-to-md/lib/tags/names.ts:17
 
 Page names by exact and folded key.

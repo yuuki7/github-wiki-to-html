@@ -8,7 +8,7 @@
 
 > **titleForSlug**(`slug`): `string`
 
-Defined in: github-wiki-to-md/lib/slugs.ts:20
+Defined in: github-wiki-to-md/lib/slugs.ts:21
 
 A slug's title: hyphens read as spaces, lossy by design.
 

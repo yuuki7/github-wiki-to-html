@@ -8,7 +8,7 @@
 
 > **legacyFormat**(`lines`): `boolean`
 
-Defined in: github-wiki-to-md/lib/meta/legacy.ts:19
+Defined in: github-wiki-to-md/lib/meta/legacy.ts:22
 
 Whether the file still uses the legacy Aliases column, judged by its header.
 

@@ -8,7 +8,7 @@
 
 > **writeOutputs**(`targetDir`, `outputs`, `metaPath`, `metaRows`): `void`
 
-Defined in: github-wiki-to-md/lib/wiki/write.ts:61
+Defined in: github-wiki-to-md/lib/wiki/write.ts:65
 
 Writes every output, removes stale generated files, then writes META.md.
 

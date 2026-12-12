@@ -8,7 +8,7 @@
 
 > **normalizeLanguage**(`code`, `text?`, `supported?`): `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/language.ts:72
+Defined in: github-wiki-to-md/lib/language.ts:75
 
 A language code in the site's directory form.
 

@@ -8,7 +8,7 @@
 
 > **LanguageDetector** = (`text`) => `string`
 
-Defined in: github-wiki-to-md/lib/language.ts:7
+Defined in: github-wiki-to-md/lib/language.ts:10
 
 Names a text's language code. A placeholder today, for a local or cloud LLM later.
 

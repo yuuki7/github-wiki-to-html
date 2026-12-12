@@ -6,6 +6,9 @@
 
 # wiki
 
+The Wiki class: the build's settings, opening a repository, and the
+orchestration that turns it into a Markdown tree.
+
 ## Classes
 
 - [Wiki](classes/Wiki.md)

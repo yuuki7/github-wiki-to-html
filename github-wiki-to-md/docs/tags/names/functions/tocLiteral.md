@@ -8,7 +8,7 @@
 
 > **tocLiteral**(`inner`): `boolean`
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:139
+Defined in: github-wiki-to-md/lib/tags/names.ts:147
 
 Whether a wikilink body is a literal TOC marker, left as written.
 

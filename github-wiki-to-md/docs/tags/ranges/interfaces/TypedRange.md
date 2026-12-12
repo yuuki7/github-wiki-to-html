@@ -6,7 +6,7 @@
 
 # Interface: TypedRange
 
-Defined in: github-wiki-to-md/lib/tags/ranges.ts:12
+Defined in: github-wiki-to-md/lib/tags/ranges.ts:15
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: github-wiki-to-md/lib/tags/ranges.ts:12
 
 > **end**: `number`
 
-Defined in: github-wiki-to-md/lib/tags/ranges.ts:16
+Defined in: github-wiki-to-md/lib/tags/ranges.ts:19
 
 Offset past the last.
 
@@ -24,7 +24,7 @@ Offset past the last.
 
 > **replacement**: `string`
 
-Defined in: github-wiki-to-md/lib/tags/ranges.ts:18
+Defined in: github-wiki-to-md/lib/tags/ranges.ts:21
 
 What replaces the range.
 
@@ -34,6 +34,6 @@ What replaces the range.
 
 > **start**: `number`
 
-Defined in: github-wiki-to-md/lib/tags/ranges.ts:14
+Defined in: github-wiki-to-md/lib/tags/ranges.ts:17
 
 First source offset.

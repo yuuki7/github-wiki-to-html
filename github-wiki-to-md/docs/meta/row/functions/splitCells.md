@@ -8,7 +8,7 @@
 
 > **splitCells**(`line`): `string`[]
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:59
+Defined in: github-wiki-to-md/lib/meta/row.ts:61
 
 Splits a table line into cells, undressing the backslash escapes.
 

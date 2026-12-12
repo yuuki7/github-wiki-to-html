@@ -6,7 +6,7 @@
 
 # Interface: MetaRow
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:7
+Defined in: github-wiki-to-md/lib/meta/row.ts:10
 
 One row of META.md: a page or old name, with author, dates, language and redirect target.
 
@@ -16,7 +16,7 @@ One row of META.md: a page or old name, with author, dates, language and redirec
 
 > **author**: `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:13
+Defined in: github-wiki-to-md/lib/meta/row.ts:16
 
 The author, curated or from git.
 
@@ -26,7 +26,7 @@ The author, curated or from git.
 
 > **creationDate**: `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:15
+Defined in: github-wiki-to-md/lib/meta/row.ts:18
 
 ISO creation date.
 
@@ -36,7 +36,7 @@ ISO creation date.
 
 > **language**: `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:19
+Defined in: github-wiki-to-md/lib/meta/row.ts:22
 
 The language the page had under this name.
 
@@ -46,7 +46,7 @@ The language the page had under this name.
 
 > **modifiedDate**: `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:17
+Defined in: github-wiki-to-md/lib/meta/row.ts:20
 
 ISO last-modification date.
 
@@ -56,7 +56,7 @@ ISO last-modification date.
 
 > **redirectTo**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:21
+Defined in: github-wiki-to-md/lib/meta/row.ts:24
 
 The current title this old name redirects to, or null.
 
@@ -66,7 +66,7 @@ The current title this old name redirects to, or null.
 
 > **slug**: `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:9
+Defined in: github-wiki-to-md/lib/meta/row.ts:12
 
 The row's page name, as a slug.
 
@@ -76,6 +76,6 @@ The row's page name, as a slug.
 
 > **title**: `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:11
+Defined in: github-wiki-to-md/lib/meta/row.ts:14
 
 The title, as a human wrote it.

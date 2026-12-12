@@ -6,7 +6,7 @@
 
 # Class: History
 
-Defined in: github-wiki-to-md/lib/history/index.ts:18
+Defined in: github-wiki-to-md/lib/history/index.ts:21
 
 The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths.
 
@@ -16,7 +16,7 @@ The wiki's git history through es-git: one walk feeds commit bounds, renames and
 
 > **changedPaths**(`fromRef`): `string`[] \| `null`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:121
+Defined in: github-wiki-to-md/lib/history/index.ts:124
 
 Paths changed since a ref; null means everything changed.
 
@@ -36,7 +36,7 @@ Paths changed since a ref; null means everything changed.
 
 > **commitBoundsFor**(`path`): [`CommitBounds`](../support/interfaces/CommitBounds.md)
 
-Defined in: github-wiki-to-md/lib/history/index.ts:84
+Defined in: github-wiki-to-md/lib/history/index.ts:87
 
 The oldest and newest commits touching a path, renames followed.
 
@@ -56,7 +56,7 @@ The oldest and newest commits touching a path, renames followed.
 
 > **entryObject**(`entry`): `GitObject`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:53
+Defined in: github-wiki-to-md/lib/history/index.ts:56
 
 The git object a tree entry names.
 
@@ -76,7 +76,7 @@ The git object a tree entry names.
 
 > **headCommit**(): `Commit`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:43
+Defined in: github-wiki-to-md/lib/history/index.ts:46
 
 The HEAD commit.
 
@@ -90,7 +90,7 @@ The HEAD commit.
 
 > **headId**(): `string`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:38
+Defined in: github-wiki-to-md/lib/history/index.ts:41
 
 The HEAD commit id.
 
@@ -104,7 +104,7 @@ The HEAD commit id.
 
 > **headTree**(): `Tree`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:48
+Defined in: github-wiki-to-md/lib/history/index.ts:51
 
 The HEAD tree.
 
@@ -118,7 +118,7 @@ The HEAD tree.
 
 > **renameHistoryFor**(`path`): `string`[]
 
-Defined in: github-wiki-to-md/lib/history/index.ts:104
+Defined in: github-wiki-to-md/lib/history/index.ts:107
 
 The names a path was renamed from, most recent first.
 
@@ -138,7 +138,7 @@ The names a path was renamed from, most recent first.
 
 > **rootEntries**(): `TreeEntry`[]
 
-Defined in: github-wiki-to-md/lib/history/index.ts:58
+Defined in: github-wiki-to-md/lib/history/index.ts:61
 
 Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 
@@ -152,7 +152,7 @@ Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 
 > **textFor**(`name`): `string`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:68
+Defined in: github-wiki-to-md/lib/history/index.ts:71
 
 A file's text, LF-normalized with invalid UTF-8 replaced.
 
@@ -172,7 +172,7 @@ A file's text, LF-normalized with invalid UTF-8 replaced.
 
 > **treeEntry**(`path`, `tree?`): `TreeEntry` \| `null`
 
-Defined in: github-wiki-to-md/lib/history/index.ts:63
+Defined in: github-wiki-to-md/lib/history/index.ts:66
 
 A path in the HEAD tree, or in the given one.
 
@@ -196,7 +196,7 @@ A path in the HEAD tree, or in the given one.
 
 > `static` **open**(`path`): `Promise`\<`History`\>
 
-Defined in: github-wiki-to-md/lib/history/index.ts:28
+Defined in: github-wiki-to-md/lib/history/index.ts:31
 
 #### Parameters
 

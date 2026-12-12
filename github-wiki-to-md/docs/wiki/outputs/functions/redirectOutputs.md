@@ -8,11 +8,9 @@
 
 > **redirectOutputs**(`host`, `meta`): `Map`\<`string`, `string`\>
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:176
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:171
 
-/**
- * One redirect page per redirect row.
- *
+One redirect page per redirect row.
 
 ## Parameters
 
@@ -21,14 +19,12 @@ Defined in: github-wiki-to-md/lib/wiki/outputs.ts:176
 [`OutputHost`](../../output-host/interfaces/OutputHost.md)
 
 The wiki.
- *
 
 ### meta
 
 `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
 
 The META rows.
- *
 
 ## Returns
 

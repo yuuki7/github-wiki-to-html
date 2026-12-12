@@ -6,7 +6,7 @@
 
 # Interface: HistoryIndex
 
-Defined in: github-wiki-to-md/lib/history/support.ts:23
+Defined in: github-wiki-to-md/lib/history/support.ts:26
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: github-wiki-to-md/lib/history/support.ts:23
 
 > **bounds**: `Map`\<`string`, [`CommitBounds`](CommitBounds.md)\>
 
-Defined in: github-wiki-to-md/lib/history/support.ts:25
+Defined in: github-wiki-to-md/lib/history/support.ts:28
 
 Bounds by path, filled by the one history walk.
 
@@ -24,6 +24,6 @@ Bounds by path, filled by the one history walk.
 
 > **renames**: `Map`\<`string`, `string`\>
 
-Defined in: github-wiki-to-md/lib/history/support.ts:27
+Defined in: github-wiki-to-md/lib/history/support.ts:30
 
 Rename map: current path to the name it came from.

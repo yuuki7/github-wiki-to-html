@@ -8,7 +8,7 @@
 
 > **basenameSlug**(`page`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:22
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:27
 
 A file name's slug.
 

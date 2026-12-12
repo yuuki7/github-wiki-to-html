@@ -6,7 +6,7 @@
 
 # Interface: BuildHost
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:34
+Defined in: github-wiki-to-md/lib/wiki/build.ts:37
 
 What the build reads from the wiki, and the settings it runs with.
 
@@ -21,7 +21,7 @@ What the build reads from the wiki, and the settings it runs with.
 
 > `readonly` **history**: [`History`](../../../history/classes/History.md)
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:35
+Defined in: github-wiki-to-md/lib/wiki/build.ts:38
 
 ***
 
@@ -29,7 +29,7 @@ Defined in: github-wiki-to-md/lib/wiki/build.ts:35
 
 > `readonly` **ignoreMeta**: `boolean`
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:37
+Defined in: github-wiki-to-md/lib/wiki/build.ts:40
 
 ***
 
@@ -37,7 +37,7 @@ Defined in: github-wiki-to-md/lib/wiki/build.ts:37
 
 > `readonly` **metaPath**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:36
+Defined in: github-wiki-to-md/lib/wiki/build.ts:39
 
 ***
 
@@ -45,7 +45,7 @@ Defined in: github-wiki-to-md/lib/wiki/build.ts:36
 
 > `readonly` **prevHead**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:38
+Defined in: github-wiki-to-md/lib/wiki/build.ts:41
 
 ***
 
@@ -53,7 +53,7 @@ Defined in: github-wiki-to-md/lib/wiki/build.ts:38
 
 > **siteLanguage**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:19
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:22
 
 The site's default language.
 
@@ -67,7 +67,7 @@ The site's default language.
 
 > **supportedLanguages**: readonly `string`[]
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:14
+Defined in: github-wiki-to-md/lib/meta/host.ts:17
 
 The languages the site declares.
 
@@ -81,7 +81,7 @@ The languages the site declares.
 
 > `readonly` **translationsDir**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:39
+Defined in: github-wiki-to-md/lib/wiki/build.ts:42
 
 ***
 
@@ -89,7 +89,7 @@ Defined in: github-wiki-to-md/lib/wiki/build.ts:39
 
 > **ungeneratedPages**: `ReadonlySet`\<`string`\>
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:16
+Defined in: github-wiki-to-md/lib/meta/host.ts:19
 
 Pages never emitted as articles.
 
@@ -103,7 +103,7 @@ Pages never emitted as articles.
 
 > **unlistedPages**: `ReadonlySet`\<`string`\>
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:17
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:20
 
 Pages kept out of the home list.
 
@@ -117,7 +117,7 @@ Pages kept out of the home list.
 
 > **changedPaths**(`fromRef`): `string`[] \| `null`
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:18
+Defined in: github-wiki-to-md/lib/meta/host.ts:21
 
 Paths changed since a ref.
 
@@ -141,7 +141,7 @@ Paths changed since a ref.
 
 > **commitBoundsFor**(`path`): [`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:10
+Defined in: github-wiki-to-md/lib/meta/host.ts:13
 
 The commits touching a path.
 
@@ -165,7 +165,7 @@ The commits touching a path.
 
 > **linkIndex**(): [`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:11
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:14
 
 The wiki's link index.
 
@@ -183,7 +183,7 @@ The wiki's link index.
 
 > **renameHistoryFor**(`path`): `string`[]
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:8
+Defined in: github-wiki-to-md/lib/meta/host.ts:11
 
 The names a path was renamed from.
 
@@ -207,7 +207,7 @@ The names a path was renamed from.
 
 > **textFor**(`name`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:12
+Defined in: github-wiki-to-md/lib/meta/host.ts:15
 
 A page's text.
 

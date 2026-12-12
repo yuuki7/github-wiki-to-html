@@ -8,7 +8,7 @@
 
 > **warnUnlinkedRename**(`plain`, `marked`): `void`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:59
+Defined in: github-wiki-to-md/lib/history/support.ts:62
 
 Warns when a commit deletes and adds .md files no rename could link.
 

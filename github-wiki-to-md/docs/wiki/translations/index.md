@@ -6,6 +6,9 @@
 
 # wiki/translations
 
+The translations directory: one record per file, refused when it cannot
+belong (unknown language, no original, the original's own language).
+
 ## Interfaces
 
 - [TranslationRecord](interfaces/TranslationRecord.md)

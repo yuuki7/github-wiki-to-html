@@ -6,11 +6,7 @@
 
 # Class: WikiError
 
-Defined in: github-wiki-to-md/lib/wiki/errors.ts:6
-
-The error a build fails with on purpose: bad input, an unsupported
-translation, an unsafe output path. Callers can tell it apart from a bug
-or a library error by its class.
+Defined in: github-wiki-to-md/lib/wiki/errors.ts:7
 
 ## Extends
 

@@ -8,7 +8,7 @@
 
 > **syncMeta**(`host`, `pages`, `metaPath`, `__namedParameters?`): `Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\>
 
-Defined in: github-wiki-to-md/lib/meta/sync.ts:49
+Defined in: github-wiki-to-md/lib/meta/sync.ts:54
 
 The synced META rows for these pages; MetaHost says what it reads.
 

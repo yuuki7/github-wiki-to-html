@@ -8,7 +8,7 @@
 
 > **drain**\<`T`\>(`iterator`): `T`[]
 
-Defined in: github-wiki-to-md/lib/history/support.ts:37
+Defined in: github-wiki-to-md/lib/history/support.ts:40
 
 An es-git iterator (no Symbol.iterator) as an array.
 

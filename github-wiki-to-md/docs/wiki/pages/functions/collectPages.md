@@ -8,11 +8,9 @@
 
 > **collectPages**(`history`, `ungeneratedPages`): `string`[]
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:51
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:53
 
-/**
- * The pages this build generates.
- *
+The pages this build generates.
 
 ## Parameters
 
@@ -21,14 +19,12 @@ Defined in: github-wiki-to-md/lib/wiki/pages.ts:51
 [`History`](../../../history/classes/History.md)
 
 The repository.
- *
 
 ### ungeneratedPages
 
 `ReadonlySet`\<`string`\>
 
 Pages never emitted as articles.
- *
 
 ## Returns
 

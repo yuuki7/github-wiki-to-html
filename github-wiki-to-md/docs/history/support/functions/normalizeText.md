@@ -8,7 +8,7 @@
 
 > **normalizeText**(`text`): `string`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:53
+Defined in: github-wiki-to-md/lib/history/support.ts:56
 
 CRLF and CR line endings as LF.
 

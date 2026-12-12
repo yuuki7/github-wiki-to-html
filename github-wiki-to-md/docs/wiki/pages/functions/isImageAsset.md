@@ -8,7 +8,7 @@
 
 > **isImageAsset**(`name`): `boolean`
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:32
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:36
 
 Whether a root file name is an image asset.
 

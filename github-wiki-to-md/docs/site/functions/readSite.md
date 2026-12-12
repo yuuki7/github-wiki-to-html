@@ -8,7 +8,7 @@
 
 > **readSite**(`sitePath`): `ConverterSite`
 
-Defined in: github-wiki-to-md/lib/site.ts:24
+Defined in: github-wiki-to-md/lib/site.ts:27
 
 Reads and validates data/site.json.
 

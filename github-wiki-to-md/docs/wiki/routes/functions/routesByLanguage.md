@@ -8,11 +8,9 @@
 
 > **routesByLanguage**(`languages`, `versions`, `meta`, `supportedLanguages`): `Map`\<`string`, [`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md)\>
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:150
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:151
 
-/**
- * The link routes of every emitted language.
- *
+The link routes of every emitted language.
 
 ## Parameters
 
@@ -21,28 +19,24 @@ Defined in: github-wiki-to-md/lib/wiki/routes.ts:150
 readonly `string`[]
 
 The languages emitted.
- *
 
 ### versions
 
 `ReadonlyMap`\<`string`, `ReadonlyMap`\<`string`, `boolean`\>\>
 
 The version map.
- *
 
 ### meta
 
 `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
 
 The META rows.
- *
 
 ### supportedLanguages
 
 readonly `string`[]
 
 The declared languages.
- *
 
 ## Returns
 

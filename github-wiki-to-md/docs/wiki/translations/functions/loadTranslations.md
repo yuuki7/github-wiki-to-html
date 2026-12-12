@@ -8,11 +8,9 @@
 
 > **loadTranslations**(`translationsDir`, `supportedLanguages`, `siteLanguage`, `originals`): [`TranslationRecord`](../interfaces/TranslationRecord.md)[]
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:31
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:36
 
-/**
- * Reads the translation files supplied as data.
- *
+Reads the translation files supplied as data.
 
 ## Parameters
 
@@ -21,28 +19,24 @@ Defined in: github-wiki-to-md/lib/wiki/translations.ts:31
 `string` \| `null`
 
 The directory, one subdirectory per language.
- *
 
 ### supportedLanguages
 
 readonly `string`[]
 
 The site's declared languages.
- *
 
 ### siteLanguage
 
 `string` \| `null`
 
 The site's language, which may not restate specials.
- *
 
 ### originals
 
 `ReadonlyMap`\<`string`, [`OriginalPage`](../../pages/interfaces/OriginalPage.md)\>
 
 The original pages, by slug.
- *
 
 ## Returns
 

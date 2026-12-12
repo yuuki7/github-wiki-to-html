@@ -6,6 +6,9 @@
 
 # meta/rows
 
+Rebuilding one article row: inherited fields, refreshed dates, and the
+fresh row a page with no META history gets.
+
 ## Functions
 
 - [basenameSlug](functions/basenameSlug.md)

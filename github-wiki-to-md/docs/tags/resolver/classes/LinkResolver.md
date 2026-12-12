@@ -6,7 +6,11 @@
 
 # Class: LinkResolver
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:20
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:25
+
+Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
+which may be absent (no canonicalization, no language prefix). Carried as one object instead of
+threading the pair through every step.
 
 ## Constructors
 
@@ -14,7 +18,7 @@ Defined in: github-wiki-to-md/lib/tags/resolver.ts:20
 
 > **new LinkResolver**(`linkIndex`, `routes`): `LinkResolver`
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:24
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:29
 
 #### Parameters
 
@@ -36,7 +40,7 @@ Defined in: github-wiki-to-md/lib/tags/resolver.ts:24
 
 > **canonicalFileName**(`target`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:65
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:70
 
 A file target canonicalized to the wiki's spelling.
 
@@ -56,7 +60,7 @@ A file target canonicalized to the wiki's spelling.
 
 > **renderAnchor**(`ref`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:73
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:78
 
 One wikilink as a Markdown link.
 
@@ -76,7 +80,7 @@ One wikilink as a Markdown link.
 
 > **renderImage**(`ref`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:79
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:84
 
 One wikilink as a Markdown image.
 
@@ -96,7 +100,7 @@ One wikilink as a Markdown image.
 
 > **resolveLinkTarget**(`target`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:43
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:48
 
 A target canonicalized to the wiki's spelling and routed.
 
@@ -116,7 +120,7 @@ A target canonicalized to the wiki's spelling and routed.
 
 > **splitRef**(`ref`): \[`string`, `string`\]
 
-Defined in: github-wiki-to-md/lib/tags/resolver.ts:30
+Defined in: github-wiki-to-md/lib/tags/resolver.ts:35
 
 A wikilink's resolved target and display text.
 

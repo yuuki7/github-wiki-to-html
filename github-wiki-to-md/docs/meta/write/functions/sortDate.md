@@ -8,7 +8,7 @@
 
 > **sortDate**(`row`, `rows`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/write.ts:105
+Defined in: github-wiki-to-md/lib/meta/write.ts:106
 
 The creation date a row sorts by.
 

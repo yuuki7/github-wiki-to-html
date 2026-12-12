@@ -6,6 +6,9 @@
 
 # tags/names
 
+The dialect's vocabulary: name indexes, URL spelling, and the pipe and
+image readings wikilinks share.
+
 ## Interfaces
 
 - [LinkIndex](interfaces/LinkIndex.md)

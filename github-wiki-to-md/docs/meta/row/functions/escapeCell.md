@@ -8,7 +8,7 @@
 
 > **escapeCell**(`text`): `string`
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:40
+Defined in: github-wiki-to-md/lib/meta/row.ts:43
 
 Escapes a value for one META.md table cell.
 

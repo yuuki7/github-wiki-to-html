@@ -8,7 +8,7 @@
 
 > **escapeUrlPath**(`value`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:91
+Defined in: github-wiki-to-md/lib/tags/names.ts:99
 
 encodeURIComponent: the one spelling of a path segment.
 

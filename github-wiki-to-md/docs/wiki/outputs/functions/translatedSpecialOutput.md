@@ -8,7 +8,7 @@
 
 > **translatedSpecialOutput**(`host`, `record`, `routes?`): `string`
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:92
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:91
 
 A translated special page's output.
 

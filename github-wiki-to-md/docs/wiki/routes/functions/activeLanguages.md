@@ -8,7 +8,7 @@
 
 > **activeLanguages**(`versions`, `translations`, `siteLanguage`): `string`[]
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:48
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:52
 
 Every language with output.
 

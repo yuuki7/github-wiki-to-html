@@ -8,7 +8,7 @@
 
 > **redirectTargetRow**(`rows`, `row`): [`MetaRow`](../../row/interfaces/MetaRow.md) \| `null`
 
-Defined in: github-wiki-to-md/lib/meta/table.ts:86
+Defined in: github-wiki-to-md/lib/meta/table.ts:91
 
 The article row a redirect ultimately names, or null for a broken chain.
 

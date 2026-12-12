@@ -6,6 +6,9 @@
 
 # meta/row
 
+The META.md row: its shape, and the table cells it is read from and
+written as.
+
 ## Interfaces
 
 - [MetaRow](interfaces/MetaRow.md)

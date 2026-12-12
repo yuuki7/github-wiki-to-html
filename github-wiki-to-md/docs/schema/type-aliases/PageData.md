@@ -8,6 +8,6 @@
 
 > **PageData** = `z.infer`\<*typeof* `pageSchema`\>
 
-Defined in: github-wiki-to-md/lib/schema.ts:72
+Defined in: github-wiki-to-md/lib/schema.ts:77
 
 One content file's front matter, by page kind.

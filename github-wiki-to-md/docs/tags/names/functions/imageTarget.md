@@ -8,7 +8,7 @@
 
 > **imageTarget**(`ref`): `boolean`
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:130
+Defined in: github-wiki-to-md/lib/tags/names.ts:138
 
 Whether a wikilink names an image, by extension alone.
 

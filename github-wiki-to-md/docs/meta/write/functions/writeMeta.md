@@ -8,7 +8,7 @@
 
 > **writeMeta**(`metaPath`, `rows`): `void`
 
-Defined in: github-wiki-to-md/lib/meta/write.ts:13
+Defined in: github-wiki-to-md/lib/meta/write.ts:16
 
 Writes the rows as META.md.
 

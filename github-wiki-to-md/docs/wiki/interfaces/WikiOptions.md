@@ -6,7 +6,7 @@
 
 # Interface: WikiOptions
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:13
+Defined in: github-wiki-to-md/lib/wiki/index.ts:19
 
 The build's settings. Every one is optional; the defaults are the site's own conventions.
 
@@ -16,7 +16,7 @@ The build's settings. Every one is optional; the defaults are the site's own con
 
 > `optional` **ignoreMeta?**: `boolean`
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:16
+Defined in: github-wiki-to-md/lib/wiki/index.ts:22
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: github-wiki-to-md/lib/wiki/index.ts:16
 
 > `optional` **prevHead?**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:17
+Defined in: github-wiki-to-md/lib/wiki/index.ts:23
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: github-wiki-to-md/lib/wiki/index.ts:17
 
 > `optional` **siteLanguage?**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:18
+Defined in: github-wiki-to-md/lib/wiki/index.ts:24
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: github-wiki-to-md/lib/wiki/index.ts:18
 
 > `optional` **supportedLanguages?**: readonly `string`[]
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:19
+Defined in: github-wiki-to-md/lib/wiki/index.ts:25
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: github-wiki-to-md/lib/wiki/index.ts:19
 
 > `optional` **translationsDir?**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:20
+Defined in: github-wiki-to-md/lib/wiki/index.ts:26
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: github-wiki-to-md/lib/wiki/index.ts:20
 
 > `optional` **ungeneratedPages?**: `ReadonlySet`\<`string`\>
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:14
+Defined in: github-wiki-to-md/lib/wiki/index.ts:20
 
 ***
 
@@ -64,4 +64,4 @@ Defined in: github-wiki-to-md/lib/wiki/index.ts:14
 
 > `optional` **unlistedPages?**: `ReadonlySet`\<`string`\>
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:15
+Defined in: github-wiki-to-md/lib/wiki/index.ts:21

@@ -8,7 +8,7 @@
 
 > **slugForTitle**(`title`): `string`
 
-Defined in: github-wiki-to-md/lib/slugs.ts:12
+Defined in: github-wiki-to-md/lib/slugs.ts:14
 
 A title's slug, gollum's way: spaces to hyphens, the rest untouched.
 

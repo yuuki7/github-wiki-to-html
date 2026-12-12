@@ -8,7 +8,7 @@
 
 > **refreshRow**(`host`, `page`, `previous`): [`MetaRow`](../../row/interfaces/MetaRow.md)
 
-Defined in: github-wiki-to-md/lib/meta/rows.ts:62
+Defined in: github-wiki-to-md/lib/meta/rows.ts:64
 
 Rebuilds one article row, keeping curated fields and refreshing the date.
 

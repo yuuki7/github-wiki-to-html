@@ -6,7 +6,7 @@
 
 # Interface: CommitInfo
 
-Defined in: github-wiki-to-md/lib/history/support.ts:4
+Defined in: github-wiki-to-md/lib/history/support.ts:7
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: github-wiki-to-md/lib/history/support.ts:4
 
 > **author**: `string`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:8
+Defined in: github-wiki-to-md/lib/history/support.ts:11
 
 The author's name.
 
@@ -24,7 +24,7 @@ The author's name.
 
 > **id**: `string`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:6
+Defined in: github-wiki-to-md/lib/history/support.ts:9
 
 The commit id.
 
@@ -34,6 +34,6 @@ The commit id.
 
 > **time**: `Date`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:10
+Defined in: github-wiki-to-md/lib/history/support.ts:13
 
 The commit time.

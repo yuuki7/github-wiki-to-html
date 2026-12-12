@@ -8,7 +8,7 @@
 
 > **escapeMarkdownText**(`text`): `string`
 
-Defined in: github-wiki-to-md/lib/tags/names.ts:94
+Defined in: github-wiki-to-md/lib/tags/names.ts:102
 
 Text safe inside a Markdown link label.
 

@@ -6,7 +6,7 @@
 
 # Interface: CommitBounds
 
-Defined in: github-wiki-to-md/lib/history/support.ts:16
+Defined in: github-wiki-to-md/lib/history/support.ts:19
 
 The earliest and latest commits touching one page: its creation and last modification.
 
@@ -16,7 +16,7 @@ The earliest and latest commits touching one page: its creation and last modific
 
 > **earliest**: [`CommitInfo`](CommitInfo.md) \| `null`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:18
+Defined in: github-wiki-to-md/lib/history/support.ts:21
 
 The oldest commit touching the page.
 
@@ -26,6 +26,6 @@ The oldest commit touching the page.
 
 > **latest**: [`CommitInfo`](CommitInfo.md) \| `null`
 
-Defined in: github-wiki-to-md/lib/history/support.ts:20
+Defined in: github-wiki-to-md/lib/history/support.ts:23
 
 The newest commit touching the page.

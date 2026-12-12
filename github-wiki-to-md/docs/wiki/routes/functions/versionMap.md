@@ -8,7 +8,7 @@
 
 > **versionMap**(`originals`, `translations`): [`VersionMap`](../type-aliases/VersionMap.md)
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:18
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:23
 
 Which languages each page exists in.
 

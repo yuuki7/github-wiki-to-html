@@ -6,6 +6,8 @@
 
 # meta
 
+The META.md model's public surface: rows, the table, and the sync.
+
 ## References
 
 ### absorbRenames

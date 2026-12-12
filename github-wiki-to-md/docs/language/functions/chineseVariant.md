@@ -8,7 +8,7 @@
 
 > **chineseVariant**(`code`, `text?`): `string`
 
-Defined in: github-wiki-to-md/lib/language.ts:51
+Defined in: github-wiki-to-md/lib/language.ts:55
 
 Which Chinese script a code names.
 

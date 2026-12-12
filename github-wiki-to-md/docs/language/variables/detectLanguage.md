@@ -8,7 +8,7 @@
 
 > `const` **detectLanguage**: [`LanguageDetector`](../type-aliases/LanguageDetector.md)
 
-Defined in: github-wiki-to-md/lib/language.ts:94
+Defined in: github-wiki-to-md/lib/language.ts:96
 
 The placeholder language detector: writing systems only.
 

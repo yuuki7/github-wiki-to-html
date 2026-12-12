@@ -6,7 +6,7 @@
 
 # Interface: TranslationRecord
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:9
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:15
 
 One translation file: the original's slug, its language, its optional title, its body, and whether it restates a special page.
 
@@ -16,7 +16,7 @@ One translation file: the original's slug, its language, its optional title, its
 
 > **body**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:17
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:23
 
 The translated Markdown.
 
@@ -26,7 +26,7 @@ The translated Markdown.
 
 > **language**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:13
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:19
 
 The translation's language.
 
@@ -36,7 +36,7 @@ The translation's language.
 
 > **slug**: `string`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:11
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:17
 
 The original page's slug.
 
@@ -46,7 +46,7 @@ The original page's slug.
 
 > **special**: `boolean`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:19
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:25
 
 Whether it restates a special page.
 
@@ -56,6 +56,6 @@ Whether it restates a special page.
 
 > **title**: `string` \| `null`
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:15
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:21
 
 The translated title, when the file has one.

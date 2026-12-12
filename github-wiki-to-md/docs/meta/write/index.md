@@ -6,6 +6,8 @@
 
 # meta/write
 
+META.md written back: the table in its sorted order, atomically.
+
 ## Functions
 
 - [sortDate](functions/sortDate.md)
