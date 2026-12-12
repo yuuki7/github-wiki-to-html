@@ -11,7 +11,7 @@ function loadTranslations(
 ): TranslationRecord[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:36
+Defined in: github-wiki-to-md/lib/wiki/translations.ts:37
 
 Reads the translation files supplied as data.
 

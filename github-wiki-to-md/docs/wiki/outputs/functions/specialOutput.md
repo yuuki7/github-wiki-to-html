@@ -11,7 +11,7 @@ function specialOutput(
 ): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:59
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:60
 
 A special page's output, in the site's language when it has one.
 

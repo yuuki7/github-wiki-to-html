@@ -31,9 +31,10 @@
 | [wiki/build](wiki/build/index.md) | The build's orchestration: pages, translations, routes, and every output kind, from one resolved view of the wiki. |
 | [wiki/errors](wiki/errors/index.md) | The error a build fails with on purpose: bad input, an unsupported translation, an unsafe output path. Callers can tell it apart from a bug or a library error by its class. |
 | [wiki/front-matter](wiki/front-matter/index.md) | A page's front matter and its rendered body: the block the site reads, and the author and dates it carries. |
+| [wiki/links](wiki/links/index.md) | Re-routing a translated page's links: its body is GFM translated from the original's, so its internal links still name the original's language. Each is rewritten to the version the translation's language serves, and nothing else in the document is touched. |
 | [wiki/output-host](wiki/output-host/index.md) | What rendering a page needs from the wiki, and nothing more. |
 | [wiki/outputs](wiki/outputs/index.md) | The page outputs: an article's front matter, the special pages, the translations, and the redirect rows. |
 | [wiki/pages](wiki/pages/index.md) | Reading the wiki's pages: root entries, the generated page list, the link index, the originals and their languages. |
 | [wiki/routes](wiki/routes/index.md) | The language matrix of the build and the link routes it gives each language, with the checks that refuse an incomplete or ambiguous one. |
-| [wiki/translations](wiki/translations/index.md) | The translations directory: one record per file, refused when it cannot belong (unknown language, no original, the original's own language). |
+| [wiki/translations](wiki/translations/index.md) | The translations directory: one record per file, refused when it cannot belong (unknown language, no original, the original's own language). A translation is GFM, translated from the converted page, never wiki dialect. |
 | [wiki/write](wiki/write/index.md) | Writing the tree: confined paths only, stale generated files removed, META.md written back last. |

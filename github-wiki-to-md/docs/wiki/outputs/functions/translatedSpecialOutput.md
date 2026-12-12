@@ -10,7 +10,7 @@ function translatedSpecialOutput(
 ): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:91
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:92
 
 A translated special page's output.
 

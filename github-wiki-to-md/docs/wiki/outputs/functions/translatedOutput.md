@@ -12,7 +12,7 @@ function translatedOutput(
 ): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:124
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:126
 
 A translated article's output.
 
