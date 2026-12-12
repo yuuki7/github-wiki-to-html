@@ -66,9 +66,12 @@ const specialSchema = z
 
 const pageSchema = z.discriminatedUnion("kind", [articleSchema, redirectSchema, specialSchema]);
 
+/** One article's front matter, as parsed. */
 export type ArticleData = z.infer<typeof articleSchema>;
+/** One content file's front matter, by page kind. */
 export type PageData = z.infer<typeof pageSchema>;
 
+/** Validates one file's front matter, naming the file in the error. */
 export const parsePageData = (data: unknown, filePath: string): PageData => {
   const parsed = pageSchema.safeParse(data);
   if (!parsed.success) {

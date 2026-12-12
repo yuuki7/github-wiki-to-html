@@ -13,6 +13,7 @@ interface ConverterSite {
   languages: string[];
 }
 
+/** Reads and validates data/site.json: the language and the supported languages. */
 export const readSite = (sitePath: string): ConverterSite => {
   if (!fs.existsSync(sitePath)) {
     throw new Error(`site metadata not found: ${sitePath}`);

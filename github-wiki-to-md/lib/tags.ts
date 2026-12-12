@@ -19,11 +19,10 @@ type ParentNode = Tree["parentNode"];
 type ChildNode = Tree["childNode"];
 type TextNode = Tree["textNode"];
 
-// For one rendered language: slug -> the URL prefix a link to that slug must use.
+/** The URL prefix of each page, by slug, as linked from a page in one language. */
 export type LinkRoutes = ReadonlyMap<string, string>;
 
-// A wiki's names for canonicalizing link targets: pages and files, each keyed by exact spelling and
-// by folded key, valued by the canonical spelling.
+/** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
 export interface LinkIndex {
   pages: ReadonlyMap<string, string>;
   files: ReadonlyMap<string, string>;
@@ -37,9 +36,7 @@ const tocLiterals = new Set(["_TOC_", "__TOC__"]);
 // run long. The negated class keeps the scan linear, and a match can never span lines. A body
 // containing brackets is not a wikilink at all.
 const wikilinkPattern = /!?\[\[([^[\]\n]+)\]\]/gu;
-// The image file extensions the wiki recognizes, in one place: the dialect decides image targets by
-// them and the converter copies assets by them. A query or fragment after the extension still
-// counts as an image target.
+/** The image file extensions the wiki recognizes. */
 export const imageFileExtensions = ["png", "jpg", "jpeg", "gif", "webp", "svg"] as const;
 const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")})([?#].*)?$`, "iu");
 
@@ -59,6 +56,7 @@ const buildNameIndex = (names: readonly string[]): Map<string, string> => {
   return index;
 };
 
+/** Builds the lenient name index for a wiki's pages and assets. */
 export const buildLinkIndex = (
   pageSlugs: readonly string[],
   assetNames: readonly string[],
@@ -186,6 +184,7 @@ class LinkResolver {
   }
 }
 
+/** Converts one page of GitHub Wiki Markdown to standard GFM Markdown. */
 export const render = (
   source: string,
   options: { linkIndex?: LinkIndex | undefined; routes?: LinkRoutes | undefined } = {},

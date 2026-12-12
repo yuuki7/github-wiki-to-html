@@ -3,13 +3,13 @@
 // indistinguishable from a mapped space -- so titleForSlug turns every hyphen back into a space and
 // no round trip is assumed.
 
+/** A title's slug: spaces become hyphens, everything else passes (gollum's rule). */
 export const slugForTitle = (title: string): string => title.trim().replaceAll(" ", "-");
 
+/** A slug's title: hyphens read as spaces (lossy by design). */
 export const titleForSlug = (slug: string): string => slug.replaceAll("-", " ");
 
-// Whether a slug is usable as a generated page's or redirect's path segment: no separators or
-// parent references, never hidden or empty, short enough for a filesystem name. It may still be a
-// title; it just cannot escape the output tree.
+/** Whether a slug is usable as one path segment: no separators, not hidden, not too long. */
 export const isSafeSlug = (slug: string): boolean => {
   if (slug === "" || slug === "." || slug === "..") {
     return false;

@@ -8,6 +8,7 @@ import path from "node:path";
 import { type CommitBounds, commitIsoTime } from "./history.ts";
 import { detectLanguage, normalizeLanguage } from "./language.ts";
 import { slugForTitle, titleForSlug, isSafeSlug } from "./slugs.ts";
+/** One row of META.md: a page or old name, with author, dates, language and redirect target. */
 export interface MetaRow {
   slug: string;
   title: string;
@@ -18,8 +19,7 @@ export interface MetaRow {
   redirectTo: string | null;
 }
 
-// What the sync needs from the wiki, no more: history queries, page text and build settings. An
-// interface, so tests can drive it and the sync need not depend on the converter class.
+/** What the sync needs from the wiki: history queries, page text and build settings. */
 export interface MetaHost {
   renameHistoryFor(path: string): string[];
   commitBoundsFor(path: string): CommitBounds;
@@ -44,8 +44,7 @@ const metaTableHeader = [
   `| ${META_HEADERS.map(() => "---").join(" | ")} |`,
 ];
 
-// Escapes a value for one META.md table cell; newlines collapse to spaces and the value is trimmed,
-// so the round trip is lossy.
+/** Escapes a value for one META.md table cell. */
 export const escapeCell = (text: string | null | undefined): string =>
   (text ?? "")
     .replaceAll("\\", "\\\\")
@@ -53,9 +52,7 @@ export const escapeCell = (text: string | null | undefined): string =>
     .replaceAll(/[\r\n]+/gu, " ")
     .trim();
 
-// Splits a table line into trimmed cells, undoing backslash escapes: "\\" and "\|" are
-// two-character sequences, any other backslash is kept verbatim. A line that is not a table row
-// yields no cells.
+/** Splits a table line into cells, undressing backslash escapes. */
 export const splitCells = (line: string): string[] => {
   const body = line.replace(/\n$/u, "");
   if (!body.startsWith("|") || !body.endsWith("|")) {
@@ -81,6 +78,7 @@ export const splitCells = (line: string): string[] => {
   return cells.map((cell) => cell.trim());
 };
 
+/** One META.md table line for raw cell values, escaped and padded. */
 export const tableLine = (values: readonly string[]): string => {
   const inner = values
     .map((value) => escapeCell(value))
@@ -89,8 +87,7 @@ export const tableLine = (values: readonly string[]): string => {
   return `|${inner}|`;
 };
 
-// The rows already in META.md, keyed by slug, legacy format converted and redirect languages
-// inherited; a duplicate row is fatal. Empty when ignoreMeta is set or the file does not exist.
+/** The rows already in META.md, by slug; empty when the file does not exist. */
 export const loadMeta = (
   metaPath: string,
   { ignoreMeta = false }: { ignoreMeta?: boolean } = {},
@@ -235,8 +232,7 @@ const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   return rewritten;
 };
 
-// One parsed row, or null for a header, separator, blank or non-table line. A broken row is fatal,
-// not skipped: the sync rewrites META.md from what it read.
+/** One parsed row, or null for a header, separator or blank line. A broken row is fatal. */
 export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
   const location = lineNumber === undefined ? "" : ` (line ${lineNumber})`;
   const cells = splitCells(line);
@@ -289,9 +285,7 @@ export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
 
 const basenameSlug = (page: string): string => path.basename(page, ".md");
 
-// The synced rows for these pages, by slug; a page with no usable row is rebuilt from history, a
-// deleted page's row is dropped. This only computes: the caller writes META.md back. With prevHead,
-// untouched pages keep their row.
+/** The synced rows for these pages, by slug. Computing never writes; writeMeta does. */
 export const syncMeta = (
   host: MetaHost,
   pages: readonly string[],
@@ -413,8 +407,7 @@ const absorbRenames = (
   }
 };
 
-// Flattens each redirect onto the article it ultimately names, through any chain. Missing target or
-// cycle is fatal: keeping it would point the redirect nowhere.
+/** Flattens each redirect onto the article it names; a missing target or cycle is fatal. */
 export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null) {
@@ -541,9 +534,7 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
 
 const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
 
-// Writes the table: newest creation first, slug breaking ties; a redirect sorts by its target's
-// date and follows articles on a tie, so redirects must already be resolved to articles. No write
-// when the file already holds exactly this.
+/** Writes the rows as META.md, sorted, and only when the content changes. */
 export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>): void => {
   const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...rows.values()].sort(
@@ -572,9 +563,7 @@ export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>):
   writeAtomically(metaPath, content);
 };
 
-// The language a row's cell carries in the file: a redirect row whose
-// language is its target's writes an empty cell, since the target's row
-// already states it.
+/** The language cell to write: empty for a redirect whose language is its target's. */
 export const writtenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
   if (row.redirectTo === null) {
     return row.language;
@@ -583,6 +572,7 @@ export const writtenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>
   return target && target.language === row.language ? "" : row.language;
 };
 
+/** The creation date a row sorts by: its own, or a redirect's target's. */
 export const sortDate = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
   if (row.redirectTo === null) {
     return row.creationDate;

@@ -3,6 +3,7 @@
 // directly, otherwise script-only characters are counted. Detection is a writing-system heuristic
 // behind one type, replaceable later.
 
+/** Names a text's language code. A placeholder today, for a local or cloud LLM later. */
 export type LanguageDetector = (text: string) => string;
 
 // Characters whose Simplified and Traditional forms differ, in matching order; shared characters
@@ -40,8 +41,7 @@ const countOf = (text: string, characters: string): number => {
   return count;
 };
 
-// Which Chinese script a lower-cased code names: region codes decide directly; otherwise the text
-// decides, defaulting to Simplified with no text.
+/** Which Chinese script a code names: region codes decide it, any other code is decided by the text. */
 export const chineseVariant = (code: string, text?: string): string => {
   if (["zh-tw", "zh-hk", "zh-mo", "zh-hant"].includes(code)) {
     return "zh-hant";
@@ -55,9 +55,7 @@ export const chineseVariant = (code: string, text?: string): string => {
   return countOf(text, TRADITIONAL_ONLY) > countOf(text, SIMPLIFIED_ONLY) ? "zh-hant" : "zh";
 };
 
-// A language code in the site's directory form: Chinese resolves to "zh" or "zh-hant", region
-// variants of supported languages collapse, and unknown codes pass through lower-cased, the form
-// URLs carry language tags in. Empty input is null.
+/** A language code in the site's directory form (Chinese to zh/zh-hant), or null. */
 export const normalizeLanguage = (
   code: string | null | undefined,
   text?: string | null,
@@ -74,8 +72,7 @@ export const normalizeLanguage = (
   return supported.includes(base) ? base : downcased;
 };
 
-// Writing-system heuristic, in priority order: kana, Hangul, Arabic, Han;
-// anything else is English. Chinese script is left to normalization.
+/** Detects a text's language from its writing system (the placeholder detector). */
 export const detectLanguage: LanguageDetector = (text: string): string => {
   if (/[\u3040-\u30ff]/u.test(text)) {
     return "ja";

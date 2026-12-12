@@ -22,7 +22,6 @@
     "github-wiki-to-md": "./bin/github-wiki-to-md.ts"
   },
   "scripts": {
-    "convert": "node bin/github-wiki-to-md.ts",
     "test": "vitest run",
     "test:changed": "vitest run --changed",
     "test:coverage": "vitest run --coverage",

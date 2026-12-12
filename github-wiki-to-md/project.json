@@ -5,8 +5,7 @@
     "convert": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm run convert",
-        "cwd": "github-wiki-to-md"
+        "command": "node github-wiki-to-md/bin/github-wiki-to-md.ts"
       }
     },
     "test": {

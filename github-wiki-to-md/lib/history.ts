@@ -9,6 +9,7 @@ interface CommitInfo {
   time: Date;
 }
 
+/** The earliest and latest commits touching one page: its creation and last modification. */
 export interface CommitBounds {
   earliest: CommitInfo | null;
   latest: CommitInfo | null;
@@ -31,9 +32,10 @@ const drain = <T>(iterator: Iterator<T>): T[] => {
   return items;
 };
 
-// A commit's committer time at second precision, the form front matter dates carry.
+/** A commit time at the front matter's precision: ISO 8601, UTC, seconds. */
 export const commitIsoTime = isoSecond;
 
+/** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */
 export class History {
   readonly #repo: Repository;
   readonly #head: string;
@@ -67,6 +69,11 @@ export class History {
 
   entryObject(entry: TreeEntry): GitObject {
     return entry.toObject(this.#repo);
+  }
+
+  /** Every entry in the HEAD tree's root (the wiki is flat: no subtrees). */
+  rootEntries(): TreeEntry[] {
+    return drain(this.headTree().iter()).filter((entry) => entry.type() !== "Tree");
   }
 
   // Looks up a path in the given tree, HEAD's by default. The wiki is flat, so callers pass plain
