@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // in the site (`md-to-html/`), the site reaches the module only through its
 // package entries, and one module names data/site.json.
 
-const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const collectTsFiles = (dir: string): string[] => {
   const files: string[] = [];

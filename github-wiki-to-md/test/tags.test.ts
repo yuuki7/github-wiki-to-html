@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { buildLinkIndex, render } from "../../lib/tags.ts";
+import { buildLinkIndex, render } from "../lib/tags.ts";
 
 test("a wikilink outside raw HTML becomes a Markdown link", () => {
   assert.equal(
