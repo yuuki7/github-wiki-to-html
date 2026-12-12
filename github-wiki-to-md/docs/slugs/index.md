@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../index.md)
-
-***
-
 [@wikinder/github-wiki](../index.md) / slugs
 
 # slugs
@@ -13,6 +9,8 @@ no round trip is assumed.
 
 ## Functions
 
-- [isSafeSlug](functions/isSafeSlug.md)
-- [slugForTitle](functions/slugForTitle.md)
-- [titleForSlug](functions/titleForSlug.md)
+| Function | Description |
+| ------ | ------ |
+| [isSafeSlug](functions/isSafeSlug.md) | Whether a slug is usable as one path segment. |
+| [slugForTitle](functions/slugForTitle.md) | A title's slug, gollum's way: spaces to hyphens, the rest untouched. |
+| [titleForSlug](functions/titleForSlug.md) | A slug's title: hyphens read as spaces, lossy by design. |

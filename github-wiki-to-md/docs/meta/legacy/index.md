@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / meta/legacy
 
 # meta/legacy
@@ -11,5 +7,7 @@ the current row shape.
 
 ## Functions
 
-- [legacyFormat](functions/legacyFormat.md)
-- [legacyLinesToCurrent](functions/legacyLinesToCurrent.md)
+| Function | Description |
+| ------ | ------ |
+| [legacyFormat](functions/legacyFormat.md) | Whether the file still uses the legacy Aliases column, judged by its header. |
+| [legacyLinesToCurrent](functions/legacyLinesToCurrent.md) | Legacy lines rewritten in the current table form, in memory. |

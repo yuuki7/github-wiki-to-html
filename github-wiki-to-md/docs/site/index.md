@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../index.md)
-
-***
-
 [@wikinder/github-wiki](../index.md) / site
 
 # site
@@ -11,4 +7,6 @@ the build instead of producing a wrong site. The site validates the whole file o
 
 ## Functions
 
-- [readSite](functions/readSite.md)
+| Function | Description |
+| ------ | ------ |
+| [readSite](functions/readSite.md) | Reads and validates data/site.json. |

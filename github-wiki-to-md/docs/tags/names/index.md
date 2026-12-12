@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / tags/names
 
 # tags/names
@@ -11,26 +7,34 @@ image readings wikilinks share.
 
 ## Interfaces
 
-- [LinkIndex](interfaces/LinkIndex.md)
+| Interface | Description |
+| ------ | ------ |
+| [LinkIndex](interfaces/LinkIndex.md) | A wiki's names for lenient link lookup: pages and files, by exact and folded key. |
 
 ## Type Aliases
 
-- [LinkRoutes](type-aliases/LinkRoutes.md)
+| Type Alias | Description |
+| ------ | ------ |
+| [LinkRoutes](type-aliases/LinkRoutes.md) | The URL prefix of each page, by slug, as linked from a page in one language. |
 
 ## Variables
 
-- [imageFileExtensions](variables/imageFileExtensions.md)
-- [rawTextElements](variables/rawTextElements.md)
-- [wikilinkPattern](variables/wikilinkPattern.md)
+| Variable | Description |
+| ------ | ------ |
+| [imageFileExtensions](variables/imageFileExtensions.md) | The image file extensions the wiki recognizes. |
+| [rawTextElements](variables/rawTextElements.md) | Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be rewritten. |
+| [wikilinkPattern](variables/wikilinkPattern.md) | No length cap on the tag body: gollum sets none, and the label of a piped link can legitimately run long. The negated class keeps the scan linear, and a match can never span lines. A body containing brackets is not a wikilink at all. |
 
 ## Functions
 
-- [buildLinkIndex](functions/buildLinkIndex.md)
-- [escapeMarkdownText](functions/escapeMarkdownText.md)
-- [escapeUrlPath](functions/escapeUrlPath.md)
-- [imageParts](functions/imageParts.md)
-- [imageTarget](functions/imageTarget.md)
-- [indexLookup](functions/indexLookup.md)
-- [linkDestination](functions/linkDestination.md)
-- [pipeParts](functions/pipeParts.md)
-- [tocLiteral](functions/tocLiteral.md)
+| Function | Description |
+| ------ | ------ |
+| [buildLinkIndex](functions/buildLinkIndex.md) | The lenient name index for a wiki's pages and assets. |
+| [escapeMarkdownText](functions/escapeMarkdownText.md) | Text safe inside a Markdown link label. |
+| [escapeUrlPath](functions/escapeUrlPath.md) | encodeURIComponent: the one spelling of a path segment. |
+| [imageParts](functions/imageParts.md) | An image's target and alt: the second pipe part, or the file name. |
+| [imageTarget](functions/imageTarget.md) | Whether a wikilink names an image, by extension alone. |
+| [indexLookup](functions/indexLookup.md) | Exact spelling first, then the folded key. |
+| [linkDestination](functions/linkDestination.md) | A URL as an angle-bracketed Markdown destination. |
+| [pipeParts](functions/pipeParts.md) | A wikilink's pipe parts, stripped, trailing empties dropped. |
+| [tocLiteral](functions/tocLiteral.md) | Whether a wikilink body is a literal TOC marker, left as written. |

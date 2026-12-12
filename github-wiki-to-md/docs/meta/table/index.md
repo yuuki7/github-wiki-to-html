@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / meta/table
 
 # meta/table
@@ -11,5 +7,7 @@ they may come in.
 
 ## Functions
 
-- [loadMeta](functions/loadMeta.md)
-- [redirectTargetRow](functions/redirectTargetRow.md)
+| Function | Description |
+| ------ | ------ |
+| [loadMeta](functions/loadMeta.md) | The rows already in META.md. |
+| [redirectTargetRow](functions/redirectTargetRow.md) | The article row a redirect ultimately names, or null for a broken chain. |

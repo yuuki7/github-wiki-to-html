@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / meta/sync
 
 # meta/sync
@@ -11,4 +7,6 @@ all, in a full or an incremental pass.
 
 ## Functions
 
-- [syncMeta](functions/syncMeta.md)
+| Function | Description |
+| ------ | ------ |
+| [syncMeta](functions/syncMeta.md) | The synced META rows for these pages; MetaHost says what it reads. |

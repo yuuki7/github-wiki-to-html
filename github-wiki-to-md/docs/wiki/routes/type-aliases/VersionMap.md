@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/routes](../index.md) / VersionMap
 
 # Type Alias: VersionMap
 
-> **VersionMap** = `Map`\<`string`, `Map`\<`string`, `boolean`\>\>
+```ts
+type VersionMap = Map<string, Map<string, boolean>>;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/routes.ts:15
 

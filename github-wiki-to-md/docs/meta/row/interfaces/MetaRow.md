@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [meta/row](../index.md) / MetaRow
 
 # Interface: MetaRow
@@ -12,70 +8,12 @@ One row of META.md: a page or old name, with author, dates, language and redirec
 
 ## Properties
 
-### author
-
-> **author**: `string`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:16
-
-The author, curated or from git.
-
-***
-
-### creationDate
-
-> **creationDate**: `string`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:18
-
-ISO creation date.
-
-***
-
-### language
-
-> **language**: `string`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:22
-
-The language the page had under this name.
-
-***
-
-### modifiedDate
-
-> **modifiedDate**: `string`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:20
-
-ISO last-modification date.
-
-***
-
-### redirectTo
-
-> **redirectTo**: `string` \| `null`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:24
-
-The current title this old name redirects to, or null.
-
-***
-
-### slug
-
-> **slug**: `string`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:12
-
-The row's page name, as a slug.
-
-***
-
-### title
-
-> **title**: `string`
-
-Defined in: github-wiki-to-md/lib/meta/row.ts:14
-
-The title, as a human wrote it.
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| <a id="property-author"></a> `author` | `string` | The author, curated or from git. | github-wiki-to-md/lib/meta/row.ts:16 |
+| <a id="property-creationdate"></a> `creationDate` | `string` | ISO creation date. | github-wiki-to-md/lib/meta/row.ts:18 |
+| <a id="property-language"></a> `language` | `string` | The language the page had under this name. | github-wiki-to-md/lib/meta/row.ts:22 |
+| <a id="property-modifieddate"></a> `modifiedDate` | `string` | ISO last-modification date. | github-wiki-to-md/lib/meta/row.ts:20 |
+| <a id="property-redirectto"></a> `redirectTo` | `string` \| `null` | The current title this old name redirects to, or null. | github-wiki-to-md/lib/meta/row.ts:24 |
+| <a id="property-slug"></a> `slug` | `string` | The row's page name, as a slug. | github-wiki-to-md/lib/meta/row.ts:12 |
+| <a id="property-title"></a> `title` | `string` | The title, as a human wrote it. | github-wiki-to-md/lib/meta/row.ts:14 |

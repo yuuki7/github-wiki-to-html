@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/pages](../index.md) / linkIndexOf
 
 # Function: linkIndexOf()
 
-> **linkIndexOf**(`history`): [`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
+```ts
+function linkIndexOf(history): LinkIndex;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/pages.ts:66
 
@@ -14,11 +12,9 @@ The wiki's link index.
 
 ## Parameters
 
-### history
-
-[`History`](../../../history/classes/History.md)
-
-The repository.
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `history` | [`History`](../../../history/classes/History.md) | The repository. |
 
 ## Returns
 

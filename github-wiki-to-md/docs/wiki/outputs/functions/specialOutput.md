@@ -1,12 +1,15 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/outputs](../index.md) / specialOutput
 
 # Function: specialOutput()
 
-> **specialOutput**(`host`, `name`, `fileName`, `routes?`): `string`
+```ts
+function specialOutput(
+   host, 
+   name, 
+   fileName, 
+   routes?
+): string;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/outputs.ts:59
 
@@ -14,29 +17,12 @@ A special page's output, in the site's language when it has one.
 
 ## Parameters
 
-### host
-
-[`OutputHost`](../../output-host/interfaces/OutputHost.md)
-
-The wiki.
-
-### name
-
-`string`
-
-The page name (`Home`, `_Footer`).
-
-### fileName
-
-`string`
-
-Its file name.
-
-### routes?
-
-[`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md)
-
-The language's link routes.
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki. |
+| `name` | `string` | The page name (`Home`, `_Footer`). |
+| `fileName` | `string` | Its file name. |
+| `routes?` | [`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md) | The language's link routes. |
 
 ## Returns
 

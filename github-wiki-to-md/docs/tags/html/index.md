@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / tags/html
 
 # tags/html
@@ -11,4 +7,6 @@ rewritten.
 
 ## Functions
 
-- [rewriteHtmlStream](functions/rewriteHtmlStream.md)
+| Function | Description |
+| ------ | ------ |
+| [rewriteHtmlStream](functions/rewriteHtmlStream.md) | Raw HTML blocks as one parse5 stream, wikilinks in text nodes rewritten. |

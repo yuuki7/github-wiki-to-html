@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/translations](../index.md) / TranslationRecord
 
 # Interface: TranslationRecord
@@ -12,50 +8,10 @@ One translation file: the original's slug, its language, its optional title, its
 
 ## Properties
 
-### body
-
-> **body**: `string`
-
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:23
-
-The translated Markdown.
-
-***
-
-### language
-
-> **language**: `string`
-
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:19
-
-The translation's language.
-
-***
-
-### slug
-
-> **slug**: `string`
-
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:17
-
-The original page's slug.
-
-***
-
-### special
-
-> **special**: `boolean`
-
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:25
-
-Whether it restates a special page.
-
-***
-
-### title
-
-> **title**: `string` \| `null`
-
-Defined in: github-wiki-to-md/lib/wiki/translations.ts:21
-
-The translated title, when the file has one.
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| <a id="property-body"></a> `body` | `string` | The translated Markdown. | github-wiki-to-md/lib/wiki/translations.ts:23 |
+| <a id="property-language"></a> `language` | `string` | The translation's language. | github-wiki-to-md/lib/wiki/translations.ts:19 |
+| <a id="property-slug"></a> `slug` | `string` | The original page's slug. | github-wiki-to-md/lib/wiki/translations.ts:17 |
+| <a id="property-special"></a> `special` | `boolean` | Whether it restates a special page. | github-wiki-to-md/lib/wiki/translations.ts:25 |
+| <a id="property-title"></a> `title` | `string` \| `null` | The translated title, when the file has one. | github-wiki-to-md/lib/wiki/translations.ts:21 |

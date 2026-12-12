@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / wiki/translations
 
 # wiki/translations
@@ -11,8 +7,12 @@ belong (unknown language, no original, the original's own language).
 
 ## Interfaces
 
-- [TranslationRecord](interfaces/TranslationRecord.md)
+| Interface | Description |
+| ------ | ------ |
+| [TranslationRecord](interfaces/TranslationRecord.md) | One translation file: the original's slug, its language, its optional title, its body, and whether it restates a special page. |
 
 ## Functions
 
-- [loadTranslations](functions/loadTranslations.md)
+| Function | Description |
+| ------ | ------ |
+| [loadTranslations](functions/loadTranslations.md) | Reads the translation files supplied as data. |

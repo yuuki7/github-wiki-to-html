@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / wiki/build
 
 # wiki/build
@@ -11,8 +7,12 @@ kind, from one resolved view of the wiki.
 
 ## Interfaces
 
-- [BuildHost](interfaces/BuildHost.md)
+| Interface | Description |
+| ------ | ------ |
+| [BuildHost](interfaces/BuildHost.md) | What the build reads from the wiki, and the settings it runs with. |
 
 ## Functions
 
-- [buildOutputs](functions/buildOutputs.md)
+| Function | Description |
+| ------ | ------ |
+| [buildOutputs](functions/buildOutputs.md) | Every output the build produces, and the synced META rows to write back. |

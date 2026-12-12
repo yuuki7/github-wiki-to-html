@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / [slugs](../index.md) / slugForTitle
 
 # Function: slugForTitle()
 
-> **slugForTitle**(`title`): `string`
+```ts
+function slugForTitle(title): string;
+```
 
 Defined in: github-wiki-to-md/lib/slugs.ts:14
 
@@ -14,11 +12,9 @@ A title's slug, gollum's way: spaces to hyphens, the rest untouched.
 
 ## Parameters
 
-### title
-
-`string`
-
-The page title.
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `title` | `string` | The page title. |
 
 ## Returns
 

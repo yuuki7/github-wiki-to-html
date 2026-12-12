@@ -1,12 +1,14 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [meta/redirects](../index.md) / absorbRenames
 
 # Function: absorbRenames()
 
-> **absorbRenames**(`host`, `pages`, `rows`): `void`
+```ts
+function absorbRenames(
+   host, 
+   pages, 
+   rows
+): void;
+```
 
 Defined in: github-wiki-to-md/lib/meta/redirects.ts:43
 
@@ -15,17 +17,11 @@ the page's current one), retargeting redirects whose target was renamed away.
 
 ## Parameters
 
-### host
-
-[`MetaHost`](../../host/interfaces/MetaHost.md)
-
-### pages
-
-readonly `string`[]
-
-### rows
-
-`Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\>
+| Parameter | Type |
+| ------ | ------ |
+| `host` | [`MetaHost`](../../host/interfaces/MetaHost.md) |
+| `pages` | readonly `string`[] |
+| `rows` | `Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\> |
 
 ## Returns
 

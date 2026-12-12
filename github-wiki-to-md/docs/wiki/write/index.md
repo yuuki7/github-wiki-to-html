@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / wiki/write
 
 # wiki/write
@@ -11,4 +7,6 @@ META.md written back last.
 
 ## Functions
 
-- [writeOutputs](functions/writeOutputs.md)
+| Function | Description |
+| ------ | ------ |
+| [writeOutputs](functions/writeOutputs.md) | Writes every output, removes stale generated files, then writes META.md. |

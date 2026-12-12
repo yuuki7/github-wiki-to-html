@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../index.md)
-
-***
-
 [@wikinder/github-wiki](../index.md) / history
 
 # history
@@ -11,7 +7,9 @@ both are readings of its diffs; HEAD tree, page text and changed paths are answe
 
 ## Classes
 
-- [History](classes/History.md)
+| Class | Description |
+| ------ | ------ |
+| [History](classes/History.md) | The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. |
 
 ## References
 

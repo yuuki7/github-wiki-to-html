@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/output-host](../index.md) / OutputHost
 
 # Interface: OutputHost
@@ -16,39 +12,19 @@ What rendering a page needs from the wiki, and nothing more.
 
 ## Properties
 
-### siteLanguage
-
-> **siteLanguage**: `string` \| `null`
-
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:22
-
-The site's default language.
-
-***
-
-### supportedLanguages
-
-> **supportedLanguages**: readonly `string`[]
-
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:18
-
-The languages the site declares.
-
-***
-
-### unlistedPages
-
-> **unlistedPages**: `ReadonlySet`\<`string`\>
-
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:20
-
-Pages kept out of the home list.
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| <a id="property-sitelanguage"></a> `siteLanguage` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/output-host.ts:22 |
+| <a id="property-supportedlanguages"></a> `supportedLanguages` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/output-host.ts:18 |
+| <a id="property-unlistedpages"></a> `unlistedPages` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/output-host.ts:20 |
 
 ## Methods
 
 ### commitBoundsFor()
 
-> **commitBoundsFor**(`page`): [`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
+```ts
+commitBoundsFor(page): CommitBounds;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:16
 
@@ -56,9 +32,9 @@ The commits touching a page.
 
 #### Parameters
 
-##### page
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `page` | `string` |
 
 #### Returns
 
@@ -68,7 +44,9 @@ The commits touching a page.
 
 ### linkIndex()
 
-> **linkIndex**(): [`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
+```ts
+linkIndex(): LinkIndex;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:14
 
@@ -82,7 +60,9 @@ The wiki's link index.
 
 ### textFor()
 
-> **textFor**(`name`): `string`
+```ts
+textFor(name): string;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:12
 
@@ -90,9 +70,9 @@ A page's text.
 
 #### Parameters
 
-##### name
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 

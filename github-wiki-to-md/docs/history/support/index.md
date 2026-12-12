@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / history/support
 
 # history/support
@@ -11,16 +7,22 @@ drain, and the time and text normalizations.
 
 ## Interfaces
 
-- [CommitBounds](interfaces/CommitBounds.md)
-- [CommitInfo](interfaces/CommitInfo.md)
-- [HistoryIndex](interfaces/HistoryIndex.md)
+| Interface | Description |
+| ------ | ------ |
+| [CommitBounds](interfaces/CommitBounds.md) | The earliest and latest commits touching one page: its creation and last modification. |
+| [CommitInfo](interfaces/CommitInfo.md) | - |
+| [HistoryIndex](interfaces/HistoryIndex.md) | - |
 
 ## Variables
 
-- [commitIsoTime](variables/commitIsoTime.md)
+| Variable | Description |
+| ------ | ------ |
+| [commitIsoTime](variables/commitIsoTime.md) | A commit time at the front matter's precision: ISO 8601, UTC, seconds. |
 
 ## Functions
 
-- [drain](functions/drain.md)
-- [normalizeText](functions/normalizeText.md)
-- [warnUnlinkedRename](functions/warnUnlinkedRename.md)
+| Function | Description |
+| ------ | ------ |
+| [drain](functions/drain.md) | An es-git iterator (no Symbol.iterator) as an array. |
+| [normalizeText](functions/normalizeText.md) | CRLF and CR line endings as LF. |
+| [warnUnlinkedRename](functions/warnUnlinkedRename.md) | Warns when a commit deletes and adds .md files no rename could link. |

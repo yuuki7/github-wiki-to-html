@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../index.md)
-
-***
-
 [@wikinder/github-wiki](../index.md) / schema
 
 # schema
@@ -12,9 +8,13 @@ forgotten there.
 
 ## Type Aliases
 
-- [ArticleData](type-aliases/ArticleData.md)
-- [PageData](type-aliases/PageData.md)
+| Type Alias | Description |
+| ------ | ------ |
+| [ArticleData](type-aliases/ArticleData.md) | One article's front matter, as parsed. |
+| [PageData](type-aliases/PageData.md) | One content file's front matter, by page kind. |
 
 ## Functions
 
-- [parsePageData](functions/parsePageData.md)
+| Function | Description |
+| ------ | ------ |
+| [parsePageData](functions/parsePageData.md) | Validates one content file's front matter. |

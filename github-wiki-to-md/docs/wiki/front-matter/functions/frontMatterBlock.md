@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/front-matter](../index.md) / frontMatterBlock
 
 # Function: frontMatterBlock()
 
-> **frontMatterBlock**(`data`): `string`
+```ts
+function frontMatterBlock(data): string;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:19
 
@@ -16,9 +14,9 @@ stay strings.
 
 ## Parameters
 
-### data
-
-`Record`\<`string`, `string` \| `boolean`\>
+| Parameter | Type |
+| ------ | ------ |
+| `data` | `Record`\<`string`, `string` \| `boolean`\> |
 
 ## Returns
 

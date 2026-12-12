@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [meta/table](../index.md) / loadMeta
 
 # Function: loadMeta()
 
-> **loadMeta**(`metaPath`, `options?`): `Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\>
+```ts
+function loadMeta(metaPath, options?): Map<string, MetaRow>;
+```
 
 Defined in: github-wiki-to-md/lib/meta/table.ts:18
 
@@ -14,19 +12,11 @@ The rows already in META.md.
 
 ## Parameters
 
-### metaPath
-
-`string`
-
-The META.md path.
-
-### options?
-
-`ignoreMeta` reads nothing.
-
-#### ignoreMeta?
-
-`boolean` = `false`
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metaPath` | `string` | The META.md path. |
+| `options?` | \{ `ignoreMeta?`: `boolean`; \} | `ignoreMeta` reads nothing. |
+| `options.ignoreMeta?` | `boolean` | - |
 
 ## Returns
 

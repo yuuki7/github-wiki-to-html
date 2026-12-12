@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../index.md)
-
-***
-
 [@wikinder/github-wiki](../index.md) / language
 
 # language
@@ -13,13 +9,19 @@ behind one type, replaceable later.
 
 ## Type Aliases
 
-- [LanguageDetector](type-aliases/LanguageDetector.md)
+| Type Alias | Description |
+| ------ | ------ |
+| [LanguageDetector](type-aliases/LanguageDetector.md) | Names a text's language code. A placeholder today, for a local or cloud LLM later. |
 
 ## Variables
 
-- [detectLanguage](variables/detectLanguage.md)
+| Variable | Description |
+| ------ | ------ |
+| [detectLanguage](variables/detectLanguage.md) | The placeholder language detector: writing systems only. |
 
 ## Functions
 
-- [chineseVariant](functions/chineseVariant.md)
-- [normalizeLanguage](functions/normalizeLanguage.md)
+| Function | Description |
+| ------ | ------ |
+| [chineseVariant](functions/chineseVariant.md) | Which Chinese script a code names. |
+| [normalizeLanguage](functions/normalizeLanguage.md) | A language code in the site's directory form. |

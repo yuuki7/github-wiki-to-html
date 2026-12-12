@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / [language](../index.md) / LanguageDetector
 
 # Type Alias: LanguageDetector
 
-> **LanguageDetector** = (`text`) => `string`
+```ts
+type LanguageDetector = (text) => string;
+```
 
 Defined in: github-wiki-to-md/lib/language.ts:10
 
@@ -14,9 +12,9 @@ Names a text's language code. A placeholder today, for a local or cloud LLM late
 
 ## Parameters
 
-### text
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `text` | `string` |
 
 ## Returns
 

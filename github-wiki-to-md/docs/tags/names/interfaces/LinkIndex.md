@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [tags/names](../index.md) / LinkIndex
 
 # Interface: LinkIndex
@@ -12,20 +8,7 @@ A wiki's names for lenient link lookup: pages and files, by exact and folded key
 
 ## Properties
 
-### files
-
-> **files**: `ReadonlyMap`\<`string`, `string`\>
-
-Defined in: github-wiki-to-md/lib/tags/names.ts:19
-
-Asset names by exact and folded key.
-
-***
-
-### pages
-
-> **pages**: `ReadonlyMap`\<`string`, `string`\>
-
-Defined in: github-wiki-to-md/lib/tags/names.ts:17
-
-Page names by exact and folded key.
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| <a id="property-files"></a> `files` | `ReadonlyMap`\<`string`, `string`\> | Asset names by exact and folded key. | github-wiki-to-md/lib/tags/names.ts:19 |
+| <a id="property-pages"></a> `pages` | `ReadonlyMap`\<`string`, `string`\> | Page names by exact and folded key. | github-wiki-to-md/lib/tags/names.ts:17 |

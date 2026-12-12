@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / tags/resolver
 
 # tags/resolver
@@ -11,4 +7,6 @@ and routed to the rendered language.
 
 ## Classes
 
-- [LinkResolver](classes/LinkResolver.md)
+| Class | Description |
+| ------ | ------ |
+| [LinkResolver](classes/LinkResolver.md) | Resolves wikilinks against the wiki's name index and the rendered language's routes, either of which may be absent (no canonicalization, no language prefix). Carried as one object instead of threading the pair through every step. |

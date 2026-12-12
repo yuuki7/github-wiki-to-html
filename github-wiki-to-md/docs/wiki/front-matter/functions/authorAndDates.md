@@ -1,12 +1,19 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/front-matter](../index.md) / authorAndDates
 
 # Function: authorAndDates()
 
-> **authorAndDates**(`host`, `page`, `slug`, `row`): `object`
+```ts
+function authorAndDates(
+   host, 
+   page, 
+   slug, 
+   row
+): {
+  author: string;
+  creationDate: string;
+  modifiedDate: string;
+};
+```
 
 Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:55
 
@@ -14,34 +21,25 @@ A page's author and dates: its META row, or git history; with neither, the build
 
 ## Parameters
 
-### host
-
-[`OutputHost`](../../output-host/interfaces/OutputHost.md)
-
-### page
-
-`string`
-
-### slug
-
-`string`
-
-### row
-
-[`MetaRow`](../../../meta/row/interfaces/MetaRow.md) \| `undefined`
+| Parameter | Type |
+| ------ | ------ |
+| `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) |
+| `page` | `string` |
+| `slug` | `string` |
+| `row` | [`MetaRow`](../../../meta/row/interfaces/MetaRow.md) \| `undefined` |
 
 ## Returns
 
-`object`
+```ts
+{
+  author: string;
+  creationDate: string;
+  modifiedDate: string;
+}
+```
 
-### author
-
-> **author**: `string`
-
-### creationDate
-
-> **creationDate**: `string`
-
-### modifiedDate
-
-> **modifiedDate**: `string`
+| Name | Type | Defined in |
+| ------ | ------ | ------ |
+| `author` | `string` | github-wiki-to-md/lib/wiki/front-matter.ts:60 |
+| `creationDate` | `string` | github-wiki-to-md/lib/wiki/front-matter.ts:60 |
+| `modifiedDate` | `string` | github-wiki-to-md/lib/wiki/front-matter.ts:60 |

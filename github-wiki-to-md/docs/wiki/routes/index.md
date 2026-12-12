@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / wiki/routes
 
 # wiki/routes
@@ -11,12 +7,16 @@ language, with the checks that refuse an incomplete or ambiguous one.
 
 ## Type Aliases
 
-- [VersionMap](type-aliases/VersionMap.md)
+| Type Alias | Description |
+| ------ | ------ |
+| [VersionMap](type-aliases/VersionMap.md) | Which languages each page exists in: slug to language, true for a translation. |
 
 ## Functions
 
-- [activeLanguages](functions/activeLanguages.md)
-- [routesByLanguage](functions/routesByLanguage.md)
-- [verifyNoLanguageCollisions](functions/verifyNoLanguageCollisions.md)
-- [verifyTranslationCompleteness](functions/verifyTranslationCompleteness.md)
-- [versionMap](functions/versionMap.md)
+| Function | Description |
+| ------ | ------ |
+| [activeLanguages](functions/activeLanguages.md) | Every language with output. |
+| [routesByLanguage](functions/routesByLanguage.md) | The link routes of every emitted language. |
+| [verifyNoLanguageCollisions](functions/verifyNoLanguageCollisions.md) | Refuses a page or alias slug that names an emitted language. |
+| [verifyTranslationCompleteness](functions/verifyTranslationCompleteness.md) | Refuses a missing version in a declared language. |
+| [versionMap](functions/versionMap.md) | Which languages each page exists in. |

@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [meta/rows](../index.md) / basenameSlug
 
 # Function: basenameSlug()
 
-> **basenameSlug**(`page`): `string`
+```ts
+function basenameSlug(page): string;
+```
 
 Defined in: github-wiki-to-md/lib/meta/rows.ts:15
 
@@ -14,9 +12,9 @@ A file name's slug: no directory, no .md.
 
 ## Parameters
 
-### page
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `page` | `string` |
 
 ## Returns
 

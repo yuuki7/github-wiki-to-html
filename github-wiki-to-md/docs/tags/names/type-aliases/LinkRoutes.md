@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [tags/names](../index.md) / LinkRoutes
 
 # Type Alias: LinkRoutes
 
-> **LinkRoutes** = `ReadonlyMap`\<`string`, `string`\>
+```ts
+type LinkRoutes = ReadonlyMap<string, string>;
+```
 
 Defined in: github-wiki-to-md/lib/tags/names.ts:10
 

@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/pages](../index.md) / isImageAsset
 
 # Function: isImageAsset()
 
-> **isImageAsset**(`name`): `boolean`
+```ts
+function isImageAsset(name): boolean;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/pages.ts:36
 
@@ -14,11 +12,9 @@ Whether a root file name is an image asset.
 
 ## Parameters
 
-### name
-
-`string`
-
-The file name.
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | The file name. |
 
 ## Returns
 

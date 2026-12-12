@@ -1,12 +1,13 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/build](../index.md) / buildOutputs
 
 # Function: buildOutputs()
 
-> **buildOutputs**(`host`): `object`
+```ts
+function buildOutputs(host): {
+  metaRows: Map<string, MetaRow>;
+  outputs: Map<string, string>;
+};
+```
 
 Defined in: github-wiki-to-md/lib/wiki/build.ts:140
 
@@ -14,18 +15,20 @@ Every output the build produces, and the synced META rows to write back.
 
 ## Parameters
 
-### host
-
-[`BuildHost`](../interfaces/BuildHost.md)
+| Parameter | Type |
+| ------ | ------ |
+| `host` | [`BuildHost`](../interfaces/BuildHost.md) |
 
 ## Returns
 
-`object`
+```ts
+{
+  metaRows: Map<string, MetaRow>;
+  outputs: Map<string, string>;
+}
+```
 
-### metaRows
-
-> **metaRows**: `Map`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
-
-### outputs
-
-> **outputs**: `Map`\<`string`, `string`\>
+| Name | Type | Defined in |
+| ------ | ------ | ------ |
+| `metaRows` | `Map`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | github-wiki-to-md/lib/wiki/build.ts:142 |
+| `outputs` | `Map`\<`string`, `string`\> | github-wiki-to-md/lib/wiki/build.ts:142 |

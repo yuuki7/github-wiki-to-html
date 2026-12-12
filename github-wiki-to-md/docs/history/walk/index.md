@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / history/walk
 
 # history/walk
@@ -11,5 +7,7 @@ commit's diffs against its parents.
 
 ## Functions
 
-- [buildHistoryIndex](functions/buildHistoryIndex.md)
-- [revParse](functions/revParse.md)
+| Function | Description |
+| ------ | ------ |
+| [buildHistoryIndex](functions/buildHistoryIndex.md) | The one walk: commit bounds and the rename map, from each commit's diffs. |
+| [revParse](functions/revParse.md) | The commit id a ref names, or null. |

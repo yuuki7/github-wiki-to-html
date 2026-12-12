@@ -1,12 +1,14 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / [language](../index.md) / normalizeLanguage
 
 # Function: normalizeLanguage()
 
-> **normalizeLanguage**(`code`, `text?`, `supported?`): `string` \| `null`
+```ts
+function normalizeLanguage(
+   code, 
+   text?, 
+   supported?
+): string | null;
+```
 
 Defined in: github-wiki-to-md/lib/language.ts:75
 
@@ -14,23 +16,11 @@ A language code in the site's directory form.
 
 ## Parameters
 
-### code
-
-`string` \| `null` \| `undefined`
-
-The code to normalize; nullish when there is none.
-
-### text?
-
-`string` \| `null`
-
-The text that decides a Chinese script.
-
-### supported?
-
-readonly `string`[] = `[]`
-
-The site's declared languages; their region variants collapse.
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `code` | `string` \| `null` \| `undefined` | `undefined` | The code to normalize; nullish when there is none. |
+| `text?` | `string` \| `null` | `undefined` | The text that decides a Chinese script. |
+| `supported?` | readonly `string`[] | `[]` | The site's declared languages; their region variants collapse. |
 
 ## Returns
 

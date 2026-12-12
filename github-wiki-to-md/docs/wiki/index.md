@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../index.md)
-
-***
-
 [@wikinder/github-wiki](../index.md) / wiki
 
 # wiki
@@ -11,8 +7,12 @@ orchestration that turns it into a Markdown tree.
 
 ## Classes
 
-- [Wiki](classes/Wiki.md)
+| Class | Description |
+| ------ | ------ |
+| [Wiki](classes/Wiki.md) | A GitHub Wiki repository, read for a Markdown export: a wiki repository in, a Markdown tree with front matter out. The export writes articles, translations, special pages, redirects and image assets, and rewrites the wiki's META.md as a side effect. |
 
 ## Interfaces
 
-- [WikiOptions](interfaces/WikiOptions.md)
+| Interface | Description |
+| ------ | ------ |
+| [WikiOptions](interfaces/WikiOptions.md) | The build's settings. Every one is optional; the defaults are the site's own conventions. |

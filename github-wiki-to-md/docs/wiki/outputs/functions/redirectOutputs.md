@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [wiki/outputs](../index.md) / redirectOutputs
 
 # Function: redirectOutputs()
 
-> **redirectOutputs**(`host`, `meta`): `Map`\<`string`, `string`\>
+```ts
+function redirectOutputs(host, meta): Map<string, string>;
+```
 
 Defined in: github-wiki-to-md/lib/wiki/outputs.ts:171
 
@@ -14,17 +12,10 @@ One redirect page per redirect row.
 
 ## Parameters
 
-### host
-
-[`OutputHost`](../../output-host/interfaces/OutputHost.md)
-
-The wiki.
-
-### meta
-
-`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
-
-The META rows.
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki. |
+| `meta` | `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | The META rows. |
 
 ## Returns
 

@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / wiki/errors
 
 # wiki/errors
@@ -12,4 +8,6 @@ or a library error by its class.
 
 ## Classes
 
-- [WikiError](classes/WikiError.md)
+| Class | Description |
+| ------ | ------ |
+| [WikiError](classes/WikiError.md) | - |

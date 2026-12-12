@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../index.md) / tags/ranges
 
 # tags/ranges
@@ -11,8 +7,12 @@ inline HTML, and rewritten raw HTML blocks.
 
 ## Interfaces
 
-- [TypedRange](interfaces/TypedRange.md)
+| Interface | Description |
+| ------ | ------ |
+| [TypedRange](interfaces/TypedRange.md) | - |
 
 ## Functions
 
-- [typedRanges](functions/typedRanges.md)
+| Function | Description |
+| ------ | ------ |
+| [typedRanges](functions/typedRanges.md) | Verbatim and rewritten source ranges, cut at the parser's offsets. |

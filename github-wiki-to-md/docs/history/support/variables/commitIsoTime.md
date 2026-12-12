@@ -1,12 +1,10 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [history/support](../index.md) / commitIsoTime
 
 # Variable: commitIsoTime
 
-> `const` **commitIsoTime**: (`time`) => `string` = `isoSecond`
+```ts
+const commitIsoTime: (time) => string = isoSecond;
+```
 
 Defined in: github-wiki-to-md/lib/history/support.ts:51
 
@@ -16,9 +14,9 @@ A time at the front matter's precision: ISO, UTC, seconds.
 
 ## Parameters
 
-### time
-
-`Date`
+| Parameter | Type |
+| ------ | ------ |
+| `time` | `Date` |
 
 ## Returns
 

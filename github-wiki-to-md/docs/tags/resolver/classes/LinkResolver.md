@@ -1,7 +1,3 @@
-[**@wikinder/github-wiki**](../../../index.md)
-
-***
-
 [@wikinder/github-wiki](../../../index.md) / [tags/resolver](../index.md) / LinkResolver
 
 # Class: LinkResolver
@@ -16,19 +12,18 @@ threading the pair through every step.
 
 ### Constructor
 
-> **new LinkResolver**(`linkIndex`, `routes`): `LinkResolver`
+```ts
+new LinkResolver(linkIndex, routes): LinkResolver;
+```
 
 Defined in: github-wiki-to-md/lib/tags/resolver.ts:29
 
 #### Parameters
 
-##### linkIndex
-
-[`LinkIndex`](../../names/interfaces/LinkIndex.md) \| `undefined`
-
-##### routes
-
-[`LinkRoutes`](../../names/type-aliases/LinkRoutes.md) \| `undefined`
+| Parameter | Type |
+| ------ | ------ |
+| `linkIndex` | [`LinkIndex`](../../names/interfaces/LinkIndex.md) \| `undefined` |
+| `routes` | [`LinkRoutes`](../../names/type-aliases/LinkRoutes.md) \| `undefined` |
 
 #### Returns
 
@@ -38,7 +33,9 @@ Defined in: github-wiki-to-md/lib/tags/resolver.ts:29
 
 ### canonicalFileName()
 
-> **canonicalFileName**(`target`): `string`
+```ts
+canonicalFileName(target): string;
+```
 
 Defined in: github-wiki-to-md/lib/tags/resolver.ts:70
 
@@ -46,9 +43,9 @@ A file target canonicalized to the wiki's spelling.
 
 #### Parameters
 
-##### target
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `target` | `string` |
 
 #### Returns
 
@@ -58,7 +55,9 @@ A file target canonicalized to the wiki's spelling.
 
 ### renderAnchor()
 
-> **renderAnchor**(`ref`): `string`
+```ts
+renderAnchor(ref): string;
+```
 
 Defined in: github-wiki-to-md/lib/tags/resolver.ts:78
 
@@ -66,9 +65,9 @@ One wikilink as a Markdown link.
 
 #### Parameters
 
-##### ref
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `ref` | `string` |
 
 #### Returns
 
@@ -78,7 +77,9 @@ One wikilink as a Markdown link.
 
 ### renderImage()
 
-> **renderImage**(`ref`): `string`
+```ts
+renderImage(ref): string;
+```
 
 Defined in: github-wiki-to-md/lib/tags/resolver.ts:84
 
@@ -86,9 +87,9 @@ One wikilink as a Markdown image.
 
 #### Parameters
 
-##### ref
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `ref` | `string` |
 
 #### Returns
 
@@ -98,7 +99,9 @@ One wikilink as a Markdown image.
 
 ### resolveLinkTarget()
 
-> **resolveLinkTarget**(`target`): `string`
+```ts
+resolveLinkTarget(target): string;
+```
 
 Defined in: github-wiki-to-md/lib/tags/resolver.ts:48
 
@@ -106,9 +109,9 @@ A target canonicalized to the wiki's spelling and routed.
 
 #### Parameters
 
-##### target
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `target` | `string` |
 
 #### Returns
 
@@ -118,7 +121,9 @@ A target canonicalized to the wiki's spelling and routed.
 
 ### splitRef()
 
-> **splitRef**(`ref`): \[`string`, `string`\]
+```ts
+splitRef(ref): [string, string];
+```
 
 Defined in: github-wiki-to-md/lib/tags/resolver.ts:35
 
@@ -126,9 +131,9 @@ A wikilink's resolved target and display text.
 
 #### Parameters
 
-##### ref
-
-`string`
+| Parameter | Type |
+| ------ | ------ |
+| `ref` | `string` |
 
 #### Returns
 
