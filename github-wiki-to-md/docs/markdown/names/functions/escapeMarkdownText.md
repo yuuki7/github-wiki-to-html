@@ -6,7 +6,7 @@
 function escapeMarkdownText(text): string;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:104
+Defined in: github-wiki-to-md/lib/markdown/names.ts:105
 
 Text safe inside a Markdown link label.
 

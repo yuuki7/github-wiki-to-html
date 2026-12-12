@@ -6,7 +6,7 @@
 function imageTarget(ref): boolean;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:140
+Defined in: github-wiki-to-md/lib/markdown/names.ts:141
 
 Whether a wikilink names an image, by extension alone.
 

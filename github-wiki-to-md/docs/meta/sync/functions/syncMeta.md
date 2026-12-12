@@ -11,7 +11,7 @@ function syncMeta(
 ): Map<string, MetaRow>;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/sync.ts:55
+Defined in: github-wiki-to-md/lib/meta/sync.ts:58
 
 The synced META rows for these pages; MetaHost says what it reads.
 

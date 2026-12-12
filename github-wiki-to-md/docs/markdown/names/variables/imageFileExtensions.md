@@ -6,6 +6,6 @@
 const imageFileExtensions: readonly ["png", "jpg", "jpeg", "gif", "webp", "svg"];
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:47
+Defined in: github-wiki-to-md/lib/markdown/names.ts:48
 
 The image file extensions the wiki recognizes.

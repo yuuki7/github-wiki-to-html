@@ -37,7 +37,7 @@ Defined in: github-wiki-to-md/lib/markdown/resolver.ts:29
 canonicalFileName(target): string;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/resolver.ts:70
+Defined in: github-wiki-to-md/lib/markdown/resolver.ts:78
 
 A file target canonicalized to the wiki's spelling.
 
@@ -59,7 +59,7 @@ A file target canonicalized to the wiki's spelling.
 renderAnchor(ref): string;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/resolver.ts:78
+Defined in: github-wiki-to-md/lib/markdown/resolver.ts:86
 
 One wikilink as a Markdown link.
 
@@ -81,7 +81,7 @@ One wikilink as a Markdown link.
 renderImage(ref): string;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/resolver.ts:84
+Defined in: github-wiki-to-md/lib/markdown/resolver.ts:92
 
 One wikilink as a Markdown image.
 

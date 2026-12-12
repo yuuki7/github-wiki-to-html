@@ -14,7 +14,7 @@ The wiki's git history through es-git: one walk feeds commit bounds, renames and
 changedPaths(fromRef): string[] | null;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:124
+Defined in: github-wiki-to-md/lib/git/index.ts:127
 
 Paths changed since a ref; null means everything changed.
 
@@ -128,7 +128,7 @@ The HEAD tree.
 renameHistoryFor(path): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:107
+Defined in: github-wiki-to-md/lib/git/index.ts:110
 
 The names a path was renamed from, most recent first.
 

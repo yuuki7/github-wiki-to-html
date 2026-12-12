@@ -6,6 +6,6 @@
 type ArticleData = z.infer<typeof articleSchema>;
 ```
 
-Defined in: github-wiki-to-md/lib/schema.ts:75
+Defined in: github-wiki-to-md/lib/schema.ts:78
 
 One article's front matter, as parsed.

@@ -6,7 +6,7 @@
 function redirectTargetRow(rows, row): MetaRow | null;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/table.ts:91
+Defined in: github-wiki-to-md/lib/meta/table.ts:92
 
 The article row a redirect ultimately names, or null for a broken chain.
 
