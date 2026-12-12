@@ -1,5 +1,8 @@
-// A page's front matter and its rendered body: the block the site reads,
-// and the author and dates it carries.
+/**
+ * A page's front matter and its rendered body: the block the site reads,
+ * and the author and dates it carries.
+ * @packageDocumentation
+ */
 
 import { stringify as stringifyYaml } from "yaml";
 import { commitIsoTime } from "../history/index.ts";
@@ -21,33 +24,30 @@ export const frontMatterBlock = (data: Record<string, string | boolean>): string
   return `---\n${yaml}`;
 };
 
-/** One page's Markdown body, rendered to GFM with its links resolved. */
 /**
  * One page's body as GFM.
- * @param host The wiki it is read from.
- * @param name The page file name.
- * @param routes The link routes of the language rendered.
+ * @param host - The wiki it is read from.
+ * @param name - The page file name.
+ * @param routes - The link routes of the language rendered.
  * @returns The rendered Markdown.
  */
 
-/** One page's Markdown body, rendered to GFM with its links resolved. */
 /**
  * One page's body as GFM.
- * @param host The wiki it is read from.
- * @param name The page file name.
- * @param routes The link routes of the language rendered.
+ * @param host - The wiki it is read from.
+ * @param name - The page file name.
+ * @param routes - The link routes of the language rendered.
  * @returns The rendered Markdown.
  */
 export const renderPage = (host: OutputHost, name: string, routes?: LinkRoutes): string =>
   render(host.textFor(name), { linkIndex: host.linkIndex(), routes });
 
-/** An article's front matter, from its META row or its git history. */
 /**
  * An article's front matter.
- * @param host The wiki.
- * @param page The page file name.
- * @param meta The META rows.
- * @param language The page's effective language.
+ * @param host - The wiki.
+ * @param page - The page file name.
+ * @param meta - The META rows.
+ * @param language - The page's effective language.
  * @returns The YAML block, the opening `---` included.
  */
 
@@ -76,12 +76,11 @@ export const authorAndDates = (
   };
 };
 
-/** A special page (Home, _Footer) in the site's language, when it has one. */
 /**
  * A special page's output, in the site's language when it has one.
- * @param host The wiki.
- * @param name The page name (`Home`, `_Footer`).
- * @param fileName Its file name.
- * @param routes The language's link routes.
+ * @param host - The wiki.
+ * @param name - The page name (`Home`, `_Footer`).
+ * @param fileName - Its file name.
+ * @param routes - The language's link routes.
  * @returns Front matter, then the rendered body.
  */

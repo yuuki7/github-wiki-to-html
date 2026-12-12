@@ -1,3 +1,9 @@
+/**
+ * The wiki's git history. One revwalk builds the index behind commit bounds and the rename map --
+ * both are readings of its diffs; HEAD tree, page text and changed paths are answered directly.
+ * @packageDocumentation
+ */
+
 import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
 import { buildHistoryIndex, revParse } from "./walk.ts";
 import {
@@ -10,9 +16,6 @@ import {
 
 export { commitIsoTime } from "./support.ts";
 export type { CommitBounds } from "./support.ts";
-
-// The wiki's git history. One revwalk builds the index behind commit bounds and the rename map --
-// both are readings of its diffs; HEAD tree, page text and changed paths are answered directly.
 
 /** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */
 export class History {

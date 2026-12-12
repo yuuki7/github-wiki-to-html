@@ -1,5 +1,8 @@
-// The META.md row: its shape, and the table cells it is read from and
-// written as.
+/**
+ * The META.md row: its shape, and the table cells it is read from and
+ * written as.
+ * @packageDocumentation
+ */
 
 import { slugForTitle } from "../slugs.ts";
 
@@ -34,7 +37,7 @@ export const META_HEADERS = [
 
 /**
  * Escapes a value for one META.md table cell.
- * @param text The raw value.
+ * @param text - The raw value.
  * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
  */
 export const escapeCell = (text: string | null | undefined): string =>
@@ -44,16 +47,15 @@ export const escapeCell = (text: string | null | undefined): string =>
     .replaceAll(/[\r\n]+/gu, " ")
     .trim();
 
-/** Splits a table line into cells, undressing backslash escapes. */
 /**
  * Splits a table line into cells, undressing the backslash escapes.
- * @param line One table line.
+ * @param line - One table line.
  * @returns Its cells, trimmed.
  */
 
 /**
  * Splits a table line into cells, undressing the backslash escapes.
- * @param line One table line.
+ * @param line - One table line.
  * @returns Its cells, trimmed.
  */
 export const splitCells = (line: string): string[] => {
@@ -81,16 +83,15 @@ export const splitCells = (line: string): string[] => {
   return cells.map((cell) => cell.trim());
 };
 
-/** One META.md table line for raw cell values, escaped and padded. */
 /**
  * One META.md table line for raw cell values.
- * @param values The raw values.
+ * @param values - The raw values.
  * @returns The line, escaped and padded as writing emits it.
  */
 
 /**
  * One META.md table line for raw cell values.
- * @param values The raw values.
+ * @param values - The raw values.
  * @returns The line, escaped and padded as writing emits it.
  */
 export const tableLine = (values: readonly string[]): string => {
@@ -101,18 +102,17 @@ export const tableLine = (values: readonly string[]): string => {
   return `|${inner}|`;
 };
 
-/** The rows already in META.md, by slug; empty when the file does not exist. */
 /**
  * The rows already in META.md.
- * @param metaPath The META.md path.
- * @param options `ignoreMeta` reads nothing.
+ * @param metaPath - The META.md path.
+ * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
 
 /**
  * Parses one META.md table line.
- * @param line The line.
- * @param lineNumber Used in diagnostics, when known.
+ * @param line - The line.
+ * @param lineNumber - Used in diagnostics, when known.
  * @returns The row, or null for a header, separator or blank line.
  */
 export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
@@ -170,9 +170,8 @@ export const metaTableHeader = [
   `| ${META_HEADERS.map(() => "---").join(" | ")} |`,
 ];
 
-/** Escapes a value for one META.md table cell. */
 /**
  * Escapes a value for one META.md table cell.
- * @param text The raw value.
+ * @param text - The raw value.
  * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
  */

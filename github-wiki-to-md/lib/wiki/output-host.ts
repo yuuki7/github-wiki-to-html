@@ -1,4 +1,7 @@
-// What rendering a page needs from the wiki, and nothing more.
+/**
+ * What rendering a page needs from the wiki, and nothing more.
+ * @packageDocumentation
+ */
 
 import type { CommitBounds } from "../history/index.ts";
 import type { LinkIndex } from "../tags/index.ts";

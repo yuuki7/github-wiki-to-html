@@ -1,4 +1,7 @@
-// The META.md model's public surface: rows, the table, and the sync.
+/**
+ * The META.md model's public surface: rows, the table, and the sync.
+ * @packageDocumentation
+ */
 
 export * from "./host.ts";
 export * from "./legacy.ts";

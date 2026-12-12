@@ -1,5 +1,8 @@
-// The one history walk: commit bounds and the rename map, read from each
-// commit's diffs against its parents.
+/**
+ * The one history walk: commit bounds and the rename map, read from each
+ * commit's diffs against its parents.
+ * @packageDocumentation
+ */
 
 import type { Repository, Tree } from "es-git";
 import { type CommitBounds, drain, warnUnlinkedRename } from "./support.ts";
@@ -14,7 +17,9 @@ export const revParse = (repo: Repository, ref: string): string | null => {
   }
 };
 
-// A commit's parents, asked by revision syntax (es-git exposes none).
+/**
+ * A commit's parents, asked by revision syntax (es-git exposes none).
+ */
 const parentsOf = (repo: Repository, commitId: string): string[] => {
   const parents: string[] = [];
   for (let n = 1; ; n += 1) {
@@ -26,7 +31,9 @@ const parentsOf = (repo: Repository, commitId: string): string[] => {
   }
 };
 
-// Every file path in a tree, recursing into subtrees.
+/**
+ * Every file path in a tree, recursing into subtrees.
+ */
 const treePaths = (repo: Repository, tree: { id(): string }): string[] => {
   const paths: string[] = [];
   const walk = (treeId: string, prefix: string): void => {
@@ -42,9 +49,11 @@ const treePaths = (repo: Repository, tree: { id(): string }): string[] => {
   return paths;
 };
 
-// One commit's diff against one parent: bounds for every touched path,
-// renames absorbed (first seen wins, the walk's order being unspecified),
-// and a warning for a rename the detector could not link.
+/**
+ * One commit's diff against one parent: bounds for every touched path,
+ * renames absorbed (first seen wins, the walk's order being unspecified),
+ * and a warning for a rename the detector could not link.
+ */
 const recordParentDiff = (
   context: {
     repo: Repository;

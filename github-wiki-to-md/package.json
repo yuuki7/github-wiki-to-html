@@ -1,4 +1,5 @@
 {
+  "description": "The @wikinder/github-wiki module: a GitHub Wiki repository to Markdown with front matter.",
   "name": "@wikinder/github-wiki",
   "version": "0.0.0",
   "private": true,

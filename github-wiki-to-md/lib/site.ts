@@ -1,8 +1,12 @@
+/**
+ * data/site.json as the wiki-to-GFM CLI reads it: only the language keys, checked so a wrong value fails
+ * the build instead of producing a wrong site. The site validates the whole file on its own.
+ * @packageDocumentation
+ */
+
 import fs from "node:fs";
 import { z } from "zod";
 
-// data/site.json as the converter reads it: only the language keys, checked so a wrong value fails
-// the build instead of producing a wrong site. The site validates the whole file on its own.
 const siteSchema = z.object({
   language: z.string().min(1),
   languages: z.array(z.string().min(1)).min(1),
@@ -15,10 +19,9 @@ interface ConverterSite {
   languages: string[];
 }
 
-/** Reads and validates data/site.json: the language and the supported languages. */
 /**
  * Reads and validates data/site.json.
- * @param sitePath The file's path.
+ * @param sitePath - The file's path.
  * @returns The language and the supported languages.
  */
 export const readSite = (sitePath: string): ConverterSite => {

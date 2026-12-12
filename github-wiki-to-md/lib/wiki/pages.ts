@@ -1,3 +1,9 @@
+/**
+ * Reading the wiki's pages: root entries, the generated page list, the
+ * link index, the originals and their languages.
+ * @packageDocumentation
+ */
+
 import path from "node:path";
 import type { History } from "../history/index.ts";
 import { detectLanguage, normalizeLanguage } from "../language.ts";
@@ -13,39 +19,35 @@ export interface OriginalPage {
   language: string;
 }
 
-/** A root file name's slug: the name without its `.md` extension. */
 /**
  * A file name's slug.
- * @param page A file name.
+ * @param page - A file name.
  * @returns The name without `.md` or any directory.
  */
 export const basenameSlug = (page: string): string => path.basename(page, ".md");
 
 const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${extension}`));
 
-/** Whether a root file name is an image asset the wiki copies. */
 /**
  * Whether a root file name is an image asset.
- * @param name The file name.
+ * @param name - The file name.
  * @returns True for a known image extension, either case.
  */
 export const isImageAsset = (name: string): boolean =>
   imageAssetExtensions.has(path.extname(name).toLowerCase());
 
 /**
-/**
  * Root entries that may be pages or assets.
- * @param history The repository.
+ * @param history - The repository.
  * @returns The entries, subtrees and dotfiles left out.
  */
 export const rootEntries = (history: History) =>
   history.rootEntries().filter((entry) => !entry.name().startsWith("."));
 
 /**
-/**
  * The pages this build generates.
- * @param history The repository.
- * @param ungeneratedPages Pages never emitted as articles.
+ * @param history - The repository.
+ * @param ungeneratedPages - Pages never emitted as articles.
  * @returns Sorted root Markdown page names with safe slugs.
  */
 export const collectPages = (history: History, ungeneratedPages: ReadonlySet<string>): string[] =>
@@ -57,9 +59,8 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
     .sort();
 
 /**
-/**
  * The wiki's link index.
- * @param history The repository.
+ * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
 export const linkIndexOf = (history: History): LinkIndex =>
@@ -74,12 +75,11 @@ export const linkIndexOf = (history: History): LinkIndex =>
   );
 
 /**
-/**
  * The effective language of a page.
- * @param history The repository.
- * @param page The page file name.
- * @param meta The META rows.
- * @param supportedLanguages The site's declared languages.
+ * @param history - The repository.
+ * @param page - The page file name.
+ * @param meta - The META rows.
+ * @param supportedLanguages - The site's declared languages.
  * @returns The META language, or a normalized detection, English by default.
  */
 export const pageLanguage = (
@@ -97,13 +97,12 @@ export const pageLanguage = (
   return normalized ?? "en";
 };
 
-/** The original pages of this build, by slug, each with its own language. */
 /**
  * The original pages of this build.
- * @param history The repository.
- * @param pages The generated page file names.
- * @param meta The META rows.
- * @param supportedLanguages The site's declared languages.
+ * @param history - The repository.
+ * @param pages - The generated page file names.
+ * @param meta - The META rows.
+ * @param supportedLanguages - The site's declared languages.
  * @returns The originals by slug, each with its language.
  */
 export const originalRecords = (

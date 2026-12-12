@@ -1,4 +1,7 @@
-// The conversion's entry: a page's Markdown in, GFM out.
+/**
+ * The conversion's entry: a page's Markdown in, GFM out.
+ * @packageDocumentation
+ */
 
 import { imageTarget, tocLiteral, wikilinkPattern } from "./names.ts";
 import { type TypedRange, typedRanges } from "./ranges.ts";
@@ -7,8 +10,8 @@ import { LinkResolver } from "./resolver.ts";
 
 /**
  * Converts one page of GitHub Wiki Markdown to GFM.
- * @param source The wiki Markdown.
- * @param options The wiki's name index, and the language's link routes.
+ * @param source - The wiki Markdown.
+ * @param options - The wiki's name index, and the language's link routes.
  * @returns Standard GFM Markdown.
  */
 export const render = (

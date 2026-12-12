@@ -1,5 +1,8 @@
-// Raw HTML blocks as one parse5 stream, with wikilinks in their text nodes
-// rewritten.
+/**
+ * Raw HTML blocks as one parse5 stream, with wikilinks in their text nodes
+ * rewritten.
+ * @packageDocumentation
+ */
 
 import { randomBytes } from "node:crypto";
 import path from "node:path";
@@ -30,8 +33,10 @@ const escapeRegExp = (value: string): string => value.replaceAll(/[.*+?^${}()|[\
 // Splits a serialized HTML stream at the gap markers, returning one string per original block, or
 // null when the markers did not all survive in order. The caller guarantees at least one block.
 
-// Splits a serialized HTML stream at the gap markers, returning one string per original block, or
-// null when the markers did not all survive in order. The caller guarantees at least one block.
+/**
+ * Splits a serialized HTML stream at the gap markers, returning one string per original block, or
+ * null when the markers did not all survive in order. The caller guarantees at least one block.
+ */
 const splitStream = (serialized: string, marker: string, count: number): string[] | null => {
   const parts = serialized.split(new RegExp(`<!--${escapeRegExp(marker)}:(\\d+)-->`, "u"));
   if (parts.length !== 2 * count + 3) {
@@ -73,8 +78,10 @@ export const rewriteHtmlStream = (blocks: readonly string[], resolver: LinkResol
 // Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
 // element contents are left verbatim, as are attribute values.
 
-// Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
-// element contents are left verbatim, as are attribute values.
+/**
+ * Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
+ * element contents are left verbatim, as are attribute values.
+ */
 const rewriteFragmentTextNodes = (parent: ParentNode, resolver: LinkResolver): void => {
   for (const node of [...parent.childNodes]) {
     if (node.nodeName === "#text") {
@@ -132,8 +139,10 @@ const escapeText = (value: string): string =>
 // A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
 // snippet it spells, so the tree is the parser's own shape.
 
-// A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
-// snippet it spells, so the tree is the parser's own shape.
+/**
+ * A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
+ * snippet it spells, so the tree is the parser's own shape.
+ */
 const wikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
   const nodes: ChildNode[] = [];
   let rest = text;

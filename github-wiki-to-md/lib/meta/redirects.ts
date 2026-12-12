@@ -1,13 +1,18 @@
-// The redirect rows' upkeep: renames absorbed as redirects, chains
-// flattened, and rows that would shadow a page pruned.
+/**
+ * The redirect rows' upkeep: renames absorbed as redirects, chains
+ * flattened, and rows that would shadow a page pruned.
+ * @packageDocumentation
+ */
 
 import { isSafeSlug, slugForTitle, titleForSlug } from "../slugs.ts";
 import type { MetaHost } from "./host.ts";
 import type { MetaRow } from "./row.ts";
 import { basenameSlug } from "./rows.ts";
 
-// A name claimed by more than one page gets no redirect: one target is all a
-// redirect can have, and letting the last page win would hide the ambiguity.
+/**
+ * A name claimed by more than one page gets no redirect: one target is all a
+ * redirect can have, and letting the last page win would hide the ambiguity.
+ */
 const dropContestedAliases = (
   rows: Map<string, MetaRow>,
   absorbedBy: ReadonlyMap<string, string[]>,
@@ -31,8 +36,10 @@ const dropContestedAliases = (
 };
 
 /** Turns names a page was renamed from into redirect rows for it. */
-// Turns names a page was renamed away from into redirect rows for it (language:
-// the page's current one), retargeting redirects whose target was renamed away.
+/**
+ * Turns names a page was renamed away from into redirect rows for it (language:
+ * the page's current one), retargeting redirects whose target was renamed away.
+ */
 export const absorbRenames = (
   host: MetaHost,
   pages: readonly string[],
@@ -78,25 +85,24 @@ export const absorbRenames = (
   dropContestedAliases(rows, absorbedBy);
 };
 
-/** Flattens each redirect onto the article it names; a missing target or cycle is fatal. */
 /**
  * Flattens every redirect row onto the article it ultimately names.
- * @param rows The rows to rewrite in place.
+ * @param rows - The rows to rewrite in place.
  */
 
 /**
  * Flattens every redirect row onto the article it ultimately names.
- * @param rows The rows to rewrite in place.
+ * @param rows - The rows to rewrite in place.
  */
 
 /**
  * Flattens every redirect row onto the article it ultimately names.
- * @param rows The rows to rewrite in place.
+ * @param rows - The rows to rewrite in place.
  */
 
 /**
  * Flattens every redirect row onto the article it ultimately names.
- * @param rows The rows to rewrite in place.
+ * @param rows - The rows to rewrite in place.
  */
 export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
   for (const row of [...rows.values()]) {

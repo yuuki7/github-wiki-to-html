@@ -1,5 +1,8 @@
-// The META.md table as read: rows, their redirects, and the legacy forms
-// they may come in.
+/**
+ * The META.md table as read: rows, their redirects, and the legacy forms
+ * they may come in.
+ * @packageDocumentation
+ */
 
 import fs from "node:fs";
 import { slugForTitle } from "../slugs.ts";
@@ -8,8 +11,8 @@ import { type MetaRow, parseRow } from "./row.ts";
 
 /**
  * The rows already in META.md.
- * @param metaPath The META.md path.
- * @param options `ignoreMeta` reads nothing.
+ * @param metaPath - The META.md path.
+ * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
 export const loadMeta = (
@@ -58,9 +61,11 @@ export const loadMeta = (
 // ultimately names. A broken chain (a missing target or a cycle)
 // leaves the cell empty; the sync's resolution reports it.
 
-// Fills a redirect row's empty language cell from the article row it
-// ultimately names. A broken chain (a missing target or a cycle)
-// leaves the cell empty; the sync's resolution reports it.
+/**
+ * Fills a redirect row's empty language cell from the article row it
+ * ultimately names. A broken chain (a missing target or a cycle)
+ * leaves the cell empty; the sync's resolution reports it.
+ */
 const inheritRedirectLanguages = (rows: Map<string, MetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null || row.language !== "") {
@@ -115,6 +120,6 @@ export const redirectTargetRow = (
 
 /**
  * Writes the rows as META.md.
- * @param metaPath The META.md path.
- * @param rows The rows to write, sorted; no write when the file already matches.
+ * @param metaPath - The META.md path.
+ * @param rows - The rows to write, sorted; no write when the file already matches.
  */

@@ -1,5 +1,8 @@
-// The dialect's vocabulary: name indexes, URL spelling, and the pipe and
-// image readings wikilinks share.
+/**
+ * The dialect's vocabulary: name indexes, URL spelling, and the pipe and
+ * image readings wikilinks share.
+ * @packageDocumentation
+ */
 
 import path from "node:path";
 
@@ -19,8 +22,10 @@ export interface LinkIndex {
 // Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be
 // rewritten.
 
-// Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be
-// rewritten.
+/**
+ * Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be
+ * rewritten.
+ */
 export const rawTextElements = new Set(["script", "style", "textarea", "title"]);
 
 const tocLiterals = new Set(["_TOC_", "__TOC__"]);
@@ -28,9 +33,11 @@ const tocLiterals = new Set(["_TOC_", "__TOC__"]);
 // run long. The negated class keeps the scan linear, and a match can never span lines. A body
 // containing brackets is not a wikilink at all.
 
-// No length cap on the tag body: gollum sets none, and the label of a piped link can legitimately
-// run long. The negated class keeps the scan linear, and a match can never span lines. A body
-// containing brackets is not a wikilink at all.
+/**
+ * No length cap on the tag body: gollum sets none, and the label of a piped link can legitimately
+ * run long. The negated class keeps the scan linear, and a match can never span lines. A body
+ * containing brackets is not a wikilink at all.
+ */
 export const wikilinkPattern = /!?\[\[([^[\]\n]+)\]\]/gu;
 /** The image file extensions the wiki recognizes. */
 
@@ -42,8 +49,10 @@ const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")}
 // Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
 // lenient comparison GitHub Wiki resolves names with.
 
-// Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
-// lenient comparison GitHub Wiki resolves names with.
+/**
+ * Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
+ * lenient comparison GitHub Wiki resolves names with.
+ */
 const foldKey = (name: string): string => name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
 
 const buildNameIndex = (names: readonly string[]): Map<string, string> => {
@@ -58,18 +67,17 @@ const buildNameIndex = (names: readonly string[]): Map<string, string> => {
   return index;
 };
 
-/** Builds the lenient name index for a wiki's pages and assets. */
 /**
  * The lenient name index for a wiki's pages and assets.
- * @param pageSlugs The page names, in order.
- * @param assetNames The asset file names.
+ * @param pageSlugs - The page names, in order.
+ * @param assetNames - The asset file names.
  * @returns The lookup by exact spelling and by folded key.
  */
 
 /**
  * The lenient name index for a wiki's pages and assets.
- * @param pageSlugs The page names, in order.
- * @param assetNames The asset file names.
+ * @param pageSlugs - The page names, in order.
+ * @param assetNames - The asset file names.
  * @returns The lookup by exact spelling and by folded key.
  */
 export const buildLinkIndex = (
@@ -85,7 +93,7 @@ export const indexLookup = (index: ReadonlyMap<string, string>, name: string): s
   index.get(name) ?? index.get(foldKey(name));
 
 // Percent-encoding of one path segment. Duplicated from the site's escapeUrlPath because the
-// converter cannot import the site; the two must agree, or a page ends up with two URLs.
+// module cannot import the site; the two must agree, or a page ends up with two URLs.
 
 /** encodeURIComponent: the one spelling of a path segment. */
 export const escapeUrlPath = (value: string): string => encodeURIComponent(value);

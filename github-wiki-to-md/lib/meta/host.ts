@@ -1,4 +1,7 @@
-// What the META.md work needs from the wiki, and nothing more.
+/**
+ * What the META.md work needs from the wiki, and nothing more.
+ * @packageDocumentation
+ */
 
 import type { CommitBounds } from "../history/index.ts";
 

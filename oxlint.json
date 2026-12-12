@@ -12,7 +12,8 @@
   // this directory, where no generated file lives.
   "jsPlugins": [
     "eslint-plugin-no-comment-slop",
-    { "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" }
+    { "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" },
+    "eslint-plugin-tsdoc"
   ],
   "ignorePatterns": ["github-wiki-to-md/docs/**", "md-to-html/out/**", ".next/**", "node_modules/**"],
   // The module's sources stay small enough to read: lib/ has a hard cap.
@@ -25,6 +26,7 @@
         "max-params": ["error", { "max": 5 }],
         // Presence is the rule. Individual tags are judgment: restating a
         // parameter's name is the paraphrase the comment policy rejects.
+        "tsdoc/syntax": "error",
         "jsdoc-js/require-jsdoc": ["error", {
           "publicOnly": true,
           "require": { "ArrowFunctionExpression": true, "FunctionExpression": true, "MethodDefinition": true }

@@ -1,5 +1,8 @@
-// The history's shared pieces: the commit types, the es-git iterator
-// drain, and the time and text normalizations.
+/**
+ * The history's shared pieces: the commit types, the es-git iterator
+ * drain, and the time and text normalizations.
+ * @packageDocumentation
+ */
 
 export interface CommitInfo {
   /** The commit id. */

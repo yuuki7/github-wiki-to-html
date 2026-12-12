@@ -1,13 +1,18 @@
-// Language codes: detecting a page body's language and normalizing a code to the site's directory
-// form. Chinese is "zh" (Simplified, the default) or "zh-hant" (Traditional): region codes decide
-// directly, otherwise script-only characters are counted. Detection is a writing-system heuristic
-// behind one type, replaceable later.
+/**
+ * Language codes: detecting a page body's language and normalizing a code to the site's directory
+ * form. Chinese is "zh" (Simplified, the default) or "zh-hant" (Traditional): region codes decide
+ * directly, otherwise script-only characters are counted. Detection is a writing-system heuristic
+ * behind one type, replaceable later.
+ * @packageDocumentation
+ */
 
 /** Names a text's language code. A placeholder today, for a local or cloud LLM later. */
 export type LanguageDetector = (text: string) => string;
 
-// Characters whose Simplified and Traditional forms differ, in matching order; shared characters
-// are absent, so they never vote. Carried over from the gollum-era converter as they were.
+/**
+ * Characters whose Simplified and Traditional forms differ, in matching order; shared characters
+ * are absent, so they never vote. Carried over from the gollum-era Ruby implementation as they were.
+ */
 const SIMPLIFIED_ONLY =
   "国这为们个汉语学习发现现实现问题时间过还进远运近" +
   "选择题写读听说书让识记讲许论证评访请课谁谢" +
@@ -41,11 +46,10 @@ const countOf = (text: string, characters: string): number => {
   return count;
 };
 
-/** Which Chinese script a code names: region codes decide it, any other code is decided by the text. */
 /**
  * Which Chinese script a code names.
- * @param code A Chinese code: `zh`, a region variant, or `zh-hant`.
- * @param text The text that decides the script when the code names no region.
+ * @param code - A Chinese code: `zh`, a region variant, or `zh-hant`.
+ * @param text - The text that decides the script when the code names no region.
  * @returns `zh` (Simplified) or `zh-hant` (Traditional).
  */
 export const chineseVariant = (code: string, text?: string): string => {
@@ -61,12 +65,11 @@ export const chineseVariant = (code: string, text?: string): string => {
   return countOf(text, TRADITIONAL_ONLY) > countOf(text, SIMPLIFIED_ONLY) ? "zh-hant" : "zh";
 };
 
-/** A language code in the site's directory form (Chinese to zh/zh-hant), or null. */
 /**
  * A language code in the site's directory form.
- * @param code The code to normalize; nullish when there is none.
- * @param text The text that decides a Chinese script.
- * @param supported The site's declared languages; their region variants collapse.
+ * @param code - The code to normalize; nullish when there is none.
+ * @param text - The text that decides a Chinese script.
+ * @param supported - The site's declared languages; their region variants collapse.
  * @returns The normalized code, or null when no code was given.
  */
 export const normalizeLanguage = (
@@ -85,10 +88,9 @@ export const normalizeLanguage = (
   return supported.includes(base) ? base : downcased;
 };
 
-/** Detects a text's language from its writing system (the placeholder detector). */
 /**
  * The placeholder language detector: writing systems only.
- * @param text A page body.
+ * @param text - A page body.
  * @returns An ISO 639 code, `en` when nothing matches.
  */
 export const detectLanguage: LanguageDetector = (text: string): string => {

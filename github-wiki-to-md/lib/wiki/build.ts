@@ -1,5 +1,8 @@
-// The build's orchestration: pages, translations, routes, and every output
-// kind, from one resolved view of the wiki.
+/**
+ * The build's orchestration: pages, translations, routes, and every output
+ * kind, from one resolved view of the wiki.
+ * @packageDocumentation
+ */
 
 import type { History } from "../history/index.ts";
 import { type MetaHost, type MetaRow, syncMeta } from "../meta/index.ts";
@@ -39,7 +42,9 @@ export interface BuildHost extends MetaHost, OutputHost {
   readonly translationsDir: string | null;
 }
 
-// One output per article: front matter, then the rendered body.
+/**
+ * One output per article: front matter, then the rendered body.
+ */
 const addArticleOutputs = (
   outputs: Map<string, string>,
   host: BuildHost,
@@ -55,7 +60,9 @@ const addArticleOutputs = (
   }
 };
 
-// One output per translation: a special page or a translated article.
+/**
+ * One output per translation: a special page or a translated article.
+ */
 const addTranslationOutputs = (
   outputs: Map<string, string>,
   host: BuildHost,
@@ -83,7 +90,9 @@ const addTranslationOutputs = (
   }
 };
 
-// The special pages, in the site's language when it has one.
+/**
+ * The special pages, in the site's language when it has one.
+ */
 const addSpecialOutputs = (
   outputs: Map<string, string>,
   host: BuildHost,
@@ -103,8 +112,10 @@ const addSpecialOutputs = (
   }
 };
 
-// Image assets are language-neutral, but pages reference them by relative name,
-// so every emitted language directory gets its own copy.
+/**
+ * Image assets are language-neutral, but pages reference them by relative name,
+ * so every emitted language directory gets its own copy.
+ */
 const addImageAssetOutputs = (
   outputs: Map<string, string>,
   host: BuildHost,

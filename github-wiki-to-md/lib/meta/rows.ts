@@ -1,5 +1,8 @@
-// Rebuilding one article row: inherited fields, refreshed dates, and the
-// fresh row a page with no META history gets.
+/**
+ * Rebuilding one article row: inherited fields, refreshed dates, and the
+ * fresh row a page with no META history gets.
+ * @packageDocumentation
+ */
 
 import path from "node:path";
 import { type CommitBounds, commitIsoTime } from "../history/index.ts";
@@ -11,22 +14,21 @@ import type { MetaRow } from "./row.ts";
 /** A file name's slug: no directory, no .md. */
 export const basenameSlug = (page: string): string => path.basename(page, ".md");
 
-/** The synced rows for these pages, by slug. Computing never writes; writeMeta does. */
 /**
  * The synced META rows for these pages.
- * @param host The wiki the history is read from.
- * @param pages The generated page file names.
- * @param metaPath The META.md path.
- * @param options `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
+ * @param host - The wiki the history is read from.
+ * @param pages - The generated page file names.
+ * @param metaPath - The META.md path.
+ * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
 
 /**
  * The synced META rows for these pages.
- * @param host The wiki the history is read from.
- * @param pages The generated page file names.
- * @param metaPath The META.md path.
- * @param options `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
+ * @param host - The wiki the history is read from.
+ * @param pages - The generated page file names.
+ * @param metaPath - The META.md path.
+ * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
 
@@ -81,8 +83,10 @@ export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | nul
 // Builds a fresh article row from git history (author and dates; fatal with no history) and the
 // page's detected language.
 
-// Builds a fresh article row from git history (author and dates; fatal with no history) and the
-// page's detected language.
+/**
+ * Builds a fresh article row from git history (author and dates; fatal with no history) and the
+ * page's detected language.
+ */
 const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow => {
   const slug = basenameSlug(page);
   const resolved = bounds ?? host.commitBoundsFor(page);
@@ -104,16 +108,17 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
 
 const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
 
-/** Writes the rows as META.md, sorted, and only when the content changes. */
 /**
  * Writes the rows as META.md.
- * @param metaPath The META.md path.
- * @param rows The rows to write, sorted; no write when the file already matches.
+ * @param metaPath - The META.md path.
+ * @param rows - The rows to write, sorted; no write when the file already matches.
  */
 
 // A language for a fresh row: detected from the text, normalized to the site's language form.
 
-// A language for a fresh row: detected from the text, normalized to the site's language form.
+/**
+ * A language for a fresh row: detected from the text, normalized to the site's language form.
+ */
 const languageForText = (text: string, supported: readonly string[]): string => {
   const raw = detectLanguage(text);
   return normalizeLanguage(raw, text, supported) ?? "en";

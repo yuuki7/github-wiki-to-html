@@ -1,5 +1,8 @@
-// One wikilink, resolved: its target canonicalized to the wiki's spelling
-// and routed to the rendered language.
+/**
+ * One wikilink, resolved: its target canonicalized to the wiki's spelling
+ * and routed to the rendered language.
+ * @packageDocumentation
+ */
 
 import path from "node:path";
 import { slugForTitle } from "../slugs.ts";
@@ -14,9 +17,11 @@ import {
   pipeParts,
 } from "./names.ts";
 
-// Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
-// which may be absent (no canonicalization, no language prefix). Carried as one object instead of
-// threading the pair through every step.
+/**
+ * Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
+ * which may be absent (no canonicalization, no language prefix). Carried as one object instead of
+ * threading the pair through every step.
+ */
 export class LinkResolver {
   readonly #linkIndex: LinkIndex | undefined;
   readonly #routes: LinkRoutes | undefined;
@@ -84,10 +89,9 @@ export class LinkResolver {
   }
 }
 
-/** Converts one page of GitHub Wiki Markdown to standard GFM Markdown. */
 /**
  * Converts one page of GitHub Wiki Markdown to GFM.
- * @param source The wiki Markdown.
- * @param options The wiki's name index, and the language's link routes.
+ * @param source - The wiki Markdown.
+ * @param options - The wiki's name index, and the language's link routes.
  * @returns Standard GFM Markdown.
  */

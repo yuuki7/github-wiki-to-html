@@ -1,3 +1,9 @@
+/**
+ * The Wiki class: the build's settings, opening a repository, and the
+ * orchestration that turns it into a Markdown tree.
+ * @packageDocumentation
+ */
+
 import path from "node:path";
 import { type CommitBounds, History } from "../history/index.ts";
 import { normalizeLanguage } from "../language.ts";

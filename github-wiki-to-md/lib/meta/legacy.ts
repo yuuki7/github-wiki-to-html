@@ -1,5 +1,8 @@
-// META.md files written by older versions: the Aliases column, read into
-// the current row shape.
+/**
+ * META.md files written by older versions: the Aliases column, read into
+ * the current row shape.
+ * @packageDocumentation
+ */
 
 import { META_HEADERS, metaTableHeader, splitCells, tableLine } from "./row.ts";
 import { slugForTitle } from "../slugs.ts";
@@ -10,8 +13,8 @@ const legacyAliasSeparator = "<br>";
 
 /**
  * The rows already in META.md.
- * @param metaPath The META.md path.
- * @param options `ignoreMeta` reads nothing.
+ * @param metaPath - The META.md path.
+ * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
 
@@ -26,7 +29,9 @@ export const legacyFormat = (lines: readonly string[]): boolean =>
 // alias becomes a redirect row in the article's language. An alias shadowed by a page is dropped;
 // claimed twice, the first claim stands and later ones warn.
 
-// The article rows of a legacy table, and the slugs they already bear.
+/**
+ * The article rows of a legacy table, and the slugs they already bear.
+ */
 const legacyArticles = (
   lines: readonly string[],
 ): { articles: string[][]; articleSlugs: Set<string> } => {
@@ -51,9 +56,11 @@ const legacyArticles = (
   return { articles, articleSlugs };
 };
 
-// One legacy article rewritten: its cells kept with an empty redirect cell,
-// and each alias as a redirect row in the article's language. An alias a page
-// bears is dropped; one claimed twice is dropped with a warning.
+/**
+ * One legacy article rewritten: its cells kept with an empty redirect cell,
+ * and each alias as a redirect row in the article's language. An alias a page
+ * bears is dropped; one claimed twice is dropped with a warning.
+ */
 const rewriteLegacyArticle = (
   cells: string[],
   articleSlugs: ReadonlySet<string>,
@@ -100,16 +107,15 @@ export const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
   return rewritten;
 };
 
-/** One parsed row, or null for a header, separator or blank line. A broken row is fatal. */
 /**
  * Parses one META.md table line.
- * @param line The line.
- * @param lineNumber Used in diagnostics, when known.
+ * @param line - The line.
+ * @param lineNumber - Used in diagnostics, when known.
  * @returns The row, or null for a header, separator or blank line.
  */
 
 /**
  * Writes the rows as META.md.
- * @param metaPath The META.md path.
- * @param rows The rows to write, sorted; no write when the file already matches.
+ * @param metaPath - The META.md path.
+ * @param rows - The rows to write, sorted; no write when the file already matches.
  */

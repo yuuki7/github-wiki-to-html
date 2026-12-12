@@ -1,3 +1,9 @@
+/**
+ * The language matrix of the build and the link routes it gives each
+ * language, with the checks that refuse an incomplete or ambiguous one.
+ * @packageDocumentation
+ */
+
 import { normalizeLanguage } from "../language.ts";
 import type { MetaRow } from "../meta/index.ts";
 import type { LinkRoutes } from "../tags/index.ts";
@@ -5,14 +11,13 @@ import { WikiError } from "./errors.ts";
 import { basenameSlug, type OriginalPage } from "./pages.ts";
 import type { TranslationRecord } from "./translations.ts";
 
-/** Which languages each page exists in: slug -> language -> true for a translation, false for the original. */
+/** Which languages each page exists in: slug to language, true for a translation. */
 export type VersionMap = Map<string, Map<string, boolean>>;
 
-/** The language matrix of the build, from the originals and the translations. */
 /**
  * Which languages each page exists in.
- * @param originals The original pages.
- * @param translations The translations.
+ * @param originals - The original pages.
+ * @param translations - The translations.
  * @returns Slug to language to "is a translation".
  */
 export const versionMap = (
@@ -37,12 +42,11 @@ export const versionMap = (
   return versions;
 };
 
-/** Every language with article, special or asset output: the pages' languages and the site language. */
 /**
  * Every language with output.
- * @param versions The version map.
- * @param translations The translations.
- * @param siteLanguage The site's language, when it has one.
+ * @param versions - The version map.
+ * @param translations - The translations.
+ * @param siteLanguage - The site's language, when it has one.
  * @returns The languages, sorted.
  */
 export const activeLanguages = (
@@ -65,12 +69,11 @@ export const activeLanguages = (
   return [...languages].sort();
 };
 
-/** Refuses a page or alias slug that names a language this build emits: the first path segment would be ambiguous. */
 /**
  * Refuses a page or alias slug that names an emitted language.
- * @param originals The original pages.
- * @param meta The META rows.
- * @param languages The languages emitted.
+ * @param originals - The original pages.
+ * @param meta - The META rows.
+ * @param languages - The languages emitted.
  */
 export const verifyNoLanguageCollisions = (
   originals: ReadonlyMap<string, OriginalPage>,
@@ -91,13 +94,12 @@ export const verifyNoLanguageCollisions = (
 };
 
 /**
-/**
  * Refuses a missing version in a declared language.
- * @param versions The version map.
- * @param translations The translations.
- * @param supportedLanguages The declared set; none declared, nothing required.
- * @param siteLanguage The site's language, counting as the specials' version.
- * @param rootNames The root file names, for whether Home or _Footer exist.
+ * @param versions - The version map.
+ * @param translations - The translations.
+ * @param supportedLanguages - The declared set; none declared, nothing required.
+ * @param siteLanguage - The site's language, counting as the specials' version.
+ * @param rootNames - The root file names, for whether Home or _Footer exist.
  */
 export const verifyTranslationCompleteness = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
@@ -139,12 +141,11 @@ export const verifyTranslationCompleteness = (
 };
 
 /**
-/**
  * The link routes of every emitted language.
- * @param languages The languages emitted.
- * @param versions The version map.
- * @param meta The META rows.
- * @param supportedLanguages The declared languages.
+ * @param languages - The languages emitted.
+ * @param versions - The version map.
+ * @param meta - The META rows.
+ * @param supportedLanguages - The declared languages.
  * @returns Language to slug to the URL prefix its links use.
  */
 export const routesByLanguage = (

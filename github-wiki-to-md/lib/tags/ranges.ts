@@ -1,5 +1,8 @@
-// A page's source ranges, cut at the parser's offsets: verbatim code, math and
-// inline HTML, and rewritten raw HTML blocks.
+/**
+ * A page's source ranges, cut at the parser's offsets: verbatim code, math and
+ * inline HTML, and rewritten raw HTML blocks.
+ * @packageDocumentation
+ */
 
 import { unified } from "unified";
 import remarkParse from "remark-parse";

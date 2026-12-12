@@ -1,3 +1,9 @@
+/**
+ * The translations directory: one record per file, refused when it cannot
+ * belong (unknown language, no original, the original's own language).
+ * @packageDocumentation
+ */
+
 import fs from "node:fs";
 import path from "node:path";
 import { normalizeLanguage } from "../language.ts";
@@ -20,12 +26,11 @@ export interface TranslationRecord {
 }
 
 /**
-/**
  * Reads the translation files supplied as data.
- * @param translationsDir The directory, one subdirectory per language.
- * @param supportedLanguages The site's declared languages.
- * @param siteLanguage The site's language, which may not restate specials.
- * @param originals The original pages, by slug.
+ * @param translationsDir - The directory, one subdirectory per language.
+ * @param supportedLanguages - The site's declared languages.
+ * @param siteLanguage - The site's language, which may not restate specials.
+ * @param originals - The original pages, by slug.
  * @returns The records, or none when no directory was given.
  */
 export const loadTranslations = (

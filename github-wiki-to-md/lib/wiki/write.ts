@@ -1,13 +1,18 @@
+/**
+ * Writing the tree: confined paths only, stale generated files removed,
+ * META.md written back last.
+ * @packageDocumentation
+ */
+
 import fs from "node:fs";
 import path from "node:path";
 import { type MetaRow, writeMeta } from "../meta/index.ts";
 import { WikiError } from "./errors.ts";
 
 /**
-/**
  * Refuses empty or escaping output paths.
- * @param targetDir The output directory.
- * @param outputs The outputs to check, before anything is written.
+ * @param targetDir - The output directory.
+ * @param outputs - The outputs to check, before anything is written.
  */
 const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
   const base = path.resolve(targetDir);
@@ -23,10 +28,9 @@ const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, string>)
 };
 
 /**
-/**
  * Removes generated files the build no longer produces.
- * @param targetDir The output directory.
- * @param outputs What this build produced.
+ * @param targetDir - The output directory.
+ * @param outputs - What this build produced.
  */
 const cleanupStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
   const base = path.resolve(targetDir);

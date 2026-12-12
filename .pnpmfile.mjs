@@ -8,7 +8,7 @@ function readPackage(pkg) {
     delete pkg.peerDependencies.eslint;
   }
   if (
-    (pkg.name === "@stryker-mutator/typescript-checker" || pkg.name === "typedoc") &&
+    (pkg.name === "@stryker-mutator/typescript-checker" || pkg.name === "typedoc" || pkg.name === "eslint-plugin-tsdoc") &&
     pkg.peerDependencies &&
     pkg.peerDependencies.typescript
   ) {

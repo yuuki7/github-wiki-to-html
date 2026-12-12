@@ -1,14 +1,19 @@
-import { z } from "zod";
+/**
+ * The front matter of one content file, as the GFM export writes it, by page kind. The one source of
+ * truth for the shapes: the site's types are inferred from it, so a field cannot exist here and be
+ * forgotten there.
+ * @packageDocumentation
+ */
 
-// The front matter of one content file, as the converter writes it, by page kind. The one source of
-// truth for the shapes: the site's types are inferred from it, so a field cannot exist here and be
-// forgotten there.
+import { z } from "zod";
 
 const requiredText = z.string().min(1);
 
-// A date as the front matter carries it: ISO 8601, UTC, second precision, nothing else. A YAML date
-// with fractional seconds is rejected before the transform, which would truncate the fraction;
-// parsePageData names the file.
+/**
+ * A date as the front matter carries it: ISO 8601, UTC, second precision, nothing else. A YAML date
+ * with fractional seconds is rejected before the transform, which would truncate the fraction;
+ * parsePageData names the file.
+ */
 const dateLike = z
   .union([z.iso.datetime({ offset: false, precision: 0 }), z.date()])
   // The fractional-second complaint is made outside the union:
@@ -58,7 +63,7 @@ const specialSchema = z
     kind: z.literal("special"),
     title: requiredText,
     slug: requiredText,
-    // Omitted when the converter has no site language; a languageless special counts as no
+    // Omitted when the GFM export has no site language; a languageless special counts as no
     // language's original.
     language: requiredText.optional(),
   })
@@ -71,11 +76,10 @@ export type ArticleData = z.infer<typeof articleSchema>;
 /** One content file's front matter, by page kind. */
 export type PageData = z.infer<typeof pageSchema>;
 
-/** Validates one file's front matter, naming the file in the error. */
 /**
  * Validates one content file's front matter.
- * @param data The raw front matter.
- * @param filePath Named in the error.
+ * @param data - The raw front matter.
+ * @param filePath - Named in the error.
  * @returns The parsed data, with defaults filled.
  */
 export const parsePageData = (data: unknown, filePath: string): PageData => {

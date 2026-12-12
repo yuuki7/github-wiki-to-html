@@ -1,5 +1,8 @@
-// The META.md sync: article rows rebuilt from git history, kept fields and
-// all, in a full or an incremental pass.
+/**
+ * The META.md sync: article rows rebuilt from git history, kept fields and
+ * all, in a full or an incremental pass.
+ * @packageDocumentation
+ */
 
 import type { MetaHost } from "./host.ts";
 import { titleForSlug } from "../slugs.ts";
@@ -10,15 +13,17 @@ import { loadMeta } from "./table.ts";
 
 /**
  * The synced META rows for these pages.
- * @param host The wiki the history is read from.
- * @param pages The generated page file names.
- * @param metaPath The META.md path.
- * @param options `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
+ * @param host - The wiki the history is read from.
+ * @param pages - The generated page file names.
+ * @param metaPath - The META.md path.
+ * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
-// META.md drifted (reverted or hand-edited) while no page changed: keep the
-// rows read, rebuild the ones no longer covering a page, drop deleted pages'
-// rows, and still absorb renames and prune aliases.
+/**
+ * META.md drifted (reverted or hand-edited) while no page changed: keep the
+ * rows read, rebuild the ones no longer covering a page, drop deleted pages'
+ * rows, and still absorb renames and prune aliases.
+ */
 const syncUnchanged = (
   host: MetaHost,
   pages: readonly string[],
