@@ -2,18 +2,14 @@
   "workspaces": {
     "github-wiki-to-md": {
       "entry": [
-        "bin/*.ts"
-      ],
-      "project": [
-        "bin/**/*.ts"
-      ]
-    },
-    "github-wiki-to-md/github-wiki": {
-      "entry": [
+        "bin/*.ts",
         "test/**/*.ts"
       ],
       "project": [
-        "**/*.ts"
+        "lib/**/*.ts",
+        "bin/**/*.ts",
+        "test/**/*.ts",
+        "*.config.ts"
       ],
       "stryker": {
         "config": [

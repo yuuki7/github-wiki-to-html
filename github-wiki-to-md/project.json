@@ -13,59 +13,59 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test",
-        "cwd": "github-wiki-to-md/github-wiki"
+        "cwd": "github-wiki-to-md"
       }
     },
     "test-changed": {
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:changed",
-        "cwd": "github-wiki-to-md/github-wiki"
+        "cwd": "github-wiki-to-md"
       }
     },
     "test-coverage": {
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:coverage",
-        "cwd": "github-wiki-to-md/github-wiki"
+        "cwd": "github-wiki-to-md"
       }
     },
     "test-ruby": {
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:ruby",
-        "cwd": "github-wiki-to-md/github-wiki"
+        "cwd": "github-wiki-to-md"
       }
     },
     "test-mutation": {
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run mutate",
-        "cwd": "github-wiki-to-md/github-wiki"
+        "cwd": "github-wiki-to-md"
       }
     },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsc -p github-wiki-to-md/tsconfig.json --noEmit && tsc -p github-wiki-to-md/github-wiki/tsconfig.json --noEmit"
+        "command": "tsc -p github-wiki-to-md/tsconfig.json --noEmit"
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c .config/oxlint.json github-wiki-to-md"
+        "command": "oxlint -c oxlint.json github-wiki-to-md"
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/.oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\""
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .config/.oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\""
       }
     },
     "check": {

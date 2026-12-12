@@ -13,31 +13,37 @@
   - `translations/` — Translated GFM by agents
   - `wiki/` — Test wiki repo as submodule
   - `site.json` — Site metadata
-- `github-wiki-to-md/` — The wiki-to-Markdown stage
-  - `bin/github-wiki-to-md.ts` — CLI
-  - `github-wiki/` — `@wikinder/github-wiki`, the GitHub Wiki module
-    - `index.ts` / `schema.ts` — Its public entries (the API and the front matter schema)
-    - `test/` — Vitest tests
-      - `ruby/` — The Gollum compatibility check and its Ruby driver
-- `md-to-html/` — The Next.js site
-  - `src/`
-    - `app/` — App router
-    - `components/` — React components
-    - `page-data/`, `pipeline/`, `routing/`, `i18n/`, `frame/`, `ai/`, `platform/`, `view/` — Its modules
+- `github-wiki-to-md/` — Wiki to GFM converter
+  - `bin/github-wiki-to-md.ts`
+  - `lib/` — `@wikinder/github-wiki` module's source
+  - `test/`
+    - `ruby/` — Gollum compatibility test
+- `md-to-html/` — GFM to HTML converter
+  - `src/` — Next.js source
   - `public/` — Static assets
   - `scripts/` — Build scripts
   - `test/`
     - `browser/` — Playwright browser tests
     - `snapshot/` — The on-demand export snapshot check
     - `unit/` — Vitest unit tests, with their fixtures
-  - `next.config.ts`, `postcss.config.ts`, `tsconfig.json` — The Next.js project's own configuration
-  - `vitest.config.ts`, `playwright.config.ts`, `stryker.config.ts` — Its test settings
-- `.config/` — Workspace-wide tool settings (knip, oxlint, oxfmt)
-- `.gitignore` / `.gitmodules` / `.pnpmfile.mjs` — Repository settings
-- `AGENTS.md` / `README.md` / `TODO.md` / `LICENSE` — Documents
-- `Gemfile`, `Gemfile.lock` — Ruby dependencies (the Gollum oracle's)
-- `nx.json`, `project.json` — Nx workspace and target settings
-- `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` — NPM workspace settings and dependencies
+  - `out/` — Built static site
+- `.gitignore` — Paths excluded from Git
+- `.gitmodules` — Submodule definition for `data/wiki/`
+- `.oxfmtignore` — Paths Oxfmt leaves alone
+- `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to v6
+- `AGENTS.md` — Guidance for agents
+- `Gemfile` — Ruby dependencies
+- `Gemfile.lock` — Locked Ruby dependency versions
+- `LICENSE` — License file
+- `README.md` — This file
+- `TODO.md` — TODO list
+- `knip.json` — Unused-code check settings
+- `nx.json` — Nx workspace settings
+- `oxlint.json` — Linter settings
+- `package.json` — NPM dependencies
+- `pnpm-lock.yaml` — Locked NPM dependency versions
+- `pnpm-workspace.yaml` — pnpm workspace settings
+- `project.json` — Nx targets for TS
 
 ## Usage
 

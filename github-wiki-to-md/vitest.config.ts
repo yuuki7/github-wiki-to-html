@@ -9,7 +9,7 @@ export default defineConfig({
     exclude: ["test/ruby/**"],
     coverage: {
       provider: "v8",
-      include: ["*.ts"],
+      include: ["lib/*.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
     },

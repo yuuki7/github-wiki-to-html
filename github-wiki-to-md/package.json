@@ -1,14 +1,32 @@
 {
-  "name": "github-wiki-to-md",
+  "name": "@wikinder/github-wiki",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./lib/index.ts",
+    "./schema": "./lib/schema.ts"
+  },
+  "dependencies": {
+    "es-git": "^0.7.0",
+    "parse5": "^8.1.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "yaml": "^2.8.0",
+    "zod": "^4.6.7"
+  },
   "bin": {
     "github-wiki-to-md": "./bin/github-wiki-to-md.ts"
   },
-  "dependencies": {
-    "@wikinder/github-wiki": "workspace:*"
-  },
   "scripts": {
-    "convert": "node bin/github-wiki-to-md.ts"
+    "convert": "node bin/github-wiki-to-md.ts",
+    "test": "vitest run",
+    "test:changed": "vitest run --changed",
+    "test:coverage": "vitest run --coverage",
+    "test:ruby": "vitest run --config vitest.ruby.config.ts",
+    "mutate": "stryker run"
   }
 }

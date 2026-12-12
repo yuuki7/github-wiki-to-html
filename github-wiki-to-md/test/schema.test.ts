@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { parsePageData } from "../schema.ts";
+import { parsePageData } from "../lib/schema.ts";
 
 const article = {
   kind: "article",

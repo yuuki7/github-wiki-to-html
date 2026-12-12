@@ -2,7 +2,8 @@
   "compilerOptions": {
     "target": "ES2023",
     "lib": [
-      "ES2023"
+      "ES2023",
+      "esnext"
     ],
     "module": "nodenext",
     "moduleResolution": "nodenext",
@@ -12,16 +13,22 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "skipLibCheck": true,
+    "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
-    "tsBuildInfoFile": "../.cache/tsconfig.github-wiki-to-md.tsbuildinfo"
+    "tsBuildInfoFile": "../../.cache/tsconfig.github-wiki.tsbuildinfo"
   },
   "include": [
-    "bin/**/*.ts"
+    "lib",
+    "bin",
+    "test",
+    "*.config.ts"
   ],
   "exclude": [
     "node_modules"

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // in the site (`md-to-html/`), the site reaches the module only through its
 // package entries, and one module names data/site.json.
 
-const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const collectTsFiles = (dir: string): string[] => {
   const files: string[] = [];
@@ -27,17 +27,12 @@ const collectTsFiles = (dir: string): string[] => {
 
 const relative = (file: string): string => path.relative(repoRoot, file);
 const read = (file: string): string => fs.readFileSync(file, "utf8");
-const moduleDir = path.join(repoRoot, "github-wiki-to-md", "github-wiki");
-const sourceDirs = [
-  "github-wiki-to-md/bin",
-  "github-wiki-to-md/github-wiki",
-  "md-to-html/scripts",
-  "md-to-html/src",
-].map((dir) => path.join(repoRoot, dir));
-const allSourceFiles = sourceDirs.flatMap(collectTsFiles);
-const siteFiles = allSourceFiles.filter(
-  (file) => !relative(file).startsWith(path.join("github-wiki-to-md", "github-wiki")),
+const moduleDir = path.join(repoRoot, "github-wiki-to-md");
+const sourceDirs = ["github-wiki-to-md", "md-to-html/scripts", "md-to-html/src"].map((dir) =>
+  path.join(repoRoot, dir),
 );
+const allSourceFiles = sourceDirs.flatMap(collectTsFiles);
+const siteFiles = allSourceFiles.filter((file) => !relative(file).startsWith("github-wiki-to-md"));
 
 test("only md-to-html/src/site-language.ts imports data/site.json directly", () => {
   const allowed = new Set([path.join(repoRoot, "md-to-html", "src", "site-language.ts")]);

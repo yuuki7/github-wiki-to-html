@@ -14,7 +14,7 @@ import { parse as parseYaml } from "yaml";
 // needs the wiki submodule, converted Markdown (pnpm exec nx
 // build-convert), and the Ruby gems.
 
-const rootPath = path.join(import.meta.dirname, "..", "..", "..", "..");
+const rootPath = path.join(import.meta.dirname, "..", "..", "..");
 const wikiPath = path.join(rootPath, "data", "wiki");
 const mdDir = path.join(rootPath, "data", "md");
 const site = JSON.parse(fs.readFileSync(path.join(rootPath, "data", "site.json"), "utf8")) as {

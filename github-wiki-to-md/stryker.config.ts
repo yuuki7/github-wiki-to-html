@@ -25,8 +25,15 @@ const config: PartialStrykerOptions = {
   },
   checkers: ["typescript"],
   tsconfigFile: "tsconfig.json",
-  mutate: ["*.ts"],
-  ignorePatterns: ["**", "!*.ts", "!test/**", "!tsconfig.json", "!package.json", "!*.config.ts"],
+  mutate: ["lib/*.ts"],
+  ignorePatterns: [
+    "**",
+    "!lib/*.ts",
+    "!test/**",
+    "!tsconfig.json",
+    "!package.json",
+    "!*.config.ts",
+  ],
 };
 
 export default config;

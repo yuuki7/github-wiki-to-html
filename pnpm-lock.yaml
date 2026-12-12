@@ -240,12 +240,6 @@ importers:
 
   github-wiki-to-md:
     dependencies:
-      '@wikinder/github-wiki':
-        specifier: workspace:*
-        version: link:github-wiki
-
-  github-wiki-to-md/github-wiki:
-    dependencies:
       es-git:
         specifier: ^0.7.0
         version: 0.7.0
@@ -290,7 +284,7 @@ importers:
         version: 4.3.2(@types/node@26.6.12)
       '@wikinder/github-wiki':
         specifier: workspace:*
-        version: link:../github-wiki-to-md/github-wiki
+        version: link:../github-wiki-to-md
       '@xstate/react':
         specifier: ^6.1.0
         version: 6.1.0(@types/react@19.3.3)(react@19.3.1)(xstate@5.33.5)

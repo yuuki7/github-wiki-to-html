@@ -2,7 +2,6 @@
 
 packages:
   - github-wiki-to-md
-  - github-wiki-to-md/github-wiki
   - md-to-html
 #
 # The default minimumReleaseAge (1440 minutes) quarantines

@@ -10,8 +10,8 @@
       "{workspaceRoot}/pnpm-lock.yaml",
       "{workspaceRoot}/pnpm-workspace.yaml",
       "{workspaceRoot}/nx.json",
-      "{workspaceRoot}/.config/oxlint.json",
-      "{workspaceRoot}/.config/knip.json"
+      "{workspaceRoot}/oxlint.json",
+      "{workspaceRoot}/knip.json"
     ],
     "siteSources": [
       "{projectRoot}/src/**/*",
