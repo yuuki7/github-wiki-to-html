@@ -10,7 +10,7 @@ function verifyNoLanguageCollisions(
 ): void;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:78
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:62
 
 Refuses a page or alias slug that names an emitted language.
 

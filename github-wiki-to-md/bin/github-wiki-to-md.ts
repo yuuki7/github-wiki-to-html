@@ -16,7 +16,6 @@ const paths = {
   wiki: path.join(root, "github-wiki-to-md", "test", "fixtures", "test-wiki"),
   markdown: path.join(root, "data", "md"),
   site: path.join(root, "data", "site.json"),
-  translations: path.join(root, "data", "md-translations"),
   cache: path.join(root, ".cache", "head"),
 };
 
@@ -49,7 +48,6 @@ const wiki = await Wiki.open(paths.wiki, {
   prevHead,
   siteLanguage: site.language,
   supportedLanguages: site.languages,
-  translationsDir: paths.translations,
 });
 
 wiki.build(paths.markdown);

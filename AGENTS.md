@@ -15,6 +15,16 @@ Gotchas:
 - TypeScript tests live in `md-to-html/test/` (unit, browser and snapshot) and `github-wiki-to-md/test/` (the module, and the Ruby oracle under `test/ruby/`), and run on Vitest. The TypeScript side's tasks are Nx targets in `project.json`; keep them in sync.
 - Tests run against fixtures the tests themselves construct, and the unit tests must pass in a fresh worktree with no build behind them. Never make a test depend on the generated `data/md/`, on a construct's presence in the test wiki, or on a third-party service being reachable: build the fixture, or serve the pinned package locally, instead. Browser tests run against the built site in `md-to-html/out/`, so build first, as the README says; what they assert about an element still comes from a fixture when the corpus may not contain the element.
 
+Translations: `data/md-translations/<language>/<Slug>.md`, one directory per
+language, one file per original page, named by its slug (`Home.md` and
+`_Footer.md` for the special pages). The body is GFM, translated from
+`data/md/`, never wiki dialect. A file may start with YAML front matter; only
+`title` is read. Internal Markdown links are re-routed to the translation's
+language when the page is built (raw HTML anchors are not). Author and dates come
+from the original page, not the translation file. The site build fails on a
+language the site does not support, a slug with no original, a translation in the
+original's own language, or a special restated in its own language.
+
 Browser-test fixtures: the specs open a few corpus pages and rely on specific
 properties of them. Two are asserted as preconditions (`fixturePrecondition`),
 so a changed fixture fails as a broken fixture; the rest are conventions, listed

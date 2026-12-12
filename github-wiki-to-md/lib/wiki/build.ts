@@ -8,13 +8,7 @@ import type { History } from "../history/index.ts";
 import { type MetaHost, type MetaRow, syncMeta } from "../meta/index.ts";
 import { renderPage } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
-import {
-  articleFrontMatter,
-  redirectOutputs,
-  specialOutput,
-  translatedOutput,
-  translatedSpecialOutput,
-} from "./outputs.ts";
+import { articleFrontMatter, redirectOutputs, specialOutput } from "./outputs.ts";
 import {
   type OriginalPage,
   collectPages,
@@ -27,10 +21,8 @@ import {
   activeLanguages,
   routesByLanguage,
   verifyNoLanguageCollisions,
-  verifyTranslationCompleteness,
   versionMap,
 } from "./routes.ts";
-import { type TranslationRecord, loadTranslations } from "./translations.ts";
 import type { LinkRoutes } from "../tags/index.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
@@ -39,7 +31,6 @@ export interface BuildHost extends MetaHost, OutputHost {
   readonly metaPath: string;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
-  readonly translationsDir: string | null;
 }
 
 /**
@@ -57,36 +48,6 @@ const addArticleOutputs = (
     const frontMatter = articleFrontMatter(host, original.page, meta, language);
     const body = renderPage(host, original.page, routes.get(original.language));
     outputs.set(`${original.language}/${slug}.md`, `${frontMatter}---\n\n${body}`);
-  }
-};
-
-/**
- * One output per translation: a special page or a translated article.
- */
-const addTranslationOutputs = (
-  outputs: Map<string, string>,
-  host: BuildHost,
-  view: {
-    translations: readonly TranslationRecord[];
-    originals: ReadonlyMap<string, OriginalPage>;
-    meta: ReadonlyMap<string, MetaRow>;
-    routes: ReadonlyMap<string, LinkRoutes>;
-  },
-): void => {
-  const { translations, originals, meta, routes } = view;
-  for (const record of translations) {
-    outputs.set(
-      `${record.language}/${record.slug}.md`,
-      record.special
-        ? translatedSpecialOutput(host, record, routes.get(record.language))
-        : translatedOutput(
-            host,
-            record,
-            originals.get(record.slug),
-            meta,
-            routes.get(record.language),
-          ),
-    );
   }
 };
 
@@ -148,26 +109,12 @@ export const buildOutputs = (
   });
 
   const originals = originalRecords(host.history, pages, meta, host.supportedLanguages);
-  const translations = loadTranslations(
-    host.translationsDir,
-    host.supportedLanguages,
-    host.siteLanguage,
-    originals,
-  );
-  const versions = versionMap(originals, translations);
-  const languages = activeLanguages(versions, translations, host.siteLanguage);
+  const versions = versionMap(originals);
+  const languages = activeLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
-  verifyTranslationCompleteness(
-    versions,
-    translations,
-    host.supportedLanguages,
-    host.siteLanguage,
-    new Set(rootEntries(host.history).map((entry) => entry.name())),
-  );
   const routes = routesByLanguage(languages, versions, meta, host.supportedLanguages);
 
   addArticleOutputs(outputs, host, originals, meta, routes);
-  addTranslationOutputs(outputs, host, { translations, originals, meta, routes });
   addSpecialOutputs(outputs, host, routes);
   for (const [relative, content] of redirectOutputs(host, meta)) {
     outputs.set(relative, content);

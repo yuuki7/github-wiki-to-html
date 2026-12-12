@@ -10,7 +10,8 @@ import { isLanguageCode } from "../i18n/language.ts";
 import { missingVersions } from "../i18n/missing-versions.ts";
 import { parsePageData } from "@wikinder/github-wiki/schema";
 import type { ArticleData, PageData } from "@wikinder/github-wiki/schema";
-import type { SiteConfig } from "../site-config.ts";
+import { defaultLanguage, supportedLanguages, type SiteConfig } from "../site-config.ts";
+import { readTranslations } from "./translations.ts";
 
 export interface PageEntry {
   // Path under data/md/ without extension, language included, so language
@@ -27,6 +28,7 @@ export type ArticleEntry = PageEntry & { data: ArticleData };
 // unit test reads it -- they build their fixtures.
 const dataDir = process.env["DATA_DIR"] ?? path.join(process.cwd(), "data");
 export const mdDir = path.join(dataDir, "md");
+const mdTranslationsDir = path.join(dataDir, "md-translations");
 
 let entriesCache: PageEntry[] | null = null;
 
@@ -47,11 +49,17 @@ export const readEntries = (dir: string): PageEntry[] =>
     });
 
 // The site's entries, read once and cached for the process.
+// The wiki's originals, then the agent-written translations of them: one
+// collection, so every reader (routes, pages, the sitemap) sees every version.
 export const getEntries = (): PageEntry[] => {
   if (entriesCache) {
     return entriesCache;
   }
-  entriesCache = readEntries(mdDir);
+  const originals = readEntries(mdDir);
+  entriesCache = [
+    ...originals,
+    ...readTranslations(mdTranslationsDir, originals, supportedLanguages, defaultLanguage),
+  ];
   return entriesCache;
 };
 

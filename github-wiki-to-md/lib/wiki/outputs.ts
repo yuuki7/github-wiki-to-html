@@ -8,13 +8,9 @@ import type { MetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import { slugForTitle, titleForSlug } from "../slugs.ts";
 import type { LinkRoutes } from "../tags/index.ts";
-import { WikiError } from "./errors.ts";
-import { rerouteLinks } from "./links.ts";
 import { authorAndDates, frontMatterBlock, renderPage } from "./front-matter.ts";
 import { basenameSlug } from "./pages.ts";
 import type { OutputHost } from "./output-host.ts";
-import type { OriginalPage } from "./pages.ts";
-import type { TranslationRecord } from "./translations.ts";
 
 /**
  * An article's front matter.
@@ -83,28 +79,6 @@ export const specialOutput = (
  */
 
 /**
- * A translated special page's output.
- * @param host - The wiki.
- * @param record - The translation.
- * @param routes - The language's link routes.
- * @returns Front matter, then the rendered body.
- */
-export const translatedSpecialOutput = (
-  host: OutputHost,
-  record: TranslationRecord,
-  routes?: LinkRoutes,
-): string => {
-  const data: Record<string, string | boolean> = {
-    kind: "special",
-    title: titleForSlug(record.slug),
-    slug: record.slug,
-    language: record.language,
-  };
-  const body = routes ? rerouteLinks(record.body, routes, host.supportedLanguages) : record.body;
-  return `${frontMatterBlock(data)}---\n\n${body}`;
-};
-
-/**
  * A translated article's output.
  * @param host - The wiki.
  * @param record - The translation.
@@ -113,49 +87,6 @@ export const translatedSpecialOutput = (
  * @param routes - The language's link routes.
  * @returns Front matter, then the rendered body.
  */
-
-/**
- * A translated article's output.
- * @param host - The wiki.
- * @param record - The translation.
- * @param original - The page it translates, by slug.
- * @param meta - The META rows.
- * @param routes - The language's link routes.
- * @returns Front matter, then the rendered body.
- */
-export const translatedOutput = (
-  host: OutputHost,
-  record: TranslationRecord,
-  original: OriginalPage | undefined,
-  meta: ReadonlyMap<string, MetaRow>,
-  routes?: LinkRoutes,
-): string => {
-  if (!original) {
-    throw new WikiError(`translations: ${record.language}/${record.slug}.md has no original page`);
-  }
-  const { author, creationDate, modifiedDate } = authorAndDates(
-    host,
-    original.page,
-    record.slug,
-    meta.get(record.slug),
-  );
-  const data: Record<string, string | boolean> = {
-    kind: "article",
-    title: record.title ?? titleForSlug(record.slug),
-    slug: record.slug,
-    author,
-    creation_date: creationDate,
-    modified_date: modifiedDate,
-    language: record.language,
-    original_language: original.language,
-    translation: true,
-  };
-  if (host.unlistedPages.has(record.slug)) {
-    data.listed = false;
-  }
-  const body = routes ? rerouteLinks(record.body, routes, host.supportedLanguages) : record.body;
-  return `${frontMatterBlock(data)}---\n\n${body}`;
-};
 
 /**
  * One redirect page per redirect row.

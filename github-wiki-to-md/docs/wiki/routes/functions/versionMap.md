@@ -3,10 +3,10 @@
 # Function: versionMap()
 
 ```ts
-function versionMap(originals, translations): VersionMap;
+function versionMap(originals): VersionMap;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:23
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:22
 
 Which languages each page exists in.
 
@@ -15,7 +15,6 @@ Which languages each page exists in.
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `originals` | `ReadonlyMap`\<`string`, [`OriginalPage`](../../pages/interfaces/OriginalPage.md)\> | The original pages. |
-| `translations` | readonly [`TranslationRecord`](../../translations/interfaces/TranslationRecord.md)[] | The translations. |
 
 ## Returns
 

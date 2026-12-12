@@ -23,16 +23,15 @@ export interface WikiOptions {
   prevHead?: string | null;
   siteLanguage?: string | null;
   supportedLanguages?: readonly string[];
-  translationsDir?: string | null;
 }
 
 const defaultUngenerated = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
 
 /**
  * A GitHub Wiki repository, read for a Markdown export: a wiki repository in,
- * a Markdown tree with front matter out. The export writes articles,
- * translations, special pages, redirects and image assets, and rewrites the
- * wiki's META.md as a side effect.
+ * a Markdown tree with front matter out. The export writes articles, special
+ * pages, redirects and image assets, and rewrites the wiki's META.md as a side
+ * effect. Translations are not its business: the site composes them.
  */
 export class Wiki implements MetaHost, OutputHost {
   readonly history: History;
@@ -46,7 +45,6 @@ export class Wiki implements MetaHost, OutputHost {
   readonly siteLanguage: string | null;
   /** The languages the site declares. */
   readonly supportedLanguages: readonly string[];
-  readonly translationsDir: string | null;
   readonly metaPath: string;
   #linkIndex: LinkIndex | null = null;
 
@@ -64,7 +62,6 @@ export class Wiki implements MetaHost, OutputHost {
     this.prevHead = options.prevHead ?? null;
     this.siteLanguage = siteLanguage;
     this.supportedLanguages = supportedLanguages;
-    this.translationsDir = options.translationsDir ? path.resolve(options.translationsDir) : null;
     this.metaPath = path.join(repoPath, "META.md");
   }
 
@@ -129,11 +126,6 @@ export class Wiki implements MetaHost, OutputHost {
     return this.#linkIndex;
   }
 
-  /**
-   * Builds the whole tree: outputs are computed in memory first, then written via
-   * temp files renamed into place, so a crash mixes old and new files but never
-   * tears one. Stale generated files are removed, and META.md is written back last.
-   */
   /** Writes every output, then removes stale ones, then META.md. */
   build(targetDir: string): void {
     const { outputs, metaRows } = buildOutputs(this);

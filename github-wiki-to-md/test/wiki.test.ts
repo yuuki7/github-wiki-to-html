@@ -113,60 +113,6 @@ test("a rename becomes a redirect row and a redirect page", async () => {
   }
 });
 
-test("a declared language set refuses a missing translation", async () => {
-  const scratchDir = scratch();
-  try {
-    write(scratchDir, "Home.md", "Home.");
-    write(scratchDir, "Foo.md", "Foo.");
-    commit(scratchDir, "initial");
-
-    await assert.rejects(
-      build(scratchDir, { siteLanguage: "en", supportedLanguages: ["en", "ja"] }),
-      /missing translations: Foo \(ja\), Home \(ja\)/u,
-    );
-  } finally {
-    remove(scratchDir.dir);
-  }
-});
-
-test("a translation directory names its languages, and is checked", async () => {
-  const scratchDir = scratch();
-  const translations = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-translations-"));
-  try {
-    write(scratchDir, "Home.md", "Home.");
-    write(scratchDir, "Foo.md", "Foo.");
-    commit(scratchDir, "initial");
-    fs.mkdirSync(path.join(translations, "ja"));
-    // GFM, translated from the converted page: a wikilink is not resolved
-    // again, and a page link is rerouted to this language.
-    fs.writeFileSync(
-      path.join(translations, "ja", "Foo.md"),
-      "---\ntitle: フー\n---\n\n本文 [[Bar]] [Foo](/Foo)。",
-    );
-    fs.writeFileSync(path.join(translations, "ja", "Home.md"), "ホーム。");
-
-    const { outputs, outDir } = await build(scratchDir, {
-      siteLanguage: "en",
-      supportedLanguages: ["en", "ja"],
-      translationsDir: translations,
-    });
-    fs.rmSync(outDir, { recursive: true, force: true });
-    const translated = outputs.get("ja/Foo.md");
-    assert.ok(translated);
-    assert.match(translated, /title: フー/u);
-    assert.match(translated, /original_language: en/u);
-    assert.match(translated, /translation: true/u);
-    // The wiki dialect is not applied to a translation...
-    assert.match(translated, /\[\[Bar\]\]/u);
-    // ...and internal links are rerouted to the translation's own versions.
-    assert.match(translated, /\[Foo\]\(\/ja\/Foo\)/u);
-    assert.equal(outputs.has("ja/Bar.md"), false);
-  } finally {
-    remove(scratchDir.dir);
-    remove(translations);
-  }
-});
-
 test("special pages carry the site's language, and ungenerated pages are not written", async () => {
   const scratchDir = scratch();
   try {
@@ -232,14 +178,15 @@ test("a failing build writes nothing", async () => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
   try {
     write(scratchDir, "Home.md", "Home.");
-    write(scratchDir, "Foo.md", "Foo.");
+    // A page whose slug is a language code: the route would be ambiguous.
+    write(scratchDir, "en.md", "Named like a language.");
     commit(scratchDir, "initial");
 
     const wiki = await Wiki.open(scratchDir.dir, {
       siteLanguage: "en",
       supportedLanguages: ["en", "ja"],
     });
-    assert.throws(() => wiki.build(outDir), /missing translations/u);
+    assert.throws(() => wiki.build(outDir), /collides with a language code/u);
     assert.deepEqual(fs.readdirSync(outDir), []);
   } finally {
     remove(scratchDir.dir);
@@ -266,116 +213,6 @@ test("an author name containing a pipe round-trips through META.md", async () =>
     fs.rmSync(outDir, { recursive: true, force: true });
   } finally {
     remove(scratchDir.dir);
-  }
-});
-
-const refusalCases: {
-  name: string;
-  translations: string;
-  options: Parameters<typeof Wiki.open>[1];
-  expected: RegExp;
-}[] = [
-  {
-    name: "a translation in a language the site does not support is refused",
-    translations: "xx/Foo.md",
-    options: { siteLanguage: "en", supportedLanguages: ["en", "ja"] },
-    expected: /names a language the site does not support/u,
-  },
-  {
-    name: "a translation with no original page is refused",
-    translations: "ja/Missing.md",
-    options: { siteLanguage: "en", supportedLanguages: ["en", "ja"] },
-    expected: /has no original page/u,
-  },
-  {
-    name: "a translation in the original's own language is refused",
-    translations: "en/Foo.md",
-    options: { siteLanguage: "en", supportedLanguages: ["en", "ja"] },
-    expected: /same language as the original page/u,
-  },
-  {
-    name: "a special page restated in its own language is refused",
-    translations: "en/Home.md",
-    options: { siteLanguage: "en", supportedLanguages: ["en", "ja"] },
-    expected: /restates a special page in its own language/u,
-  },
-];
-
-for (const refusal of refusalCases) {
-  test(refusal.name, async () => {
-    const scratchDir = scratch();
-    const translations = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-translations-"));
-    try {
-      write(scratchDir, "Home.md", "Home.");
-      write(scratchDir, "Foo.md", "Foo.");
-      commit(scratchDir, "initial");
-      const file = path.join(translations, refusal.translations);
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, "Translated.");
-
-      const wiki = await Wiki.open(scratchDir.dir, {
-        ...refusal.options,
-        translationsDir: translations,
-      });
-      const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-      assert.throws(() => wiki.build(outDir), refusal.expected);
-      fs.rmSync(outDir, { recursive: true, force: true });
-    } finally {
-      remove(scratchDir.dir);
-      remove(translations);
-    }
-  });
-}
-
-test("a translation whose file name is decomposed (NFD) is found", async () => {
-  const scratchDir = scratch();
-  const translations = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-translations-"));
-  try {
-    const composed = "Ca\u00F1on"; // NFC
-    const decomposed = composed.normalize("NFD");
-    write(scratchDir, `${composed}.md`, "Original.");
-    commit(scratchDir, "initial");
-    fs.mkdirSync(path.join(translations, "ja"));
-    fs.writeFileSync(path.join(translations, "ja", `${decomposed}.md`), "翻訳。");
-
-    const { outputs, outDir } = await build(scratchDir, {
-      siteLanguage: "en",
-      supportedLanguages: ["en", "ja"],
-      translationsDir: translations,
-    });
-    fs.rmSync(outDir, { recursive: true, force: true });
-    assert.ok(outputs.has(`ja/${composed}.md`), [...outputs.keys()].join(", "));
-  } finally {
-    remove(scratchDir.dir);
-    remove(translations);
-  }
-});
-
-test("a translated page is removed when its translation file disappears", async () => {
-  const scratchDir = scratch();
-  const translations = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-translations-"));
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-  try {
-    write(scratchDir, "Home.md", "Home.");
-    write(scratchDir, "Foo.md", "Foo.");
-    commit(scratchDir, "initial");
-    fs.mkdirSync(path.join(translations, "ja"));
-    const translated = path.join(translations, "ja", "Foo.md");
-    fs.writeFileSync(translated, "翻訳。");
-    // No declared language set: this test is about the stale output,
-    // not about completeness.
-    const options = { siteLanguage: "en", translationsDir: translations };
-
-    (await Wiki.open(scratchDir.dir, options)).build(outDir);
-    assert.ok(fs.existsSync(path.join(outDir, "ja", "Foo.md")));
-
-    fs.rmSync(translated);
-    (await Wiki.open(scratchDir.dir, options)).build(outDir);
-    assert.equal(fs.existsSync(path.join(outDir, "ja", "Foo.md")), false);
-  } finally {
-    remove(scratchDir.dir);
-    remove(translations);
-    remove(outDir);
   }
 });
 

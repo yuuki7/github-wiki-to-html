@@ -2,7 +2,7 @@
 
 # Interface: BuildHost
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:37
+Defined in: github-wiki-to-md/lib/wiki/build.ts:29
 
 What the build reads from the wiki, and the settings it runs with.
 
@@ -15,13 +15,12 @@ What the build reads from the wiki, and the settings it runs with.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-| <a id="property-history"></a> `history` | `readonly` | [`History`](../../../history/classes/History.md) | - | - | github-wiki-to-md/lib/wiki/build.ts:38 |
-| <a id="property-ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | - | github-wiki-to-md/lib/wiki/build.ts:40 |
-| <a id="property-metapath"></a> `metaPath` | `readonly` | `string` | - | - | github-wiki-to-md/lib/wiki/build.ts:39 |
-| <a id="property-prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:41 |
+| <a id="property-history"></a> `history` | `readonly` | [`History`](../../../history/classes/History.md) | - | - | github-wiki-to-md/lib/wiki/build.ts:30 |
+| <a id="property-ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | - | github-wiki-to-md/lib/wiki/build.ts:32 |
+| <a id="property-metapath"></a> `metaPath` | `readonly` | `string` | - | - | github-wiki-to-md/lib/wiki/build.ts:31 |
+| <a id="property-prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:33 |
 | <a id="property-sitelanguage"></a> `siteLanguage` | `public` | `string` \| `null` | The site's default language. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`siteLanguage`](../../output-host/interfaces/OutputHost.md#property-sitelanguage) | github-wiki-to-md/lib/wiki/output-host.ts:22 |
 | <a id="property-supportedlanguages"></a> `supportedLanguages` | `public` | readonly `string`[] | The languages the site declares. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`supportedLanguages`](../../../meta/host/interfaces/MetaHost.md#property-supportedlanguages) | github-wiki-to-md/lib/meta/host.ts:17 |
-| <a id="property-translationsdir"></a> `translationsDir` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:42 |
 | <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `public` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`ungeneratedPages`](../../../meta/host/interfaces/MetaHost.md#property-ungeneratedpages) | github-wiki-to-md/lib/meta/host.ts:19 |
 | <a id="property-unlistedpages"></a> `unlistedPages` | `public` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`unlistedPages`](../../output-host/interfaces/OutputHost.md#property-unlistedpages) | github-wiki-to-md/lib/wiki/output-host.ts:20 |
 

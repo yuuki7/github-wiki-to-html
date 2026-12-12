@@ -9,7 +9,6 @@ import type { MetaRow } from "../meta/index.ts";
 import type { LinkRoutes } from "../tags/index.ts";
 import { WikiError } from "./errors.ts";
 import { basenameSlug, type OriginalPage } from "./pages.ts";
-import type { TranslationRecord } from "./translations.ts";
 
 /** Which languages each page exists in: slug to language, true for a translation. */
 export type VersionMap = Map<string, Map<string, boolean>>;
@@ -20,24 +19,13 @@ export type VersionMap = Map<string, Map<string, boolean>>;
  * @param translations - The translations.
  * @returns Slug to language to "is a translation".
  */
-export const versionMap = (
-  originals: ReadonlyMap<string, OriginalPage>,
-  translations: readonly TranslationRecord[],
-): VersionMap => {
+export const versionMap = (originals: ReadonlyMap<string, OriginalPage>): VersionMap => {
   const versions = new Map<string, Map<string, boolean>>();
   for (const original of originals.values()) {
     const slug = basenameSlug(original.page);
     const byLanguage = versions.get(slug) ?? new Map<string, boolean>();
     byLanguage.set(original.language, false);
     versions.set(slug, byLanguage);
-  }
-  for (const record of translations) {
-    if (record.special) {
-      continue;
-    }
-    const byLanguage = versions.get(record.slug) ?? new Map<string, boolean>();
-    byLanguage.set(record.language, true);
-    versions.set(record.slug, byLanguage);
   }
   return versions;
 };
@@ -51,7 +39,6 @@ export const versionMap = (
  */
 export const activeLanguages = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
-  translations: readonly TranslationRecord[],
   siteLanguage: string | null,
 ): string[] => {
   const languages = new Set<string>();
@@ -59,9 +46,6 @@ export const activeLanguages = (
     for (const language of byLanguage.keys()) {
       languages.add(language);
     }
-  }
-  for (const record of translations) {
-    languages.add(record.language);
   }
   if (siteLanguage) {
     languages.add(siteLanguage);
@@ -94,53 +78,6 @@ export const verifyNoLanguageCollisions = (
 };
 
 /**
- * Refuses a missing version in a declared language.
- * @param versions - The version map.
- * @param translations - The translations.
- * @param supportedLanguages - The declared set; none declared, nothing required.
- * @param siteLanguage - The site's language, counting as the specials' version.
- * @param rootNames - The root file names, for whether Home or _Footer exist.
- */
-export const verifyTranslationCompleteness = (
-  versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
-  translations: readonly TranslationRecord[],
-  supportedLanguages: readonly string[],
-  siteLanguage: string | null,
-  rootNames: ReadonlySet<string>,
-): void => {
-  if (supportedLanguages.length === 0) {
-    return;
-  }
-  const missing: string[] = [];
-  for (const [slug, byLanguage] of versions) {
-    for (const language of supportedLanguages) {
-      if (!byLanguage.has(language)) {
-        missing.push(`${slug} (${language})`);
-      }
-    }
-  }
-  for (const name of ["Home", "_Footer"]) {
-    if (!rootNames.has(`${name}.md`)) {
-      continue;
-    }
-    const present = translations
-      .filter((record) => record.special && record.slug === name)
-      .map((record) => record.language);
-    if (siteLanguage) {
-      present.push(siteLanguage);
-    }
-    for (const language of supportedLanguages) {
-      if (!present.includes(language)) {
-        missing.push(`${name} (${language})`);
-      }
-    }
-  }
-  if (missing.length > 0) {
-    throw new WikiError(`missing translations: ${missing.sort().join(", ")}`);
-  }
-};
-
-/**
  * The link routes of every emitted language.
  * @param languages - The languages emitted.
  * @param versions - The version map.
@@ -158,7 +95,7 @@ export const routesByLanguage = (
   for (const language of languages) {
     const routes = new Map<string, string>();
     for (const [slug, byLanguage] of versions) {
-      routes.set(slug, routePrefix(slug, byLanguage, language, supportedLanguages));
+      routes.set(slug, routePrefix(byLanguage, language));
     }
     for (const row of meta.values()) {
       if (row.redirectTo === null) {
@@ -177,18 +114,5 @@ export const routesByLanguage = (
  * a translation, empty for the original. A declared language with no version
  * throws (completeness is checked first); an undeclared one links the original.
  */
-const routePrefix = (
-  slug: string,
-  byLanguage: ReadonlyMap<string, boolean>,
-  language: string,
-  supportedLanguages: readonly string[],
-): string => {
-  const isTranslation = byLanguage.get(language);
-  if (isTranslation === undefined) {
-    if (!supportedLanguages.includes(language)) {
-      return "";
-    }
-    throw new WikiError(`no ${language} version of page ${slug} to route to`);
-  }
-  return isTranslation ? `/${language}` : "";
-};
+const routePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: string): string =>
+  byLanguage.get(language) ? `/${language}` : "";

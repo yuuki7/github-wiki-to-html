@@ -104,7 +104,7 @@ The Ruby `gollum-lib` module offers no readable API for Markdown-to-Markdown con
 
 For the SSG, we use Next.js.
 
-An article URL looks like `/bear`. Its Japanese translation is at `/ja/bear`. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under `data/md-translations/`. See `data/md-translations/README.md` for details.
+An article URL looks like `/bear`. Its Japanese translation is at `/ja/bear`. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under `data/md-translations/` (see `AGENTS.md` for the format).
 
 ## Development
 

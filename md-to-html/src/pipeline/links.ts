@@ -10,8 +10,12 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import { visit } from "unist-util-visit";
-import type { LinkRoutes } from "../tags/index.ts";
-import { escapeUrlPath } from "../tags/names.ts";
+
+/** The URL prefix of each page, by slug, as linked from a page in one language. */
+export type LinkRoutes = ReadonlyMap<string, string>;
+
+/** The page spelling shared with the module: percent-encoded UTF-8. */
+const escapeUrlPath = (value: string): string => encodeURIComponent(value);
 
 /** One internal page URL, read apart: its slug and its `#anchor`. */
 interface PageLink {

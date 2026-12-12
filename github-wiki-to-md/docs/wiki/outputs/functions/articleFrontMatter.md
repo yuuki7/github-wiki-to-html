@@ -11,7 +11,7 @@ function articleFrontMatter(
 ): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:27
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:23
 
 An article's front matter.
 

@@ -11,7 +11,7 @@ function routesByLanguage(
 ): Map<string, LinkRoutes>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:151
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:88
 
 The link routes of every emitted language.
 

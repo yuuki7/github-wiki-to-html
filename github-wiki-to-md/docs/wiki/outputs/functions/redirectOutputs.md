@@ -6,7 +6,7 @@
 function redirectOutputs(host, meta): Map<string, string>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:173
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:104
 
 One redirect page per redirect row.
 

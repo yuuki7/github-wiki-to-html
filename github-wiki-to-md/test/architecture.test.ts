@@ -100,7 +100,7 @@ test("the site reaches the module only through its package entries", () => {
   // `@wikinder/github-wiki` is the converter's API and
   // `@wikinder/github-wiki/schema` is the interchange format's. Any
   // other subpath is the module's own business.
-  const allowedSubpaths = new Set(["", "schema"]);
+  const allowedSubpaths = new Set(["", "format", "schema"]);
   for (const file of siteFiles) {
     for (const match of read(file).matchAll(
       /from\s+["']@wikinder\/github-wiki(?:\/([^"']+))?["']/gu,
@@ -108,7 +108,7 @@ test("the site reaches the module only through its package entries", () => {
       const subpath = match[1] ?? "";
       assert.ok(
         allowedSubpaths.has(subpath),
-        `${relative(file)} imports @wikinder/github-wiki/${subpath}: the module's entries are its root and schema`,
+        `${relative(file)} imports @wikinder/github-wiki/${subpath}: the module's entries are its root, format and schema`,
       );
     }
   }

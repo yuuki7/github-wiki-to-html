@@ -9,7 +9,7 @@ function buildOutputs(host): {
 };
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:140
+Defined in: github-wiki-to-md/lib/wiki/build.ts:101
 
 Every output the build produces, and the synced META rows to write back.
 
@@ -30,5 +30,5 @@ Every output the build produces, and the synced META rows to write back.
 
 | Name | Type | Defined in |
 | ------ | ------ | ------ |
-| `metaRows` | `Map`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | github-wiki-to-md/lib/wiki/build.ts:142 |
-| `outputs` | `Map`\<`string`, `string`\> | github-wiki-to-md/lib/wiki/build.ts:142 |
+| `metaRows` | `Map`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | github-wiki-to-md/lib/wiki/build.ts:103 |
+| `outputs` | `Map`\<`string`, `string`\> | github-wiki-to-md/lib/wiki/build.ts:103 |

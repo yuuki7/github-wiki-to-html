@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { rerouteLinks } from "../lib/wiki/links.ts";
+import { type LinkRoutes, rerouteLinks } from "../../../src/pipeline/links.ts";
 
 // A translation is GFM translated from the converted page, so its internal
 // links still name the original's language. The rerouting reads the routes
 // of the translation's language.
-const routes = new Map([
+const routes: LinkRoutes = new Map([
   ["Bear", "/ja"],
   ["Apple", ""],
   ["日本語", "/ja"],

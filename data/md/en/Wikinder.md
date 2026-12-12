@@ -26,7 +26,7 @@ listed: false
   </tr>
 </tbody></table>
 
-- [Japan](</en/Wikinder-Japan>)
+- [Japan](</Wikinder-Japan>)
 
 ## Wiki hosts
 

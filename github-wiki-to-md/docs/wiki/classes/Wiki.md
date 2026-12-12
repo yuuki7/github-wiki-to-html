@@ -2,12 +2,12 @@
 
 # Class: Wiki
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:37
+Defined in: github-wiki-to-md/lib/wiki/index.ts:36
 
 A GitHub Wiki repository, read for a Markdown export: a wiki repository in,
-a Markdown tree with front matter out. The export writes articles,
-translations, special pages, redirects and image assets, and rewrites the
-wiki's META.md as a side effect.
+a Markdown tree with front matter out. The export writes articles, special
+pages, redirects and image assets, and rewrites the wiki's META.md as a side
+effect. Translations are not its business: the site composes them.
 
 ## Implements
 
@@ -18,15 +18,14 @@ wiki's META.md as a side effect.
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="history"></a> `history` | `readonly` | [`History`](../../history/classes/History.md) | - | github-wiki-to-md/lib/wiki/index.ts:38 |
-| <a id="ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | github-wiki-to-md/lib/wiki/index.ts:43 |
-| <a id="metapath"></a> `metaPath` | `readonly` | `string` | - | github-wiki-to-md/lib/wiki/index.ts:50 |
-| <a id="prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | github-wiki-to-md/lib/wiki/index.ts:44 |
-| <a id="sitelanguage"></a> `siteLanguage` | `readonly` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/index.ts:46 |
-| <a id="supportedlanguages"></a> `supportedLanguages` | `readonly` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/index.ts:48 |
-| <a id="translationsdir"></a> `translationsDir` | `readonly` | `string` \| `null` | - | github-wiki-to-md/lib/wiki/index.ts:49 |
-| <a id="ungeneratedpages"></a> `ungeneratedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | github-wiki-to-md/lib/wiki/index.ts:40 |
-| <a id="unlistedpages"></a> `unlistedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/index.ts:42 |
+| <a id="history"></a> `history` | `readonly` | [`History`](../../history/classes/History.md) | - | github-wiki-to-md/lib/wiki/index.ts:37 |
+| <a id="ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | github-wiki-to-md/lib/wiki/index.ts:42 |
+| <a id="metapath"></a> `metaPath` | `readonly` | `string` | - | github-wiki-to-md/lib/wiki/index.ts:48 |
+| <a id="prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | github-wiki-to-md/lib/wiki/index.ts:43 |
+| <a id="sitelanguage"></a> `siteLanguage` | `readonly` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/index.ts:45 |
+| <a id="supportedlanguages"></a> `supportedLanguages` | `readonly` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/index.ts:47 |
+| <a id="ungeneratedpages"></a> `ungeneratedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | github-wiki-to-md/lib/wiki/index.ts:39 |
+| <a id="unlistedpages"></a> `unlistedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/index.ts:41 |
 
 ## Accessors
 
@@ -38,7 +37,7 @@ wiki's META.md as a side effect.
 get head(): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:102
+Defined in: github-wiki-to-md/lib/wiki/index.ts:99
 
 The wiki's HEAD commit id.
 
@@ -54,7 +53,7 @@ The wiki's HEAD commit id.
 build(targetDir): void;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:138
+Defined in: github-wiki-to-md/lib/wiki/index.ts:130
 
 Writes every output, then removes stale ones, then META.md.
 
@@ -76,7 +75,7 @@ Writes every output, then removes stale ones, then META.md.
 changedPaths(fromRef): string[] | null;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:122
+Defined in: github-wiki-to-md/lib/wiki/index.ts:119
 
 Paths changed since a ref.
 
@@ -102,7 +101,7 @@ Paths changed since a ref.
 commitBoundsFor(page): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:112
+Defined in: github-wiki-to-md/lib/wiki/index.ts:109
 
 The commits touching a page.
 
@@ -128,7 +127,7 @@ The commits touching a page.
 computeOutputs(): Map<string, string>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:144
+Defined in: github-wiki-to-md/lib/wiki/index.ts:136
 
 Every output the build would produce. Pure: nothing is written.
 
@@ -144,7 +143,7 @@ Every output the build would produce. Pure: nothing is written.
 linkIndex(): LinkIndex;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:127
+Defined in: github-wiki-to-md/lib/wiki/index.ts:124
 
 The wiki's link index, built once.
 
@@ -164,7 +163,7 @@ The wiki's link index, built once.
 renameHistoryFor(page): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:107
+Defined in: github-wiki-to-md/lib/wiki/index.ts:104
 
 The names a page was renamed from.
 
@@ -190,7 +189,7 @@ The names a page was renamed from.
 textFor(name): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:117
+Defined in: github-wiki-to-md/lib/wiki/index.ts:114
 
 A page's text.
 
@@ -216,7 +215,7 @@ A page's text.
 static open(repoPath, options?): Promise<Wiki>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:72
+Defined in: github-wiki-to-md/lib/wiki/index.ts:69
 
 Opens a wiki repository, validating the language options once.
 

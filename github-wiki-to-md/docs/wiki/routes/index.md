@@ -18,5 +18,4 @@ language, with the checks that refuse an incomplete or ambiguous one.
 | [activeLanguages](functions/activeLanguages.md) | Every language with output. |
 | [routesByLanguage](functions/routesByLanguage.md) | The link routes of every emitted language. |
 | [verifyNoLanguageCollisions](functions/verifyNoLanguageCollisions.md) | Refuses a page or alias slug that names an emitted language. |
-| [verifyTranslationCompleteness](functions/verifyTranslationCompleteness.md) | Refuses a missing version in a declared language. |
 | [versionMap](functions/versionMap.md) | Which languages each page exists in. |
