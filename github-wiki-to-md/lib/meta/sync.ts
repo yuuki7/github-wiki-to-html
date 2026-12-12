@@ -45,6 +45,9 @@ const syncUnchanged = (
       rows.delete(slug);
     }
   }
+
+  // Renames become redirects, chains flatten, and aliases that would
+  // shadow a page are dropped.
   absorbRenames(host, pages, rows);
   resolveRedirectRows(rows);
   pruneCollidingAliases(rows, pages, host.ungeneratedPages);
@@ -58,13 +61,17 @@ export const syncMeta = (
   metaPath: string,
   { ignoreMeta = false, prevHead = null }: { ignoreMeta?: boolean; prevHead?: string | null } = {},
 ): Map<string, MetaRow> => {
+  // The rows as committed, and the paths touched since the last build
+  // (null: no usable ref, so everything is rebuilt).
   const previously = loadMeta(metaPath, { ignoreMeta });
   const changed = prevHead === null || ignoreMeta ? null : host.changedPaths(prevHead);
 
+  // Nothing changed in the wiki, but META.md itself may have drifted.
   if (changed !== null && changed.length === 0) {
     return syncUnchanged(host, pages, previously);
   }
 
+  // Redirect rows survive as read; article rows are rebuilt below.
   const rows = new Map<string, MetaRow>();
   for (const row of previously.values()) {
     if (row.redirectTo !== null) {
@@ -73,6 +80,9 @@ export const syncMeta = (
   }
   for (const page of pages) {
     const slug = basenameSlug(page);
+
+    // A page untouched since the last build keeps its row (retitled by
+    // slug); a touched or new one is refreshed from history.
     const inherited = inheritedRow(host, previously, page, slug);
     if (changed !== null && inherited && !changed.includes(page)) {
       rows.set(slug, { ...inherited, slug, title: titleForSlug(slug), redirectTo: null });

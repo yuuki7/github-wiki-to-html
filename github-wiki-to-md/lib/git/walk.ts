@@ -66,6 +66,7 @@ const recordParentDiff = (
 ): void => {
   const { repo, info, commitTree, record, renames } = context;
   const diff = repo.diffTreeToTree(repo.getCommit(parentId).tree(), commitTree);
+
   // Snapshot the plain deltas before similarity detection consumes the
   // added/deleted pairs it links.
   const plain = drain(diff.deltas()).map(

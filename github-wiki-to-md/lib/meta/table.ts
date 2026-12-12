@@ -23,6 +23,7 @@ export const loadMeta = (
   if (ignoreMeta || !fs.existsSync(metaPath)) {
     return rows;
   }
+
   // Invalid UTF-8 decodes to U+FFFD rather than throwing here; a structurally broken row still
   // fails in parseRow.
   let lines = fs

@@ -46,6 +46,7 @@ export class LinkResolver {
 
   /** A target canonicalized to the wiki's spelling and routed. */
   resolveLinkTarget(target: string): string {
+    // External, root-relative and fragment links are already what they mean.
     if (
       /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) ||
       target.startsWith("/") ||
@@ -53,12 +54,19 @@ export class LinkResolver {
     ) {
       return target;
     }
+
+    // The anchor is kept apart: only the path names a page.
     const hash = target.indexOf("#");
     const rawPath = hash === -1 ? target : target.slice(0, hash);
     const anchor = hash === -1 ? undefined : target.slice(hash + 1);
     const name = rawPath.endsWith(".md") ? rawPath.slice(0, -".md".length) : rawPath;
+
+    // The wiki's own spelling wins, then the folded key; the written form is
+    // the fallback for a target that matches nothing.
     const canonical = this.#linkIndex ? indexLookup(this.#linkIndex.pages, name) : undefined;
     const slug = canonical ?? slugForTitle(name);
+
+    // The language prefix, when the caller supplied this language's routes.
     const prefix = this.#routes
       ? (this.#routes.get(slug) ?? (canonical ? this.#routes.get(canonical) : undefined))
       : undefined;

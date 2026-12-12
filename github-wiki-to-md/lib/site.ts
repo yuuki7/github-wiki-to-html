@@ -26,9 +26,13 @@ interface ConverterSite {
  * @returns The language and the supported languages.
  */
 export const readSite = (sitePath: string): ConverterSite => {
+  // Required, not defaulted: a missing file would silently produce a
+  // wrong site.
   if (!fs.existsSync(sitePath)) {
     throw new Error(`site metadata not found: ${sitePath}`);
   }
+
+  // Parsed as unknown: the schema below, not a cast, decides the shape.
   let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(sitePath, "utf8"));
@@ -42,6 +46,8 @@ export const readSite = (sitePath: string): ConverterSite => {
       .join("; ");
     throw new Error(`site metadata: ${issues}`);
   }
+
+  // The cross-field rules the object schema cannot state.
   const { language, languages } = parsed.data;
   if (new Set(languages).size !== languages.length) {
     throw new Error("site metadata: 'languages' contains a duplicate language");

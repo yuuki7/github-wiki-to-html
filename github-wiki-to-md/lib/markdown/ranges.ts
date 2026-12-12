@@ -30,7 +30,12 @@ export interface TypedRange {
 /** Verbatim and rewritten source ranges, cut at the parser's offsets. */
 export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
   const ranges: TypedRange[] = [];
+
+  // Block HTML is rewritten as one stream, so it is gathered apart first.
   const htmlBlocks: TypedRange[] = [];
+
+  // The parser records each node's source offsets, so ranges are cut from
+  // the source itself, not recomputed from lines and columns.
   const tree = unified().use(remarkParse).use(remarkGfm).use(remarkMath).parse(source);
   visit(tree, (node, _index, parent) => {
     const start = node.position?.start.offset;
@@ -43,9 +48,12 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
       case "code":
       case "math":
       case "inlineMath":
+        // Verbatim: code and math keep every byte they were written with.
         ranges.push({ start, end, replacement: source.slice(start, end) });
         break;
       case "html":
+        // Block HTML may span several blocks and is rewritten together;
+        // inline HTML is a tag, kept verbatim like code.
         if (parent?.type === "root") {
           htmlBlocks.push({ start, end, replacement: source.slice(start, end) });
         } else {
@@ -56,6 +64,8 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
         break;
     }
   });
+
+  // Rewrite the blocks as one document, then put each piece back in its range.
   const rewritten = rewriteHtmlStream(
     htmlBlocks.map((block) => block.replacement),
     resolver,

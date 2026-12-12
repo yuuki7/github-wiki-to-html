@@ -30,6 +30,7 @@ export interface LinkIndex {
 export const rawTextElements = new Set(["script", "style", "textarea", "title"]);
 
 const tocLiterals = new Set(["_TOC_", "__TOC__"]);
+
 // No length cap on the tag body: gollum sets none, and the label of a piped link can legitimately
 // run long. The negated class keeps the scan linear, and a match can never span lines. A body
 // containing brackets is not a wikilink at all.

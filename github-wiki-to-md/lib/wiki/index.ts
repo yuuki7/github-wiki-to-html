@@ -41,7 +41,11 @@ export class Wiki implements MetaHost, OutputHost {
 
   /** Pages kept out of the home list. */
   readonly unlistedPages: ReadonlySet<string>;
+
+  /** Whether the committed META.md is disregarded. */
   readonly ignoreMeta: boolean;
+
+  /** The wiki HEAD of the previous build, for an incremental META sync. */
   readonly prevHead: string | null;
 
   /** The site's default language. */
@@ -49,9 +53,14 @@ export class Wiki implements MetaHost, OutputHost {
 
   /** The languages the site declares. */
   readonly supportedLanguages: readonly string[];
+
+  /** The wiki's META.md, read and written by the build. */
   readonly metaPath: string;
+
+  /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: LinkIndex | null = null;
 
+  /** Takes the resolved settings; `open` is the entry that validates them. */
   private constructor(
     repoPath: string,
     history: History,
@@ -60,12 +69,16 @@ export class Wiki implements MetaHost, OutputHost {
     siteLanguage: string | null,
   ) {
     this.history = history;
+
+    // Sets, not the caller's collections: the build reads them as fixed.
     this.ungeneratedPages = new Set(options.ungeneratedPages ?? defaultUngenerated);
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
     this.prevHead = options.prevHead ?? null;
     this.siteLanguage = siteLanguage;
     this.supportedLanguages = supportedLanguages;
+
+    // META.md belongs to the repository's root, like the pages it describes.
     this.metaPath = path.join(repoPath, "META.md");
   }
 
@@ -73,6 +86,9 @@ export class Wiki implements MetaHost, OutputHost {
   static async open(repoPath: string, options: WikiOptions = {}): Promise<Wiki> {
     const resolved = path.resolve(repoPath);
     const history = await History.open(resolved);
+
+    // A language that names nothing is an error, not a dropped entry: the
+    // caller meant something by it.
     const supported = (options.supportedLanguages ?? []).map((code) => {
       const normalized = normalizeLanguage(code, null, options.supportedLanguages);
       if (normalized === null) {
@@ -82,6 +98,9 @@ export class Wiki implements MetaHost, OutputHost {
       }
       return normalized;
     });
+
+    // The site language is normalized against the declared set, and must be
+    // part of it: the original special pages belong to it.
     let siteLanguage: string | null = null;
     if (options.siteLanguage) {
       siteLanguage = normalizeLanguage(options.siteLanguage, null, supported);
@@ -96,6 +115,8 @@ export class Wiki implements MetaHost, OutputHost {
         );
       }
     }
+
+    // Duplicates collapse: a language listed twice is one language.
     return new Wiki(resolved, history, options, [...new Set(supported)], siteLanguage);
   }
 
@@ -126,6 +147,7 @@ export class Wiki implements MetaHost, OutputHost {
 
   /** The wiki's link index, built once. */
   linkIndex(): LinkIndex {
+    // One walk of the root entries serves every page rendered.
     this.#linkIndex ??= linkIndexOf(this.history);
     return this.#linkIndex;
   }

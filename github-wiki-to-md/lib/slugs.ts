@@ -35,6 +35,7 @@ export const isSafeSlug = (slug: string): boolean => {
   if (slug.startsWith(".")) {
     return false;
   }
+
   // Filesystems cap one path component at typically 255 bytes; 252 leaves exactly room for the .md
   // extension.
   return Buffer.byteLength(slug, "utf8") <= 252;

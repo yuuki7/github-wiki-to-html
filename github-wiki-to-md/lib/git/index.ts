@@ -86,6 +86,9 @@ export class History {
   /** The oldest and newest commits touching a path, renames followed. */
   commitBoundsFor(path: string): CommitBounds {
     const { bounds } = this.ensureIndex();
+
+    // A page's history is its path and every name it was renamed from: the
+    // bounds are the extremes over all of them.
     let earliest: CommitInfo | null = null;
     let latest: CommitInfo | null = null;
     for (const name of [path, ...this.renameHistoryFor(path)]) {

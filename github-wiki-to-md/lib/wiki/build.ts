@@ -102,18 +102,24 @@ export const buildOutputs = (
   host: BuildHost,
 ): { outputs: Map<string, string>; metaRows: Map<string, MetaRow> } => {
   const outputs = new Map<string, string>();
+
+  // The generated pages, and META.md synced from the history (written back
+  // by the caller, not here).
   const pages = collectPages(host.history, host.ungeneratedPages);
   const meta = syncMeta(host, pages, host.metaPath, {
     ignoreMeta: host.ignoreMeta,
     prevHead: host.prevHead,
   });
 
+  // One language matrix over the originals, so each link can carry the
+  // prefix of the language it is read in.
   const originals = originalRecords(host.history, pages, meta, host.supportedLanguages);
   const versions = versionMap(originals);
   const languages = activeLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
   const routes = routesByLanguage(languages, versions, meta, host.supportedLanguages);
 
+  // Every output kind, into one map.
   addArticleOutputs(outputs, host, originals, meta, routes);
   addSpecialOutputs(outputs, host, routes);
   for (const [relative, content] of redirectOutputs(host, meta)) {

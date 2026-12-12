@@ -16,6 +16,7 @@ const requiredText = z.string().min(1);
  */
 const dateLike = z
   .union([z.iso.datetime({ offset: false, precision: 0 }), z.date()])
+
   // The fractional-second complaint is made outside the union:
   // a union reports its members' failures as one generic issue, so
   // a message added inside a member would never reach the reader.
@@ -52,6 +53,7 @@ const redirectSchema = z
     title: requiredText,
     slug: requiredText,
     target_slug: requiredText,
+
     // The language the page had under this old name, from its META.md row; empty when it is the
     // target's language.
     language: z.string(),
@@ -63,6 +65,7 @@ const specialSchema = z
     kind: z.literal("special"),
     title: requiredText,
     slug: requiredText,
+
     // Omitted when the GFM export has no site language; a languageless special counts as no
     // language's original.
     language: requiredText.optional(),
