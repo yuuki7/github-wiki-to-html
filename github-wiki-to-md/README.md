@@ -4,7 +4,7 @@
 
 ## Directory structure
 
-- `bin/github-wiki-to-md.ts` — CLI: reads data/wiki, data/site.json and data/translations, writes data/md, and records the wiki HEAD
+- `bin/github-wiki-to-md.ts` — CLI: reads the test wiki, data/site.json and data/md-translations, writes data/md, and records the wiki HEAD
 - `docs/` — The API documentation, in Markdown (`pnpm exec nx docs github-wiki-to-md` regenerates it)
 - `lib/`
   - `wiki/`

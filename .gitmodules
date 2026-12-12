@@ -1,3 +1,3 @@
 [submodule "test-wiki"]
-	path = data/wiki
+	path = github-wiki-to-md/test/fixtures/test-wiki
 	url = https://github.com/yuuki7/github-wiki-to-html.wiki.git

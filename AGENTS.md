@@ -40,7 +40,7 @@ In order of precedence:
 
 - Verification is primarily local: reading source code such as gollum-lib and gollum-rugged_adapter and running commands. Verification against the live GitHub Wiki is done by yuuki, not by agents. A search-engine summary is not evidence.
 - Wiki editors are an uncontrolled general public, so all realistic and reasonable syntax must basically be supported.
-- The test wiki (`github-wiki-to-html.wiki`, the `test-wiki` submodule at `data/wiki`) is only a test corpus. Never use the presence or absence of a construct in it as grounds for scope or severity.
+- The test wiki (`github-wiki-to-html.wiki`, the `test-wiki` submodule at `github-wiki-to-md/test/fixtures/test-wiki`) is only a test corpus. Never use the presence or absence of a construct in it as grounds for scope or severity.
 
 Settled questions — do not re-litigate:
 

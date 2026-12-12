@@ -10,13 +10,13 @@
 - `.bundle/config` — Ruby Bundler config for project-local gem installation
 - `data/`
   - `md/` — GFM converted from wiki
-  - `translations/` — Translated GFM by agents
-  - `wiki/` — Test wiki repo as submodule
+  - `md-translations/` — Translated GFM by agents
   - `site.json` — Site metadata
 - `github-wiki-to-md/` — Wiki to GFM converter
   - `bin/github-wiki-to-md.ts`
   - `lib/` — `@wikinder/github-wiki` module's source
   - `test/`
+    - `fixtures/test-wiki/` — Test GitHub Wiki as submodule
     - `ruby/` — Gollum compatibility test
 - `md-to-html/` — GFM to HTML converter
   - `src/` — Next.js source
@@ -28,7 +28,7 @@
     - `unit/` — Vitest unit tests, with their fixtures
   - `out/` — Built static site
 - `.gitignore` — Paths excluded from Git
-- `.gitmodules` — Submodule definition for `data/wiki/`
+- `.gitmodules` — Submodule definition for `github-wiki-to-md/test/fixtures/test-wiki/`
 - `.oxfmtignore` — Paths Oxfmt leaves alone
 - `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to v6
 - `AGENTS.md` — Guidance for agents
@@ -104,7 +104,7 @@ The Ruby `gollum-lib` module offers no readable API for Markdown-to-Markdown con
 
 For the SSG, we use Next.js.
 
-An article URL looks like `/bear`. Its Japanese translation is at `/ja/bear`. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under `data/translations/`. See `data/translations/README.md` for details.
+An article URL looks like `/bear`. Its Japanese translation is at `/ja/bear`. So the original is at the root, and a translation starts with its language code. The translations are written by a coding agent and supplied as data under `data/md-translations/`. See `data/md-translations/README.md` for details.
 
 ## Development
 

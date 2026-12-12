@@ -1,5 +1,5 @@
 // The GitHub Wiki to Markdown CLI (`pnpm exec nx build-convert`, from the
-// repository root): reads data/wiki, data/site.json and data/translations,
+// repository root): reads the test wiki, data/site.json and data/md-translations,
 // writes data/md, and rewrites the wiki's META.md and .cache/head as side effects.
 import fs from "node:fs";
 import path from "node:path";
@@ -13,10 +13,10 @@ const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan"]);
 
 const root = process.cwd();
 const paths = {
-  wiki: path.join(root, "data", "wiki"),
+  wiki: path.join(root, "github-wiki-to-md", "test", "fixtures", "test-wiki"),
   markdown: path.join(root, "data", "md"),
   site: path.join(root, "data", "site.json"),
-  translations: path.join(root, "data", "translations"),
+  translations: path.join(root, "data", "md-translations"),
   cache: path.join(root, ".cache", "head"),
 };
 
