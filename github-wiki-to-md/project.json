@@ -53,19 +53,19 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c oxlint.json github-wiki-to-md"
+        "command": "oxlint -c .config/oxlint.json github-wiki-to-md"
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\""
+        "command": "oxfmt --ignore-path .config/.oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\""
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\""
+        "command": "oxfmt --ignore-path .config/.oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\""
       }
     },
     "check": {

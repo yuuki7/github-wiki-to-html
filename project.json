@@ -17,7 +17,7 @@
     "check-exports": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "knip"
+        "command": "knip --config .config/knip.json"
       }
     }
   }

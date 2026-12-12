@@ -1,14 +1,17 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "default": [
+      "{projectRoot}/**/*",
+      "sharedGlobals"
+    ],
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/pnpm-lock.yaml",
       "{workspaceRoot}/pnpm-workspace.yaml",
       "{workspaceRoot}/nx.json",
-      "{workspaceRoot}/oxlint.json",
-      "{workspaceRoot}/knip.json"
+      "{workspaceRoot}/.config/oxlint.json",
+      "{workspaceRoot}/.config/knip.json"
     ],
     "siteSources": [
       "{projectRoot}/src/**/*",
@@ -48,40 +51,64 @@
   "targetDefaults": {
     "build": {
       "cache": true,
-      "inputs": ["siteSources"],
-      "outputs": ["{projectRoot}/out"]
+      "inputs": [
+        "siteSources"
+      ],
+      "outputs": [
+        "{projectRoot}/out"
+      ]
     },
     "test": {
       "cache": true,
-      "inputs": ["moduleTs"]
+      "inputs": [
+        "moduleTs"
+      ]
     },
     "test-browser": {
       "cache": true,
-      "inputs": ["siteTs"]
+      "inputs": [
+        "siteTs"
+      ]
     },
     "test-ruby": {
       "cache": true,
-      "inputs": ["moduleTs"]
+      "inputs": [
+        "moduleTs"
+      ]
     },
     "test-coverage": {
       "cache": true,
-      "inputs": ["moduleTs"]
+      "inputs": [
+        "moduleTs"
+      ]
     },
     "typecheck": {
       "cache": true,
-      "inputs": ["moduleTs", "siteTs"]
+      "inputs": [
+        "moduleTs",
+        "siteTs"
+      ]
     },
     "lint": {
       "cache": true,
-      "inputs": ["moduleTs", "siteTs"]
+      "inputs": [
+        "moduleTs",
+        "siteTs"
+      ]
     },
     "check-format": {
       "cache": true,
-      "inputs": ["moduleTs", "siteTs"]
+      "inputs": [
+        "moduleTs",
+        "siteTs"
+      ]
     },
     "check-exports": {
       "cache": true,
-      "inputs": ["moduleTs", "siteTs"]
+      "inputs": [
+        "moduleTs",
+        "siteTs"
+      ]
     }
   },
   "analytics": true

@@ -32,10 +32,10 @@
     - `unit/` — Vitest unit tests, with their fixtures
   - `next.config.ts`, `postcss.config.ts`, `tsconfig.json` — The Next.js project's own configuration
   - `vitest.config.ts`, `playwright.config.ts`, `stryker.config.ts` — Its test settings
-- `.gitignore` / `.gitmodules` / `.oxfmtignore` / `.pnpmfile.mjs` — Repository settings
+- `.config/` — Workspace-wide tool settings (knip, oxlint, oxfmt)
+- `.gitignore` / `.gitmodules` / `.pnpmfile.mjs` — Repository settings
 - `AGENTS.md` / `README.md` / `TODO.md` / `LICENSE` — Documents
 - `Gemfile`, `Gemfile.lock` — Ruby dependencies (the Gollum oracle's)
-- `knip.json`, `oxlint.json` — Workspace-wide tool settings
 - `nx.json`, `project.json` — Nx workspace and target settings
 - `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` — NPM workspace settings and dependencies
 

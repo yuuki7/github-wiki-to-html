@@ -86,19 +86,19 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c oxlint.json md-to-html"
+        "command": "oxlint -c .config/oxlint.json md-to-html"
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --write \"md-to-html/**/*.{ts,tsx,css}\""
+        "command": "oxfmt --ignore-path .config/.oxfmtignore --write \"md-to-html/**/*.{ts,tsx,css}\""
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --check \"md-to-html/**/*.{ts,tsx,css}\""
+        "command": "oxfmt --ignore-path .config/.oxfmtignore --check \"md-to-html/**/*.{ts,tsx,css}\""
       }
     },
     "check": {
