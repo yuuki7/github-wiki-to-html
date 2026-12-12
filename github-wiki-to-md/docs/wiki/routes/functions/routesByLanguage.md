@@ -26,6 +26,6 @@ The link routes of every emitted language.
 
 ## Returns
 
-`Map`\<`string`, [`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md)\>
+`Map`\<`string`, [`LinkRoutes`](../../../markdown/names/type-aliases/LinkRoutes.md)\>
 
 Language to slug to the URL prefix its links use.

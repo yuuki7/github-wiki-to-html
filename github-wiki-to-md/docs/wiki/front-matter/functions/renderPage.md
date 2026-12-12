@@ -20,7 +20,7 @@ One page's body as GFM.
 | ------ | ------ | ------ |
 | `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki it is read from. |
 | `name` | `string` | The page file name. |
-| `routes?` | [`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md) | The link routes of the language rendered. |
+| `routes?` | [`LinkRoutes`](../../../markdown/names/type-aliases/LinkRoutes.md) | The link routes of the language rendered. |
 
 ## Returns
 

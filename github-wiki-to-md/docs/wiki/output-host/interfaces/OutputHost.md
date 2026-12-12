@@ -38,7 +38,7 @@ The commits touching a page.
 
 #### Returns
 
-[`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
+[`CommitBounds`](../../../git/support/interfaces/CommitBounds.md)
 
 ***
 
@@ -54,7 +54,7 @@ The wiki's link index.
 
 #### Returns
 
-[`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
+[`LinkIndex`](../../../markdown/names/interfaces/LinkIndex.md)
 
 ***
 

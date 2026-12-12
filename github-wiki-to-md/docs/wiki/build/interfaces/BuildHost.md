@@ -15,7 +15,7 @@ What the build reads from the wiki, and the settings it runs with.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-| <a id="property-history"></a> `history` | `readonly` | [`History`](../../../history/classes/History.md) | - | - | github-wiki-to-md/lib/wiki/build.ts:30 |
+| <a id="property-history"></a> `history` | `readonly` | [`History`](../../../git/classes/History.md) | - | - | github-wiki-to-md/lib/wiki/build.ts:30 |
 | <a id="property-ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | - | github-wiki-to-md/lib/wiki/build.ts:32 |
 | <a id="property-metapath"></a> `metaPath` | `readonly` | `string` | - | - | github-wiki-to-md/lib/wiki/build.ts:31 |
 | <a id="property-prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:33 |
@@ -70,7 +70,7 @@ The commits touching a path.
 
 #### Returns
 
-[`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
+[`CommitBounds`](../../../git/support/interfaces/CommitBounds.md)
 
 #### Inherited from
 
@@ -90,7 +90,7 @@ The wiki's link index.
 
 #### Returns
 
-[`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
+[`LinkIndex`](../../../markdown/names/interfaces/LinkIndex.md)
 
 #### Inherited from
 

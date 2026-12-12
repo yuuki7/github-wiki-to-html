@@ -2,18 +2,11 @@
 
 # index
 
-The public surface of the module: the GFM export and the site metadata
-it reads. The front matter schema is the second entry point, so a
-consumer that only validates the interchange format does not load
-the git and filesystem side.
+The public surface of the module: the Wiki class. The front matter schema
+and the format's vocabulary are separate entries, so a consumer that only
+reads the interchange format does not load the git and filesystem side.
 
 ## References
-
-### readSite
-
-Re-exports [readSite](../site/functions/readSite.md)
-
-***
 
 ### Wiki
 

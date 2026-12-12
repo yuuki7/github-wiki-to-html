@@ -14,7 +14,7 @@ The pages this build generates.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `history` | [`History`](../../../history/classes/History.md) | The repository. |
+| `history` | [`History`](../../../git/classes/History.md) | The repository. |
 | `ungeneratedPages` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. |
 
 ## Returns

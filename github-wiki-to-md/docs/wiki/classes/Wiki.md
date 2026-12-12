@@ -4,8 +4,8 @@
 
 Defined in: github-wiki-to-md/lib/wiki/index.ts:36
 
-A GitHub Wiki repository, read for a Markdown export: a wiki repository in,
-a Markdown tree with front matter out. The export writes articles, special
+The Wikinder GitHub Wiki: its repository, pages, history and metadata, with
+the Markdown export as one capability. The export writes articles, special
 pages, redirects and image assets, and rewrites the wiki's META.md as a side
 effect. Translations are not its business: the site composes them.
 
@@ -18,7 +18,7 @@ effect. Translations are not its business: the site composes them.
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="history"></a> `history` | `readonly` | [`History`](../../history/classes/History.md) | - | github-wiki-to-md/lib/wiki/index.ts:37 |
+| <a id="history"></a> `history` | `readonly` | [`History`](../../git/classes/History.md) | - | github-wiki-to-md/lib/wiki/index.ts:37 |
 | <a id="ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | github-wiki-to-md/lib/wiki/index.ts:42 |
 | <a id="metapath"></a> `metaPath` | `readonly` | `string` | - | github-wiki-to-md/lib/wiki/index.ts:48 |
 | <a id="prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | github-wiki-to-md/lib/wiki/index.ts:43 |
@@ -46,28 +46,6 @@ The wiki's HEAD commit id.
 `string`
 
 ## Methods
-
-### build()
-
-```ts
-build(targetDir): void;
-```
-
-Defined in: github-wiki-to-md/lib/wiki/index.ts:130
-
-Writes every output, then removes stale ones, then META.md.
-
-#### Parameters
-
-| Parameter | Type |
-| ------ | ------ |
-| `targetDir` | `string` |
-
-#### Returns
-
-`void`
-
-***
 
 ### changedPaths()
 
@@ -113,7 +91,7 @@ The commits touching a page.
 
 #### Returns
 
-[`CommitBounds`](../../history/support/interfaces/CommitBounds.md)
+[`CommitBounds`](../../git/support/interfaces/CommitBounds.md)
 
 #### Implementation of
 
@@ -137,6 +115,28 @@ Every output the build would produce. Pure: nothing is written.
 
 ***
 
+### exportMarkdown()
+
+```ts
+exportMarkdown(targetDir): void;
+```
+
+Defined in: github-wiki-to-md/lib/wiki/index.ts:130
+
+Exports the wiki as a Markdown tree: writes every output, removes stale ones, then META.md.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `targetDir` | `string` |
+
+#### Returns
+
+`void`
+
+***
+
 ### linkIndex()
 
 ```ts
@@ -149,7 +149,7 @@ The wiki's link index, built once.
 
 #### Returns
 
-[`LinkIndex`](../../tags/names/interfaces/LinkIndex.md)
+[`LinkIndex`](../../markdown/names/interfaces/LinkIndex.md)
 
 #### Implementation of
 

@@ -22,7 +22,7 @@ A special page's output, in the site's language when it has one.
 | `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki. |
 | `name` | `string` | The page name (`Home`, `_Footer`). |
 | `fileName` | `string` | Its file name. |
-| `routes?` | [`LinkRoutes`](../../../tags/names/type-aliases/LinkRoutes.md) | The language's link routes. |
+| `routes?` | [`LinkRoutes`](../../../markdown/names/type-aliases/LinkRoutes.md) | The language's link routes. |
 
 ## Returns
 

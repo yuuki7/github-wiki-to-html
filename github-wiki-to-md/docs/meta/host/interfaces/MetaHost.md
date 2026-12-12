@@ -59,7 +59,7 @@ The commits touching a path.
 
 #### Returns
 
-[`CommitBounds`](../../../history/support/interfaces/CommitBounds.md)
+[`CommitBounds`](../../../git/support/interfaces/CommitBounds.md)
 
 ***
 

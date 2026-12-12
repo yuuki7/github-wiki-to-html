@@ -9,7 +9,7 @@ orchestration that turns it into a Markdown tree.
 
 | Class | Description |
 | ------ | ------ |
-| [Wiki](classes/Wiki.md) | A GitHub Wiki repository, read for a Markdown export: a wiki repository in, a Markdown tree with front matter out. The export writes articles, special pages, redirects and image assets, and rewrites the wiki's META.md as a side effect. Translations are not its business: the site composes them. |
+| [Wiki](classes/Wiki.md) | The Wikinder GitHub Wiki: its repository, pages, history and metadata, with the Markdown export as one capability. The export writes articles, special pages, redirects and image assets, and rewrites the wiki's META.md as a side effect. Translations are not its business: the site composes them. |
 
 ## Interfaces
 

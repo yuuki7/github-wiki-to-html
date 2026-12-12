@@ -14,7 +14,7 @@ Root entries that may be pages or assets.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `history` | [`History`](../../../history/classes/History.md) | The repository. |
+| `history` | [`History`](../../../git/classes/History.md) | The repository. |
 
 ## Returns
 

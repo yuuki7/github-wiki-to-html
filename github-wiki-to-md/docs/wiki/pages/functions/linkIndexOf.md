@@ -14,10 +14,10 @@ The wiki's link index.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `history` | [`History`](../../../history/classes/History.md) | The repository. |
+| `history` | [`History`](../../../git/classes/History.md) | The repository. |
 
 ## Returns
 
-[`LinkIndex`](../../../tags/names/interfaces/LinkIndex.md)
+[`LinkIndex`](../../../markdown/names/interfaces/LinkIndex.md)
 
 Every root page name and image asset, for lenient link lookup.

@@ -19,7 +19,7 @@ The original pages of this build.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `history` | [`History`](../../../history/classes/History.md) | The repository. |
+| `history` | [`History`](../../../git/classes/History.md) | The repository. |
 | `pages` | readonly `string`[] | The generated page file names. |
 | `meta` | `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | The META rows. |
 | `supportedLanguages` | readonly `string`[] | The site's declared languages. |
