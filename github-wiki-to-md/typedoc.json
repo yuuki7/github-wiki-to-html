@@ -14,5 +14,13 @@
     "typedoc-plugin-markdown"
   ],
   "readme": "none",
-  "entryFileName": "index.md"
+  "entryFileName": "index.md",
+  "hidePageHeader": true,
+  "indexFormat": "table",
+  "parametersFormat": "table",
+  "propertiesFormat": "table",
+  "interfacePropertiesFormat": "table",
+  "typeDeclarationFormat": "table",
+  "expandObjects": true,
+  "useCodeBlocks": true
 }

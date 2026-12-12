@@ -46,6 +46,7 @@
     "@mathjax/mathjax-newcm-font",
     "eslint-plugin-jsdoc",
     "eslint-plugin-no-comment-slop",
+    "eslint-plugin-tsdoc",
     "mathjax"
   ]
 }
