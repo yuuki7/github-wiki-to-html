@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { chineseVariant, detectLanguage, normalizeLanguage } from "../lib/language.ts";
+import { chineseVariant, detectLanguage, normalizeLanguage } from "../../lib/language.ts";
 
 test("Chinese normalizes to a script code, and regions to plain codes", () => {
   assert.equal(normalizeLanguage("zh"), "zh");
