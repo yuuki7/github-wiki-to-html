@@ -6,7 +6,7 @@
 function indexLookup(index, name): string | undefined;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:92
+Defined in: github-wiki-to-md/lib/markdown/names.ts:94
 
 Exact spelling first, then the folded key.
 

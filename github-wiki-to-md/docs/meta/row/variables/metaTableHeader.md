@@ -6,4 +6,4 @@
 const metaTableHeader: string[];
 ```
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:168
+Defined in: github-wiki-to-md/lib/meta/row.ts:174

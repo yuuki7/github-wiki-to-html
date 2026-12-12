@@ -6,7 +6,7 @@
 function parseRow(line, lineNumber?): MetaRow | null;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:118
+Defined in: github-wiki-to-md/lib/meta/row.ts:124
 
 Parses one META.md table line.
 

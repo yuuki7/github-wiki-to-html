@@ -10,5 +10,5 @@ One original page: its file name in the wiki, and its own language.
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-| <a id="property-language"></a> `language` | `string` | The language the page is written in. | github-wiki-to-md/lib/wiki/pages.ts:19 |
+| <a id="property-language"></a> `language` | `string` | The language the page is written in. | github-wiki-to-md/lib/wiki/pages.ts:20 |
 | <a id="property-page"></a> `page` | `string` | The file name in the wiki. | github-wiki-to-md/lib/wiki/pages.ts:17 |

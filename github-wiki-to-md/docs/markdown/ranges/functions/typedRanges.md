@@ -6,7 +6,7 @@
 function typedRanges(source, resolver): TypedRange[];
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/ranges.ts:29
+Defined in: github-wiki-to-md/lib/markdown/ranges.ts:31
 
 Verbatim and rewritten source ranges, cut at the parser's offsets.
 

@@ -6,7 +6,7 @@
 function resolveRedirectRows(rows): void;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/redirects.ts:107
+Defined in: github-wiki-to-md/lib/meta/redirects.ts:108
 
 Flattens every redirect row onto the article it ultimately names.
 

@@ -6,7 +6,7 @@
 function linkIndexOf(history): LinkIndex;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:66
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:67
 
 The wiki's link index.
 

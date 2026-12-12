@@ -6,7 +6,7 @@
 function escapeCell(text): string;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:43
+Defined in: github-wiki-to-md/lib/meta/row.ts:49
 
 Escapes a value for one META.md table cell.
 

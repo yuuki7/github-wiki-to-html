@@ -10,7 +10,7 @@ function absorbRenames(
 ): void;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/redirects.ts:43
+Defined in: github-wiki-to-md/lib/meta/redirects.ts:44
 
 Turns names a page was renamed away from into redirect rows for it (language:
 the page's current one), retargeting redirects whose target was renamed away.

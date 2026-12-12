@@ -6,7 +6,7 @@
 function warnUnlinkedRename(plain, marked): void;
 ```
 
-Defined in: github-wiki-to-md/lib/git/support.ts:62
+Defined in: github-wiki-to-md/lib/git/support.ts:66
 
 Warns when a commit deletes and adds .md files no rename could link.
 

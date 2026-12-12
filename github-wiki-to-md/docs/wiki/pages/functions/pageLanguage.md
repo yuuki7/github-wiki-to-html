@@ -11,7 +11,7 @@ function pageLanguage(
 ): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:85
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:86
 
 The effective language of a page.
 

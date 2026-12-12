@@ -2,11 +2,11 @@
 
 # Interface: HistoryIndex
 
-Defined in: github-wiki-to-md/lib/git/support.ts:26
+Defined in: github-wiki-to-md/lib/git/support.ts:29
 
 ## Properties
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-| <a id="property-bounds"></a> `bounds` | `Map`\<`string`, [`CommitBounds`](CommitBounds.md)\> | Bounds by path, filled by the one history walk. | github-wiki-to-md/lib/git/support.ts:28 |
-| <a id="property-renames"></a> `renames` | `Map`\<`string`, `string`\> | Rename map: current path to the name it came from. | github-wiki-to-md/lib/git/support.ts:30 |
+| <a id="property-bounds"></a> `bounds` | `Map`\<`string`, [`CommitBounds`](CommitBounds.md)\> | Bounds by path, filled by the one history walk. | github-wiki-to-md/lib/git/support.ts:31 |
+| <a id="property-renames"></a> `renames` | `Map`\<`string`, `string`\> | Rename map: current path to the name it came from. | github-wiki-to-md/lib/git/support.ts:34 |

@@ -6,7 +6,7 @@
 const commitIsoTime: (time) => string = isoSecond;
 ```
 
-Defined in: github-wiki-to-md/lib/git/support.ts:51
+Defined in: github-wiki-to-md/lib/git/support.ts:55
 
 A commit time at the front matter's precision: ISO 8601, UTC, seconds.
 

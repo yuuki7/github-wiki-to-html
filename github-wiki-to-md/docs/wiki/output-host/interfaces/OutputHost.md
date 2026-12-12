@@ -14,9 +14,9 @@ What rendering a page needs from the wiki, and nothing more.
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-| <a id="property-sitelanguage"></a> `siteLanguage` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/output-host.ts:22 |
-| <a id="property-supportedlanguages"></a> `supportedLanguages` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/output-host.ts:18 |
-| <a id="property-unlistedpages"></a> `unlistedPages` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/output-host.ts:20 |
+| <a id="property-sitelanguage"></a> `siteLanguage` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/output-host.ts:27 |
+| <a id="property-supportedlanguages"></a> `supportedLanguages` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/output-host.ts:21 |
+| <a id="property-unlistedpages"></a> `unlistedPages` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/output-host.ts:24 |
 
 ## Methods
 
@@ -26,7 +26,7 @@ What rendering a page needs from the wiki, and nothing more.
 commitBoundsFor(page): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:16
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:18
 
 The commits touching a page.
 
@@ -48,7 +48,7 @@ The commits touching a page.
 linkIndex(): LinkIndex;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:14
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:15
 
 The wiki's link index.
 

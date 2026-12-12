@@ -6,7 +6,7 @@
 function readSite(sitePath): ConverterSite;
 ```
 
-Defined in: github-wiki-to-md/lib/site.ts:27
+Defined in: github-wiki-to-md/lib/site.ts:28
 
 Reads and validates data/site.json.
 

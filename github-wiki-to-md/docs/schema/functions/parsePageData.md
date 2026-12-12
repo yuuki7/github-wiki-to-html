@@ -31,7 +31,7 @@ function parsePageData(data, filePath):
 };
 ```
 
-Defined in: github-wiki-to-md/lib/schema.ts:85
+Defined in: github-wiki-to-md/lib/schema.ts:86
 
 Validates one content file's front matter.
 

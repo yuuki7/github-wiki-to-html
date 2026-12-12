@@ -6,7 +6,7 @@
 function linkDestination(url): string;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:109
+Defined in: github-wiki-to-md/lib/markdown/names.ts:111
 
 A URL as an angle-bracketed Markdown destination.
 

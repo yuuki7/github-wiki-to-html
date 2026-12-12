@@ -6,7 +6,7 @@
 const rawTextElements: Set<string>;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:29
+Defined in: github-wiki-to-md/lib/markdown/names.ts:30
 
 Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be
 rewritten.

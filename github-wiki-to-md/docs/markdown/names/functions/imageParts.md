@@ -6,7 +6,7 @@
 function imageParts(ref): [string, string];
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:128
+Defined in: github-wiki-to-md/lib/markdown/names.ts:130
 
 An image's target and alt: the second pipe part, or the file name.
 

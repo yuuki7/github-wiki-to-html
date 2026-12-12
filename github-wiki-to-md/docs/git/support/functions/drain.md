@@ -6,7 +6,7 @@
 function drain<T>(iterator): T[];
 ```
 
-Defined in: github-wiki-to-md/lib/git/support.ts:40
+Defined in: github-wiki-to-md/lib/git/support.ts:44
 
 An es-git iterator (no Symbol.iterator) as an array.
 

@@ -8,6 +8,6 @@ Defined in: github-wiki-to-md/lib/git/support.ts:7
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-| <a id="property-author"></a> `author` | `string` | The author's name. | github-wiki-to-md/lib/git/support.ts:11 |
+| <a id="property-author"></a> `author` | `string` | The author's name. | github-wiki-to-md/lib/git/support.ts:12 |
 | <a id="property-id"></a> `id` | `string` | The commit id. | github-wiki-to-md/lib/git/support.ts:9 |
-| <a id="property-time"></a> `time` | `Date` | The commit time. | github-wiki-to-md/lib/git/support.ts:13 |
+| <a id="property-time"></a> `time` | `Date` | The commit time. | github-wiki-to-md/lib/git/support.ts:15 |

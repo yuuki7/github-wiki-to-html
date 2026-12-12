@@ -19,10 +19,10 @@ What the build reads from the wiki, and the settings it runs with.
 | <a id="property-ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | - | github-wiki-to-md/lib/wiki/build.ts:32 |
 | <a id="property-metapath"></a> `metaPath` | `readonly` | `string` | - | - | github-wiki-to-md/lib/wiki/build.ts:31 |
 | <a id="property-prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:33 |
-| <a id="property-sitelanguage"></a> `siteLanguage` | `public` | `string` \| `null` | The site's default language. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`siteLanguage`](../../output-host/interfaces/OutputHost.md#property-sitelanguage) | github-wiki-to-md/lib/wiki/output-host.ts:22 |
-| <a id="property-supportedlanguages"></a> `supportedLanguages` | `public` | readonly `string`[] | The languages the site declares. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`supportedLanguages`](../../../meta/host/interfaces/MetaHost.md#property-supportedlanguages) | github-wiki-to-md/lib/meta/host.ts:17 |
-| <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `public` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`ungeneratedPages`](../../../meta/host/interfaces/MetaHost.md#property-ungeneratedpages) | github-wiki-to-md/lib/meta/host.ts:19 |
-| <a id="property-unlistedpages"></a> `unlistedPages` | `public` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`unlistedPages`](../../output-host/interfaces/OutputHost.md#property-unlistedpages) | github-wiki-to-md/lib/wiki/output-host.ts:20 |
+| <a id="property-sitelanguage"></a> `siteLanguage` | `public` | `string` \| `null` | The site's default language. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`siteLanguage`](../../output-host/interfaces/OutputHost.md#property-sitelanguage) | github-wiki-to-md/lib/wiki/output-host.ts:27 |
+| <a id="property-supportedlanguages"></a> `supportedLanguages` | `public` | readonly `string`[] | The languages the site declares. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`supportedLanguages`](../../../meta/host/interfaces/MetaHost.md#property-supportedlanguages) | github-wiki-to-md/lib/meta/host.ts:20 |
+| <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `public` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`ungeneratedPages`](../../../meta/host/interfaces/MetaHost.md#property-ungeneratedpages) | github-wiki-to-md/lib/meta/host.ts:23 |
+| <a id="property-unlistedpages"></a> `unlistedPages` | `public` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`unlistedPages`](../../output-host/interfaces/OutputHost.md#property-unlistedpages) | github-wiki-to-md/lib/wiki/output-host.ts:24 |
 
 ## Methods
 
@@ -32,7 +32,7 @@ What the build reads from the wiki, and the settings it runs with.
 changedPaths(fromRef): string[] | null;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:21
+Defined in: github-wiki-to-md/lib/meta/host.ts:26
 
 Paths changed since a ref.
 
@@ -58,7 +58,7 @@ Paths changed since a ref.
 commitBoundsFor(path): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:13
+Defined in: github-wiki-to-md/lib/meta/host.ts:14
 
 The commits touching a path.
 
@@ -84,7 +84,7 @@ The commits touching a path.
 linkIndex(): LinkIndex;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/output-host.ts:14
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:15
 
 The wiki's link index.
 
@@ -130,7 +130,7 @@ The names a path was renamed from.
 textFor(name): string;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:15
+Defined in: github-wiki-to-md/lib/meta/host.ts:17
 
 A page's text.
 

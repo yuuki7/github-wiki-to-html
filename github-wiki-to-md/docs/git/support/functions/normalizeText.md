@@ -6,7 +6,7 @@
 function normalizeText(text): string;
 ```
 
-Defined in: github-wiki-to-md/lib/git/support.ts:56
+Defined in: github-wiki-to-md/lib/git/support.ts:60
 
 CRLF and CR line endings as LF.
 

@@ -6,7 +6,7 @@
 function rootEntries(history): TreeEntry[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:44
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:45
 
 Root entries that may be pages or assets.
 

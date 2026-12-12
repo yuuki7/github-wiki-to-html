@@ -6,7 +6,7 @@
 function tableLine(values): string;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/row.ts:97
+Defined in: github-wiki-to-md/lib/meta/row.ts:103
 
 One META.md table line for raw cell values.
 

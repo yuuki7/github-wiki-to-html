@@ -6,7 +6,7 @@
 function escapeUrlPath(value): string;
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:99
+Defined in: github-wiki-to-md/lib/markdown/names.ts:101
 
 encodeURIComponent: the one spelling of a path segment.
 

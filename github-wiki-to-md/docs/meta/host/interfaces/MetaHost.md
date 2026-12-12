@@ -14,8 +14,8 @@ What the sync needs from the wiki: history queries, page text and build settings
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-| <a id="property-supportedlanguages"></a> `supportedLanguages` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/meta/host.ts:17 |
-| <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | github-wiki-to-md/lib/meta/host.ts:19 |
+| <a id="property-supportedlanguages"></a> `supportedLanguages` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/meta/host.ts:20 |
+| <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | github-wiki-to-md/lib/meta/host.ts:23 |
 
 ## Methods
 
@@ -25,7 +25,7 @@ What the sync needs from the wiki: history queries, page text and build settings
 changedPaths(fromRef): string[] | null;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:21
+Defined in: github-wiki-to-md/lib/meta/host.ts:26
 
 Paths changed since a ref.
 
@@ -47,7 +47,7 @@ Paths changed since a ref.
 commitBoundsFor(path): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:13
+Defined in: github-wiki-to-md/lib/meta/host.ts:14
 
 The commits touching a path.
 
@@ -91,7 +91,7 @@ The names a path was renamed from.
 textFor(name): string;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:15
+Defined in: github-wiki-to-md/lib/meta/host.ts:17
 
 A page's text.
 
