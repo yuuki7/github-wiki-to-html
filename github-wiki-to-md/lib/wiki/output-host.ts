@@ -3,8 +3,8 @@
  * @packageDocumentation
  */
 
-import type { CommitBounds } from "../history/index.ts";
-import type { LinkIndex } from "../tags/index.ts";
+import type { CommitBounds } from "../git/index.ts";
+import type { LinkIndex } from "../markdown/index.ts";
 
 /** What rendering a page needs from the wiki, and nothing more. */
 export interface OutputHost {

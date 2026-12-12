@@ -7,7 +7,7 @@
 import type { MetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import { slugForTitle, titleForSlug } from "../slugs.ts";
-import type { LinkRoutes } from "../tags/index.ts";
+import type { LinkRoutes } from "../markdown/index.ts";
 import { authorAndDates, frontMatterBlock, renderPage } from "./front-matter.ts";
 import { basenameSlug } from "./pages.ts";
 import type { OutputHost } from "./output-host.ts";

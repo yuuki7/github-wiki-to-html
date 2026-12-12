@@ -3,7 +3,7 @@
  * @packageDocumentation
  */
 
-import type { CommitBounds } from "../history/index.ts";
+import type { CommitBounds } from "../git/index.ts";
 
 /** What the sync needs from the wiki: history queries, page text and build settings. */
 export interface MetaHost {

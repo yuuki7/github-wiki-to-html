@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import type { History } from "../history/index.ts";
+import type { History } from "../git/index.ts";
 import { type MetaHost, type MetaRow, syncMeta } from "../meta/index.ts";
 import { renderPage } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
@@ -23,7 +23,7 @@ import {
   verifyNoLanguageCollisions,
   versionMap,
 } from "./routes.ts";
-import type { LinkRoutes } from "../tags/index.ts";
+import type { LinkRoutes } from "../markdown/index.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
 export interface BuildHost extends MetaHost, OutputHost {

@@ -4,7 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { Wiki, readSite } from "@wikinder/github-wiki";
+import { Wiki } from "@wikinder/github-wiki";
+import { readSite } from "../lib/site.ts";
 
 // Pages the CLI never emits as articles (Home and _Footer still emit as
 // special pages), and pages kept out of the home page's article list.
@@ -50,7 +51,7 @@ const wiki = await Wiki.open(paths.wiki, {
   supportedLanguages: site.languages,
 });
 
-wiki.build(paths.markdown);
+wiki.exportMarkdown(paths.markdown);
 
 fs.mkdirSync(path.dirname(paths.cache), { recursive: true });
 fs.writeFileSync(paths.cache, `${wiki.head}\n`);

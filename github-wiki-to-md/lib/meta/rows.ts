@@ -5,7 +5,7 @@
  */
 
 import path from "node:path";
-import { type CommitBounds, commitIsoTime } from "../history/index.ts";
+import { type CommitBounds, commitIsoTime } from "../git/index.ts";
 import { detectLanguage, normalizeLanguage } from "../language.ts";
 import { titleForSlug } from "../slugs.ts";
 import type { MetaHost } from "./host.ts";

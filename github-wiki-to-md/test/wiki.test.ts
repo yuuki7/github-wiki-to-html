@@ -54,7 +54,7 @@ const build = async (
 ): Promise<{ outputs: Map<string, string>; outDir: string }> => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
   const wiki = await Wiki.open(scratchDir.dir, options);
-  wiki.build(outDir);
+  wiki.exportMarkdown(outDir);
   const outputs = new Map<string, string>();
   for (const file of walk(outDir)) {
     outputs.set(file, fs.readFileSync(path.join(outDir, file), "utf8"));
@@ -186,7 +186,7 @@ test("a failing build writes nothing", async () => {
       siteLanguage: "en",
       supportedLanguages: ["en", "ja"],
     });
-    assert.throws(() => wiki.build(outDir), /collides with a language code/u);
+    assert.throws(() => wiki.exportMarkdown(outDir), /collides with a language code/u);
     assert.deepEqual(fs.readdirSync(outDir), []);
   } finally {
     remove(scratchDir.dir);
@@ -202,13 +202,13 @@ test("an author name containing a pipe round-trips through META.md", async () =>
     scratchDir.git("-c", "user.name=O-|Chan", "commit", "-qm", "authored");
     const wiki = await Wiki.open(scratchDir.dir);
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-    wiki.build(outDir);
+    wiki.exportMarkdown(outDir);
     assert.match(fs.readFileSync(path.join(outDir, "en", "Foo.md"), "utf8"), /author: O-\|Chan/u);
     assert.match(fs.readFileSync(path.join(scratchDir.dir, "META.md"), "utf8"), /O-\\\|Chan/u);
 
     // Read back: the escaped cell is one author, not two cells.
     const again = await Wiki.open(scratchDir.dir);
-    again.build(outDir);
+    again.exportMarkdown(outDir);
     assert.match(fs.readFileSync(path.join(outDir, "en", "Foo.md"), "utf8"), /author: O-\|Chan/u);
     fs.rmSync(outDir, { recursive: true, force: true });
   } finally {
@@ -227,7 +227,7 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     // added for names pages now bear: Foo's row is replaced by one, and
     // Home's and a free alias's are appended.
     const firstOut = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-    (await Wiki.open(scratchDir.dir)).build(firstOut);
+    (await Wiki.open(scratchDir.dir)).exportMarkdown(firstOut);
     fs.rmSync(firstOut, { recursive: true, force: true });
     const metaPath = path.join(scratchDir.dir, "META.md");
     const lines = fs
@@ -259,7 +259,7 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
   try {
     write(scratchDir, "Old-name.md", "Old.");
     commit(scratchDir, "initial");
-    (await Wiki.open(scratchDir.dir)).build(outDir);
+    (await Wiki.open(scratchDir.dir)).exportMarkdown(outDir);
     const head = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: scratchDir.dir,
       encoding: "utf8",
@@ -270,7 +270,7 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
     scratchDir.git("mv", "Old-name.md", "New-name.md");
     commit(scratchDir, "rename");
 
-    (await Wiki.open(scratchDir.dir, { prevHead: head })).build(outDir);
+    (await Wiki.open(scratchDir.dir, { prevHead: head })).exportMarkdown(outDir);
     const meta = fs.readFileSync(metaPath, "utf8");
     assert.match(meta, /\[\[New name\]\][^\n]*curator/u);
     assert.match(meta, /\[\[Old name\]\][^\n]*\[\[New name\]\]/u);

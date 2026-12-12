@@ -5,11 +5,11 @@
  */
 
 import path from "node:path";
-import type { History } from "../history/index.ts";
+import type { History } from "../git/index.ts";
 import { detectLanguage, normalizeLanguage } from "../language.ts";
 import type { MetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
-import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../tags/index.ts";
+import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
 
 /** One original page: its file name in the wiki, and its own language. */
 export interface OriginalPage {

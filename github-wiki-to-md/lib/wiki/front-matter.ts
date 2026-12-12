@@ -5,9 +5,9 @@
  */
 
 import { stringify as stringifyYaml } from "yaml";
-import { commitIsoTime } from "../history/index.ts";
+import { commitIsoTime } from "../git/index.ts";
 import type { MetaRow } from "../meta/index.ts";
-import { type LinkRoutes, render } from "../tags/index.ts";
+import { type LinkRoutes, render } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
 import type { OutputHost } from "./output-host.ts";
 

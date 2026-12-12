@@ -6,7 +6,7 @@
 
 import { normalizeLanguage } from "../language.ts";
 import type { MetaRow } from "../meta/index.ts";
-import type { LinkRoutes } from "../tags/index.ts";
+import type { LinkRoutes } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
 import { basenameSlug, type OriginalPage } from "./pages.ts";
 

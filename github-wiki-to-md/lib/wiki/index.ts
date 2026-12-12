@@ -5,10 +5,10 @@
  */
 
 import path from "node:path";
-import { type CommitBounds, History } from "../history/index.ts";
+import { type CommitBounds, History } from "../git/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import type { MetaHost } from "../meta/index.ts";
-import type { LinkIndex } from "../tags/index.ts";
+import type { LinkIndex } from "../markdown/index.ts";
 import { buildOutputs } from "./build.ts";
 import { WikiError } from "./errors.ts";
 import type { OutputHost } from "./output-host.ts";
@@ -28,8 +28,8 @@ export interface WikiOptions {
 const defaultUngenerated = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
 
 /**
- * A GitHub Wiki repository, read for a Markdown export: a wiki repository in,
- * a Markdown tree with front matter out. The export writes articles, special
+ * The Wikinder GitHub Wiki: its repository, pages, history and metadata, with
+ * the Markdown export as one capability. The export writes articles, special
  * pages, redirects and image assets, and rewrites the wiki's META.md as a side
  * effect. Translations are not its business: the site composes them.
  */
@@ -126,8 +126,8 @@ export class Wiki implements MetaHost, OutputHost {
     return this.#linkIndex;
   }
 
-  /** Writes every output, then removes stale ones, then META.md. */
-  build(targetDir: string): void {
+  /** Exports the wiki as a Markdown tree: writes every output, removes stale ones, then META.md. */
+  exportMarkdown(targetDir: string): void {
     const { outputs, metaRows } = buildOutputs(this);
     writeOutputs(targetDir, outputs, this.metaPath, metaRows);
   }

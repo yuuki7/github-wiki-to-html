@@ -1,27 +1,34 @@
 # github-wiki-to-md
 
-`@wikinder/github-wiki`: a GitHub Wiki repository in, a Markdown tree with YAML front matter out. No HTML.
+`@wikinder/github-wiki`: handles the Wikinder GitHub Wiki -- its repository, pages, history, metadata and Markdown dialect. Exporting it as GFM with YAML front matter is one capability; it never renders HTML.
 
 ## Directory structure
 
 - `bin/github-wiki-to-md.ts` — CLI: reads the test wiki, data/site.json and data/md-translations, writes data/md, and records the wiki HEAD
 - `docs/` — The API documentation, in Markdown (`pnpm exec nx docs github-wiki-to-md` regenerates it)
 - `lib/`
+  - `git/`
+    - `index.ts` — The `History` class: HEAD tree, page text, commit bounds, renames, changed paths
+    - `walk.ts` — The one history walk: commit bounds and the rename map from each commit's diffs
+    - `support.ts` — Commit types, the es-git iterator drain, time and text normalization
+  - `markdown/`
+    - `index.ts` — Its public surface
+    - `names.ts` — Name indexes, URL spelling, the pipe and image readings
+    - `resolver.ts` — One wikilink resolved to its target and display text
+    - `ranges.ts` — Verbatim and rewritten source ranges, cut at the parser's offsets
+    - `html.ts` — Raw HTML blocks as one parse5 stream, wikilinks rewritten
+    - `render.ts` — The conversion's entry
+  - `meta/`
+    - `index.ts` — Its public surface
+    - `host.ts` — What the META.md work needs from the wiki
+    - `row.ts` / `table.ts` / `legacy.ts` / `write.ts` — Rows, reading, old formats, writing
+    - `rows.ts` / `redirects.ts` / `sync.ts` — Row rebuilding, redirect upkeep, the sync itself
   - `wiki/`
-    - `errors.ts` — The build's own error class
-    - `outputs.ts` — Front matter and page rendering: articles, specials, translations, redirects
-    - `pages.ts` — Reading the repository's pages: root entries, page list, link index, originals, language
-    - `routes.ts` — The language matrix and per-language link routes, with their checks
-    - `wiki.ts` — The `Wiki` class: options, opening, and the build's orchestration
-    - `write.ts` — Confined writing and stale-output cleanup
-  - `history.ts` — Git history through es-git: the HEAD tree, page text, commit bounds, renames, changed paths
-  - `index.ts` — Public API: `Wiki` and `readSite`
-  - `language.ts` — Language codes: normalization (Chinese to `zh`/`zh-hant`), script detection, the placeholder language detector
-  - `meta.ts` — META.md: the row table, its parsing and writing, and the sync that absorbs renames and prunes colliding aliases
-  - `schema.ts` — The interchange format: the zod schema of the front matter, and `parsePageData`
-  - `site.ts` — Reads data/site.json for the CLI: the language and the supported languages
-  - `slugs.ts` — Titles and slugs: `slugForTitle`, `titleForSlug`, the safe-slug check
-  - `tags.ts` — Gollum's Markdown dialect to GFM: wikilinks, images, raw HTML blocks, and the verbatim ranges (code, math)
+    - `index.ts` — The `Wiki` class: settings, opening, and the build's orchestration
+    - `build.ts` / `pages.ts` / `routes.ts` / `outputs.ts` / `front-matter.ts` / `output-host.ts` / `write.ts` / `errors.ts` — The build's parts
+  - `format.ts` / `schema.ts` — The public entries besides the root: the format's vocabulary, and the front matter schema
+  - `index.ts` — Public API: the `Wiki` class
+  - `language.ts` / `slugs.ts` / `site.ts` — Language codes, slugs, and data/site.json
 - `test/`
   - `ruby/` — The Gollum compatibility check (`gollum.test.ts`) and its Ruby driver (`render.rb`)
   - `*.test.ts` — Unit tests of the module
