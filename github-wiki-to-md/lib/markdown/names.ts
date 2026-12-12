@@ -15,6 +15,7 @@ export type LinkRoutes = ReadonlyMap<string, string>;
 export interface LinkIndex {
   /** Page names by exact and folded key. */
   pages: ReadonlyMap<string, string>;
+
   /** Asset names by exact and folded key. */
   files: ReadonlyMap<string, string>;
 }
@@ -39,6 +40,7 @@ const tocLiterals = new Set(["_TOC_", "__TOC__"]);
  * containing brackets is not a wikilink at all.
  */
 export const wikilinkPattern = /!?\[\[([^[\]\n]+)\]\]/gu;
+
 /** The image file extensions the wiki recognizes. */
 
 /** The image file extensions the wiki recognizes. */

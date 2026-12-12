@@ -35,14 +35,18 @@ const defaultUngenerated = new Set(["Home", "README", "LICENSE", "META", "_Foote
  */
 export class Wiki implements MetaHost, OutputHost {
   readonly history: History;
+
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
+
   /** Pages kept out of the home list. */
   readonly unlistedPages: ReadonlySet<string>;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
+
   /** The site's default language. */
   readonly siteLanguage: string | null;
+
   /** The languages the site declares. */
   readonly supportedLanguages: readonly string[];
   readonly metaPath: string;

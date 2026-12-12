@@ -15,6 +15,7 @@ const siteSchema = z.object({
 interface ConverterSite {
   /** The site's default language. */
   language: string;
+
   /** Every language the site publishes. */
   languages: string[];
 }

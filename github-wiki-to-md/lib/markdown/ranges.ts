@@ -15,8 +15,10 @@ import type { LinkResolver } from "./resolver.ts";
 export interface TypedRange {
   /** First source offset. */
   start: number;
+
   /** Offset past the last. */
   end: number;
+
   /** What replaces the range. */
   replacement: string;
 }

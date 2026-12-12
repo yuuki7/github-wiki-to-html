@@ -19,6 +19,7 @@ import { loadMeta } from "./table.ts";
  * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
+
 /**
  * META.md drifted (reverted or hand-edited) while no page changed: keep the
  * rows read, rebuild the ones no longer covering a page, drop deleted pages'

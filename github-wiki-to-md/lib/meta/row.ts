@@ -10,16 +10,22 @@ import { slugForTitle } from "../slugs.ts";
 export interface MetaRow {
   /** The row's page name, as a slug. */
   slug: string;
+
   /** The title, as a human wrote it. */
   title: string;
+
   /** The author, curated or from git. */
   author: string;
+
   /** ISO creation date. */
   creationDate: string;
+
   /** ISO last-modification date. */
   modifiedDate: string;
+
   /** The language the page had under this name. */
   language: string;
+
   /** The current title this old name redirects to, or null. */
   redirectTo: string | null;
 }

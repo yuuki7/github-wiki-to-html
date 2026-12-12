@@ -73,6 +73,7 @@ const pageSchema = z.discriminatedUnion("kind", [articleSchema, redirectSchema, 
 
 /** One article's front matter, as parsed. */
 export type ArticleData = z.infer<typeof articleSchema>;
+
 /** One content file's front matter, by page kind. */
 export type PageData = z.infer<typeof pageSchema>;
 

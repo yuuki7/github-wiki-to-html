@@ -36,6 +36,7 @@ const dropContestedAliases = (
 };
 
 /** Turns names a page was renamed from into redirect rows for it. */
+
 /**
  * Turns names a page was renamed away from into redirect rows for it (language:
  * the page's current one), retargeting redirects whose target was renamed away.

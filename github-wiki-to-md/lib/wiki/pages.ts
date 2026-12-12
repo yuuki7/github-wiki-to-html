@@ -15,6 +15,7 @@ import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown
 export interface OriginalPage {
   /** The file name in the wiki. */
   page: string;
+
   /** The language the page is written in. */
   language: string;
 }

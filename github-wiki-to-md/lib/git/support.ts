@@ -7,8 +7,10 @@
 export interface CommitInfo {
   /** The commit id. */
   id: string;
+
   /** The author's name. */
   author: string;
+
   /** The commit time. */
   time: Date;
 }
@@ -19,6 +21,7 @@ export interface CommitInfo {
 export interface CommitBounds {
   /** The oldest commit touching the page. */
   earliest: CommitInfo | null;
+
   /** The newest commit touching the page. */
   latest: CommitInfo | null;
 }
@@ -26,6 +29,7 @@ export interface CommitBounds {
 export interface HistoryIndex {
   /** Bounds by path, filled by the one history walk. */
   bounds: Map<string, CommitBounds>;
+
   /** Rename map: current path to the name it came from. */
   renames: Map<string, string>;
 }
