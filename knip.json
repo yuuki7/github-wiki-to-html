@@ -42,9 +42,10 @@
     }
   },
   "ignoreDependencies": [
-    "mathjax",
     "@mathjax/mathjax-euler-font-extension",
     "@mathjax/mathjax-newcm-font",
-    "eslint-plugin-no-comment-slop"
+    "eslint-plugin-jsdoc",
+    "eslint-plugin-no-comment-slop",
+    "mathjax"
   ]
 }

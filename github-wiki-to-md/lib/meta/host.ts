@@ -1,0 +1,19 @@
+// What the META.md work needs from the wiki, and nothing more.
+
+import type { CommitBounds } from "../history/index.ts";
+
+/** What the sync needs from the wiki: history queries, page text and build settings. */
+export interface MetaHost {
+  /** The names a path was renamed from. */
+  renameHistoryFor(path: string): string[];
+  /** The commits touching a path. */
+  commitBoundsFor(path: string): CommitBounds;
+  /** A page's text. */
+  textFor(name: string): string;
+  /** The languages the site declares. */
+  supportedLanguages: readonly string[];
+  /** Pages never emitted as articles. */
+  ungeneratedPages: ReadonlySet<string>;
+  /** Paths changed since a ref. */
+  changedPaths(fromRef: string | null): string[] | null;
+}

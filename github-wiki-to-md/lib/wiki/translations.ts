@@ -7,18 +7,26 @@ import { basenameSlug, type OriginalPage } from "./pages.ts";
 
 /** One translation file: the original's slug, its language, its optional title, its body, and whether it restates a special page. */
 export interface TranslationRecord {
+  /** The original page's slug. */
   slug: string;
+  /** The translation's language. */
   language: string;
+  /** The translated title, when the file has one. */
   title: string | null;
+  /** The translated Markdown. */
   body: string;
+  /** Whether it restates a special page. */
   special: boolean;
 }
 
 /**
- * Reads the translation files supplied as data: one directory per language,
- * one Markdown file per page, named by the original's slug (`Home` and
- * `_Footer` name the special pages). A file that cannot belong is refused,
- * not dropped: a silent hole would make the dataset look complete.
+/**
+ * Reads the translation files supplied as data.
+ * @param translationsDir The directory, one subdirectory per language.
+ * @param supportedLanguages The site's declared languages.
+ * @param siteLanguage The site's language, which may not restate specials.
+ * @param originals The original pages, by slug.
+ * @returns The records, or none when no directory was given.
  */
 export const loadTranslations = (
   translationsDir: string | null,

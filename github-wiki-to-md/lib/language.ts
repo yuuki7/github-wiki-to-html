@@ -42,6 +42,12 @@ const countOf = (text: string, characters: string): number => {
 };
 
 /** Which Chinese script a code names: region codes decide it, any other code is decided by the text. */
+/**
+ * Which Chinese script a code names.
+ * @param code A Chinese code: `zh`, a region variant, or `zh-hant`.
+ * @param text The text that decides the script when the code names no region.
+ * @returns `zh` (Simplified) or `zh-hant` (Traditional).
+ */
 export const chineseVariant = (code: string, text?: string): string => {
   if (["zh-tw", "zh-hk", "zh-mo", "zh-hant"].includes(code)) {
     return "zh-hant";
@@ -56,6 +62,13 @@ export const chineseVariant = (code: string, text?: string): string => {
 };
 
 /** A language code in the site's directory form (Chinese to zh/zh-hant), or null. */
+/**
+ * A language code in the site's directory form.
+ * @param code The code to normalize; nullish when there is none.
+ * @param text The text that decides a Chinese script.
+ * @param supported The site's declared languages; their region variants collapse.
+ * @returns The normalized code, or null when no code was given.
+ */
 export const normalizeLanguage = (
   code: string | null | undefined,
   text?: string | null,
@@ -73,6 +86,11 @@ export const normalizeLanguage = (
 };
 
 /** Detects a text's language from its writing system (the placeholder detector). */
+/**
+ * The placeholder language detector: writing systems only.
+ * @param text A page body.
+ * @returns An ISO 639 code, `en` when nothing matches.
+ */
 export const detectLanguage: LanguageDetector = (text: string): string => {
   if (/[\u3040-\u30ff]/u.test(text)) {
     return "ja";

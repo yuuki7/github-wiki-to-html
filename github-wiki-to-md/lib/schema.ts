@@ -72,6 +72,12 @@ export type ArticleData = z.infer<typeof articleSchema>;
 export type PageData = z.infer<typeof pageSchema>;
 
 /** Validates one file's front matter, naming the file in the error. */
+/**
+ * Validates one content file's front matter.
+ * @param data The raw front matter.
+ * @param filePath Named in the error.
+ * @returns The parsed data, with defaults filled.
+ */
 export const parsePageData = (data: unknown, filePath: string): PageData => {
   const parsed = pageSchema.safeParse(data);
   if (!parsed.success) {

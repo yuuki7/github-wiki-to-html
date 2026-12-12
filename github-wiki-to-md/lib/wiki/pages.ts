@@ -1,35 +1,52 @@
 import path from "node:path";
-import type { History } from "../history.ts";
+import type { History } from "../history/index.ts";
 import { detectLanguage, normalizeLanguage } from "../language.ts";
-import type { MetaRow } from "../meta.ts";
+import type { MetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
-import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../tags.ts";
+import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../tags/index.ts";
 
 /** One original page: its file name in the wiki, and its own language. */
 export interface OriginalPage {
+  /** The file name in the wiki. */
   page: string;
+  /** The language the page is written in. */
   language: string;
 }
 
 /** A root file name's slug: the name without its `.md` extension. */
+/**
+ * A file name's slug.
+ * @param page A file name.
+ * @returns The name without `.md` or any directory.
+ */
 export const basenameSlug = (page: string): string => path.basename(page, ".md");
 
 const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${extension}`));
 
 /** Whether a root file name is an image asset the wiki copies. */
+/**
+ * Whether a root file name is an image asset.
+ * @param name The file name.
+ * @returns True for a known image extension, either case.
+ */
 export const isImageAsset = (name: string): boolean =>
   imageAssetExtensions.has(path.extname(name).toLowerCase());
 
 /**
- * Root entries that can be pages or assets: subtrees are unsupported and
- * ignored, and dotfiles are never wiki pages or assets.
+/**
+ * Root entries that may be pages or assets.
+ * @param history The repository.
+ * @returns The entries, subtrees and dotfiles left out.
  */
 export const rootEntries = (history: History) =>
   history.rootEntries().filter((entry) => !entry.name().startsWith("."));
 
 /**
- * The pages this build generates, sorted: root Markdown pages that are not
- * ungenerated. An unsafe slug is silently not a page.
+/**
+ * The pages this build generates.
+ * @param history The repository.
+ * @param ungeneratedPages Pages never emitted as articles.
+ * @returns Sorted root Markdown page names with safe slugs.
  */
 export const collectPages = (history: History, ungeneratedPages: ReadonlySet<string>): string[] =>
   rootEntries(history)
@@ -40,8 +57,10 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
     .sort();
 
 /**
- * The wiki's link index for canonicalizing wikilink targets: every root
- * `.md` name, generated or not, and every root image asset.
+/**
+ * The wiki's link index.
+ * @param history The repository.
+ * @returns Every root page name and image asset, for lenient link lookup.
  */
 export const linkIndexOf = (history: History): LinkIndex =>
   buildLinkIndex(
@@ -55,9 +74,13 @@ export const linkIndexOf = (history: History): LinkIndex =>
   );
 
 /**
- * The effective language of a page: the META row's when it names one, a
- * detection result otherwise, always normalized (Chinese gains its script
- * variant from the body), and English as the fallback.
+/**
+ * The effective language of a page.
+ * @param history The repository.
+ * @param page The page file name.
+ * @param meta The META rows.
+ * @param supportedLanguages The site's declared languages.
+ * @returns The META language, or a normalized detection, English by default.
  */
 export const pageLanguage = (
   history: History,
@@ -75,6 +98,14 @@ export const pageLanguage = (
 };
 
 /** The original pages of this build, by slug, each with its own language. */
+/**
+ * The original pages of this build.
+ * @param history The repository.
+ * @param pages The generated page file names.
+ * @param meta The META rows.
+ * @param supportedLanguages The site's declared languages.
+ * @returns The originals by slug, each with its language.
+ */
 export const originalRecords = (
   history: History,
   pages: readonly string[],

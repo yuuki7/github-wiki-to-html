@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
+import { type MetaRow, writeMeta } from "../meta/index.ts";
 import { WikiError } from "./errors.ts";
 
 /**
- * Refuses empty or escaping output paths, checked lexically before any
- * filesystem write; symlinks inside the tree are not followed or checked.
+/**
+ * Refuses empty or escaping output paths.
+ * @param targetDir The output directory.
+ * @param outputs The outputs to check, before anything is written.
  */
-export const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
+const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
   const base = path.resolve(targetDir);
   for (const key of outputs.keys()) {
     if (key === "") {
@@ -20,14 +23,12 @@ export const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, s
 };
 
 /**
- * Removes files the build no longer produces: any `.md`, image or `.tmp` file
- * under the output tree not in the output set. Other files stay, and
- * directories left empty are removed.
+/**
+ * Removes generated files the build no longer produces.
+ * @param targetDir The output directory.
+ * @param outputs What this build produced.
  */
-export const cleanupStaleFiles = (
-  targetDir: string,
-  outputs: ReadonlyMap<string, string>,
-): void => {
+const cleanupStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, string>): void => {
   const base = path.resolve(targetDir);
   const keep = new Set(outputs.keys());
   const stale = (relative: string): boolean =>
@@ -54,4 +55,32 @@ export const cleanupStaleFiles = (
     return empty;
   };
   walk(base);
+};
+
+/** Writes every output, removes stale generated files, then writes META.md. */
+export const writeOutputs = (
+  targetDir: string,
+  outputs: ReadonlyMap<string, string>,
+  metaPath: string,
+  metaRows: ReadonlyMap<string, MetaRow> | null,
+): void => {
+  verifyConfined(targetDir, outputs);
+  fs.mkdirSync(targetDir, { recursive: true });
+  for (const [relative, content] of outputs) {
+    const destination = path.join(targetDir, relative);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    const temp = `${destination}.tmp.${process.pid}`;
+    try {
+      fs.writeFileSync(temp, content);
+      fs.renameSync(temp, destination);
+    } finally {
+      if (fs.existsSync(temp)) {
+        fs.rmSync(temp);
+      }
+    }
+  }
+  cleanupStaleFiles(targetDir, outputs);
+  if (metaRows) {
+    writeMeta(metaPath, metaRows);
+  }
 };

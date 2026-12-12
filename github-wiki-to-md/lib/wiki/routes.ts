@@ -1,6 +1,6 @@
 import { normalizeLanguage } from "../language.ts";
-import type { MetaRow } from "../meta.ts";
-import type { LinkRoutes } from "../tags.ts";
+import type { MetaRow } from "../meta/index.ts";
+import type { LinkRoutes } from "../tags/index.ts";
 import { WikiError } from "./errors.ts";
 import { basenameSlug, type OriginalPage } from "./pages.ts";
 import type { TranslationRecord } from "./translations.ts";
@@ -9,6 +9,12 @@ import type { TranslationRecord } from "./translations.ts";
 export type VersionMap = Map<string, Map<string, boolean>>;
 
 /** The language matrix of the build, from the originals and the translations. */
+/**
+ * Which languages each page exists in.
+ * @param originals The original pages.
+ * @param translations The translations.
+ * @returns Slug to language to "is a translation".
+ */
 export const versionMap = (
   originals: ReadonlyMap<string, OriginalPage>,
   translations: readonly TranslationRecord[],
@@ -32,6 +38,13 @@ export const versionMap = (
 };
 
 /** Every language with article, special or asset output: the pages' languages and the site language. */
+/**
+ * Every language with output.
+ * @param versions The version map.
+ * @param translations The translations.
+ * @param siteLanguage The site's language, when it has one.
+ * @returns The languages, sorted.
+ */
 export const activeLanguages = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   translations: readonly TranslationRecord[],
@@ -53,6 +66,12 @@ export const activeLanguages = (
 };
 
 /** Refuses a page or alias slug that names a language this build emits: the first path segment would be ambiguous. */
+/**
+ * Refuses a page or alias slug that names an emitted language.
+ * @param originals The original pages.
+ * @param meta The META rows.
+ * @param languages The languages emitted.
+ */
 export const verifyNoLanguageCollisions = (
   originals: ReadonlyMap<string, OriginalPage>,
   meta: ReadonlyMap<string, MetaRow>,
@@ -72,9 +91,13 @@ export const verifyNoLanguageCollisions = (
 };
 
 /**
- * The declared language set is a complete matrix: every article, and every
- * existing special page, exists in every language in it. All missing
- * versions fail the build at once; with no set declared, nothing is required.
+/**
+ * Refuses a missing version in a declared language.
+ * @param versions The version map.
+ * @param translations The translations.
+ * @param supportedLanguages The declared set; none declared, nothing required.
+ * @param siteLanguage The site's language, counting as the specials' version.
+ * @param rootNames The root file names, for whether Home or _Footer exist.
  */
 export const verifyTranslationCompleteness = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
@@ -116,9 +139,13 @@ export const verifyTranslationCompleteness = (
 };
 
 /**
- * For every emitted language, the routes its pages link with: slug -> the URL
- * prefix a link to that slug must use from a page in this language. Redirect
- * slugs route to their own language's directory.
+/**
+ * The link routes of every emitted language.
+ * @param languages The languages emitted.
+ * @param versions The version map.
+ * @param meta The META rows.
+ * @param supportedLanguages The declared languages.
+ * @returns Language to slug to the URL prefix its links use.
  */
 export const routesByLanguage = (
   languages: readonly string[],

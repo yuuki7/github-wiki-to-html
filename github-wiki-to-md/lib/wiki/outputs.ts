@@ -1,42 +1,26 @@
-import type { CommitBounds } from "../history.ts";
-import { commitIsoTime } from "../history.ts";
+// The page outputs: an article's front matter, the special pages, the
+// translations, and the redirect rows.
+
+import type { MetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
-import type { MetaRow } from "../meta.ts";
 import { slugForTitle, titleForSlug } from "../slugs.ts";
-import { type LinkIndex, type LinkRoutes, render } from "../tags.ts";
-import { stringify as stringifyYaml } from "yaml";
+import { type LinkRoutes, render } from "../tags/index.ts";
 import { WikiError } from "./errors.ts";
-import { basenameSlug, type OriginalPage } from "./pages.ts";
+import { authorAndDates, frontMatterBlock, renderPage } from "./front-matter.ts";
+import { basenameSlug } from "./pages.ts";
+import type { OutputHost } from "./output-host.ts";
+import type { OriginalPage } from "./pages.ts";
 import type { TranslationRecord } from "./translations.ts";
 
-/** What rendering a page needs from the wiki, and nothing more. */
-export interface OutputHost {
-  textFor(name: string): string;
-  linkIndex(): LinkIndex;
-  commitBoundsFor(page: string): CommitBounds;
-  supportedLanguages: readonly string[];
-  unlistedPages: ReadonlySet<string>;
-  siteLanguage: string | null;
-}
-
-/**
- * Front matter as the site reads it: the opening `---` line and the YAML; the
- * caller closes it and leaves a blank line. Date values are quoted so they
- * stay strings.
- */
-const frontMatterBlock = (data: Record<string, string | boolean>): string => {
-  const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
-    /^(creation_date|modified_date): (?!['"])(.+)$/gmu,
-    (_line, key: string, value: string) => `${key}: '${value}'`,
-  );
-  return `---\n${yaml}`;
-};
-
-/** One page's Markdown body, rendered to GFM with its links resolved. */
-export const renderPage = (host: OutputHost, name: string, routes?: LinkRoutes): string =>
-  render(host.textFor(name), { linkIndex: host.linkIndex(), routes });
-
 /** An article's front matter, from its META row or its git history. */
+/**
+ * An article's front matter.
+ * @param host The wiki.
+ * @param page The page file name.
+ * @param meta The META rows.
+ * @param language The page's effective language.
+ * @returns The YAML block, the opening `---` included.
+ */
 export const articleFrontMatter = (
   host: OutputHost,
   page: string,
@@ -61,31 +45,16 @@ export const articleFrontMatter = (
 };
 
 /** A page's author and dates: its META row, or git history; with neither, the build fails. */
-const authorAndDates = (
-  host: OutputHost,
-  page: string,
-  slug: string,
-  row: MetaRow | undefined,
-): { author: string; creationDate: string; modifiedDate: string } => {
-  if (row) {
-    return { author: row.author, creationDate: row.creationDate, modifiedDate: row.modifiedDate };
-  }
-  const bounds = host.commitBoundsFor(page);
-  const first = bounds.earliest;
-  const last = bounds.latest;
-  if (!first || !last) {
-    throw new WikiError(
-      `page ${slug} has no META row and no git history; its author and dates cannot be determined`,
-    );
-  }
-  return {
-    author: last.author,
-    creationDate: commitIsoTime(first.time),
-    modifiedDate: commitIsoTime(last.time),
-  };
-};
 
 /** A special page (Home, _Footer) in the site's language, when it has one. */
+/**
+ * A special page's output, in the site's language when it has one.
+ * @param host The wiki.
+ * @param name The page name (`Home`, `_Footer`).
+ * @param fileName Its file name.
+ * @param routes The language's link routes.
+ * @returns Front matter, then the rendered body.
+ */
 export const specialOutput = (
   host: OutputHost,
   name: string,
@@ -104,6 +73,22 @@ export const specialOutput = (
 };
 
 /** A translated special page (Home, _Footer). */
+/**
+ * A translated special page's output.
+ * @param host The wiki.
+ * @param record The translation.
+ * @param routes The language's link routes.
+ * @returns Front matter, then the rendered body.
+ */
+
+/** A translated special page (Home, _Footer). */
+/**
+ * A translated special page's output.
+ * @param host The wiki.
+ * @param record The translation.
+ * @param routes The language's link routes.
+ * @returns Front matter, then the rendered body.
+ */
 export const translatedSpecialOutput = (
   host: OutputHost,
   record: TranslationRecord,
@@ -119,6 +104,26 @@ export const translatedSpecialOutput = (
 };
 
 /** A translated article: the original's metadata, the translation's title, its links in its language. */
+/**
+ * A translated article's output.
+ * @param host The wiki.
+ * @param record The translation.
+ * @param original The page it translates, by slug.
+ * @param meta The META rows.
+ * @param routes The language's link routes.
+ * @returns Front matter, then the rendered body.
+ */
+
+/** A translated article: the original's metadata, the translation's title, its links in its language. */
+/**
+ * A translated article's output.
+ * @param host The wiki.
+ * @param record The translation.
+ * @param original The page it translates, by slug.
+ * @param meta The META rows.
+ * @param routes The language's link routes.
+ * @returns Front matter, then the rendered body.
+ */
 export const translatedOutput = (
   host: OutputHost,
   record: TranslationRecord,
@@ -154,8 +159,19 @@ export const translatedOutput = (
 };
 
 /**
- * One redirect per redirect row, in the directory of the row's normalized
- * language: the language the page had under that name, as recorded.
+/**
+ * One redirect page per redirect row.
+ * @param host The wiki.
+ * @param meta The META rows.
+ * @returns Output path to content, in each row's normalized language directory.
+ */
+
+/**
+/**
+ * One redirect page per redirect row.
+ * @param host The wiki.
+ * @param meta The META rows.
+ * @returns Output path to content, in each row's normalized language directory.
  */
 export const redirectOutputs = (
   host: OutputHost,

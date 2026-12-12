@@ -1,0 +1,93 @@
+// One wikilink, resolved: its target canonicalized to the wiki's spelling
+// and routed to the rendered language.
+
+import path from "node:path";
+import { slugForTitle } from "../slugs.ts";
+import {
+  type LinkIndex,
+  type LinkRoutes,
+  escapeMarkdownText,
+  escapeUrlPath,
+  imageParts,
+  indexLookup,
+  linkDestination,
+  pipeParts,
+} from "./names.ts";
+
+// Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
+// which may be absent (no canonicalization, no language prefix). Carried as one object instead of
+// threading the pair through every step.
+export class LinkResolver {
+  readonly #linkIndex: LinkIndex | undefined;
+  readonly #routes: LinkRoutes | undefined;
+
+  constructor(linkIndex: LinkIndex | undefined, routes: LinkRoutes | undefined) {
+    this.#linkIndex = linkIndex;
+    this.#routes = routes;
+  }
+
+  /** A wikilink's resolved target and display text. */
+  splitRef(ref: string): [string, string] {
+    const parts = pipeParts(ref);
+    if (parts.length >= 2) {
+      return [this.resolveLinkTarget(parts[1] ?? ""), parts[0] ?? ""];
+    }
+    const single = parts[0] ?? "";
+    if (single.startsWith("#")) {
+      return [single, single.slice(1)];
+    }
+    return [this.resolveLinkTarget(single), single];
+  }
+
+  /** A target canonicalized to the wiki's spelling and routed. */
+  resolveLinkTarget(target: string): string {
+    if (
+      /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) ||
+      target.startsWith("/") ||
+      target.startsWith("#")
+    ) {
+      return target;
+    }
+    const hash = target.indexOf("#");
+    const rawPath = hash === -1 ? target : target.slice(0, hash);
+    const anchor = hash === -1 ? undefined : target.slice(hash + 1);
+    const name = rawPath.endsWith(".md") ? rawPath.slice(0, -".md".length) : rawPath;
+    const canonical = this.#linkIndex ? indexLookup(this.#linkIndex.pages, name) : undefined;
+    const slug = canonical ?? slugForTitle(name);
+    const prefix = this.#routes
+      ? (this.#routes.get(slug) ?? (canonical ? this.#routes.get(canonical) : undefined))
+      : undefined;
+    const resolved = `${prefix ?? ""}/${escapeUrlPath(slug)}`;
+    return anchor === undefined ? resolved : `${resolved}#${anchor}`;
+  }
+
+  /** A file target canonicalized to the wiki's spelling. */
+  canonicalFileName(target: string): string {
+    if (!this.#linkIndex || /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) || target.startsWith("/")) {
+      return target;
+    }
+    return indexLookup(this.#linkIndex.files, target) ?? target;
+  }
+
+  /** One wikilink as a Markdown link. */
+  renderAnchor(ref: string): string {
+    const [href, label] = this.splitRef(ref);
+    return `[${escapeMarkdownText(label)}](${linkDestination(href)})`;
+  }
+
+  /** One wikilink as a Markdown image. */
+  renderImage(ref: string): string {
+    const [rawTarget, rawAlt] = imageParts(ref);
+    const target = this.canonicalFileName(rawTarget);
+    const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
+    return `![${escapeMarkdownText(alt)}](${linkDestination(target)})`;
+  }
+}
+
+/** Converts one page of GitHub Wiki Markdown to standard GFM Markdown. */
+/**
+ * Converts one page of GitHub Wiki Markdown to GFM.
+ * @param source The wiki Markdown.
+ * @param options The wiki's name index, and the language's link routes.
+ * @returns Standard GFM Markdown.
+ */

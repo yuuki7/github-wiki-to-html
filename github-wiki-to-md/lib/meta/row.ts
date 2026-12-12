@@ -1,0 +1,178 @@
+// The META.md row: its shape, and the table cells it is read from and
+// written as.
+
+import { slugForTitle } from "../slugs.ts";
+
+/** One row of META.md: a page or old name, with author, dates, language and redirect target. */
+export interface MetaRow {
+  /** The row's page name, as a slug. */
+  slug: string;
+  /** The title, as a human wrote it. */
+  title: string;
+  /** The author, curated or from git. */
+  author: string;
+  /** ISO creation date. */
+  creationDate: string;
+  /** ISO last-modification date. */
+  modifiedDate: string;
+  /** The language the page had under this name. */
+  language: string;
+  /** The current title this old name redirects to, or null. */
+  redirectTo: string | null;
+}
+
+/** What the sync needs from the wiki: history queries, page text and build settings. */
+
+export const META_HEADERS = [
+  "Title",
+  "Author",
+  "Creation date",
+  "Modified date",
+  "Language",
+  "Redirect to",
+] as const;
+
+/**
+ * Escapes a value for one META.md table cell.
+ * @param text The raw value.
+ * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
+ */
+export const escapeCell = (text: string | null | undefined): string =>
+  (text ?? "")
+    .replaceAll("\\", "\\\\")
+    .replaceAll("|", "\\|")
+    .replaceAll(/[\r\n]+/gu, " ")
+    .trim();
+
+/** Splits a table line into cells, undressing backslash escapes. */
+/**
+ * Splits a table line into cells, undressing the backslash escapes.
+ * @param line One table line.
+ * @returns Its cells, trimmed.
+ */
+
+/**
+ * Splits a table line into cells, undressing the backslash escapes.
+ * @param line One table line.
+ * @returns Its cells, trimmed.
+ */
+export const splitCells = (line: string): string[] => {
+  const body = line.replace(/\n$/u, "");
+  if (!body.startsWith("|") || !body.endsWith("|")) {
+    return [];
+  }
+  const inner = body.slice(1, -1);
+  const cells: string[] = [];
+  let current = "";
+  for (let i = 0; i < inner.length; i += 1) {
+    const char = inner[i] ?? "";
+    const next = inner[i + 1];
+    if (char === "\\" && (next === "\\" || next === "|")) {
+      current += next;
+      i += 1;
+    } else if (char === "|") {
+      cells.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  cells.push(current);
+  return cells.map((cell) => cell.trim());
+};
+
+/** One META.md table line for raw cell values, escaped and padded. */
+/**
+ * One META.md table line for raw cell values.
+ * @param values The raw values.
+ * @returns The line, escaped and padded as writing emits it.
+ */
+
+/**
+ * One META.md table line for raw cell values.
+ * @param values The raw values.
+ * @returns The line, escaped and padded as writing emits it.
+ */
+export const tableLine = (values: readonly string[]): string => {
+  const inner = values
+    .map((value) => escapeCell(value))
+    .map((cell) => (cell === "" ? " " : ` ${cell} `))
+    .join("|");
+  return `|${inner}|`;
+};
+
+/** The rows already in META.md, by slug; empty when the file does not exist. */
+/**
+ * The rows already in META.md.
+ * @param metaPath The META.md path.
+ * @param options `ignoreMeta` reads nothing.
+ * @returns The rows by slug: redirects' empty languages filled from their targets.
+ */
+
+/**
+ * Parses one META.md table line.
+ * @param line The line.
+ * @param lineNumber Used in diagnostics, when known.
+ * @returns The row, or null for a header, separator or blank line.
+ */
+export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
+  const location = lineNumber === undefined ? "" : ` (line ${lineNumber})`;
+  const cells = splitCells(line);
+  if (cells.length === 0 || cells.every((cell) => /^-+$/u.test(cell))) {
+    return null;
+  }
+  if (cells.length === 1 && cells[0] === "") {
+    return null;
+  }
+  if (cells[0] === "Title") {
+    return null;
+  }
+  if (cells.length < META_HEADERS.length) {
+    throw new Error(`META.md: row has too few cells${location}`);
+  }
+  if (cells.length > META_HEADERS.length) {
+    throw new Error(
+      `META.md: row has ${cells.length - META_HEADERS.length} extra cell(s)${location}`,
+    );
+  }
+  const titleCell = cells[0] ?? "";
+  if (!titleCell.startsWith("[[") || !titleCell.endsWith("]]")) {
+    throw new Error(`META.md: row without a [[Title]] cell${location}`);
+  }
+  const title = titleCell.slice(2, -2).trim();
+  if (title === "") {
+    throw new Error(`META.md: row with an empty [[]] cell${location}`);
+  }
+  const redirectCell = (cells[5] ?? "").trim();
+  let redirectTo: string | null = null;
+  if (redirectCell !== "") {
+    if (!redirectCell.startsWith("[[") || !redirectCell.endsWith("]]")) {
+      throw new Error(`META.md: redirect row without a [[Title]] target${location}`);
+    }
+    redirectTo = redirectCell.slice(2, -2).trim();
+    if (redirectTo === "") {
+      throw new Error(`META.md: redirect row with an empty [[]] target${location}`);
+    }
+  }
+  return {
+    slug: slugForTitle(title),
+    title,
+    author: cells[1] ?? "",
+    creationDate: cells[2] ?? "",
+    modifiedDate: cells[3] ?? "",
+    language: cells[4] ?? "",
+    redirectTo,
+  };
+};
+
+export const metaTableHeader = [
+  `| ${META_HEADERS.join(" | ")} |`,
+  `| ${META_HEADERS.map(() => "---").join(" | ")} |`,
+];
+
+/** Escapes a value for one META.md table cell. */
+/**
+ * Escapes a value for one META.md table cell.
+ * @param text The raw value.
+ * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
+ */

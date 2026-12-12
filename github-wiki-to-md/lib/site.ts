@@ -9,11 +9,18 @@ const siteSchema = z.object({
 });
 
 interface ConverterSite {
+  /** The site's default language. */
   language: string;
+  /** Every language the site publishes. */
   languages: string[];
 }
 
 /** Reads and validates data/site.json: the language and the supported languages. */
+/**
+ * Reads and validates data/site.json.
+ * @param sitePath The file's path.
+ * @returns The language and the supported languages.
+ */
 export const readSite = (sitePath: string): ConverterSite => {
   if (!fs.existsSync(sitePath)) {
     throw new Error(`site metadata not found: ${sitePath}`);
