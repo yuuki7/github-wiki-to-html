@@ -73,6 +73,20 @@
         "lint",
         "check-format"
       ]
+    },
+    "docs": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec typedoc",
+        "cwd": "github-wiki-to-md"
+      }
+    },
+    "docs-server": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec serve docs",
+        "cwd": "github-wiki-to-md"
+      }
     }
   }
 }

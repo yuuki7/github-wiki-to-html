@@ -89,7 +89,7 @@ const translationRecord = (
  * body. The front matter is the block between `---` lines at the very start;
  * only its title line is read. Without a closing line, the whole file is body.
  */
-export const splitTranslationSource = (source: string): { title: string | null; body: string } => {
+const splitTranslationSource = (source: string): { title: string | null; body: string } => {
   const content = source.replaceAll(/\r\n?/gu, "\n");
   if (!content.startsWith("---\n")) {
     return { title: null, body: content };
@@ -117,7 +117,7 @@ export const splitTranslationSource = (source: string): { title: string | null; 
 };
 
 /** Reads a front matter `title:` line, removing one layer of matching quotes. */
-export const translationTitle = (line: string): string | null => {
+const translationTitle = (line: string): string | null => {
   let value = line.slice("title:".length).trim();
   if (value === "") {
     return null;

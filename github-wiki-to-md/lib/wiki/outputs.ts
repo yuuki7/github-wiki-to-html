@@ -24,7 +24,7 @@ export interface OutputHost {
  * caller closes it and leaves a blank line. Date values are quoted so they
  * stay strings.
  */
-export const frontMatterBlock = (data: Record<string, string | boolean>): string => {
+const frontMatterBlock = (data: Record<string, string | boolean>): string => {
   const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
     /^(creation_date|modified_date): (?!['"])(.+)$/gmu,
     (_line, key: string, value: string) => `${key}: '${value}'`,
@@ -61,7 +61,7 @@ export const articleFrontMatter = (
 };
 
 /** A page's author and dates: its META row, or git history; with neither, the build fails. */
-export const authorAndDates = (
+const authorAndDates = (
   host: OutputHost,
   page: string,
   slug: string,

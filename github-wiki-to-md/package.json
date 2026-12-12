@@ -27,5 +27,8 @@
     "test:coverage": "vitest run --coverage",
     "test:ruby": "vitest run --config vitest.ruby.config.ts",
     "mutate": "stryker run"
+  },
+  "devDependencies": {
+    "typedoc": "^0.28.20"
   }
 }

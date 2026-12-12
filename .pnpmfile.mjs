@@ -1,10 +1,10 @@
-// pnpm satisfies peer dependencies from the installing project, so Stryker's TypeScript checker
-// would get this project's TypeScript 7, which has no classic compiler API. Convert its peer into
+// pnpm satisfies peer dependencies from the installing project, so a dev tool that needs the
+// classic compiler API (Stryker's TS checker, TypeDoc) would get this project's TypeScript 7. Convert its peer into
 // its own dependency on TypeScript 6; the workspace settings carry the other half. Remove once the
 // checker supports the project's TypeScript.
 function readPackage(pkg) {
   if (
-    pkg.name === "@stryker-mutator/typescript-checker" &&
+    (pkg.name === "@stryker-mutator/typescript-checker" || pkg.name === "typedoc") &&
     pkg.peerDependencies &&
     pkg.peerDependencies.typescript
   ) {
