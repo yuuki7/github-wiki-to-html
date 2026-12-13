@@ -5,10 +5,11 @@
  */
 
 import type { History } from "../git/index.ts";
-import { type MetaHost, type MetaRow, syncMeta } from "../meta/index.ts";
-import { renderPage } from "./front-matter.ts";
+import type { MetaHost, MetaRow } from "../meta/index.ts";
+import { pageFrontMatter, renderPage } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
-import { articleFrontMatter, redirectOutputs, specialOutput } from "./outputs.ts";
+import { redirectOutputs } from "./outputs.ts";
+import type { OutputContent } from "./write.ts";
 import {
   type OriginalPage,
   collectPages,
@@ -31,13 +32,19 @@ export interface BuildHost extends MetaHost, OutputHost {
   readonly metaPath: string;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
+
+  /** META.md synced with the history, once. */
+  syncMeta(): Map<string, MetaRow>;
+
+  /** The META rows, as last read or synced. */
+  getMeta(): ReadonlyMap<string, MetaRow>;
 }
 
 /**
  * One output per article: front matter, then the rendered body.
  */
 const addArticleOutputs = (
-  outputs: Map<string, string>,
+  outputs: Map<string, OutputContent>,
   host: BuildHost,
   originals: ReadonlyMap<string, OriginalPage>,
   meta: ReadonlyMap<string, MetaRow>,
@@ -45,7 +52,7 @@ const addArticleOutputs = (
 ): void => {
   for (const [slug, original] of originals) {
     const language = pageLanguage(host.history, original.page, meta, host.supportedLanguages);
-    const frontMatter = articleFrontMatter(host, original.page, meta, language);
+    const frontMatter = pageFrontMatter(host, original.page, slug, language);
     const body = renderPage(host, original.page, routes.get(original.language));
     outputs.set(`${original.language}/${slug}.md`, `${frontMatter}---\n\n${body}`);
   }
@@ -55,7 +62,7 @@ const addArticleOutputs = (
  * The special pages, in the site's language when it has one.
  */
 const addSpecialOutputs = (
-  outputs: Map<string, string>,
+  outputs: Map<string, OutputContent>,
   host: BuildHost,
   routes: ReadonlyMap<string, LinkRoutes>,
 ): void => {
@@ -68,7 +75,7 @@ const addSpecialOutputs = (
     const key = language ? `${language}/${fileName}` : fileName;
     outputs.set(
       key,
-      specialOutput(host, name, fileName, language ? routes.get(language) : undefined),
+      `${pageFrontMatter(host, fileName, name, language ?? "")}---\n\n${renderPage(host, fileName, language ? routes.get(language) : undefined)}`,
     );
   }
 };
@@ -78,7 +85,7 @@ const addSpecialOutputs = (
  * so every emitted language directory gets its own copy.
  */
 const addImageAssetOutputs = (
-  outputs: Map<string, string>,
+  outputs: Map<string, OutputContent>,
   host: BuildHost,
   languages: readonly string[],
 ): void => {
@@ -90,7 +97,7 @@ const addImageAssetOutputs = (
     if (object.type() !== "Blob") {
       continue;
     }
-    const content = Buffer.from(object.peelToBlob().content()).toString("utf8");
+    const content = new Uint8Array(object.peelToBlob().content());
     for (const language of languages) {
       outputs.set(`${language}/${entry.name()}`, content);
     }
@@ -124,10 +131,7 @@ export const resolveWiki = (host: BuildHost): ResolvedWiki => {
   // The generated pages, and META.md synced from the history (written back
   // by the caller, not here).
   const pages = collectPages(host.history, host.ungeneratedPages);
-  const meta = syncMeta(host, pages, host.metaPath, {
-    ignoreMeta: host.ignoreMeta,
-    prevHead: host.prevHead,
-  });
+  const meta = host.syncMeta();
 
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
@@ -146,8 +150,11 @@ export const resolveWiki = (host: BuildHost): ResolvedWiki => {
  * @param prepared - The resolved pages and routes.
  * @returns Output path to content.
  */
-export const renderMarkdown = (host: BuildHost, prepared: ResolvedWiki): Map<string, string> => {
-  const outputs = new Map<string, string>();
+export const renderMarkdown = (
+  host: BuildHost,
+  prepared: ResolvedWiki,
+): Map<string, OutputContent> => {
+  const outputs = new Map<string, OutputContent>();
 
   // Every output kind, into one map.
   addArticleOutputs(outputs, host, prepared.originals, prepared.meta, prepared.routes);

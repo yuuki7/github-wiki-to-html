@@ -1,19 +1,21 @@
 /**
- * The Wiki class: the build's settings, opening a repository, and the
- * orchestration that turns it into a Markdown tree.
+ * The Wiki class: the Wikinder GitHub Wiki, opened from its repository. Pages
+ * are read one at a time; the whole-wiki export is composed on top of them.
  * @packageDocumentation
  */
 
 import path from "node:path";
 import { type CommitBounds, History } from "../git/index.ts";
 import { normalizeLanguage } from "../language.ts";
-import { type MetaHost, type MetaRow, writeMeta } from "../meta/index.ts";
-import type { LinkIndex } from "../markdown/index.ts";
-import { type ResolvedWiki, resolveWiki, renderMarkdown } from "./build.ts";
+import { type MetaHost, type MetaRow, loadMeta, syncMeta as syncMetaRows, writeMeta } from "../meta/index.ts";
+import type { LinkIndex, LinkRoutes } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
+import type { PageHost } from "./page.ts";
+import { Page } from "./page.ts";
+import { collectPages, linkIndexOf, pageLanguage, getRootEntries } from "./pages.ts";
+import { renderMarkdown, resolveWiki } from "./build.ts";
 import type { OutputHost } from "./output-host.ts";
-import { type Page, linkIndexOf } from "./pages.ts";
-import { renderPageView, renderPageViews } from "./page-views.ts";
+import type { OutputContent } from "./write.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
 export interface WikiOptions {
@@ -28,12 +30,11 @@ export interface WikiOptions {
 const defaultUngenerated = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
 
 /**
- * The Wikinder GitHub Wiki: its repository, pages, history and metadata, with
- * the Markdown export as one capability. The export writes articles, special
- * pages, redirects and image assets, and rewrites the wiki's META.md as a side
- * effect. Translations are not its business: the site composes them.
+ * A GitHub Wiki repository: its pages, history and metadata, with the Markdown
+ * export as one capability. Reading a page reads that page; the export is the
+ * only operation that resolves the whole wiki.
  */
-export class Wiki implements MetaHost, OutputHost {
+export class Wiki implements MetaHost, PageHost, OutputHost {
   readonly history: History;
 
   /** Pages never emitted as articles. */
@@ -57,67 +58,51 @@ export class Wiki implements MetaHost, OutputHost {
   /** The wiki's META.md, read and written by the build. */
   readonly metaPath: string;
 
+  /** META.md as last read or synced. */
+  #meta: Map<string, MetaRow> | null = null;
+
   /** The link index, built on first use and kept: the tree does not change. */
-  #getLinkIndex: LinkIndex | null = null;
-  #resolved: ResolvedWiki | null = null;
+  #linkIndex: LinkIndex | null = null;
 
-  /** Takes the resolved settings; `open` is the entry that validates them. */
-  private constructor(
-    repoPath: string,
-    history: History,
-    options: WikiOptions,
-    supportedLanguages: string[],
-    siteLanguage: string | null,
-  ) {
+  private constructor(repoPath: string, history: History, options: WikiOptions, supported: string[], siteLanguage: string | null) {
     this.history = history;
-
-    // Sets, not the caller's collections: the build reads them as fixed.
     this.ungeneratedPages = new Set(options.ungeneratedPages ?? defaultUngenerated);
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
     this.prevHead = options.prevHead ?? null;
     this.siteLanguage = siteLanguage;
-    this.supportedLanguages = supportedLanguages;
-
-    // META.md belongs to the repository's root, like the pages it describes.
+    this.supportedLanguages = supported;
     this.metaPath = path.join(repoPath, "META.md");
   }
 
-  /** Opens a wiki repository, validating the language options once. */
+  /**
+   * Opens a wiki repository, validating the language options once.
+   * @param repoPath - The repository's path.
+   * @param options - The build's settings.
+   * @returns The wiki.
+   */
   static async open(repoPath: string, options: WikiOptions = {}): Promise<Wiki> {
     const resolved = path.resolve(repoPath);
     const history = await History.open(resolved);
-
-    // A language that names nothing is an error, not a dropped entry: the
-    // caller meant something by it.
+    // A language that names nothing is an error, not a dropped entry.
     const supported = (options.supportedLanguages ?? []).map((code) => {
       const normalized = normalizeLanguage(code, null, options.supportedLanguages);
       if (normalized === null) {
-        throw new WikiError(
-          `supported languages entry ${JSON.stringify(code)} does not name a language`,
-        );
+        throw new WikiError(`supported languages entry ${JSON.stringify(code)} does not name a language`);
       }
       return normalized;
     });
-
-    // The site language is normalized against the declared set, and must be
-    // part of it: the original special pages belong to it.
+    // The site language is normalized against the declared set, and must be in it.
     let siteLanguage: string | null = null;
     if (options.siteLanguage) {
       siteLanguage = normalizeLanguage(options.siteLanguage, null, supported);
       if (siteLanguage === null) {
-        throw new WikiError(
-          `site language ${JSON.stringify(options.siteLanguage)} does not name a language`,
-        );
+        throw new WikiError(`site language ${JSON.stringify(options.siteLanguage)} does not name a language`);
       }
       if (supported.length > 0 && !supported.includes(siteLanguage)) {
-        throw new WikiError(
-          `site language ${JSON.stringify(siteLanguage)} is not a supported language`,
-        );
+        throw new WikiError(`site language ${JSON.stringify(siteLanguage)} is not a supported language`);
       }
     }
-
-    // Duplicates collapse: a language listed twice is one language.
     return new Wiki(resolved, history, options, [...new Set(supported)], siteLanguage);
   }
 
@@ -126,66 +111,105 @@ export class Wiki implements MetaHost, OutputHost {
     return this.history.getHeadId();
   }
 
-  /** The names a page was renamed from. */
-  getRenameHistory(page: string): string[] {
-    return this.history.getRenameHistory(page);
-  }
+  // --- Reading
 
-  /** The commits touching a page. */
-  getCommitBounds(page: string): CommitBounds {
-    return this.history.getCommitBounds(page);
-  }
-
-  /** A page's text. */
+  /** A page's raw text, by file name. */
   getText(name: string): string {
     return this.history.getText(name);
   }
 
-  /** Paths changed since a ref. */
-  getChangedPaths(fromRef: string | null): string[] | null {
-    return this.history.getChangedPaths(fromRef);
-  }
-
-  /** The wiki's link index, built once. */
-  getLinkIndex(): LinkIndex {
-    // One walk of the root entries serves every page rendered.
-    this.#getLinkIndex ??= linkIndexOf(this.history);
-    return this.#getLinkIndex;
-  }
-
-  /** The wiki's pages: the originals, and the special pages in the site's language. */
-  getPages(): Page[] {
-    return renderPageViews(this, this.#initialize());
+  /** A page's raw GitHub Wiki Markdown, by slug. */
+  getSource(slug: string): string | undefined {
+    return this.history.getTreeEntry(`${slug}.md`) ? this.getText(`${slug}.md`) : undefined;
   }
 
   /** The page with this slug, if the wiki has it. */
   getPage(slug: string): Page | undefined {
-    return renderPageView(this, slug, this.#initialize());
+    const name = `${slug}.md`;
+    if (!this.history.getTreeEntry(name)) {
+      return undefined;
+    }
+    const meta = this.getMeta();
+    const language = slug === "Home" || slug === "_Footer" ? (this.siteLanguage ?? "") : pageLanguage(this.history, name, meta, this.supportedLanguages);
+    return new Page(this, slug, name, language);
   }
 
-  /** The Markdown export of every page, by path. Pure: nothing is written. */
-  toMarkdown(): Map<string, string> {
-    return renderMarkdown(this, this.#initialize());
+  /** The wiki's pages: the generated originals, and the special pages. */
+  getPages(): Page[] {
+    const pages = collectPages(this.history, this.ungeneratedPages).map((name) => this.getPage(name.slice(0, -3)));
+    for (const name of ["Home", "_Footer"]) {
+      if (this.history.getTreeEntry(`${name}.md`)) {
+        pages.push(this.getPage(name));
+      }
+    }
+    return pages.filter((page): page is Page => page !== undefined);
   }
 
-  /** The META.md rows this build synced, by slug. */
-  getMeta(): Map<string, MetaRow> {
-    return this.#initialize().meta;
+  /** The META.md rows, as the file holds them (empty with ignoreMeta). */
+  getMeta(): ReadonlyMap<string, MetaRow> {
+    this.#meta ??= loadMeta(this.metaPath, { ignoreMeta: this.ignoreMeta });
+    return this.#meta;
+  }
+
+  /** The link index, built once. */
+  getLinkIndex(): LinkIndex {
+    this.#linkIndex ??= linkIndexOf(this.history);
+    return this.#linkIndex;
+  }
+
+  /** The link routes of one language: where internal links to each page point. */
+  getRoutes(language: string): LinkRoutes {
+    const routes = new Map<string, string>();
+    for (const row of this.getMeta().values()) {
+      if (row.redirectTo !== null) {
+        const own = normalizeLanguage(row.language, null, this.supportedLanguages);
+        routes.set(row.slug, own === language ? "" : `/${language}`);
+      }
+    }
+    return routes;
+  }
+
+  // --- Metadata
+
+  /** META.md synchronized with the history (the whole wiki, on first use). */
+  syncMeta(): Map<string, MetaRow> {
+    this.#meta ??= syncMetaRows(this, collectPages(this.history, this.ungeneratedPages), this.metaPath, {
+      ignoreMeta: this.ignoreMeta,
+      prevHead: this.prevHead,
+    });
+    return this.#meta;
   }
 
   /** Writes the synced rows back to the wiki's META.md, atomically. */
   writeMeta(): void {
-    const { meta } = this.#initialize();
-    writeMeta(this.metaPath, meta);
+    const rows = this.syncMeta();
+    writeMeta(this.metaPath, rows);
   }
 
-  /**
-   * Resolves the wiki once: pages, META.md, languages and routes, kept for
-   * every reader after.
-   * @returns The resolved view.
-   */
-  #initialize(): ResolvedWiki {
-    this.#resolved ??= resolveWiki(this);
-    return this.#resolved;
+  // --- The export
+
+  /** The Markdown export of every page, by path. Pure: nothing is written. */
+  toMarkdown(): Map<string, OutputContent> {
+    this.syncMeta();
+    return renderMarkdown(this, resolveWiki(this));
+  }
+
+  // --- The history queries the metadata sync reads
+
+  getRenameHistory(page: string): string[] {
+    return this.history.getRenameHistory(page);
+  }
+
+  getCommitBounds(page: string): CommitBounds {
+    return this.history.getCommitBounds(page);
+  }
+
+  getChangedPaths(fromRef: string | null): string[] | null {
+    return this.history.getChangedPaths(fromRef);
+  }
+
+  /** The root file names, for what the wiki holds. */
+  getRootNames(): Set<string> {
+    return new Set(getRootEntries(this.history).map((entry) => entry.name()));
   }
 }

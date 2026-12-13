@@ -25,7 +25,8 @@
     - `rows.ts` / `redirects.ts` / `sync.ts` — Row rebuilding, redirect upkeep, the sync itself
   - `wiki/`
     - `index.ts` — The `Wiki` class: settings, opening, page readers, the Markdown export, META.md
-    - `build.ts` / `pages.ts` / `routes.ts` / `outputs.ts` / `front-matter.ts` / `page-views.ts` / `output-host.ts` / `write.ts` / `errors.ts` — The build's parts
+    - `page.ts` — The `Page` class: a page read on its own (source, front matter, GFM)
+    - `build.ts` / `pages.ts` / `routes.ts` / `outputs.ts` / `front-matter.ts` / `output-host.ts` / `write.ts` / `errors.ts` — The export's parts
   - `format.ts` / `schema.ts` — The public entries besides the root: the format's vocabulary, and the front matter schema
   - `index.ts` — Public API: the `Wiki` class
   - `language.ts` / `slugs.ts` — Language codes and slugs
