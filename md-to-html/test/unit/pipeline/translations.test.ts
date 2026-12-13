@@ -13,7 +13,7 @@ import { readTranslations } from "../../../src/pipeline/translations.ts";
 
 const article = (language: string, slug: string): PageEntry => {
   const data: ArticleData = {
-    kind: "article",
+    type: "article",
     title: slug,
     slug,
     author: "fixture",
@@ -27,7 +27,7 @@ const article = (language: string, slug: string): PageEntry => {
 const special = (language: string, slug: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
-  data: { kind: "special", title: slug, slug, language },
+  data: { type: "special", title: slug, slug, language },
   body: "",
 });
 
@@ -57,8 +57,8 @@ test("a translation becomes an entry beside its original", () => {
       const translated = entries[0];
       assert.ok(translated);
       assert.equal(translated.id, "ja/Bear");
-      assert.equal(translated.data.kind, "article");
-      if (translated.data.kind !== "article") {
+      assert.equal(translated.data.type, "article");
+      if (translated.data.type !== "article") {
         return;
       }
       assert.equal(translated.data.title, "くま");
@@ -77,7 +77,7 @@ test("a translation becomes an entry beside its original", () => {
 test("a translated special page is a special entry", () => {
   withTranslations({ "ja/Home.md": "ホーム。" }, (dir) => {
     const entries = readTranslations(dir, originals, languages, "en");
-    assert.equal(entries[0]?.data.kind, "special");
+    assert.equal(entries[0]?.data.type, "special");
     assert.equal(entries[0]?.data.language, "ja");
   });
 });

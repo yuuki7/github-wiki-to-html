@@ -69,14 +69,14 @@ export const assertComplete = (entries: PageEntry[], config: SiteConfig): void =
   // Codes come from editor-written metadata, so any language Intl can name
   // passes, not only the site's set; a non-code warns, never fails.
   for (const entry of entries) {
-    if (entry.data.kind === "article" || entry.data.kind === "special") {
+    if (entry.data.type === "article" || entry.data.type === "special") {
       if (entry.data.language && !isLanguageCode(entry.data.language)) {
         console.warn(
           `${entry.filePath}: language ${entry.data.language} is not an ISO language code`,
         );
       }
       if (
-        entry.data.kind === "article" &&
+        entry.data.type === "article" &&
         entry.data.original_language &&
         !isLanguageCode(entry.data.original_language)
       ) {
@@ -103,11 +103,11 @@ export const specialPage = (
 ): PageEntry | undefined =>
   entries.find(
     (entry) =>
-      entry.data.kind === "special" && entry.data.slug === slug && entry.data.language === language,
+      entry.data.type === "special" && entry.data.slug === slug && entry.data.language === language,
   ) ??
   entries.find(
     (entry) =>
-      entry.data.kind === "special" &&
+      entry.data.type === "special" &&
       entry.data.slug === slug &&
       entry.data.language === fallbackLanguage,
   );

@@ -21,7 +21,7 @@ export const redirectFrontMatter = (
 ): string => {
   const language = normalizeLanguage(row.language, null, host.supportedLanguages) ?? row.language;
   return renderFrontMatter({
-    kind: "redirect",
+    type: "redirect",
     title: row.title,
     slug: row.slug,
     target_slug: slugForTitle(row.redirectTo ?? ""),

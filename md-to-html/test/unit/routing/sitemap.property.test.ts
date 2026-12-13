@@ -53,7 +53,7 @@ const corpusArb = (config: SiteConfig) =>
             id: `${language}/${page.slug}`,
             filePath: `${language}/${page.slug}.md`,
             data: {
-              kind: "article",
+              type: "article",
               title: page.slug,
               slug: page.slug,
               author: "fixture",

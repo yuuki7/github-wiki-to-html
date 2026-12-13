@@ -31,7 +31,7 @@ const article = (
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
   data: {
-    kind: "article",
+    type: "article",
     title: slug,
     slug,
     author: "fixture",
@@ -62,7 +62,7 @@ const completePage = (slug: string, originalLanguage: string): PageEntry[] =>
 const special = (slug: string, language: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
-  data: { kind: "special", title: slug, slug, language },
+  data: { type: "special", title: slug, slug, language },
   body: "",
 });
 
@@ -70,7 +70,7 @@ const redirect = (slug: string, targetSlug: string, language: string): PageEntry
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
   data: {
-    kind: "redirect",
+    type: "redirect",
     title: slug,
     slug,
     target_slug: targetSlug,
@@ -193,7 +193,7 @@ test("a translation lives under its language", () => {
       assert.equal(route?.type, "article", language);
       assert.equal(route?.lang, language);
       assert.equal(
-        route?.type === "article" && route.entry.data.kind === "article"
+        route?.type === "article" && route.entry.data.type === "article"
           ? route.entry.data.translation
           : null,
         true,
@@ -218,7 +218,7 @@ test("a redirect's root form serves its own language's version", () => {
   const english = findRoute(table, ["Old-hello"]);
   assert.equal(english?.type, "article");
   assert.equal(english?.lang, "en");
-  assert.equal(english?.type === "article" ? english.entry.data.kind : null, "redirect");
+  assert.equal(english?.type === "article" ? english.entry.data.type : null, "redirect");
   const japanese = findRoute(table, ["旧挨拶"]);
   assert.equal(japanese?.type, "article");
   assert.equal(japanese?.lang, "ja");
@@ -299,7 +299,7 @@ test("assertComplete refuses a missing translation, naming every one", () => {
 test("assertComplete warns about a language that is not a code, and does not fail", () => {
   const entries = [
     ...fixtureEntries.map((entry) =>
-      entry.filePath === "ja/Hello.md" && entry.data.kind === "article"
+      entry.filePath === "ja/Hello.md" && entry.data.type === "article"
         ? {
             ...entry,
             data: { ...entry.data, original_language: "not a code" },

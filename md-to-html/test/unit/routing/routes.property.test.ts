@@ -46,7 +46,7 @@ const article = (
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
   data: {
-    kind: "article",
+    type: "article",
     title: slug,
     slug,
     author: "fixture",
@@ -62,7 +62,7 @@ const redirectEntry = (slug: string, targetSlug: string, language: string): Page
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
   data: {
-    kind: "redirect",
+    type: "redirect",
     title: slug,
     slug,
     target_slug: targetSlug,
@@ -191,7 +191,7 @@ test("every declared language has its home, and the default's code redirects to 
       assert.equal(stub?.type, "stub");
       assert.equal(stub?.type === "stub" ? stub.redirectTo : null, "/");
       for (const entry of entries) {
-        if (entry.data.kind === "article" && !entry.data.translation) {
+        if (entry.data.type === "article" && !entry.data.translation) {
           const prefixed = findRoute(table, [
             entry.data.language,
             encodeURIComponent(entry.data.slug),

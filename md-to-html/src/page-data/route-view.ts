@@ -47,7 +47,7 @@ export const routeView = async (segments: string[]): Promise<RouteView> => {
         };
       }
       const entry = route.entry;
-      if (entry.data.kind !== "article") {
+      if (entry.data.type !== "article") {
         throw new Error(`${entry.id}: not an article or a redirect`);
       }
       // Spread so the entry narrows to its article member; data itself is

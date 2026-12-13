@@ -19,7 +19,7 @@ const entry = (id: string, data: PageEntry["data"]): PageEntry => ({
 });
 
 const bearEn = entry("en/Bear", {
-  kind: "article",
+  type: "article",
   title: "Bear",
   slug: "Bear",
   author: "yuuki",
@@ -28,7 +28,7 @@ const bearEn = entry("en/Bear", {
   language: "en",
 });
 const bearJa = entry("ja/Bear", {
-  kind: "article",
+  type: "article",
   title: "くま",
   slug: "Bear",
   author: "yuuki",
@@ -39,7 +39,7 @@ const bearJa = entry("ja/Bear", {
   translation: true,
 });
 const appleEn = entry("en/Apple", {
-  kind: "article",
+  type: "article",
   title: "Apple",
   slug: "Apple",
   author: "yuuki",
@@ -48,7 +48,7 @@ const appleEn = entry("en/Apple", {
   language: "en",
 });
 const hiddenEn = entry("en/Hidden", {
-  kind: "article",
+  type: "article",
   title: "Hidden",
   slug: "Hidden",
   author: "yuuki",
@@ -58,19 +58,19 @@ const hiddenEn = entry("en/Hidden", {
   listed: false,
 });
 const homeEn = entry("en/Home", {
-  kind: "special",
+  type: "special",
   title: "Home",
   slug: "Home",
   language: "en",
 });
 const homeJa = entry("ja/Home", {
-  kind: "special",
+  type: "special",
   title: "ホーム",
   slug: "Home",
   language: "ja",
 });
 const oldBear = entry("en/Old-bear", {
-  kind: "redirect",
+  type: "redirect",
   title: "Old bear",
   slug: "Old-bear",
   target_slug: "Bear",

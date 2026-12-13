@@ -20,10 +20,14 @@ import { WikiError } from "./errors.ts";
  * @returns The YAML block, the opening `---` included.
  */
 export const renderFrontMatter = (data: Record<string, string | boolean>): string => {
-  const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
-    /^(creation_date|modified_date): (?!['"])(.+)$/gmu,
-    (_line, key: string, value: string) => `${key}: '${value}'`,
-  );
+  // The contract is YAML 1.2, but every string is quoted, so a YAML 1.1
+  // reader (js-yaml, a Date for an unquoted timestamp) reads the same
+  // meaning. Booleans stay unquoted: they are booleans in both.
+  const yaml = stringifyYaml(data, {
+    lineWidth: 0,
+    defaultStringType: "QUOTE_DOUBLE",
+    defaultKeyType: "QUOTE_DOUBLE",
+  });
   return `---\n${yaml}`;
 };
 
@@ -96,11 +100,11 @@ export const pageFrontMatter = (
   host: FrontMatterHost,
   name: string,
   slug: string,
-  language: string,
+  language: string | null,
 ): string => {
   if (slug === "Home" || slug === "_Footer") {
     const data: Record<string, string | boolean> = {
-      kind: "special",
+      type: "special",
       title: titleForSlug(slug),
       slug,
     };
@@ -116,14 +120,16 @@ export const pageFrontMatter = (
     host.getMeta().get(slug),
   );
   const data: Record<string, string | boolean> = {
-    kind: "article",
+    type: "article",
     title: titleForSlug(slug),
     slug,
     author,
     creation_date: creationDate,
     modified_date: modifiedDate,
-    language,
   };
+  if (language) {
+    data.language = language;
+  }
   if (host.unlistedPages.has(slug)) {
     data.listed = false;
   }

@@ -1,8 +1,8 @@
 import type { SiteConfig } from "../site-config.ts";
 
-// The fields completeness needs from an entry; redirects are ignored by kind.
+// The fields completeness needs from an entry; redirects are ignored by type.
 export interface PageVersion {
-  kind: string;
+  type: string;
   slug: string;
   language?: string | undefined;
   translation?: boolean | undefined;
@@ -14,10 +14,10 @@ export const missingVersions = (entries: { data: PageVersion }[], config: SiteCo
   const present = new Set<string>();
   const originals: { slug: string; language: string }[] = [];
   for (const entry of entries) {
-    const { kind, slug, language, translation } = entry.data;
-    if ((kind === "article" || kind === "special") && language) {
+    const { type, slug, language, translation } = entry.data;
+    if ((type === "article" || type === "special") && language) {
       present.add(`${language}/${slug}`);
-      if (kind === "article" ? !translation : language === config.defaultLanguage) {
+      if (type === "article" ? !translation : language === config.defaultLanguage) {
         originals.push({ slug, language });
       }
     }

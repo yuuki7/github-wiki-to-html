@@ -1,8 +1,8 @@
 ---
-kind: special
-title: Home
-slug: Home
-language: en
+"type": "special"
+"title": "Home"
+"slug": "Home"
+"language": "en"
 ---
 
 [About](</Wikinder>) · [Linktree](https://linktr.ee/wikinder)

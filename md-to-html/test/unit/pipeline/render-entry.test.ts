@@ -13,7 +13,7 @@ const article = (id: string, body: string): PageEntry => ({
   id,
   filePath: `${id}.md`,
   data: {
-    kind: "article",
+    type: "article",
     title: id,
     slug: id,
     author: "fixture",

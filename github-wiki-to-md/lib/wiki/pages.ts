@@ -6,19 +6,18 @@
 
 import path from "node:path";
 import type { History } from "../git/index.ts";
-import { detectLanguage, normalizeLanguage } from "../language.ts";
+import { type LanguageDetector, normalizeLanguage } from "../language.ts";
 import type { MetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
 import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
-
 
 /** One original page: its file name in the wiki, and its own language. */
 export interface OriginalPage {
   /** The file name in the wiki. */
   page: string;
 
-  /** The language the page is written in. */
-  language: string;
+  /** The language the page is written in, when one is known. */
+  language: string | null;
 }
 
 /**
@@ -76,27 +75,43 @@ export const linkIndexOf = (history: History): LinkIndex =>
       .filter(isImageAsset),
   );
 
+/** The language fallbacks a caller may supply: a detector, and a default. */
+export interface LanguageSettings {
+  /** The language detector, when the caller has one. */
+  detect?: LanguageDetector | null;
+
+  /** The language to fall back to when nothing else names one. */
+  default?: string | null;
+}
+
 /**
  * The effective language of a page.
  * @param history - The repository.
  * @param page - The page file name.
  * @param meta - The META rows.
  * @param supportedLanguages - The site's declared languages.
- * @returns The META language, or a normalized detection, English by default.
+ * @param settings - The caller's detector and default, if any.
+ * @returns The META language, a normalized detection, or null.
  */
 export const pageLanguage = (
   history: History,
   page: string,
   meta: ReadonlyMap<string, MetaRow>,
   supportedLanguages: readonly string[],
-): string => {
+
+  { detect = null, default: defaultLanguage = null }: LanguageSettings = {},
+): string | null => {
   const slug = basenameSlug(page);
   const text = history.getText(page);
-  const raw = meta.get(slug)?.language || detectLanguage(text);
-  const normalized = raw.toLowerCase().startsWith("zh")
+  // The META row is the wiki's record; a detector (the caller's) is the
+  // fallback; the default is the last resort, and none means no language.
+  const raw = meta.get(slug)?.language || detect?.(text) || defaultLanguage;
+  if (!raw) {
+    return null;
+  }
+  return raw.toLowerCase().startsWith("zh")
     ? normalizeLanguage(raw, text, supportedLanguages)
     : normalizeLanguage(raw, null, supportedLanguages);
-  return normalized ?? "en";
 };
 
 /**
@@ -105,6 +120,7 @@ export const pageLanguage = (
  * @param pages - The generated page file names.
  * @param meta - The META rows.
  * @param supportedLanguages - The site's declared languages.
+ * @param settings - The caller's detector and default, if any.
  * @returns The originals by slug, each with its language.
  */
 export const originalRecords = (
@@ -112,12 +128,13 @@ export const originalRecords = (
   pages: readonly string[],
   meta: ReadonlyMap<string, MetaRow>,
   supportedLanguages: readonly string[],
+  settings: LanguageSettings = {},
 ): Map<string, OriginalPage> => {
   const records = new Map<string, OriginalPage>();
   for (const page of pages) {
     records.set(basenameSlug(page), {
       page,
-      language: pageLanguage(history, page, meta, supportedLanguages),
+      language: pageLanguage(history, page, meta, supportedLanguages, settings),
     });
   }
   return records;

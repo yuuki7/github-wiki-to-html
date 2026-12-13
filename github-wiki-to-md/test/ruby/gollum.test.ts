@@ -55,10 +55,10 @@ const convertedPages = (): Record<string, string> => {
       }
       const { data, body } = frontMatter(fs.readFileSync(full, "utf8"));
       const slug = typeof data["slug"] === "string" ? data["slug"] : "";
-      if (data["kind"] === "article" && data["translation"] !== true) {
+      if (data["type"] === "article" && data["translation"] !== true) {
         pages[slug] = body;
       }
-      if (data["kind"] === "special" && data["language"] === site.language) {
+      if (data["type"] === "special" && data["language"] === site.language) {
         pages[slug] = body;
       }
     }

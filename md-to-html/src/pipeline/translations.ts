@@ -149,7 +149,7 @@ const versionMatrix = (
 ): Map<string, Map<string, boolean>> => {
   const versions = new Map<string, Map<string, boolean>>();
   for (const entry of originals) {
-    if (entry.data.kind !== "article") {
+    if (entry.data.type !== "article") {
       continue;
     }
     const byLanguage = versions.get(entry.data.slug) ?? new Map<string, boolean>();
@@ -228,7 +228,7 @@ export const readTranslations = (
         id,
         filePath,
         data: {
-          kind: "special",
+          type: "special",
           title: titleForSlug(file.slug),
           slug: file.slug,
           language: file.language,
@@ -237,7 +237,7 @@ export const readTranslations = (
       };
     }
     const original = bySlug.get(file.slug);
-    if (!original || original.data.kind !== "article") {
+    if (!original || original.data.type !== "article") {
       throw new Error(`translations: ${file.language}/${file.slug}.md has no original page`);
     }
     return {

@@ -32,7 +32,7 @@ export const buildHomePageData = async (
   const listing = homeListing(entries, lang);
 
   const home = entries.find(
-    (f) => f.data.kind === "special" && f.data.slug === "Home" && f.data.language === lang,
+    (f) => f.data.type === "special" && f.data.slug === "Home" && f.data.language === lang,
   );
 
   const rendered = home ? await renderEntry(home, SiteLink) : undefined;

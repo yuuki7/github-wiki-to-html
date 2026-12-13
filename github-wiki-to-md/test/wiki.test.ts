@@ -54,7 +54,7 @@ const build = async (
   options: Parameters<typeof Wiki.open>[1] = {},
 ): Promise<{ outputs: Map<string, string>; outDir: string }> => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-  const wiki = await Wiki.open(scratchDir.dir, options);
+  const wiki = await openWiki(scratchDir, options);
   writeMarkdownTree(outDir, wiki.toMarkdown());
   wiki.writeMeta();
   const outputs = new Map<string, string>();
@@ -63,6 +63,14 @@ const build = async (
   }
   return { outputs, outDir };
 };
+
+// The wiki as the CLI opens it: META.md is this project's extension, so a
+// test that exercises it names it.
+const openWiki = (
+  scratchDir: Scratch,
+  options: Parameters<typeof Wiki.open>[1] = {},
+): ReturnType<typeof Wiki.open> =>
+  Wiki.open(scratchDir.dir, { metaPath: path.join(scratchDir.dir, "META.md"), ...options });
 
 const remove = (dir: string): void => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -81,11 +89,11 @@ test("a wiki builds into Markdown with front matter, links resolved", async () =
     fs.rmSync(outDir, { recursive: true, force: true });
     const foo = outputs.get("en/Foo.md");
     assert.ok(foo);
-    assert.match(foo, /^---\nkind: article\ntitle: Foo\nslug: Foo\n/mu);
-    assert.match(foo, /creation_date: '2025-01-01T00:00:00Z'/u);
+    assert.match(foo, /^---\n"type": "article"\n"title": "Foo"\n"slug": "Foo"\n/mu);
+    assert.match(foo, /"creation_date": "2025-01-01T00:00:00Z"/u);
     assert.match(foo, /\[Bar\]\(<\/Bar>\)/u);
     assert.match(foo, /!\[kuma\]\(<kuma\.png>\)/u);
-    assert.match(outputs.get("en/Home.md") ?? "", /kind: special\n(?:.*\n)*language: en/u);
+    assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"\n(?:.*\n)*"language": "en"/u);
     assert.equal(outputs.get("en/kuma.png"), "not really a png");
   } finally {
     remove(scratchDir.dir);
@@ -108,8 +116,8 @@ test("a rename becomes a redirect row and a redirect page", async () => {
     assert.match(meta, /\| \[\[Old name\]\] \|.*\| \[\[New name\]\] \|/u);
     const redirect = outputs.get("en/Old-name.md");
     assert.ok(redirect);
-    assert.match(redirect, /kind: redirect/u);
-    assert.match(redirect, /target_slug: New-name/u);
+    assert.match(redirect, /"type": "redirect"/u);
+    assert.match(redirect, /"target_slug": "New-name"/u);
   } finally {
     remove(scratchDir.dir);
   }
@@ -130,9 +138,9 @@ test("special pages carry the site's language, and ungenerated pages are not wri
 
     const { outputs, outDir } = await build(scratchDir, { siteLanguage: "en" });
     fs.rmSync(outDir, { recursive: true, force: true });
-    assert.match(outputs.get("en/Home.md") ?? "", /kind: special/u);
-    assert.match(outputs.get("en/Home.md") ?? "", /language: en/u);
-    assert.match(outputs.get("en/_Footer.md") ?? "", /kind: special/u);
+    assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"/u);
+    assert.match(outputs.get("en/Home.md") ?? "", /"language": "en"/u);
+    assert.match(outputs.get("en/_Footer.md") ?? "", /"type": "special"/u);
     assert.equal(outputs.has("en/META.md"), false);
   } finally {
     remove(scratchDir.dir);
@@ -184,7 +192,7 @@ test("a failing build writes nothing", async () => {
     write(scratchDir, "en.md", "Named like a language.");
     commit(scratchDir, "initial");
 
-    const wiki = await Wiki.open(scratchDir.dir, {
+    const wiki = await openWiki(scratchDir, {
       siteLanguage: "en",
       supportedLanguages: ["en", "ja"],
     });
@@ -202,18 +210,24 @@ test("an author name containing a pipe round-trips through META.md", async () =>
     write(scratchDir, "Foo.md", "Foo.");
     scratchDir.git("add", "-A");
     scratchDir.git("-c", "user.name=O-|Chan", "commit", "-qm", "authored");
-    const wiki = await Wiki.open(scratchDir.dir);
+    const wiki = await openWiki(scratchDir);
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
     writeMarkdownTree(outDir, wiki.toMarkdown());
     wiki.writeMeta();
-    assert.match(fs.readFileSync(path.join(outDir, "en", "Foo.md"), "utf8"), /author: O-\|Chan/u);
+    assert.match(
+      fs.readFileSync(path.join(outDir, "en", "Foo.md"), "utf8"),
+      /"author": "O-\\|Chan"/u,
+    );
     assert.match(fs.readFileSync(path.join(scratchDir.dir, "META.md"), "utf8"), /O-\\\|Chan/u);
 
     // Read back: the escaped cell is one author, not two cells.
-    const again = await Wiki.open(scratchDir.dir);
+    const again = await openWiki(scratchDir);
     writeMarkdownTree(outDir, again.toMarkdown());
     again.writeMeta();
-    assert.match(fs.readFileSync(path.join(outDir, "en", "Foo.md"), "utf8"), /author: O-\|Chan/u);
+    assert.match(
+      fs.readFileSync(path.join(outDir, "en", "Foo.md"), "utf8"),
+      /"author": "O-\\|Chan"/u,
+    );
     fs.rmSync(outDir, { recursive: true, force: true });
   } finally {
     remove(scratchDir.dir);
@@ -231,9 +245,9 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     // added for names pages now bear: Foo's row is replaced by one, and
     // Home's and a free alias's are appended.
     const firstOut = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-    (await Wiki.open(scratchDir.dir)).toMarkdown();
-    writeMarkdownTree(firstOut, (await Wiki.open(scratchDir.dir)).toMarkdown());
-    (await Wiki.open(scratchDir.dir)).writeMeta();
+    (await openWiki(scratchDir)).toMarkdown();
+    writeMarkdownTree(firstOut, (await openWiki(scratchDir)).toMarkdown());
+    (await openWiki(scratchDir)).writeMeta();
     fs.rmSync(firstOut, { recursive: true, force: true });
     const metaPath = path.join(scratchDir.dir, "META.md");
     const lines = fs
@@ -252,8 +266,8 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     assert.equal(/\[\[Foo\]\][^\n]*\[\[Bar\]\]/u.test(meta), false);
     assert.equal(/\[\[Home\]\][^\n]*\[\[Bar\]\]/u.test(meta), false);
     assert.match(meta, /\[\[Free\]\][^\n]*\[\[Bar\]\]/u);
-    assert.match(outputs.get("en/Free.md") ?? "", /kind: redirect/u);
-    assert.match(outputs.get("en/Foo.md") ?? "", /kind: article/u);
+    assert.match(outputs.get("en/Free.md") ?? "", /"type": "redirect"/u);
+    assert.match(outputs.get("en/Foo.md") ?? "", /"type": "article"/u);
   } finally {
     remove(scratchDir.dir);
   }
@@ -265,8 +279,8 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
   try {
     write(scratchDir, "Old-name.md", "Old.");
     commit(scratchDir, "initial");
-    writeMarkdownTree(outDir, (await Wiki.open(scratchDir.dir)).toMarkdown());
-    (await Wiki.open(scratchDir.dir)).writeMeta();
+    writeMarkdownTree(outDir, (await openWiki(scratchDir)).toMarkdown());
+    (await openWiki(scratchDir)).writeMeta();
     const head = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: scratchDir.dir,
       encoding: "utf8",
@@ -277,7 +291,7 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
     scratchDir.git("mv", "Old-name.md", "New-name.md");
     commit(scratchDir, "rename");
 
-    const incremental = await Wiki.open(scratchDir.dir, { prevHead: head });
+    const incremental = await openWiki(scratchDir, { prevHead: head });
     writeMarkdownTree(outDir, incremental.toMarkdown());
     incremental.writeMeta();
     const meta = fs.readFileSync(metaPath, "utf8");
@@ -285,7 +299,7 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
     assert.match(meta, /\[\[Old name\]\][^\n]*\[\[New name\]\]/u);
     assert.match(
       fs.readFileSync(path.join(outDir, "en", "Old-name.md"), "utf8"),
-      /kind: redirect/u,
+      /"type": "redirect"/u,
     );
   } finally {
     remove(scratchDir.dir);
@@ -301,7 +315,8 @@ test("one page can be read and converted on its own", async () => {
     write(scratchDir, "Bar.md", "Bar.");
     commit(scratchDir, "initial");
 
-    const wiki = await Wiki.open(scratchDir.dir, { siteLanguage: "en" });
+    // No detector and no META row: the language is the caller's default.
+    const wiki = await openWiki(scratchDir, { defaultLanguage: "en" });
     const foo = wiki.getPage("Foo");
     assert.ok(foo);
     assert.equal(foo.slug, "Foo");
@@ -310,6 +325,8 @@ test("one page can be read and converted on its own", async () => {
     assert.match(foo.toMarkdown(), /\[Bar\]\(<\/Bar>\)/u);
     assert.equal(wiki.getPage("Home")?.name, "Home.md");
     assert.equal(wiki.getPage("Nowhere"), undefined);
+    // Without a default or a detector, the language is simply unknown.
+    assert.equal((await openWiki(scratchDir)).getPage("Foo")?.language, null);
     assert.deepEqual(
       wiki
         .getPages()

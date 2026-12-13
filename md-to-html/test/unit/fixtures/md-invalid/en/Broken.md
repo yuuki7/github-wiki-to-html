@@ -1,5 +1,5 @@
 ---
-kind: article
+type: article
 slug: Broken
 author: fixture
 creation_date: '2025-01-01T00:00:00Z'

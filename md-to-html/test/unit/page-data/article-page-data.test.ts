@@ -12,7 +12,7 @@ import type { ArticleData } from "@wikinder/github-wiki/schema";
 const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;
   const data: ArticleData = {
-    kind: "article",
+    type: "article",
     title: name,
     slug: name,
     author: "yuuki",
@@ -35,7 +35,7 @@ const oldBear: PageEntry = {
   id: "en/Old-bear",
   filePath: "en/Old-bear.md",
   data: {
-    kind: "redirect",
+    type: "redirect",
     title: "Old bear",
     slug: "Old-bear",
     target_slug: "Bear",
@@ -85,7 +85,7 @@ test("a non-article, non-redirect entry is refused", async () => {
   const special: PageEntry = {
     id: "en/About",
     filePath: "en/About.md",
-    data: { kind: "special", title: "About", slug: "About", language: "en" },
+    data: { type: "special", title: "About", slug: "About", language: "en" },
     body: "",
   };
   await assert.rejects(

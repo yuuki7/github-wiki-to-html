@@ -102,10 +102,15 @@ const prevHead = ((): string | null => {
 const wiki = await Wiki.open(paths.wiki, {
   ungeneratedPages: UNGENERATED_PAGES,
   unlistedPages: UNLISTED_PAGES,
+  // META.md is this project's extension: the CLI is what opts into it.
+  metaPath: path.join(paths.wiki, "META.md"),
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,
   supportedLanguages: site.languages,
+  // No detector yet (an LLM-backed one is the plan): a page without a META
+  // row falls back to the site's language.
+  defaultLanguage: site.language,
 });
 
 writeMarkdownTree(paths.markdown, wiki.toMarkdown());

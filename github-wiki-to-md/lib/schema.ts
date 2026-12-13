@@ -1,5 +1,5 @@
 /**
- * The front matter of one content file, as the GFM export writes it, by page kind. The one source of
+ * The front matter of one content file, as the GFM export writes it, by page type. The one source of
  * truth for the shapes: the site's types are inferred from it, so a field cannot exist here and be
  * forgotten there.
  * @packageDocumentation
@@ -34,7 +34,7 @@ const dateLike = z
 
 const articleSchema = z
   .object({
-    kind: z.literal("article"),
+    type: z.literal("article"),
     title: requiredText,
     slug: requiredText,
     author: requiredText,
@@ -49,7 +49,7 @@ const articleSchema = z
 
 const redirectSchema = z
   .object({
-    kind: z.literal("redirect"),
+    type: z.literal("redirect"),
     title: requiredText,
     slug: requiredText,
     target_slug: requiredText,
@@ -62,7 +62,7 @@ const redirectSchema = z
 
 const specialSchema = z
   .object({
-    kind: z.literal("special"),
+    type: z.literal("special"),
     title: requiredText,
     slug: requiredText,
 
@@ -72,12 +72,12 @@ const specialSchema = z
   })
   .strict();
 
-const pageSchema = z.discriminatedUnion("kind", [articleSchema, redirectSchema, specialSchema]);
+const pageSchema = z.discriminatedUnion("type", [articleSchema, redirectSchema, specialSchema]);
 
 /** One article's front matter, as parsed. */
 export type ArticleData = z.infer<typeof articleSchema>;
 
-/** One content file's front matter, by page kind. */
+/** One content file's front matter, by page type. */
 export type PageData = z.infer<typeof pageSchema>;
 
 /**

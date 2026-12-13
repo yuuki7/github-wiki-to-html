@@ -24,7 +24,7 @@ const article = (
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
   data: {
-    kind: "article",
+    type: "article",
     title: slug,
     slug,
     author: "fixture",
@@ -85,7 +85,7 @@ test("a redirect's target href follows the target's original language", () => {
           id: `en/${slug}`,
           filePath: `en/${slug}.md`,
           data: {
-            kind: "redirect",
+            type: "redirect",
             title: slug,
             slug,
             target_slug: targetSlug,

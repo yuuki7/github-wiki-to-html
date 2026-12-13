@@ -15,7 +15,7 @@ export type Route =
 export { siteConfig } from "../site-config.ts";
 
 const isOriginalArticle = (entry: PageEntry): entry is ArticleEntry =>
-  entry.data.kind === "article" && !entry.data.translation;
+  entry.data.type === "article" && !entry.data.translation;
 
 const pathKey = (segments: string[]): string => segments.join("/");
 
@@ -52,7 +52,7 @@ const addArticleRoutes = (
   add: ReturnType<typeof claimant>,
 ): void => {
   for (const entry of entries) {
-    if (entry.data.kind === "article") {
+    if (entry.data.type === "article") {
       if (entry.data.translation) {
         add(
           [entry.data.language, entry.data.slug],
@@ -122,7 +122,7 @@ const addRedirectRoutes = (
   add: ReturnType<typeof claimant>,
 ): void => {
   for (const entry of entries) {
-    if (entry.data.kind !== "redirect") {
+    if (entry.data.type !== "redirect") {
       continue;
     }
     const { slug, language: own } = entry.data;

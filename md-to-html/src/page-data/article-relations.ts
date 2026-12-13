@@ -18,12 +18,12 @@ export const articleRelations = (
   entries: PageEntry[],
   lang: string,
 ): ArticleRelations => {
-  const isRedirect = entry.data.kind === "redirect";
+  const isRedirect = entry.data.type === "redirect";
 
   // Original language: original_language when recorded, else the entry's
   // own.
   const originalLanguage =
-    entry.data.kind === "article"
+    entry.data.type === "article"
       ? (entry.data.original_language ?? entry.data.language)
       : undefined;
 
@@ -37,13 +37,13 @@ export const articleRelations = (
         href: pageHref(language, entry.data.slug, language !== originalLanguage),
       }));
 
-  const targetSlug = entry.data.kind === "redirect" ? entry.data.target_slug : undefined;
+  const targetSlug = entry.data.type === "redirect" ? entry.data.target_slug : undefined;
   const targetOriginal =
     targetSlug === undefined
       ? undefined
       : entries.find(
           (e): e is ArticleEntry =>
-            e.data.kind === "article" && e.data.slug === targetSlug && !e.data.translation,
+            e.data.type === "article" && e.data.slug === targetSlug && !e.data.translation,
         );
   const targetHref =
     targetSlug === undefined
@@ -55,6 +55,6 @@ export const articleRelations = (
     originalLanguage,
     articleLinks,
     targetHref,
-    isTranslation: entry.data.kind === "article" && (entry.data.translation ?? false),
+    isTranslation: entry.data.type === "article" && (entry.data.translation ?? false),
   };
 };

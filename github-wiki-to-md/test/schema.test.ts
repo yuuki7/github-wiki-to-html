@@ -3,7 +3,7 @@ import { test } from "vitest";
 import { parsePageData } from "../lib/schema.ts";
 
 const article = {
-  kind: "article",
+  type: "article",
   title: "Example",
   slug: "Example",
   author: "yuuki",
@@ -64,15 +64,15 @@ test("rejects empty required identifiers with the source path", () => {
 
 test("rejects unknown page kinds", () => {
   assert.throws(
-    () => parsePageData({ ...article, kind: "redirect" }, "en/Example.md"),
+    () => parsePageData({ ...article, type: "redirect" }, "en/Example.md"),
     /en\/Example\.md: invalid front matter:/u,
   );
 });
 
-test("rejects a missing kind and a non-object front matter", () => {
-  const { kind: _kind, ...noKind } = article;
+test("rejects a missing type and a non-object front matter", () => {
+  const { type: _type, ...noType } = article;
   assert.throws(
-    () => parsePageData(noKind, "en/Example.md"),
+    () => parsePageData(noType, "en/Example.md"),
     /en\/Example\.md: invalid front matter:/u,
   );
   assert.throws(
@@ -89,8 +89,8 @@ test("a date given as a Date is normalized to the canonical string", () => {
     },
     "en/Example.md",
   );
-  assert.equal(parsed.kind, "article");
-  assert.equal(parsed.kind === "article" ? parsed.creation_date : null, "2025-01-01T00:00:00Z");
+  assert.equal(parsed.type, "article");
+  assert.equal(parsed.type === "article" ? parsed.creation_date : null, "2025-01-01T00:00:00Z");
 });
 
 test("rejects dates outside the strict ISO form", () => {
@@ -119,7 +119,7 @@ test("rejects dates outside the strict ISO form", () => {
 });
 
 const redirect = {
-  kind: "redirect",
+  type: "redirect",
   title: "Old Name",
   slug: "Old-name",
   target_slug: "Example",
@@ -152,7 +152,7 @@ test("rejects a redirect without a target, or with extra keys", () => {
 });
 
 test("a special page parses with or without a language", () => {
-  const special = { kind: "special", title: "About", slug: "About" };
+  const special = { type: "special", title: "About", slug: "About" };
   assert.deepEqual(parsePageData(special, "en/About.md"), special);
   assert.deepEqual(parsePageData({ ...special, language: "en" }, "en/About.md"), {
     ...special,

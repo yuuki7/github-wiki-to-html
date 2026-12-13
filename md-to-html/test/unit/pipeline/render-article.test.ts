@@ -53,7 +53,7 @@ const entry = (id: string, body: string): PageEntry => ({
   id,
   filePath: "en/Fixture.md",
   body,
-  data: { kind: "special", title: "Fixture", slug: "Fixture" },
+  data: { type: "special", title: "Fixture", slug: "Fixture" },
 });
 
 test("renderEntry returns the headings and the math flag of the body", async () => {

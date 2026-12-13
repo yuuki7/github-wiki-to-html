@@ -1,5 +1,5 @@
 ---
-kind: article
+type: article
 title: こんにちは
 slug: Hello
 author: fixture

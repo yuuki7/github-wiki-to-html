@@ -1,12 +1,12 @@
 ---
-kind: article
-title: Wikinder
-slug: Wikinder
-author: yuuki
-creation_date: '2025-01-20T18:38:31Z'
-modified_date: '2026-01-30T22:06:10Z'
-language: en
-listed: false
+"type": "article"
+"title": "Wikinder"
+"slug": "Wikinder"
+"author": "yuuki"
+"creation_date": "2025-01-20T18:38:31Z"
+"modified_date": "2026-01-30T22:06:10Z"
+"language": "en"
+"listed": false
 ---
 
 <table>

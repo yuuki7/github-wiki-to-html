@@ -5,7 +5,10 @@
  */
 
 import type { History } from "../git/index.ts";
-import type { MetaHost, MetaRow } from "../meta/index.ts";
+import type { LanguageDetector } from "../language.ts";
+import type { MetaRow } from "../meta/index.ts";
+import type { MetaAccess } from "../meta/access.ts";
+import { redirectRows } from "./redirects.ts";
 import { pageFrontMatter, renderPage } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
 import { redirectOutputs } from "./outputs.ts";
@@ -15,7 +18,6 @@ import {
   collectPages,
   isImageAsset,
   originalRecords,
-  pageLanguage,
   getRootEntries,
 } from "./pages.ts";
 import {
@@ -27,14 +29,23 @@ import {
 import type { LinkRoutes } from "../markdown/index.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
-export interface BuildHost extends MetaHost, OutputHost {
+export interface BuildHost extends OutputHost {
   readonly history: History;
-  readonly metaPath: string;
+  readonly metaPath: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
 
-  /** META.md synced with the history, once. */
-  syncMeta(): Map<string, MetaRow>;
+  /** META.md: rows, sync, write. */
+  readonly metadata: MetaAccess;
+
+  /** Pages never emitted as articles. */
+  readonly ungeneratedPages: ReadonlySet<string>;
+
+  /** The language detector, when the caller supplied one. */
+  readonly detectLanguage: LanguageDetector | null;
+
+  /** The fallback language, when the caller supplied one. */
+  readonly defaultLanguage: string | null;
 
   /** The META rows, as last read or synced. */
   getMeta(): ReadonlyMap<string, MetaRow>;
@@ -51,10 +62,12 @@ const addArticleOutputs = (
   routes: ReadonlyMap<string, LinkRoutes>,
 ): void => {
   for (const [slug, original] of originals) {
-    const language = pageLanguage(host.history, original.page, meta, host.supportedLanguages);
+    // The language is the original's, when one is known: unknown pages sit
+    // at the root, and their front matter carries no language.
+    const language = original.language;
     const frontMatter = pageFrontMatter(host, original.page, slug, language);
-    const body = renderPage(host, original.page, routes.get(original.language));
-    outputs.set(`${original.language}/${slug}.md`, `${frontMatter}---\n\n${body}`);
+    const body = renderPage(host, original.page, routes.get(language ?? ""));
+    outputs.set(`${language ? `${language}/` : ""}${slug}.md`, `${frontMatter}---\n\n${body}`);
   }
 };
 
@@ -120,6 +133,9 @@ export interface ResolvedWiki {
 
   /** The root file names: what the wiki holds. */
   rootNames: Set<string>;
+
+  /** The redirect rows: META.md's, or (with no META.md) read from the rename history. */
+  redirects: Map<string, MetaRow>;
 }
 
 /**
@@ -128,20 +144,24 @@ export interface ResolvedWiki {
  * @returns Everything the outputs and the page readers need.
  */
 export const resolveWiki = (host: BuildHost): ResolvedWiki => {
-  // The generated pages, and META.md synced from the history (written back
-  // by the caller, not here).
+  // The generated pages, and (when one is configured) META.md synced from
+  // the history; the caller writes it back, not here.
   const pages = collectPages(host.history, host.ungeneratedPages);
-  const meta = host.syncMeta();
+  const meta = host.metadata.sync();
 
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
-  const originals = originalRecords(host.history, pages, meta, host.supportedLanguages);
+  const originals = originalRecords(host.history, pages, meta, host.supportedLanguages, {
+    detect: host.detectLanguage,
+    default: host.defaultLanguage,
+  });
   const versions = versionMap(originals);
   const languages = activeLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
-  const routes = routesByLanguage(languages, versions, meta, host.supportedLanguages);
+  const redirects = redirectRows(host.metadata, pages, meta, originals);
+  const routes = routesByLanguage(languages, versions, redirects, host.supportedLanguages);
   const rootNames = new Set(getRootEntries(host.history).map((entry) => entry.name()));
-  return { meta, originals, languages, routes, rootNames };
+  return { meta, originals, languages, routes, rootNames, redirects };
 };
 
 /**
@@ -159,7 +179,7 @@ export const renderMarkdown = (
   // Every output kind, into one map.
   addArticleOutputs(outputs, host, prepared.originals, prepared.meta, prepared.routes);
   addSpecialOutputs(outputs, host, prepared.routes);
-  for (const [relative, content] of redirectOutputs(host, prepared.meta)) {
+  for (const [relative, content] of redirectOutputs(host, prepared.redirects)) {
     outputs.set(relative, content);
   }
   addImageAssetOutputs(outputs, host, prepared.languages);

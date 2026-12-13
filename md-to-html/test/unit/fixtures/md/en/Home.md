@@ -1,5 +1,5 @@
 ---
-kind: special
+type: special
 title: Home
 slug: Home
 language: en

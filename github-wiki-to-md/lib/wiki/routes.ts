@@ -24,7 +24,9 @@ export const versionMap = (originals: ReadonlyMap<string, OriginalPage>): Versio
   for (const original of originals.values()) {
     const slug = basenameSlug(original.page);
     const byLanguage = versions.get(slug) ?? new Map<string, boolean>();
-    byLanguage.set(original.language, false);
+    if (original.language) {
+      byLanguage.set(original.language, false);
+    }
     versions.set(slug, byLanguage);
   }
   return versions;
@@ -116,3 +118,27 @@ export const routesByLanguage = (
  */
 const routePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: string): string =>
   byLanguage.get(language) ? `/${language}` : "";
+
+/**
+ * The link routes of one language: for each old name, the directory its links
+ * use from a page in this language (its own language's, at the root, or the
+ * reader's). Other pages sit at the root.
+ * @param meta - The META.md rows.
+ * @param language - The reading language.
+ * @param supportedLanguages - The site's declared languages.
+ * @returns Slug to URL prefix.
+ */
+export const routesForLanguage = (
+  meta: ReadonlyMap<string, MetaRow>,
+  language: string,
+  supportedLanguages: readonly string[],
+): LinkRoutes => {
+  const routes = new Map<string, string>();
+  for (const row of meta.values()) {
+    if (row.redirectTo !== null) {
+      const own = normalizeLanguage(row.language, null, supportedLanguages);
+      routes.set(row.slug, own === language ? "" : `/${language}`);
+    }
+  }
+  return routes;
+};

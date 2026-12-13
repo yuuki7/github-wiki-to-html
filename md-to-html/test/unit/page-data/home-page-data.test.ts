@@ -13,7 +13,7 @@ import type { ArticleData } from "@wikinder/github-wiki/schema";
 const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;
   const data: ArticleData = {
-    kind: "article",
+    type: "article",
     title: name,
     slug: name,
     author: "yuuki",
@@ -28,14 +28,14 @@ const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
 const home = (language: string, body: string): PageEntry => ({
   id: `${language}/Home`,
   filePath: `${language}/Home.md`,
-  data: { kind: "special", title: "Home", slug: "Home", language },
+  data: { type: "special", title: "Home", slug: "Home", language },
   body,
 });
 
 const footer = (language: string, body: string): PageEntry => ({
   id: `${language}/_Footer`,
   filePath: `${language}/_Footer.md`,
-  data: { kind: "special", title: "Footer", slug: "_Footer", language },
+  data: { type: "special", title: "Footer", slug: "_Footer", language },
   body,
 });
 

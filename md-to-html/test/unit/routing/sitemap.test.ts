@@ -49,7 +49,7 @@ const articleEntry = (
   filePath: `${language}/${slug}.md`,
   body: "",
   data: {
-    kind: "article",
+    type: "article",
     title: slug,
     slug,
     author: "Fixture",
@@ -190,7 +190,7 @@ test("sitemap excludes redirect stubs", () => {
   for (const [routePath, route] of table) {
     if (
       route.type === "stub" ||
-      (route.type === "article" && route.entry.data.kind === "redirect")
+      (route.type === "article" && route.entry.data.type === "redirect")
     ) {
       const encoded = `/${routePath.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`;
       assert.ok(!urls.has(encoded), `redirect path ${encoded} leaked into sitemap`);

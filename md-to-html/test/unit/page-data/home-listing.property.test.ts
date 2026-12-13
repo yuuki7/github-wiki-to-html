@@ -32,7 +32,7 @@ const generated = fc
       filePath: `${spec.language}/Page-${i}.md`,
       body: "",
       data: {
-        kind: "article",
+        type: "article",
         title: `Page ${i}`,
         slug: `Page-${i}`,
         author: "Fixture",
@@ -51,7 +51,7 @@ test("the listing is exactly the language's listed articles, newest first", () =
       const { listedPages } = homeListing(entries, lang);
       const expected = entries.filter(
         (entry): entry is ArticleEntry =>
-          entry.data.kind === "article" &&
+          entry.data.type === "article" &&
           entry.data.language === lang &&
           (entry.data.listed ?? true),
       );

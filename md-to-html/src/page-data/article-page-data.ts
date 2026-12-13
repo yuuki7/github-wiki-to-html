@@ -41,7 +41,7 @@ export const buildArticlePageDataFull = async (
   const ui = getUiStrings(lang);
   const base = articleRelations(entry, entries, lang);
 
-  if (base.isRedirect || entry.data.kind !== "article") {
+  if (base.isRedirect || entry.data.type !== "article") {
     // Only articles and redirects belong here; anything else without a
     // target is a caller bug, so fail.
     const { targetHref } = base;

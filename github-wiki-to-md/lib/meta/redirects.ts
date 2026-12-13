@@ -42,7 +42,7 @@ const dropContestedAliases = (
  * the page's current one), retargeting redirects whose target was renamed away.
  */
 export const absorbRenames = (
-  host: MetaHost,
+  host: Pick<MetaHost, "getRenameHistory">,
   pages: readonly string[],
   rows: Map<string, MetaRow>,
 ): void => {

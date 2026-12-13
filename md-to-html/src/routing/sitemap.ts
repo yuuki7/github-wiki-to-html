@@ -28,7 +28,7 @@ export const buildSitemap = (
 
   const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry }[]>();
   for (const route of table.values()) {
-    if (route.type === "article" && route.entry.data.kind === "article") {
+    if (route.type === "article" && route.entry.data.type === "article") {
       const entry = route.entry as ArticleEntry;
       const versions = versionsBySlug.get(entry.data.slug) ?? [];
       versions.push({ lang: route.lang, entry });
