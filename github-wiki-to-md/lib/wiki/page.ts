@@ -42,12 +42,6 @@ export interface PageHost extends FrontMatterHost, BodyHost {
   readonly siteLanguage: string | null;
 }
 
-/** Options for a page's Markdown. */
-export interface MarkdownOptions {
-  /** Include the YAML front matter: reads the history for the dates. */
-  frontMatter?: boolean;
-}
-
 /** One page: its slug, file name, language, and what it holds. */
 export class Page {
   readonly slug: string;
@@ -67,23 +61,23 @@ export class Page {
     return this.#host.getText(this.name);
   }
 
+  /** The GFM body, internal links routed for the page's language. */
+  toMarkdown(): string {
+    return renderPage(this.#host, this.name, this.#host.getRoutes(this.language ?? ""));
+  }
+
   /**
-   * The GFM body, or with `frontMatter` the front matter too (which reads the
-   * git history, and refuses an uncommitted page).
-   * @param options - `frontMatter` includes the YAML block.
-   * @returns The Markdown.
+   * The YAML front matter and the GFM body. Unlike toMarkdown, this reads the
+   * git history for the dates, and refuses a page that is not committed.
+   * @returns The page as the site reads documents.
    */
-  toMarkdown({ frontMatter = false }: MarkdownOptions = {}): string {
-    if (!frontMatter) {
-      return renderPage(this.#host, this.name, this.#host.getRoutes(this.language ?? ""));
-    }
+  toYamlMarkdown(): string {
     const row = this.#host.getMetadata(this.slug);
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {
       return `${redirectFrontMatter(this.#host, row)}---\n\n`;
     }
-    const routes = this.#host.getRoutes(this.language ?? "");
-    return `${pageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${renderPage(this.#host, this.name, routes)}`;
+    return `${pageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${this.toMarkdown()}`;
   }
 }
 

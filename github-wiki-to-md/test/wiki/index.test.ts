@@ -100,7 +100,7 @@ test("a wiki builds into Markdown with front matter, links resolved", async () =
   }
 });
 
-test("a page's Markdown is its body unless front matter is asked for", async () => {
+test("a page's Markdown is its body, and its document adds the front matter", async () => {
   const scratchDir = scratch();
   try {
     write(scratchDir, "Foo.md", "See [[Bar]].");
@@ -112,7 +112,7 @@ test("a page's Markdown is its body unless front matter is asked for", async () 
     // No front matter by default: the run never touches the history.
     assert.equal(page.toMarkdown(), "See [Bar](/Bar).");
     // Asked for, it carries the YAML block.
-    assert.match(page.toMarkdown({ frontMatter: true }), /^---\n"type": "article"/u);
+    assert.match(page.toYamlMarkdown(), /^---\n"type": "article"/u);
   } finally {
     remove(scratchDir.dir);
   }
@@ -126,10 +126,7 @@ test("an uncommitted page is readable, but has no front matter to write", async 
     write(scratchDir, "Draft.md", "Not committed yet.");
     const wiki = await openWiki(scratchDir);
     assert.equal(wiki.getPage("Draft")?.toMarkdown(), "Not committed yet.");
-    assert.throws(
-      () => wiki.getPage("Draft")?.toMarkdown({ frontMatter: true }),
-      /Draft is not committed/u,
-    );
+    assert.throws(() => wiki.getPage("Draft")?.toYamlMarkdown(), /Draft is not committed/u);
   } finally {
     remove(scratchDir.dir);
   }
