@@ -8,6 +8,7 @@ import { WikiError } from "./errors.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
 export interface WikiOptions {
+  /** Pages to skip as articles, in addition to the platform's special pages. */
   ungeneratedPages?: ReadonlySet<string>;
   unlistedPages?: ReadonlySet<string>;
 

@@ -72,7 +72,13 @@ export class Wiki implements PageHost, OutputHost {
     siteLanguage: string | null,
   ) {
     this.history = history;
-    this.ungeneratedPages = new Set(options.ungeneratedPages ?? SPECIAL_PAGE_NAMES);
+    // The special pages are never articles; META.md is not one either when
+    // it is read; the option adds further pages the caller names.
+    this.ungeneratedPages = new Set([
+      ...SPECIAL_PAGE_NAMES,
+      ...(options.metaPath ? ["META"] : []),
+      ...(options.ungeneratedPages ?? []),
+    ]);
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
     this.prevHead = options.prevHead ?? null;
