@@ -15,8 +15,8 @@ export const displayMath = (content: string): string | null => {
 };
 
 /**
- * Content as dollar math: trimmed (or the delimiters would not pair), no inner
- * dollar, multi-line content as display math. Null when it cannot be written.
+ * Content as inline dollar math: trimmed (or the delimiters would not pair),
+ * and with no inner dollar. The content itself is never read or rewritten.
  * @param content - The math's content.
  * @returns The delimited form, or null.
  */
@@ -25,6 +25,7 @@ export const dollarMath = (content: string): string | null => {
   if (trimmed === "" || trimmed.includes("$")) {
     return null;
   }
-  // No padding: a newline after the delimiter would become part of the math's text.
-  return trimmed.includes("\n") ? `$$${trimmed}$$` : `$${trimmed}$`;
+  // Inline, always: only the whitespace the delimiters cannot have is eaten.
+  // The content's own lines stay, and nothing in it is read as LaTeX.
+  return `$${trimmed}$`;
 };

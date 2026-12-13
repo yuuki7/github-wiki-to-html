@@ -30,9 +30,10 @@ test("code math keeps its backslashes, inline when one line", () => {
   );
 });
 
-test("multi-line code math becomes display math", () => {
-  // A newline in the content: the dollar delimiters only pair as display.
-  assert.equal(render("$`a\nb`$"), "$$a\nb$$");
+test("multi-line code math stays inline, its whitespace eaten", () => {
+  // Only the whitespace the delimiters cannot have goes: a newline right
+  // after the opening dollar would stop it being math at all.
+  assert.equal(render("$`a\nb`$"), "$a\nb$");
 });
 
 test("a math code block becomes display math", () => {
@@ -80,4 +81,19 @@ test("normalizing twice changes nothing more", () => {
     const once = render(source);
     assert.equal(render(once), once, source);
   }
+});
+
+test("multi-line code math keeps its own lines and backslashes", () => {
+  const source = "$`\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}`$";
+  assert.equal(render(source), "$\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}$");
+});
+
+test("a display math block is untouched, lines and backslashes included", () => {
+  const display = "$$\n\\begin{aligned}\na &= b \\\\\n\\end{aligned}\n$$";
+  assert.equal(render(display), display);
+});
+
+test("normalizing a multi-line code math twice changes nothing more", () => {
+  const once = render("$`a\nb`$");
+  assert.equal(render(once), once);
 });
