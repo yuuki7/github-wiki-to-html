@@ -30,9 +30,9 @@ Re-exports [inheritedRow](rows/functions/inheritedRow.md)
 
 ***
 
-### legacyFormat
+### isLegacyFormat
 
-Re-exports [legacyFormat](legacy/functions/legacyFormat.md)
+Re-exports [isLegacyFormat](legacy/functions/isLegacyFormat.md)
 
 ***
 
@@ -96,6 +96,12 @@ Re-exports [refreshRow](rows/functions/refreshRow.md)
 
 ***
 
+### renderTableLine
+
+Re-exports [renderTableLine](row/functions/renderTableLine.md)
+
+***
+
 ### resolveRedirectRows
 
 Re-exports [resolveRedirectRows](redirects/functions/resolveRedirectRows.md)
@@ -117,12 +123,6 @@ Re-exports [splitCells](row/functions/splitCells.md)
 ### syncMeta
 
 Re-exports [syncMeta](sync/functions/syncMeta.md)
-
-***
-
-### tableLine
-
-Re-exports [tableLine](row/functions/tableLine.md)
 
 ***
 

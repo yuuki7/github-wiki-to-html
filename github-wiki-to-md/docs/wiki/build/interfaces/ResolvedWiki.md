@@ -1,6 +1,6 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/build](../index.md) / PreparedWiki
+[@wikinder/github-wiki](../../../index.md) / [wiki/build](../index.md) / ResolvedWiki
 
-# Interface: PreparedWiki
+# Interface: ResolvedWiki
 
 Defined in: github-wiki-to-md/lib/wiki/build.ts:101
 

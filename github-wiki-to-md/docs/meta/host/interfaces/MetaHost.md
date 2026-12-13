@@ -19,10 +19,10 @@ What the sync needs from the wiki: history queries, page text and build settings
 
 ## Methods
 
-### changedPaths()
+### getChangedPaths()
 
 ```ts
-changedPaths(fromRef): string[] | null;
+getChangedPaths(fromRef): string[] | null;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:26
@@ -41,10 +41,10 @@ Paths changed since a ref.
 
 ***
 
-### commitBoundsFor()
+### getCommitBounds()
 
 ```ts
-commitBoundsFor(path): CommitBounds;
+getCommitBounds(path): CommitBounds;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:14
@@ -63,10 +63,10 @@ The commits touching a path.
 
 ***
 
-### renameHistoryFor()
+### getRenameHistory()
 
 ```ts
-renameHistoryFor(path): string[];
+getRenameHistory(path): string[];
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:11
@@ -85,10 +85,10 @@ The names a path was renamed from.
 
 ***
 
-### textFor()
+### getText()
 
 ```ts
-textFor(name): string;
+getText(name): string;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:17

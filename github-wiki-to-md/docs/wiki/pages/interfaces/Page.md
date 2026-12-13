@@ -1,6 +1,6 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/pages](../index.md) / WikiPage
+[@wikinder/github-wiki](../../../index.md) / [wiki/pages](../index.md) / Page
 
-# Interface: WikiPage
+# Interface: Page
 
 Defined in: github-wiki-to-md/lib/wiki/pages.ts:15
 

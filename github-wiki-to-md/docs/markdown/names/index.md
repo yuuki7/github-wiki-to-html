@@ -33,8 +33,8 @@ image readings wikilinks share.
 | [escapeMarkdownText](functions/escapeMarkdownText.md) | Text safe inside a Markdown link label. |
 | [escapeUrlPath](functions/escapeUrlPath.md) | encodeURIComponent: the one spelling of a path segment. |
 | [imageParts](functions/imageParts.md) | An image's target and alt: the second pipe part, or the file name. |
-| [imageTarget](functions/imageTarget.md) | Whether a wikilink names an image, by extension alone. |
 | [indexLookup](functions/indexLookup.md) | Exact spelling first, then the folded key. |
+| [isImageTarget](functions/isImageTarget.md) | Whether a wikilink names an image, by extension alone. |
+| [isTocLiteral](functions/isTocLiteral.md) | Whether a wikilink body is a literal TOC marker, left as written. |
 | [linkDestination](functions/linkDestination.md) | A URL as an angle-bracketed Markdown destination. |
 | [pipeParts](functions/pipeParts.md) | A wikilink's pipe parts, stripped, trailing empties dropped. |
-| [tocLiteral](functions/tocLiteral.md) | Whether a wikilink body is a literal TOC marker, left as written. |

@@ -9,4 +9,4 @@ META.md written back last.
 
 | Function | Description |
 | ------ | ------ |
-| [writeOutputs](functions/writeOutputs.md) | Writes every output, removes stale generated files, then writes META.md. |
+| [writeMarkdownTree](functions/writeMarkdownTree.md) | Writes every output, then removes stale generated files. |

@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [markdown/names](../index.md) / imageTarget
+[@wikinder/github-wiki](../../../index.md) / [markdown/names](../index.md) / isImageTarget
 
-# Function: imageTarget()
+# Function: isImageTarget()
 
 ```ts
-function imageTarget(ref): boolean;
+function isImageTarget(ref): boolean;
 ```
 
 Defined in: github-wiki-to-md/lib/markdown/names.ts:141

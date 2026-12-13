@@ -8,10 +8,10 @@ The wiki's git history through es-git: one walk feeds commit bounds, renames and
 
 ## Methods
 
-### changedPaths()
+### getChangedPaths()
 
 ```ts
-changedPaths(fromRef): string[] | null;
+getChangedPaths(fromRef): string[] | null;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:127
@@ -30,10 +30,10 @@ Paths changed since a ref; null means everything changed.
 
 ***
 
-### commitBoundsFor()
+### getCommitBounds()
 
 ```ts
-commitBoundsFor(path): CommitBounds;
+getCommitBounds(path): CommitBounds;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:87
@@ -52,10 +52,10 @@ The oldest and newest commits touching a path, renames followed.
 
 ***
 
-### entryObject()
+### getEntryObject()
 
 ```ts
-entryObject(entry): GitObject;
+getEntryObject(entry): GitObject;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:56
@@ -74,10 +74,10 @@ The git object a tree entry names.
 
 ***
 
-### headCommit()
+### getHeadCommit()
 
 ```ts
-headCommit(): Commit;
+getHeadCommit(): Commit;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:46
@@ -90,10 +90,10 @@ The HEAD commit.
 
 ***
 
-### headId()
+### getHeadId()
 
 ```ts
-headId(): string;
+getHeadId(): string;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:41
@@ -106,10 +106,10 @@ The HEAD commit id.
 
 ***
 
-### headTree()
+### getHeadTree()
 
 ```ts
-headTree(): Tree;
+getHeadTree(): Tree;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:51
@@ -122,10 +122,10 @@ The HEAD tree.
 
 ***
 
-### renameHistoryFor()
+### getRenameHistory()
 
 ```ts
-renameHistoryFor(path): string[];
+getRenameHistory(path): string[];
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:110
@@ -144,10 +144,10 @@ The names a path was renamed from, most recent first.
 
 ***
 
-### rootEntries()
+### getRootEntries()
 
 ```ts
-rootEntries(): TreeEntry[];
+getRootEntries(): TreeEntry[];
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:61
@@ -160,10 +160,10 @@ Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 
 ***
 
-### textFor()
+### getText()
 
 ```ts
-textFor(name): string;
+getText(name): string;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:71
@@ -182,10 +182,10 @@ A file's text, LF-normalized with invalid UTF-8 replaced.
 
 ***
 
-### treeEntry()
+### getTreeEntry()
 
 ```ts
-treeEntry(path, tree?): TreeEntry | null;
+getTreeEntry(path, tree?): TreeEntry | null;
 ```
 
 Defined in: github-wiki-to-md/lib/git/index.ts:66

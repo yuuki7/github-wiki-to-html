@@ -13,7 +13,7 @@ threading the pair through every step.
 ### Constructor
 
 ```ts
-new LinkResolver(linkIndex, routes): LinkResolver;
+new LinkResolver(getLinkIndex, routes): LinkResolver;
 ```
 
 Defined in: github-wiki-to-md/lib/markdown/resolver.ts:29
@@ -22,7 +22,7 @@ Defined in: github-wiki-to-md/lib/markdown/resolver.ts:29
 
 | Parameter | Type |
 | ------ | ------ |
-| `linkIndex` | [`LinkIndex`](../../names/interfaces/LinkIndex.md) \| `undefined` |
+| `getLinkIndex` | [`LinkIndex`](../../names/interfaces/LinkIndex.md) \| `undefined` |
 | `routes` | [`LinkRoutes`](../../names/type-aliases/LinkRoutes.md) \| `undefined` |
 
 #### Returns

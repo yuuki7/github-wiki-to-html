@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/page-views](../index.md) / pageViews
+[@wikinder/github-wiki](../../../index.md) / [wiki/page-views](../index.md) / renderPageViews
 
-# Function: pageViews()
+# Function: renderPageViews()
 
 ```ts
-function pageViews(host, prepared): WikiPage[];
+function renderPageViews(host, prepared): Page[];
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/page-views.ts:44
@@ -15,10 +15,10 @@ Every page: the originals, and the special pages in the site's language.
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki. |
-| `prepared` | [`PreparedWiki`](../../build/interfaces/PreparedWiki.md) | The resolved wiki. |
+| `prepared` | [`ResolvedWiki`](../../build/interfaces/ResolvedWiki.md) | The resolved wiki. |
 
 ## Returns
 
-[`WikiPage`](../../pages/interfaces/WikiPage.md)[]
+[`Page`](../../pages/interfaces/Page.md)[]
 
 The page views.

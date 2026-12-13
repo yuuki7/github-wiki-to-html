@@ -10,4 +10,4 @@ commit's diffs against its parents.
 | Function | Description |
 | ------ | ------ |
 | [buildHistoryIndex](functions/buildHistoryIndex.md) | The one walk: commit bounds and the rename map, from each commit's diffs. |
-| [revParse](functions/revParse.md) | The commit id a ref names, or null. |
+| [findCommit](functions/findCommit.md) | The commit id a ref names, or null. |

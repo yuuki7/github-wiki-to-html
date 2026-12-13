@@ -20,10 +20,10 @@ What rendering a page needs from the wiki, and nothing more.
 
 ## Methods
 
-### commitBoundsFor()
+### getCommitBounds()
 
 ```ts
-commitBoundsFor(page): CommitBounds;
+getCommitBounds(page): CommitBounds;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:18
@@ -42,10 +42,10 @@ The commits touching a page.
 
 ***
 
-### linkIndex()
+### getLinkIndex()
 
 ```ts
-linkIndex(): LinkIndex;
+getLinkIndex(): LinkIndex;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:15
@@ -58,10 +58,10 @@ The wiki's link index.
 
 ***
 
-### textFor()
+### getText()
 
 ```ts
-textFor(name): string;
+getText(name): string;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:12

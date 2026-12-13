@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [meta/legacy](../index.md) / legacyFormat
+[@wikinder/github-wiki](../../../index.md) / [meta/legacy](../index.md) / isLegacyFormat
 
-# Function: legacyFormat()
+# Function: isLegacyFormat()
 
 ```ts
-function legacyFormat(lines): boolean;
+function isLegacyFormat(lines): boolean;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/legacy.ts:22

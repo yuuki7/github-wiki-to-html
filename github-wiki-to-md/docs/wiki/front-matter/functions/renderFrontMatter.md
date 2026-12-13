@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/front-matter](../index.md) / frontMatterBlock
+[@wikinder/github-wiki](../../../index.md) / [wiki/front-matter](../index.md) / renderFrontMatter
 
-# Function: frontMatterBlock()
+# Function: renderFrontMatter()
 
 ```ts
-function frontMatterBlock(data): string;
+function renderFrontMatter(data): string;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:19

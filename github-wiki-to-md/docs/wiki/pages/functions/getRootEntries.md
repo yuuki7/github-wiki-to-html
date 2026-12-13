@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/pages](../index.md) / rootEntries
+[@wikinder/github-wiki](../../../index.md) / [wiki/pages](../index.md) / getRootEntries
 
-# Function: rootEntries()
+# Function: getRootEntries()
 
 ```ts
-function rootEntries(history): TreeEntry[];
+function getRootEntries(history): TreeEntry[];
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/pages.ts:60

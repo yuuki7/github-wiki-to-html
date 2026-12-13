@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [markdown/names](../index.md) / tocLiteral
+[@wikinder/github-wiki](../../../index.md) / [markdown/names](../index.md) / isTocLiteral
 
-# Function: tocLiteral()
+# Function: isTocLiteral()
 
 ```ts
-function tocLiteral(inner): boolean;
+function isTocLiteral(inner): boolean;
 ```
 
 Defined in: github-wiki-to-md/lib/markdown/names.ts:150

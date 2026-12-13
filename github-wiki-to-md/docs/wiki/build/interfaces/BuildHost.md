@@ -26,10 +26,10 @@ What the build reads from the wiki, and the settings it runs with.
 
 ## Methods
 
-### changedPaths()
+### getChangedPaths()
 
 ```ts
-changedPaths(fromRef): string[] | null;
+getChangedPaths(fromRef): string[] | null;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:26
@@ -48,14 +48,14 @@ Paths changed since a ref.
 
 #### Inherited from
 
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`changedPaths`](../../../meta/host/interfaces/MetaHost.md#changedpaths)
+[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getChangedPaths`](../../../meta/host/interfaces/MetaHost.md#getchangedpaths)
 
 ***
 
-### commitBoundsFor()
+### getCommitBounds()
 
 ```ts
-commitBoundsFor(path): CommitBounds;
+getCommitBounds(path): CommitBounds;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:14
@@ -74,14 +74,14 @@ The commits touching a path.
 
 #### Inherited from
 
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`commitBoundsFor`](../../../meta/host/interfaces/MetaHost.md#commitboundsfor)
+[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getCommitBounds`](../../../meta/host/interfaces/MetaHost.md#getcommitbounds)
 
 ***
 
-### linkIndex()
+### getLinkIndex()
 
 ```ts
-linkIndex(): LinkIndex;
+getLinkIndex(): LinkIndex;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/output-host.ts:15
@@ -94,14 +94,14 @@ The wiki's link index.
 
 #### Inherited from
 
-[`OutputHost`](../../output-host/interfaces/OutputHost.md).[`linkIndex`](../../output-host/interfaces/OutputHost.md#linkindex)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md).[`getLinkIndex`](../../output-host/interfaces/OutputHost.md#getlinkindex)
 
 ***
 
-### renameHistoryFor()
+### getRenameHistory()
 
 ```ts
-renameHistoryFor(path): string[];
+getRenameHistory(path): string[];
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:11
@@ -120,14 +120,14 @@ The names a path was renamed from.
 
 #### Inherited from
 
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`renameHistoryFor`](../../../meta/host/interfaces/MetaHost.md#renamehistoryfor)
+[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getRenameHistory`](../../../meta/host/interfaces/MetaHost.md#getrenamehistory)
 
 ***
 
-### textFor()
+### getText()
 
 ```ts
-textFor(name): string;
+getText(name): string;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/host.ts:17
@@ -146,4 +146,4 @@ A page's text.
 
 #### Inherited from
 
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`textFor`](../../../meta/host/interfaces/MetaHost.md#textfor)
+[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getText`](../../../meta/host/interfaces/MetaHost.md#gettext)

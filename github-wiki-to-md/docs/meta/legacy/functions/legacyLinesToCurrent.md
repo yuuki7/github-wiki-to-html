@@ -6,7 +6,7 @@
 function legacyLinesToCurrent(lines): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/meta/legacy.ts:100
+Defined in: github-wiki-to-md/lib/meta/legacy.ts:109
 
 Legacy lines rewritten in the current table form, in memory.
 

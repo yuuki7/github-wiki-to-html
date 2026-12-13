@@ -24,5 +24,5 @@ written as.
 | ------ | ------ |
 | [escapeCell](functions/escapeCell.md) | Escapes a value for one META.md table cell. |
 | [parseRow](functions/parseRow.md) | Parses one META.md table line. |
+| [renderTableLine](functions/renderTableLine.md) | One META.md table line for raw cell values. |
 | [splitCells](functions/splitCells.md) | Splits a table line into cells, undressing the backslash escapes. |
-| [tableLine](functions/tableLine.md) | One META.md table line for raw cell values. |

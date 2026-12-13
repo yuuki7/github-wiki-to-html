@@ -15,8 +15,8 @@ Converts one page of GitHub Wiki Markdown to GFM.
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `source` | `string` | The wiki Markdown. |
-| `options?` | \{ `linkIndex?`: [`LinkIndex`](../../names/interfaces/LinkIndex.md); `routes?`: [`LinkRoutes`](../../names/type-aliases/LinkRoutes.md); \} | The wiki's name index, and the language's link routes. |
-| `options.linkIndex?` | [`LinkIndex`](../../names/interfaces/LinkIndex.md) | - |
+| `options?` | \{ `getLinkIndex?`: [`LinkIndex`](../../names/interfaces/LinkIndex.md); `routes?`: [`LinkRoutes`](../../names/type-aliases/LinkRoutes.md); \} | The wiki's name index, and the language's link routes. |
+| `options.getLinkIndex?` | [`LinkIndex`](../../names/interfaces/LinkIndex.md) | - |
 | `options.routes?` | [`LinkRoutes`](../../names/type-aliases/LinkRoutes.md) | - |
 
 ## Returns

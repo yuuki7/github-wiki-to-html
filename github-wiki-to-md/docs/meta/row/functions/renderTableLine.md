@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [meta/row](../index.md) / tableLine
+[@wikinder/github-wiki](../../../index.md) / [meta/row](../index.md) / renderTableLine
 
-# Function: tableLine()
+# Function: renderTableLine()
 
 ```ts
-function tableLine(values): string;
+function renderTableLine(values): string;
 ```
 
 Defined in: github-wiki-to-md/lib/meta/row.ts:103

@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/build](../index.md) / prepareWiki
+[@wikinder/github-wiki](../../../index.md) / [wiki/build](../index.md) / resolveWiki
 
-# Function: prepareWiki()
+# Function: resolveWiki()
 
 ```ts
-function prepareWiki(host): PreparedWiki;
+function resolveWiki(host): ResolvedWiki;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/build.ts:123
@@ -18,6 +18,6 @@ Resolves the wiki once: pages, META.md, languages and routes.
 
 ## Returns
 
-[`PreparedWiki`](../interfaces/PreparedWiki.md)
+[`ResolvedWiki`](../interfaces/ResolvedWiki.md)
 
 Everything the outputs and the page readers need.

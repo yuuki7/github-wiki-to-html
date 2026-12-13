@@ -1,9 +1,9 @@
-[@wikinder/github-wiki](../../../index.md) / [git/walk](../index.md) / revParse
+[@wikinder/github-wiki](../../../index.md) / [git/walk](../index.md) / findCommit
 
-# Function: revParse()
+# Function: findCommit()
 
 ```ts
-function revParse(repo, ref): string | null;
+function findCommit(repo, ref): string | null;
 ```
 
 Defined in: github-wiki-to-md/lib/git/walk.ts:12

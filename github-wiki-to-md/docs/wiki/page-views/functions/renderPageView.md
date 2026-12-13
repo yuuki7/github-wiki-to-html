@@ -1,13 +1,13 @@
-[@wikinder/github-wiki](../../../index.md) / [wiki/page-views](../index.md) / pageView
+[@wikinder/github-wiki](../../../index.md) / [wiki/page-views](../index.md) / renderPageView
 
-# Function: pageView()
+# Function: renderPageView()
 
 ```ts
-function pageView(
+function renderPageView(
    host, 
    slug, 
    prepared
-): WikiPage | undefined;
+): Page | undefined;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/page-views.ts:58
@@ -20,10 +20,10 @@ The page with this slug, if the wiki has it.
 | ------ | ------ | ------ |
 | `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki. |
 | `slug` | `string` | The page name. |
-| `prepared` | [`PreparedWiki`](../../build/interfaces/PreparedWiki.md) | The resolved wiki. |
+| `prepared` | [`ResolvedWiki`](../../build/interfaces/ResolvedWiki.md) | The resolved wiki. |
 
 ## Returns
 
-[`WikiPage`](../../pages/interfaces/WikiPage.md) \| `undefined`
+[`Page`](../../pages/interfaces/Page.md) \| `undefined`
 
 The page view, or undefined.

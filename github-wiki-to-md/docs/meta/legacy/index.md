@@ -9,5 +9,5 @@ the current row shape.
 
 | Function | Description |
 | ------ | ------ |
-| [legacyFormat](functions/legacyFormat.md) | Whether the file still uses the legacy Aliases column, judged by its header. |
+| [isLegacyFormat](functions/isLegacyFormat.md) | Whether the file still uses the legacy Aliases column, judged by its header. |
 | [legacyLinesToCurrent](functions/legacyLinesToCurrent.md) | Legacy lines rewritten in the current table form, in memory. |
