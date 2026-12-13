@@ -39,6 +39,9 @@ export interface BuildHost extends OutputHost {
   /** META.md: rows, sync, write. */
   readonly metadata: MetaAccess;
 
+  /** The META.md row for a slug, when META.md is in use. */
+  getMetaRow(slug: string): MetaRow | undefined;
+
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
 

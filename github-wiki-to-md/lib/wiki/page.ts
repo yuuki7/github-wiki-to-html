@@ -6,7 +6,10 @@
  */
 
 import type { LinkRoutes } from "../markdown/index.ts";
-import { SPECIAL_PAGE_NAMES } from "./special.ts";
+import type { History } from "../git/index.ts";
+import type { LanguageDetector } from "../language.ts";
+import { collectPages, pageLanguage } from "./pages.ts";
+import { SPECIAL_PAGE_NAMES, isSpecialPage } from "./special.ts";
 import {
   type BodyHost,
   type FrontMatterHost,
@@ -23,14 +26,20 @@ export interface PageHost extends FrontMatterHost, BodyHost {
   /** The languages the site declares. */
   readonly supportedLanguages: readonly string[];
 
-  /** Whether the wiki holds a file. */
-  hasPage(name: string): boolean;
+  /** The wiki's repository history. */
+  readonly history: History;
 
-  /** The Markdown pages this build generates. */
-  generatedPages(): string[];
+  /** Pages never emitted as articles. */
+  readonly ungeneratedPages: ReadonlySet<string>;
 
-  /** The language of a page, by file name. */
-  pageLanguage(name: string): string | null;
+  /** The language detector, when the caller supplied one. */
+  readonly detectLanguage: LanguageDetector | null;
+
+  /** The fallback language, when the caller supplied one. */
+  readonly defaultLanguage: string | null;
+
+  /** The site's language, for the special pages. */
+  readonly siteLanguage: string | null;
 }
 
 /** One page: its slug, file name, language, and what it holds. */
@@ -54,7 +63,7 @@ export class Page {
 
   /** The page's front matter (the opening `---` included) and its GFM body. */
   toMarkdown(): string {
-    const row = this.#host.getMeta().get(this.slug);
+    const row = this.#host.getMetaRow(this.slug);
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {
       return `${redirectFrontMatter(this.#host, row)}---\n\n`;
@@ -72,7 +81,18 @@ export class Page {
  */
 export const readPage = (host: PageHost, slug: string): Page | undefined => {
   const name = `${slug}.md`;
-  return host.hasPage(name) ? new Page(host, slug, name, host.pageLanguage(name)) : undefined;
+  if (!host.history.getTreeEntry(name)) {
+    return undefined;
+  }
+  // A special page belongs to the site's language; another's language is its
+  // META row's, a detector's, the default's -- or none.
+  const language = isSpecialPage(slug)
+    ? host.siteLanguage
+    : pageLanguage(host.history, name, host.getMetaRow(slug)?.language, host.supportedLanguages, {
+        detect: host.detectLanguage,
+        default: host.defaultLanguage,
+      });
+  return new Page(host, slug, name, language);
 };
 
 /**
@@ -81,9 +101,11 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
  * @returns The pages, in order.
  */
 export const readPages = (host: PageHost): Page[] => {
-  const pages = host.generatedPages().map((name) => readPage(host, name.slice(0, -".md".length)));
+  const pages = collectPages(host.history, host.ungeneratedPages).map((name) =>
+    readPage(host, name.slice(0, -".md".length)),
+  );
   for (const name of SPECIAL_PAGE_NAMES) {
-    if (host.hasPage(`${name}.md`)) {
+    if (host.history.getTreeEntry(`${name}.md`)) {
       pages.push(readPage(host, name));
     }
   }

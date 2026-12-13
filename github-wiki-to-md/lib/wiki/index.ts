@@ -12,7 +12,7 @@ import { MetaAccess } from "../meta/access.ts";
 import type { LinkIndex, LinkRoutes } from "../markdown/index.ts";
 import type { PageHost } from "./page.ts";
 import { type Page, readPage, readPages } from "./page.ts";
-import { collectPages, linkIndexOf, pageLanguage } from "./pages.ts";
+import { linkIndexOf } from "./pages.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { routesForLanguage } from "./routes.ts";
 import { SPECIAL_PAGE_NAMES, type SpecialPageName, isSpecialPage } from "./special.ts";
@@ -153,31 +153,17 @@ export class Wiki implements PageHost, OutputHost {
     return this.#linkIndex;
   }
 
-  /** Whether the wiki holds a file. */
-  hasPage(name: string): boolean {
-    return this.history.getTreeEntry(name) !== null;
-  }
-
-  /** The Markdown pages this build generates. */
-  generatedPages(): string[] {
-    return collectPages(this.history, this.ungeneratedPages);
-  }
-
-  /** The language of a page, by file name: a special page's is the site's. */
-  pageLanguage(name: string): string | null {
-    const slug = name.replace(/\.md$/u, "");
-    if (isSpecialPage(slug)) {
-      return this.siteLanguage;
-    }
-    return pageLanguage(this.history, name, this.getMeta(), this.supportedLanguages, {
-      detect: this.detectLanguage,
-      default: this.defaultLanguage,
-    });
+  /** The META.md row for a slug, when META.md is in use; none otherwise. */
+  getMetaRow(slug: string): MetaRow | undefined {
+    return this.metaPath ? this.getMeta().get(slug) : undefined;
   }
 
   /** The link routes of one language: where internal links to each page point. */
   getRoutes(language: string): LinkRoutes {
-    return routesForLanguage(this.getMeta(), language, this.supportedLanguages);
+    // Redirect rows are META.md's: with no META.md there is nothing to route.
+    return this.metaPath
+      ? routesForLanguage(this.getMeta(), language, this.supportedLanguages)
+      : new Map();
   }
 
   // --- Metadata

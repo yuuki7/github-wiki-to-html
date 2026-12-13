@@ -96,19 +96,15 @@ export interface LanguageSettings {
 export const pageLanguage = (
   history: History,
   page: string,
-  meta: ReadonlyMap<string, MetaRow>,
+  recordedLanguage: string | undefined,
   supportedLanguages: readonly string[],
-
   { detect = null, default: defaultLanguage = null }: LanguageSettings = {},
 ): string | null => {
-  const slug = basenameSlug(page);
   // The META row is the wiki's record; a detector (the caller's) reads the
   // text when there is one; the default is the last resort, and none means
   // no language.
   const raw =
-    meta.get(slug)?.language ||
-    (detect ? detect(history.getText(page)) : undefined) ||
-    defaultLanguage;
+    recordedLanguage || (detect ? detect(history.getText(page)) : undefined) || defaultLanguage;
   if (!raw) {
     return null;
   }
@@ -139,7 +135,13 @@ export const originalRecords = (
   for (const page of pages) {
     records.set(basenameSlug(page), {
       page,
-      language: pageLanguage(history, page, meta, supportedLanguages, settings),
+      language: pageLanguage(
+        history,
+        page,
+        meta.get(basenameSlug(page))?.language,
+        supportedLanguages,
+        settings,
+      ),
     });
   }
   return records;

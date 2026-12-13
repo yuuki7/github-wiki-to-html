@@ -35,7 +35,7 @@ export const renderFrontMatter = (data: Record<string, string | boolean>): strin
 /** What front matter reads from the wiki. */
 export interface FrontMatterHost {
   /** The META.md rows as the file holds them. */
-  getMeta(): ReadonlyMap<string, MetaRow>;
+  getMetaRow(slug: string): MetaRow | undefined;
 
   /** The commits touching a page. */
   getCommitBounds(page: string): CommitBounds;
@@ -118,7 +118,7 @@ export const pageFrontMatter = (
     host,
     name,
     slug,
-    host.getMeta().get(slug),
+    host.getMetaRow(slug),
   );
   const data: Record<string, string | boolean> = {
     type: "article",
