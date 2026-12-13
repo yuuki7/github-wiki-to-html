@@ -2,17 +2,17 @@
 
 # wiki
 
-The Wiki class: the build's settings, opening a repository, and the
-orchestration that turns it into a Markdown tree.
+The Wiki class: the Wikinder GitHub Wiki, opened from its repository, pages
+read one at a time, the export composed on top.
 
 ## Classes
 
 | Class | Description |
 | ------ | ------ |
-| [Wiki](classes/Wiki.md) | The Wikinder GitHub Wiki: its repository, pages, history and metadata, with the Markdown export as one capability. The export writes articles, special pages, redirects and image assets, and rewrites the wiki's META.md as a side effect. Translations are not its business: the site composes them. |
+| [Wiki](classes/Wiki.md) | A GitHub Wiki repository: its pages, history and metadata, with the Markdown export as one capability. Reading a page reads that page; the export is the only operation that resolves the whole wiki. |
 
-## Interfaces
+## References
 
-| Interface | Description |
-| ------ | ------ |
-| [WikiOptions](interfaces/WikiOptions.md) | The build's settings. Every one is optional; the defaults are the site's own conventions. |
+### WikiOptions
+
+Re-exports [WikiOptions](settings/interfaces/WikiOptions.md)

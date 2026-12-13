@@ -6,7 +6,7 @@
 function activeLanguages(versions, siteLanguage): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/routes.ts:40
+Defined in: github-wiki-to-md/lib/wiki/routes.ts:42
 
 Every language with output.
 

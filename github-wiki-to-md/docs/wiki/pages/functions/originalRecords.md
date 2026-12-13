@@ -7,11 +7,12 @@ function originalRecords(
    history, 
    pages, 
    meta, 
-   supportedLanguages
+   supportedLanguages, 
+   settings?
 ): Map<string, OriginalPage>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:124
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:131
 
 The original pages of this build.
 
@@ -23,6 +24,7 @@ The original pages of this build.
 | `pages` | readonly `string`[] | The generated page file names. |
 | `meta` | `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | The META rows. |
 | `supportedLanguages` | readonly `string`[] | The site's declared languages. |
+| `settings?` | [`LanguageSettings`](../interfaces/LanguageSettings.md) | The caller's detector and default, if any. |
 
 ## Returns
 

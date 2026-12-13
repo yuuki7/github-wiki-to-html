@@ -3,10 +3,10 @@
 # Function: renderMarkdown()
 
 ```ts
-function renderMarkdown(host, prepared): Map<string, string>;
+function renderMarkdown(host, prepared): Map<string, OutputContent>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:149
+Defined in: github-wiki-to-md/lib/wiki/build.ts:174
 
 Every output of a prepared wiki.
 
@@ -19,6 +19,6 @@ Every output of a prepared wiki.
 
 ## Returns
 
-`Map`\<`string`, `string`\>
+`Map`\<`string`, [`OutputContent`](../../write/type-aliases/OutputContent.md)\>
 
 Output path to content.

@@ -14,6 +14,12 @@ Re-exports [isSafeSlug](../slugs/functions/isSafeSlug.md)
 
 ***
 
+### isSpecialPage
+
+Re-exports [isSpecialPage](../wiki/special/functions/isSpecialPage.md)
+
+***
+
 ### normalizeLanguage
 
 Re-exports [normalizeLanguage](../language/functions/normalizeLanguage.md)
@@ -23,6 +29,18 @@ Re-exports [normalizeLanguage](../language/functions/normalizeLanguage.md)
 ### slugForTitle
 
 Re-exports [slugForTitle](../slugs/functions/slugForTitle.md)
+
+***
+
+### SPECIAL\_PAGE\_NAMES
+
+Re-exports [SPECIAL_PAGE_NAMES](../wiki/special/variables/SPECIAL_PAGE_NAMES.md)
+
+***
+
+### SpecialPageName
+
+Re-exports [SpecialPageName](../wiki/special/type-aliases/SpecialPageName.md)
 
 ***
 

@@ -10,7 +10,7 @@ function renderPage(
 ): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:42
+Defined in: github-wiki-to-md/lib/wiki/front-matter.ts:147
 
 One page's body as GFM.
 
@@ -18,7 +18,7 @@ One page's body as GFM.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `host` | [`OutputHost`](../../output-host/interfaces/OutputHost.md) | The wiki it is read from. |
+| `host` | [`BodyHost`](../interfaces/BodyHost.md) | The wiki it is read from. |
 | `name` | `string` | The page file name. |
 | `routes?` | [`LinkRoutes`](../../../markdown/names/type-aliases/LinkRoutes.md) | The link routes of the language rendered. |
 

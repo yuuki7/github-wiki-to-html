@@ -7,11 +7,12 @@ function pageLanguage(
    history, 
    page, 
    meta, 
-   supportedLanguages
-): string;
+   supportedLanguages, 
+   settings?
+): string | null;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:101
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:96
 
 The effective language of a page.
 
@@ -23,9 +24,10 @@ The effective language of a page.
 | `page` | `string` | The page file name. |
 | `meta` | `ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\> | The META rows. |
 | `supportedLanguages` | readonly `string`[] | The site's declared languages. |
+| `settings?` | [`LanguageSettings`](../interfaces/LanguageSettings.md) | The caller's detector and default, if any. |
 
 ## Returns
 
-`string`
+`string` \| `null`
 
-The META language, or a normalized detection, English by default.
+The META language, a normalized detection, or null.

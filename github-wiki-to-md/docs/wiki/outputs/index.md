@@ -2,13 +2,11 @@
 
 # wiki/outputs
 
-The page outputs: an article's front matter, the special pages, the
-translations, and the redirect rows.
+The redirect outputs: one redirect page per META.md redirect row.
 
 ## Functions
 
 | Function | Description |
 | ------ | ------ |
-| [articleFrontMatter](functions/articleFrontMatter.md) | An article's front matter. |
-| [redirectOutputs](functions/redirectOutputs.md) | One redirect page per redirect row. |
-| [specialOutput](functions/specialOutput.md) | A special page's output, in the site's language when it has one. |
+| [redirectFrontMatter](functions/redirectFrontMatter.md) | A redirect row's front matter. |
+| [redirectOutputs](functions/redirectOutputs.md) | One redirect page per redirect row, in the directory of the row's normalized language: the language the page had under that name. |

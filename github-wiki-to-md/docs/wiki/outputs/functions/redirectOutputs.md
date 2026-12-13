@@ -6,9 +6,10 @@
 function redirectOutputs(host, meta): Map<string, string>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/outputs.ts:104
+Defined in: github-wiki-to-md/lib/wiki/outputs.ts:39
 
-One redirect page per redirect row.
+One redirect page per redirect row, in the directory of the row's
+normalized language: the language the page had under that name.
 
 ## Parameters
 
@@ -21,4 +22,4 @@ One redirect page per redirect row.
 
 `Map`\<`string`, `string`\>
 
-Output path to content, in each row's normalized language directory.
+Output path to content.

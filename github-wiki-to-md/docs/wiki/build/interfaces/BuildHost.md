@@ -2,71 +2,47 @@
 
 # Interface: BuildHost
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:29
+Defined in: github-wiki-to-md/lib/wiki/build.ts:33
 
 What the build reads from the wiki, and the settings it runs with.
 
 ## Extends
 
-- [`MetaHost`](../../../meta/host/interfaces/MetaHost.md)
 - [`OutputHost`](../../output-host/interfaces/OutputHost.md)
 
 ## Properties
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-| <a id="property-history"></a> `history` | `readonly` | [`History`](../../../git/classes/History.md) | - | - | github-wiki-to-md/lib/wiki/build.ts:30 |
-| <a id="property-ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | - | github-wiki-to-md/lib/wiki/build.ts:32 |
-| <a id="property-metapath"></a> `metaPath` | `readonly` | `string` | - | - | github-wiki-to-md/lib/wiki/build.ts:31 |
-| <a id="property-prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:33 |
+| <a id="property-defaultlanguage"></a> `defaultLanguage` | `readonly` | `string` \| `null` | The fallback language, when the caller supplied one. | - | github-wiki-to-md/lib/wiki/build.ts:49 |
+| <a id="property-detectlanguage"></a> `detectLanguage` | `readonly` | \| [`LanguageDetector`](../../../language/type-aliases/LanguageDetector.md) \| `null` | The language detector, when the caller supplied one. | - | github-wiki-to-md/lib/wiki/build.ts:46 |
+| <a id="property-history"></a> `history` | `readonly` | [`History`](../../../git/classes/History.md) | - | - | github-wiki-to-md/lib/wiki/build.ts:34 |
+| <a id="property-ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | - | - | github-wiki-to-md/lib/wiki/build.ts:36 |
+| <a id="property-metadata"></a> `metadata` | `readonly` | [`MetaAccess`](../../../meta/access/classes/MetaAccess.md) | META.md: rows, sync, write. | - | github-wiki-to-md/lib/wiki/build.ts:40 |
+| <a id="property-metapath"></a> `metaPath` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:35 |
+| <a id="property-prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | - | - | github-wiki-to-md/lib/wiki/build.ts:37 |
 | <a id="property-sitelanguage"></a> `siteLanguage` | `public` | `string` \| `null` | The site's default language. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`siteLanguage`](../../output-host/interfaces/OutputHost.md#property-sitelanguage) | github-wiki-to-md/lib/wiki/output-host.ts:27 |
-| <a id="property-supportedlanguages"></a> `supportedLanguages` | `public` | readonly `string`[] | The languages the site declares. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`supportedLanguages`](../../../meta/host/interfaces/MetaHost.md#property-supportedlanguages) | github-wiki-to-md/lib/meta/host.ts:20 |
-| <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `public` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | [`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`ungeneratedPages`](../../../meta/host/interfaces/MetaHost.md#property-ungeneratedpages) | github-wiki-to-md/lib/meta/host.ts:23 |
+| <a id="property-supportedlanguages"></a> `supportedLanguages` | `public` | readonly `string`[] | The languages the site declares. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`supportedLanguages`](../../output-host/interfaces/OutputHost.md#property-supportedlanguages) | github-wiki-to-md/lib/wiki/output-host.ts:21 |
+| <a id="property-ungeneratedpages"></a> `ungeneratedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | - | github-wiki-to-md/lib/wiki/build.ts:43 |
 | <a id="property-unlistedpages"></a> `unlistedPages` | `public` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | [`OutputHost`](../../output-host/interfaces/OutputHost.md).[`unlistedPages`](../../output-host/interfaces/OutputHost.md#property-unlistedpages) | github-wiki-to-md/lib/wiki/output-host.ts:24 |
 
 ## Methods
 
-### getChangedPaths()
-
-```ts
-getChangedPaths(fromRef): string[] | null;
-```
-
-Defined in: github-wiki-to-md/lib/meta/host.ts:26
-
-Paths changed since a ref.
-
-#### Parameters
-
-| Parameter | Type |
-| ------ | ------ |
-| `fromRef` | `string` \| `null` |
-
-#### Returns
-
-`string`[] \| `null`
-
-#### Inherited from
-
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getChangedPaths`](../../../meta/host/interfaces/MetaHost.md#getchangedpaths)
-
-***
-
 ### getCommitBounds()
 
 ```ts
-getCommitBounds(path): CommitBounds;
+getCommitBounds(page): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:14
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:18
 
-The commits touching a path.
+The commits touching a page.
 
 #### Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `path` | `string` |
+| `page` | `string` |
 
 #### Returns
 
@@ -74,7 +50,7 @@ The commits touching a path.
 
 #### Inherited from
 
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getCommitBounds`](../../../meta/host/interfaces/MetaHost.md#getcommitbounds)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md).[`getCommitBounds`](../../output-host/interfaces/OutputHost.md#getcommitbounds)
 
 ***
 
@@ -98,29 +74,19 @@ The wiki's link index.
 
 ***
 
-### getRenameHistory()
+### getMeta()
 
 ```ts
-getRenameHistory(path): string[];
+getMeta(): ReadonlyMap<string, MetaRow>;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:11
+Defined in: github-wiki-to-md/lib/wiki/build.ts:52
 
-The names a path was renamed from.
-
-#### Parameters
-
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+The META rows, as last read or synced.
 
 #### Returns
 
-`string`[]
-
-#### Inherited from
-
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getRenameHistory`](../../../meta/host/interfaces/MetaHost.md#getrenamehistory)
+`ReadonlyMap`\<`string`, [`MetaRow`](../../../meta/row/interfaces/MetaRow.md)\>
 
 ***
 
@@ -130,7 +96,7 @@ The names a path was renamed from.
 getText(name): string;
 ```
 
-Defined in: github-wiki-to-md/lib/meta/host.ts:17
+Defined in: github-wiki-to-md/lib/wiki/output-host.ts:12
 
 A page's text.
 
@@ -146,4 +112,4 @@ A page's text.
 
 #### Inherited from
 
-[`MetaHost`](../../../meta/host/interfaces/MetaHost.md).[`getText`](../../../meta/host/interfaces/MetaHost.md#gettext)
+[`OutputHost`](../../output-host/interfaces/OutputHost.md).[`getText`](../../output-host/interfaces/OutputHost.md#gettext)

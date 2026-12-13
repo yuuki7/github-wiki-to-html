@@ -6,10 +6,6 @@ Defined in: github-wiki-to-md/lib/meta/host.ts:9
 
 What the sync needs from the wiki: history queries, page text and build settings.
 
-## Extended by
-
-- [`BuildHost`](../../../wiki/build/interfaces/BuildHost.md)
-
 ## Properties
 
 | Property | Type | Description | Defined in |

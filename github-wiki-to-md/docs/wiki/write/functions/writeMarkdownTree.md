@@ -6,7 +6,7 @@
 function writeMarkdownTree(targetDir, outputs): void;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/write.ts:64
+Defined in: github-wiki-to-md/lib/wiki/write.ts:70
 
 Writes every output, then removes stale generated files.
 
@@ -15,7 +15,7 @@ Writes every output, then removes stale generated files.
 | Parameter | Type |
 | ------ | ------ |
 | `targetDir` | `string` |
-| `outputs` | `ReadonlyMap`\<`string`, `string`\> |
+| `outputs` | `ReadonlyMap`\<`string`, [`OutputContent`](../type-aliases/OutputContent.md)\> |
 
 ## Returns
 

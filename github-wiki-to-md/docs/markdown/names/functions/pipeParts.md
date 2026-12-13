@@ -6,7 +6,7 @@
 function pipeParts(ref): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/markdown/names.ts:119
+Defined in: github-wiki-to-md/lib/markdown/names.ts:135
 
 A wikilink's pipe parts, stripped, trailing empties dropped.
 

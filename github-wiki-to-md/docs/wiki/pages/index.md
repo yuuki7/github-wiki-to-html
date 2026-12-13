@@ -9,8 +9,8 @@ link index, the originals and their languages.
 
 | Interface | Description |
 | ------ | ------ |
+| [LanguageSettings](interfaces/LanguageSettings.md) | The language fallbacks a caller may supply: a detector, and a default. |
 | [OriginalPage](interfaces/OriginalPage.md) | One original page: its file name in the wiki, and its own language. |
-| [Page](interfaces/Page.md) | One page of the wiki, as a reader sees it. |
 
 ## Functions
 

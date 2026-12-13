@@ -36,5 +36,5 @@ image readings wikilinks share.
 | [indexLookup](functions/indexLookup.md) | Exact spelling first, then the folded key. |
 | [isImageTarget](functions/isImageTarget.md) | Whether a wikilink names an image, by extension alone. |
 | [isTocLiteral](functions/isTocLiteral.md) | Whether a wikilink body is a literal TOC marker, left as written. |
-| [linkDestination](functions/linkDestination.md) | A URL as an angle-bracketed Markdown destination. |
+| [linkDestination](functions/linkDestination.md) | A URL as a Markdown destination, angle-bracketed only when it must be. |
 | [pipeParts](functions/pipeParts.md) | A wikilink's pipe parts, stripped, trailing empties dropped. |

@@ -6,7 +6,7 @@
 function resolveWiki(host): ResolvedWiki;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/build.ts:123
+Defined in: github-wiki-to-md/lib/wiki/build.ts:147
 
 Resolves the wiki once: pages, META.md, languages and routes.
 

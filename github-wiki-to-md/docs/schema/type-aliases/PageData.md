@@ -8,4 +8,4 @@ type PageData = z.infer<typeof pageSchema>;
 
 Defined in: github-wiki-to-md/lib/schema.ts:81
 
-One content file's front matter, by page kind.
+One content file's front matter, by page type.

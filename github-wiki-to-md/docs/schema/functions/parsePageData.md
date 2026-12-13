@@ -7,7 +7,6 @@ function parsePageData(data, filePath):
   | {
   author: string;
   creation_date: string;
-  kind: "article";
   language: string;
   listed?: boolean;
   modified_date: string;
@@ -15,19 +14,20 @@ function parsePageData(data, filePath):
   slug: string;
   title: string;
   translation?: boolean;
+  type: "article";
 }
   | {
-  kind: "redirect";
   language: string;
   slug: string;
   target_slug: string;
   title: string;
+  type: "redirect";
 }
   | {
-  kind: "special";
   language?: string;
   slug: string;
   title: string;
+  type: "special";
 };
 ```
 
@@ -47,7 +47,6 @@ Validates one content file's front matter.
   \| \{
   `author`: `string`;
   `creation_date`: `string`;
-  `kind`: `"article"`;
   `language`: `string`;
   `listed?`: `boolean`;
   `modified_date`: `string`;
@@ -55,19 +54,20 @@ Validates one content file's front matter.
   `slug`: `string`;
   `title`: `string`;
   `translation?`: `boolean`;
+  `type`: `"article"`;
 \}
   \| \{
-  `kind`: `"redirect"`;
   `language`: `string`;
   `slug`: `string`;
   `target_slug`: `string`;
   `title`: `string`;
+  `type`: `"redirect"`;
 \}
   \| \{
-  `kind`: `"special"`;
   `language?`: `string`;
   `slug`: `string`;
   `title`: `string`;
+  `type`: `"special"`;
 \}
 
 The parsed data, with defaults filled.

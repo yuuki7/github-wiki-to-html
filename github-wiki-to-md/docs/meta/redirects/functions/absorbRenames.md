@@ -19,7 +19,7 @@ the page's current one), retargeting redirects whose target was renamed away.
 
 | Parameter | Type |
 | ------ | ------ |
-| `host` | [`MetaHost`](../../host/interfaces/MetaHost.md) |
+| `host` | `Pick`\<[`MetaHost`](../../host/interfaces/MetaHost.md), `"getRenameHistory"`\> |
 | `pages` | readonly `string`[] |
 | `rows` | `Map`\<`string`, [`MetaRow`](../../row/interfaces/MetaRow.md)\> |
 

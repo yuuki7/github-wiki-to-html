@@ -14,7 +14,7 @@ The wiki's git history through es-git: one walk feeds commit bounds, renames and
 getChangedPaths(fromRef): string[] | null;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:127
+Defined in: github-wiki-to-md/lib/git/index.ts:135
 
 Paths changed since a ref; null means everything changed.
 
@@ -36,7 +36,7 @@ Paths changed since a ref; null means everything changed.
 getCommitBounds(path): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:87
+Defined in: github-wiki-to-md/lib/git/index.ts:95
 
 The oldest and newest commits touching a path, renames followed.
 
@@ -58,7 +58,7 @@ The oldest and newest commits touching a path, renames followed.
 getEntryObject(entry): GitObject;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:56
+Defined in: github-wiki-to-md/lib/git/index.ts:59
 
 The git object a tree entry names.
 
@@ -80,7 +80,7 @@ The git object a tree entry names.
 getHeadCommit(): Commit;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:46
+Defined in: github-wiki-to-md/lib/git/index.ts:49
 
 The HEAD commit.
 
@@ -96,7 +96,7 @@ The HEAD commit.
 getHeadId(): string;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:41
+Defined in: github-wiki-to-md/lib/git/index.ts:44
 
 The HEAD commit id.
 
@@ -112,7 +112,7 @@ The HEAD commit id.
 getHeadTree(): Tree;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:51
+Defined in: github-wiki-to-md/lib/git/index.ts:54
 
 The HEAD tree.
 
@@ -128,7 +128,7 @@ The HEAD tree.
 getRenameHistory(path): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:110
+Defined in: github-wiki-to-md/lib/git/index.ts:118
 
 The names a path was renamed from, most recent first.
 
@@ -150,7 +150,7 @@ The names a path was renamed from, most recent first.
 getRootEntries(): TreeEntry[];
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:61
+Defined in: github-wiki-to-md/lib/git/index.ts:64
 
 Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 
@@ -166,9 +166,9 @@ Every entry in the HEAD tree's root (the wiki is flat: no subtrees).
 getText(name): string;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:71
+Defined in: github-wiki-to-md/lib/git/index.ts:74
 
-A file's text, LF-normalized with invalid UTF-8 replaced.
+A file's text, LF-normalized with invalid UTF-8 replaced; read once and kept.
 
 #### Parameters
 
@@ -188,7 +188,7 @@ A file's text, LF-normalized with invalid UTF-8 replaced.
 getTreeEntry(path, tree?): TreeEntry | null;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:66
+Defined in: github-wiki-to-md/lib/git/index.ts:69
 
 A path in the HEAD tree, or in the given one.
 
@@ -211,7 +211,7 @@ A path in the HEAD tree, or in the given one.
 static open(path): Promise<History>;
 ```
 
-Defined in: github-wiki-to-md/lib/git/index.ts:31
+Defined in: github-wiki-to-md/lib/git/index.ts:34
 
 #### Parameters
 

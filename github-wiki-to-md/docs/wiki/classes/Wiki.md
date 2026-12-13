@@ -2,30 +2,32 @@
 
 # Class: Wiki
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:36
+Defined in: github-wiki-to-md/lib/wiki/index.ts:29
 
-The Wikinder GitHub Wiki: its repository, pages, history and metadata, with
-the Markdown export as one capability. The export writes articles, special
-pages, redirects and image assets, and rewrites the wiki's META.md as a side
-effect. Translations are not its business: the site composes them.
+A GitHub Wiki repository: its pages, history and metadata, with the Markdown
+export as one capability. Reading a page reads that page; the export is the
+only operation that resolves the whole wiki.
 
 ## Implements
 
-- [`MetaHost`](../../meta/host/interfaces/MetaHost.md)
+- [`PageHost`](../page/interfaces/PageHost.md)
 - [`OutputHost`](../output-host/interfaces/OutputHost.md)
 
 ## Properties
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="history"></a> `history` | `readonly` | [`History`](../../git/classes/History.md) | - | github-wiki-to-md/lib/wiki/index.ts:37 |
-| <a id="ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | Whether the committed META.md is disregarded. | github-wiki-to-md/lib/wiki/index.ts:46 |
-| <a id="metapath"></a> `metaPath` | `readonly` | `string` | The wiki's META.md, read and written by the build. | github-wiki-to-md/lib/wiki/index.ts:58 |
-| <a id="prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | The wiki HEAD of the previous build, for an incremental META sync. | github-wiki-to-md/lib/wiki/index.ts:49 |
-| <a id="sitelanguage"></a> `siteLanguage` | `readonly` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/index.ts:52 |
-| <a id="supportedlanguages"></a> `supportedLanguages` | `readonly` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/index.ts:55 |
-| <a id="ungeneratedpages"></a> `ungeneratedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | github-wiki-to-md/lib/wiki/index.ts:40 |
-| <a id="unlistedpages"></a> `unlistedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/index.ts:43 |
+| <a id="defaultlanguage"></a> `defaultLanguage` | `readonly` | `string` \| `null` | The fallback language, when the caller supplied one. | github-wiki-to-md/lib/wiki/index.ts:57 |
+| <a id="detectlanguage"></a> `detectLanguage` | `readonly` | \| [`LanguageDetector`](../../language/type-aliases/LanguageDetector.md) \| `null` | The language detector, when the caller supplied one. | github-wiki-to-md/lib/wiki/index.ts:54 |
+| <a id="history"></a> `history` | `readonly` | [`History`](../../git/classes/History.md) | - | github-wiki-to-md/lib/wiki/index.ts:30 |
+| <a id="ignoremeta"></a> `ignoreMeta` | `readonly` | `boolean` | Whether the committed META.md is disregarded. | github-wiki-to-md/lib/wiki/index.ts:39 |
+| <a id="metadata"></a> `metadata` | `readonly` | [`MetaAccess`](../../meta/access/classes/MetaAccess.md) | META.md: rows, sync, write. | github-wiki-to-md/lib/wiki/index.ts:62 |
+| <a id="metapath"></a> `metaPath` | `readonly` | `string` \| `null` | The wiki's META.md, read and written by the build; null when none is used. | github-wiki-to-md/lib/wiki/index.ts:51 |
+| <a id="prevhead"></a> `prevHead` | `readonly` | `string` \| `null` | The wiki HEAD of the previous build, for an incremental META sync. | github-wiki-to-md/lib/wiki/index.ts:42 |
+| <a id="sitelanguage"></a> `siteLanguage` | `readonly` | `string` \| `null` | The site's default language. | github-wiki-to-md/lib/wiki/index.ts:45 |
+| <a id="supportedlanguages"></a> `supportedLanguages` | `readonly` | readonly `string`[] | The languages the site declares. | github-wiki-to-md/lib/wiki/index.ts:48 |
+| <a id="ungeneratedpages"></a> `ungeneratedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages never emitted as articles. | github-wiki-to-md/lib/wiki/index.ts:33 |
+| <a id="unlistedpages"></a> `unlistedPages` | `readonly` | `ReadonlySet`\<`string`\> | Pages kept out of the home list. | github-wiki-to-md/lib/wiki/index.ts:36 |
 
 ## Accessors
 
@@ -37,7 +39,7 @@ effect. Translations are not its business: the site composes them.
 get head(): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:125
+Defined in: github-wiki-to-md/lib/wiki/index.ts:109
 
 The wiki's HEAD commit id.
 
@@ -47,29 +49,23 @@ The wiki's HEAD commit id.
 
 ## Methods
 
-### getChangedPaths()
+### generatedPages()
 
 ```ts
-getChangedPaths(fromRef): string[] | null;
+generatedPages(): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:145
+Defined in: github-wiki-to-md/lib/wiki/index.ts:162
 
-Paths changed since a ref.
-
-#### Parameters
-
-| Parameter | Type |
-| ------ | ------ |
-| `fromRef` | `string` \| `null` |
+The Markdown pages this build generates.
 
 #### Returns
 
-`string`[] \| `null`
+`string`[]
 
 #### Implementation of
 
-[`MetaHost`](../../meta/host/interfaces/MetaHost.md).[`getChangedPaths`](../../meta/host/interfaces/MetaHost.md#getchangedpaths)
+[`PageHost`](../page/interfaces/PageHost.md).[`generatedPages`](../page/interfaces/PageHost.md#generatedpages)
 
 ***
 
@@ -79,7 +75,7 @@ Paths changed since a ref.
 getCommitBounds(page): CommitBounds;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:135
+Defined in: github-wiki-to-md/lib/wiki/index.ts:195
 
 The commits touching a page.
 
@@ -105,9 +101,9 @@ The commits touching a page.
 getLinkIndex(): LinkIndex;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:150
+Defined in: github-wiki-to-md/lib/wiki/index.ts:151
 
-The wiki's link index, built once.
+The link index, built once.
 
 #### Returns
 
@@ -122,16 +118,20 @@ The wiki's link index, built once.
 ### getMeta()
 
 ```ts
-getMeta(): Map<string, MetaRow>;
+getMeta(): ReadonlyMap<string, MetaRow>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:172
+Defined in: github-wiki-to-md/lib/wiki/index.ts:136
 
-The META.md rows this build synced, by slug.
+The META.md rows, as the file holds them (empty with ignoreMeta).
 
 #### Returns
 
-`Map`\<`string`, [`MetaRow`](../../meta/row/interfaces/MetaRow.md)\>
+`ReadonlyMap`\<`string`, [`MetaRow`](../../meta/row/interfaces/MetaRow.md)\>
+
+#### Implementation of
+
+[`PageHost`](../page/interfaces/PageHost.md).[`getMeta`](../page/interfaces/PageHost.md#getmeta)
 
 ***
 
@@ -141,7 +141,7 @@ The META.md rows this build synced, by slug.
 getPage(slug): Page | undefined;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:162
+Defined in: github-wiki-to-md/lib/wiki/index.ts:121
 
 The page with this slug, if the wiki has it.
 
@@ -153,7 +153,7 @@ The page with this slug, if the wiki has it.
 
 #### Returns
 
-[`Page`](../pages/interfaces/Page.md) \| `undefined`
+[`Page`](../page/classes/Page.md) \| `undefined`
 
 ***
 
@@ -163,39 +163,61 @@ The page with this slug, if the wiki has it.
 getPages(): Page[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:157
+Defined in: github-wiki-to-md/lib/wiki/index.ts:131
 
-The wiki's pages: the originals, and the special pages in the site's language.
+The wiki's pages: the generated originals, and the special pages.
 
 #### Returns
 
-[`Page`](../pages/interfaces/Page.md)[]
+[`Page`](../page/classes/Page.md)[]
 
 ***
 
-### getRenameHistory()
+### getRoutes()
 
 ```ts
-getRenameHistory(page): string[];
+getRoutes(language): LinkRoutes;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:130
+Defined in: github-wiki-to-md/lib/wiki/index.ts:179
 
-The names a page was renamed from.
+The link routes of one language: where internal links to each page point.
 
 #### Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `page` | `string` |
+| `language` | `string` |
 
 #### Returns
 
-`string`[]
+[`LinkRoutes`](../../markdown/names/type-aliases/LinkRoutes.md)
 
 #### Implementation of
 
-[`MetaHost`](../../meta/host/interfaces/MetaHost.md).[`getRenameHistory`](../../meta/host/interfaces/MetaHost.md#getrenamehistory)
+[`PageHost`](../page/interfaces/PageHost.md).[`getRoutes`](../page/interfaces/PageHost.md#getroutes)
+
+***
+
+### getSpecialPage()
+
+```ts
+getSpecialPage(name): Page | undefined;
+```
+
+Defined in: github-wiki-to-md/lib/wiki/index.ts:126
+
+The special page with this name (Home, _Header, _Footer, _Sidebar), if the wiki has it.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `"Home"` \| `"_Header"` \| `"_Footer"` \| `"_Sidebar"` |
+
+#### Returns
+
+[`Page`](../page/classes/Page.md) \| `undefined`
 
 ***
 
@@ -205,9 +227,9 @@ The names a page was renamed from.
 getText(name): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:140
+Defined in: github-wiki-to-md/lib/wiki/index.ts:116
 
-A page's text.
+A page's raw text, by file name.
 
 #### Parameters
 
@@ -225,19 +247,87 @@ A page's text.
 
 ***
 
-### toMarkdown()
+### hasPage()
 
 ```ts
-toMarkdown(): Map<string, string>;
+hasPage(name): boolean;
+```
+
+Defined in: github-wiki-to-md/lib/wiki/index.ts:157
+
+Whether the wiki holds a file.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
+
+#### Returns
+
+`boolean`
+
+#### Implementation of
+
+[`PageHost`](../page/interfaces/PageHost.md).[`hasPage`](../page/interfaces/PageHost.md#haspage)
+
+***
+
+### pageLanguage()
+
+```ts
+pageLanguage(name): string | null;
 ```
 
 Defined in: github-wiki-to-md/lib/wiki/index.ts:167
+
+The language of a page, by file name: a special page's is the site's.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
+
+#### Returns
+
+`string` \| `null`
+
+#### Implementation of
+
+[`PageHost`](../page/interfaces/PageHost.md).[`pageLanguage`](../page/interfaces/PageHost.md#pagelanguage)
+
+***
+
+### syncMeta()
+
+```ts
+syncMeta(): Map<string, MetaRow>;
+```
+
+Defined in: github-wiki-to-md/lib/wiki/index.ts:141
+
+META.md synchronized with the history (the whole wiki, on first use).
+
+#### Returns
+
+`Map`\<`string`, [`MetaRow`](../../meta/row/interfaces/MetaRow.md)\>
+
+***
+
+### toMarkdown()
+
+```ts
+toMarkdown(): Map<string, OutputContent>;
+```
+
+Defined in: github-wiki-to-md/lib/wiki/index.ts:188
 
 The Markdown export of every page, by path. Pure: nothing is written.
 
 #### Returns
 
-`Map`\<`string`, `string`\>
+`Map`\<`string`, [`OutputContent`](../write/type-aliases/OutputContent.md)\>
 
 ***
 
@@ -247,7 +337,7 @@ The Markdown export of every page, by path. Pure: nothing is written.
 writeMeta(): void;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:177
+Defined in: github-wiki-to-md/lib/wiki/index.ts:146
 
 Writes the synced rows back to the wiki's META.md, atomically.
 
@@ -263,17 +353,19 @@ Writes the synced rows back to the wiki's META.md, atomically.
 static open(repoPath, options?): Promise<Wiki>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/index.ts:87
+Defined in: github-wiki-to-md/lib/wiki/index.ts:101
 
 Opens a wiki repository, validating the language options once.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `repoPath` | `string` |
-| `options?` | [`WikiOptions`](../interfaces/WikiOptions.md) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `repoPath` | `string` | The repository's path. |
+| `options?` | [`WikiOptions`](../settings/interfaces/WikiOptions.md) | The build's settings. |
 
 #### Returns
 
 `Promise`\<`Wiki`\>
+
+The wiki.
