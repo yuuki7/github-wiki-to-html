@@ -7,8 +7,8 @@
 import path from "node:path";
 import { getSlug } from "../slugs.ts";
 import {
-  type LinkIndex,
-  type LinkRoutes,
+  type WikiLinkIndex,
+  type WikiLinkRoutes,
   escapeMarkdownText,
   escapeUrlPath,
   getImageParts,
@@ -22,11 +22,11 @@ import {
  * which may be absent (no canonicalization, no language prefix). Carried as one object instead of
  * threading the pair through every step.
  */
-export class LinkResolver {
-  readonly #getLinkIndex: LinkIndex | undefined;
-  readonly #routes: LinkRoutes | undefined;
+export class WikiLinkResolver {
+  readonly #getLinkIndex: WikiLinkIndex | undefined;
+  readonly #routes: WikiLinkRoutes | undefined;
 
-  constructor(getLinkIndex: LinkIndex | undefined, routes: LinkRoutes | undefined) {
+  constructor(getLinkIndex: WikiLinkIndex | undefined, routes: WikiLinkRoutes | undefined) {
     this.#getLinkIndex = getLinkIndex;
     this.#routes = routes;
   }

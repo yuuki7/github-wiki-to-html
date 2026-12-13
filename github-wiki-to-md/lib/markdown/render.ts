@@ -4,9 +4,9 @@
  */
 
 import { isImageTarget, isTocLiteral, wikilinkPattern } from "./names.ts";
-import { type TypedRange, getTypedRanges } from "./ranges.ts";
-import type { LinkIndex, LinkRoutes } from "./names.ts";
-import { LinkResolver } from "./resolver.ts";
+import { type WikiTypedRange, getTypedRanges } from "./ranges.ts";
+import type { WikiLinkIndex, WikiLinkRoutes } from "./names.ts";
+import { WikiLinkResolver } from "./resolver.ts";
 
 /**
  * Converts one page of GitHub Wiki Markdown to GFM.
@@ -16,13 +16,17 @@ import { LinkResolver } from "./resolver.ts";
  */
 export const render = (
   source: string,
-  options: { getLinkIndex?: LinkIndex | undefined; routes?: LinkRoutes | undefined } = {},
+  options: { getLinkIndex?: WikiLinkIndex | undefined; routes?: WikiLinkRoutes | undefined } = {},
 ): string => {
-  const resolver = new LinkResolver(options.getLinkIndex, options.routes);
+  const resolver = new WikiLinkResolver(options.getLinkIndex, options.routes);
   return rewrite(source, getTypedRanges(source, resolver), resolver);
 };
 
-const rewrite = (source: string, segments: TypedRange[], resolver: LinkResolver): string => {
+const rewrite = (
+  source: string,
+  segments: WikiTypedRange[],
+  resolver: WikiLinkResolver,
+): string => {
   let out = "";
   let position = 0;
   for (const segment of segments) {
@@ -33,7 +37,7 @@ const rewrite = (source: string, segments: TypedRange[], resolver: LinkResolver)
   return out + rewriteFragment(source.slice(position), resolver);
 };
 
-const rewriteFragment = (text: string, resolver: LinkResolver): string =>
+const rewriteFragment = (text: string, resolver: WikiLinkResolver): string =>
   text.replace(wikilinkPattern, (match, inner: string) => {
     const name = inner.trim();
     if (isTocLiteral(name)) {

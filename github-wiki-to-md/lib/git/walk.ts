@@ -5,8 +5,8 @@
  */
 
 import type { Repository, Tree } from "es-git";
-import { type CommitBounds, drain, warnUnlinkedRename } from "./support.ts";
-import type { CommitInfo, HistoryIndex } from "./support.ts";
+import { type WikiCommitBounds, drain, warnUnlinkedRename } from "./support.ts";
+import type { WikiCommitInfo, WikiHistoryIndex } from "./support.ts";
 
 /** The commit id a ref names, or null. */
 export const findCommit = (repo: Repository, ref: string): string | null => {
@@ -57,9 +57,9 @@ const treePaths = (repo: Repository, tree: { id(): string }): string[] => {
 const recordParentDiff = (
   context: {
     repo: Repository;
-    info: CommitInfo;
+    info: WikiCommitInfo;
     commitTree: Tree;
-    record: (path: string, info: CommitInfo) => void;
+    record: (path: string, info: WikiCommitInfo) => void;
     renames: Map<string, string>;
   },
   parentId: string,
@@ -94,10 +94,10 @@ const recordParentDiff = (
 };
 
 /** The one walk: commit bounds and the rename map, from each commit's diffs. */
-export const buildHistoryIndex = (repo: Repository): HistoryIndex => {
-  const bounds = new Map<string, CommitBounds>();
+export const buildHistoryIndex = (repo: Repository): WikiHistoryIndex => {
+  const bounds = new Map<string, WikiCommitBounds>();
   const renames = new Map<string, string>();
-  const record = (path: string, info: CommitInfo): void => {
+  const record = (path: string, info: WikiCommitInfo): void => {
     const current = bounds.get(path) ?? { earliest: null, latest: null };
     if (current.earliest === null || info.time < current.earliest.time) {
       current.earliest = info;
@@ -113,7 +113,7 @@ export const buildHistoryIndex = (repo: Repository): HistoryIndex => {
   let id: string | null;
   while ((id = walk.next()) !== null) {
     const commit = repo.getCommit(id);
-    const info: CommitInfo = {
+    const info: WikiCommitInfo = {
       id,
       author: commit.author().name,
       time: commit.time(),

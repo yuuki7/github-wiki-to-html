@@ -5,8 +5,8 @@
  */
 
 import { isSafeSlug, getSlug, getTitle } from "../slugs.ts";
-import type { MetaHost } from "./host.ts";
-import type { MetaRow } from "./row.ts";
+import type { WikiMetaHost } from "./host.ts";
+import type { WikiMetaRow } from "./row.ts";
 import { getBasenameSlug } from "./rows.ts";
 
 /**
@@ -14,7 +14,7 @@ import { getBasenameSlug } from "./rows.ts";
  * redirect can have, and letting the last page win would hide the ambiguity.
  */
 const dropContestedAliases = (
-  rows: Map<string, MetaRow>,
+  rows: Map<string, WikiMetaRow>,
   absorbedBy: ReadonlyMap<string, string[]>,
 ): void => {
   for (const [aliasSlug, claimants] of absorbedBy) {
@@ -42,9 +42,9 @@ const dropContestedAliases = (
  * the page's current one), retargeting redirects whose target was renamed away.
  */
 export const absorbRenames = (
-  host: Pick<MetaHost, "getRenameHistory">,
+  host: Pick<WikiMetaHost, "getRenameHistory">,
   pages: readonly string[],
-  rows: Map<string, MetaRow>,
+  rows: Map<string, WikiMetaRow>,
 ): void => {
   const absorbedBy = new Map<string, string[]>();
   for (const page of pages) {
@@ -105,7 +105,7 @@ export const absorbRenames = (
  * Flattens every redirect row onto the article it ultimately names.
  * @param rows - The rows to rewrite in place.
  */
-export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
+export const resolveRedirectRows = (rows: Map<string, WikiMetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null) {
       continue;
@@ -150,7 +150,7 @@ export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
 
 /** Drops redirect rows that would shadow a page or point at themselves. */
 export const pruneCollidingAliases = (
-  rows: Map<string, MetaRow>,
+  rows: Map<string, WikiMetaRow>,
   pages: readonly string[],
   ungeneratedPages: ReadonlySet<string>,
 ): void => {

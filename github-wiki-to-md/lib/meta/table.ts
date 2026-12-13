@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import { getSlug } from "../slugs.ts";
 import { isLegacyFormat, legacyLinesToCurrent } from "./legacy.ts";
-import { type MetaRow, parseRow } from "./row.ts";
+import { type WikiMetaRow, parseRow } from "./row.ts";
 
 /**
  * The rows already in META.md.
@@ -18,8 +18,8 @@ import { type MetaRow, parseRow } from "./row.ts";
 export const loadMeta = (
   metaPath: string,
   { ignoreMeta = false }: { ignoreMeta?: boolean } = {},
-): Map<string, MetaRow> => {
-  const rows = new Map<string, MetaRow>();
+): Map<string, WikiMetaRow> => {
+  const rows = new Map<string, WikiMetaRow>();
   if (ignoreMeta || !fs.existsSync(metaPath)) {
     return rows;
   }
@@ -67,7 +67,7 @@ export const loadMeta = (
  * ultimately names. A broken chain (a missing target or a cycle)
  * leaves the cell empty; the sync's resolution reports it.
  */
-const fillRedirectLanguages = (rows: Map<string, MetaRow>): void => {
+const fillRedirectLanguages = (rows: Map<string, WikiMetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null || row.language !== "") {
       continue;
@@ -90,9 +90,9 @@ const fillRedirectLanguages = (rows: Map<string, MetaRow>): void => {
 
 /** The article row a redirect ultimately names, or null for a broken chain. */
 export const getRedirectTargetRow = (
-  rows: ReadonlyMap<string, MetaRow>,
-  row: MetaRow,
-): MetaRow | null => {
+  rows: ReadonlyMap<string, WikiMetaRow>,
+  row: WikiMetaRow,
+): WikiMetaRow | null => {
   const seen = new Set([row.slug]);
   let current = row;
   while (current.redirectTo !== null) {

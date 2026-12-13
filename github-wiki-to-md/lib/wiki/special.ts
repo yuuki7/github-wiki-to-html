@@ -8,12 +8,12 @@
 export const SPECIAL_PAGE_NAMES = ["Home", "_Header", "_Footer", "_Sidebar"] as const;
 
 /** One of the special page names. */
-export type SpecialPageName = (typeof SPECIAL_PAGE_NAMES)[number];
+export type WikiSpecialPageName = (typeof SPECIAL_PAGE_NAMES)[number];
 
 /**
  * Whether a slug names a special page.
  * @param slug - The page slug.
  * @returns True for Home, _Header, _Footer or _Sidebar.
  */
-export const isSpecialPage = (slug: string): slug is SpecialPageName =>
+export const isSpecialPage = (slug: string): slug is WikiSpecialPageName =>
   (SPECIAL_PAGE_NAMES as readonly string[]).includes(slug);

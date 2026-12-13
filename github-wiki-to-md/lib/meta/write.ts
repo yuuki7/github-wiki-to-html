@@ -5,7 +5,7 @@
 
 import fs from "node:fs";
 import { getSlug } from "../slugs.ts";
-import { type MetaRow, metaTableHeader, renderTableLine } from "./row.ts";
+import { type WikiMetaRow, metaTableHeader, renderTableLine } from "./row.ts";
 import { getRedirectTargetRow } from "./table.ts";
 
 /**
@@ -13,7 +13,7 @@ import { getRedirectTargetRow } from "./table.ts";
  * @param metaPath - The META.md path.
  * @param rows - The rows to write, sorted; no write when the file already matches.
  */
-export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>): void => {
+export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, WikiMetaRow>): void => {
   const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...rows.values()].sort(
     (a, b) =>
@@ -68,7 +68,10 @@ export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>):
  * @param rows - All rows, for a redirect's target.
  * @returns The target's language left empty for a redirect.
  */
-export const getWrittenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
+export const getWrittenLanguage = (
+  row: WikiMetaRow,
+  rows: ReadonlyMap<string, WikiMetaRow>,
+): string => {
   if (row.redirectTo === null) {
     return row.language;
   }
@@ -103,7 +106,7 @@ export const getWrittenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaR
  * @param rows - All rows, for a redirect's target.
  * @returns Its own date, or its target's.
  */
-export const sortDate = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
+export const sortDate = (row: WikiMetaRow, rows: ReadonlyMap<string, WikiMetaRow>): string => {
   if (row.redirectTo === null) {
     return row.creationDate;
   }

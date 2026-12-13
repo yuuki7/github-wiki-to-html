@@ -7,17 +7,17 @@ import path from "node:path";
  * @packageDocumentation
  */
 
-import type { History } from "../git/index.ts";
-import type { LanguageDetector } from "../language.ts";
-import type { MetaRow } from "../meta/index.ts";
-import type { MetaAccess } from "../meta/access.ts";
+import type { WikiHistory } from "../git/index.ts";
+import type { WikiLanguageDetector } from "../language.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
+import type { WikiMetaAccess } from "../meta/access.ts";
 import { redirectRows } from "./redirects.ts";
 import { pageFrontMatter, renderPage } from "./front-matter.ts";
-import type { OutputHost } from "./output-host.ts";
+import type { WikiOutputHost } from "./output-host.ts";
 import { renderRedirectOutputs } from "./outputs.ts";
-import type { OutputContent } from "./write.ts";
+import type { WikiOutputContent } from "./write.ts";
 import {
-  type OriginalPage,
+  type WikiOriginalPage,
   collectPages,
   isImageAsset,
   getOriginalRecords,
@@ -29,21 +29,21 @@ import {
   verifyNoLanguageCollisions,
   getVersionMap,
 } from "./routes.ts";
-import type { LinkRoutes } from "../markdown/index.ts";
+import type { WikiLinkRoutes } from "../markdown/index.ts";
 import { SPECIAL_PAGE_NAMES } from "./special.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
-export interface BuildHost extends OutputHost {
-  readonly history: History;
+export interface WikiBuildHost extends WikiOutputHost {
+  readonly history: WikiHistory;
   readonly metaPath: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
 
   /** META.md: rows, sync, write. */
-  readonly metadata: MetaAccess;
+  readonly metadata: WikiMetaAccess;
 
   /** The META.md row for a slug, when META.md is in use. */
-  getMetadata(slug: string): MetaRow | undefined;
+  getMetadata(slug: string): WikiMetaRow | undefined;
 
   /** Whether the wiki has the page committed. */
   isCommitted(name: string): boolean;
@@ -52,24 +52,24 @@ export interface BuildHost extends OutputHost {
   readonly ungeneratedPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
-  readonly detectLanguage: LanguageDetector | null;
+  readonly detectLanguage: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
   readonly defaultLanguage: string | null;
 
   /** The META rows, as last read or synced. */
-  getMeta(): ReadonlyMap<string, MetaRow>;
+  getMeta(): ReadonlyMap<string, WikiMetaRow>;
 }
 
 /**
  * One output per article: front matter, then the rendered body.
  */
 const addArticleOutputs = (
-  outputs: Map<string, OutputContent>,
-  host: BuildHost,
-  originals: ReadonlyMap<string, OriginalPage>,
-  meta: ReadonlyMap<string, MetaRow>,
-  routes: ReadonlyMap<string, LinkRoutes>,
+  outputs: Map<string, WikiOutputContent>,
+  host: WikiBuildHost,
+  originals: ReadonlyMap<string, WikiOriginalPage>,
+  meta: ReadonlyMap<string, WikiMetaRow>,
+  routes: ReadonlyMap<string, WikiLinkRoutes>,
 ): void => {
   for (const [slug, original] of originals) {
     // The language is the original's, when one is known: unknown pages sit
@@ -85,9 +85,9 @@ const addArticleOutputs = (
  * The special pages, in the site's language when it has one.
  */
 const addSpecialOutputs = (
-  outputs: Map<string, OutputContent>,
-  host: BuildHost,
-  routes: ReadonlyMap<string, LinkRoutes>,
+  outputs: Map<string, WikiOutputContent>,
+  host: WikiBuildHost,
+  routes: ReadonlyMap<string, WikiLinkRoutes>,
 ): void => {
   for (const name of SPECIAL_PAGE_NAMES) {
     const fileName = `${name}.md`;
@@ -108,8 +108,8 @@ const addSpecialOutputs = (
  * so every emitted language directory gets its own copy.
  */
 const addImageAssetOutputs = (
-  outputs: Map<string, OutputContent>,
-  host: BuildHost,
+  outputs: Map<string, WikiOutputContent>,
+  host: WikiBuildHost,
   languages: readonly string[],
 ): void => {
   for (const entry of getRootEntries(host.history)) {
@@ -124,24 +124,24 @@ const addImageAssetOutputs = (
 };
 
 /** What one build resolves before it renders anything: pages, metadata, languages and link routes. */
-export interface ResolvedWiki {
+export interface WikiResolvedWiki {
   /** The rows of META.md, synced from the history. */
-  meta: Map<string, MetaRow>;
+  meta: Map<string, WikiMetaRow>;
 
   /** The original pages, by slug. */
-  originals: Map<string, OriginalPage>;
+  originals: Map<string, WikiOriginalPage>;
 
   /** The languages with output. */
   languages: string[];
 
   /** The link routes of each language. */
-  routes: Map<string, LinkRoutes>;
+  routes: Map<string, WikiLinkRoutes>;
 
   /** The root file names: what the wiki holds. */
   rootNames: Set<string>;
 
   /** The redirect rows: META.md's, or (with no META.md) read from the rename history. */
-  redirects: Map<string, MetaRow>;
+  redirects: Map<string, WikiMetaRow>;
 }
 
 /**
@@ -149,7 +149,7 @@ export interface ResolvedWiki {
  * @param host - The wiki and its settings.
  * @returns Everything the outputs and the page readers need.
  */
-export const resolveWiki = (host: BuildHost): ResolvedWiki => {
+export const resolveWiki = (host: WikiBuildHost): WikiResolvedWiki => {
   // The generated pages, and (when one is configured) META.md synced from
   // the history; the caller writes it back, not here.
   const pages = collectPages(host.history, host.ungeneratedPages);
@@ -177,10 +177,10 @@ export const resolveWiki = (host: BuildHost): ResolvedWiki => {
  * @returns Output path to content.
  */
 export const renderMarkdown = (
-  host: BuildHost,
-  prepared: ResolvedWiki,
-): Map<string, OutputContent> => {
-  const outputs = new Map<string, OutputContent>();
+  host: WikiBuildHost,
+  prepared: WikiResolvedWiki,
+): Map<string, WikiOutputContent> => {
+  const outputs = new Map<string, WikiOutputContent>();
 
   // Every output kind, into one map.
   addArticleOutputs(outputs, host, prepared.originals, prepared.meta, prepared.routes);

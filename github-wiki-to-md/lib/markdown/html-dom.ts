@@ -7,17 +7,17 @@
 import type { DefaultTreeAdapterMap } from "parse5";
 import { rawTextElements } from "./names.ts";
 
-type Tree = DefaultTreeAdapterMap;
-type ChildNode = Tree["childNode"];
-type ParentNode = Tree["parentNode"];
+type WikiTree = DefaultTreeAdapterMap;
+type WikiChildNode = WikiTree["childNode"];
+type WikiParentNode = WikiTree["parentNode"];
 
 /**
  * Whether a node stands inside a raw-text element.
  * @param node - The node.
  * @returns True for script, style, textarea or title ancestry.
  */
-export const isInsideRawText = (node: ChildNode): boolean => {
-  let current: ParentNode | null = node.parentNode;
+export const isInsideRawText = (node: WikiChildNode): boolean => {
+  let current: WikiParentNode | null = node.parentNode;
   while (current) {
     const tagName = "tagName" in current ? current.tagName : undefined;
     if (tagName !== undefined && rawTextElements.has(tagName)) {

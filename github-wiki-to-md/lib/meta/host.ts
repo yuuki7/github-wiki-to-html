@@ -3,15 +3,15 @@
  * @packageDocumentation
  */
 
-import type { CommitBounds } from "../git/index.ts";
+import type { WikiCommitBounds } from "../git/index.ts";
 
 /** What the sync needs from the wiki: history queries, page text and build settings. */
-export interface MetaHost {
+export interface WikiMetaHost {
   /** The names a path was renamed from. */
   getRenameHistory(path: string): string[];
 
   /** The commits touching a path. */
-  getCommitBounds(path: string): CommitBounds;
+  getCommitBounds(path: string): WikiCommitBounds;
 
   /** A page's text. */
   getText(name: string): string;

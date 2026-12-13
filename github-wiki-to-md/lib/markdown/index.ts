@@ -4,4 +4,9 @@
  */
 
 export { render } from "./render.ts";
-export { buildLinkIndex, imageFileExtensions, type LinkIndex, type LinkRoutes } from "./names.ts";
+export {
+  buildLinkIndex,
+  imageFileExtensions,
+  type WikiLinkIndex,
+  type WikiLinkRoutes,
+} from "./names.ts";

@@ -8,16 +8,16 @@ import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { type DefaultTreeAdapterMap, parseFragment, serialize } from "parse5";
 import { getImageParts, isImageTarget, isTocLiteral } from "./names.ts";
-import type { LinkResolver } from "./resolver.ts";
+import type { WikiLinkResolver } from "./resolver.ts";
 import { isInsideRawText } from "./html-dom.ts";
 
-type Tree = DefaultTreeAdapterMap;
+type WikiTree = DefaultTreeAdapterMap;
 
-type ParentNode = Tree["parentNode"];
+type WikiParentNode = WikiTree["parentNode"];
 
-type ChildNode = Tree["childNode"];
+type WikiChildNode = WikiTree["childNode"];
 
-type TextNode = Tree["textNode"];
+type WikiTextNode = WikiTree["textNode"];
 
 /** The URL prefix of each page, by slug, as linked from a page in one language. */
 
@@ -60,7 +60,10 @@ const splitStream = (serialized: string, marker: string, count: number): string[
 // survive serialization, each block is rewritten alone.
 
 /** Raw HTML blocks as one parse5 stream, wikilinks in text nodes rewritten. */
-export const rewriteHtmlStream = (blocks: readonly string[], resolver: LinkResolver): string[] => {
+export const rewriteHtmlStream = (
+  blocks: readonly string[],
+  resolver: WikiLinkResolver,
+): string[] => {
   if (blocks.length === 0) {
     return [];
   }
@@ -83,10 +86,10 @@ export const rewriteHtmlStream = (blocks: readonly string[], resolver: LinkResol
  * Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
  * element contents are left verbatim, as are attribute values.
  */
-const rewriteFragmentTextNodes = (parent: ParentNode, resolver: LinkResolver): void => {
+const rewriteFragmentTextNodes = (parent: WikiParentNode, resolver: WikiLinkResolver): void => {
   for (const node of [...parent.childNodes]) {
     if (node.nodeName === "#text") {
-      const value = (node as TextNode).value;
+      const value = (node as WikiTextNode).value;
       if (value.includes("[[") && !isInsideRawText(node)) {
         const replacements = buildWikilinkNodes(value, resolver);
         if (replacements.length > 0) {
@@ -98,11 +101,11 @@ const rewriteFragmentTextNodes = (parent: ParentNode, resolver: LinkResolver): v
     if (node.nodeName === "#comment" || node.nodeName === "#documentType") {
       continue;
     }
-    rewriteFragmentTextNodes(node as ParentNode, resolver);
+    rewriteFragmentTextNodes(node as WikiParentNode, resolver);
   }
 };
 
-const replaceNode = (node: ChildNode, replacements: ChildNode[]): void => {
+const replaceNode = (node: WikiChildNode, replacements: WikiChildNode[]): void => {
   const parent = node.parentNode;
   if (!parent) {
     return;
@@ -117,7 +120,7 @@ const replaceNode = (node: ChildNode, replacements: ChildNode[]): void => {
   parent.childNodes.splice(index, 1, ...replacements);
 };
 
-const createTextNode = (value: string): TextNode => ({
+const createTextNode = (value: string): WikiTextNode => ({
   nodeName: "#text",
   value,
   parentNode: null,
@@ -136,8 +139,8 @@ const escapeText = (value: string): string =>
  * A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
  * snippet it spells, so the tree is the parser's own shape.
  */
-const buildWikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
-  const nodes: ChildNode[] = [];
+const buildWikilinkNodes = (text: string, resolver: WikiLinkResolver): WikiChildNode[] => {
+  const nodes: WikiChildNode[] = [];
   let rest = text;
   for (;;) {
     const match = /!?\[\[([^[\]\n]+)\]\]/u.exec(rest);
@@ -157,7 +160,7 @@ const buildWikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] =
   return nodes;
 };
 
-const buildElements = (match: RegExpExecArray, resolver: LinkResolver): ChildNode[] => {
+const buildElements = (match: RegExpExecArray, resolver: WikiLinkResolver): WikiChildNode[] => {
   const inner = (match[1] ?? "").trim();
   if (isTocLiteral(inner)) {
     return [createTextNode(match[0])];
@@ -171,23 +174,23 @@ const buildElements = (match: RegExpExecArray, resolver: LinkResolver): ChildNod
   return getFragmentChildren(getAnchorSnippet(inner, resolver));
 };
 
-const getAnchorSnippet = (inner: string, resolver: LinkResolver): string => {
+const getAnchorSnippet = (inner: string, resolver: WikiLinkResolver): string => {
   const [href, label] = resolver.splitRef(inner);
   return `<a href="${escapeAttribute(href)}">${escapeText(label)}</a>`;
 };
 
-const getImageSnippet = (inner: string, resolver: LinkResolver): string => {
+const getImageSnippet = (inner: string, resolver: WikiLinkResolver): string => {
   const [rawTarget, rawAlt] = getImageParts(inner);
   const target = resolver.canonicalFileName(rawTarget);
   const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
   return `<img src="${escapeAttribute(target)}" alt="${escapeAttribute(alt)}">`;
 };
 
-const getFragmentChildren = (snippet: string): ChildNode[] => [
+const getFragmentChildren = (snippet: string): WikiChildNode[] => [
   ...parseFragment(snippet).childNodes,
 ];
 
-const rewriteHtmlBlock = (fragmentText: string, resolver: LinkResolver): string => {
+const rewriteHtmlBlock = (fragmentText: string, resolver: WikiLinkResolver): string => {
   const fragment = parseFragment(fragmentText);
   rewriteFragmentTextNodes(fragment, resolver);
   return serialize(fragment);

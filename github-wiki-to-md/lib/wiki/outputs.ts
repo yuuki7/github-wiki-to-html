@@ -3,11 +3,11 @@
  * @packageDocumentation
  */
 
-import type { MetaRow } from "../meta/index.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import { getSlug } from "../slugs.ts";
 import { renderFrontMatter } from "./front-matter.ts";
-import type { OutputHost } from "./output-host.ts";
+import type { WikiOutputHost } from "./output-host.ts";
 
 /**
  * A redirect row's front matter.
@@ -16,8 +16,8 @@ import type { OutputHost } from "./output-host.ts";
  * @returns The YAML block, the opening `---` included.
  */
 export const renderRedirectFrontMatter = (
-  host: Pick<OutputHost, "supportedLanguages">,
-  row: MetaRow,
+  host: Pick<WikiOutputHost, "supportedLanguages">,
+  row: WikiMetaRow,
 ): string => {
   const language = normalizeLanguage(row.language, null, host.supportedLanguages) ?? row.language;
   return renderFrontMatter({
@@ -37,8 +37,8 @@ export const renderRedirectFrontMatter = (
  * @returns Output path to content.
  */
 export const renderRedirectOutputs = (
-  host: OutputHost,
-  meta: ReadonlyMap<string, MetaRow>,
+  host: WikiOutputHost,
+  meta: ReadonlyMap<string, WikiMetaRow>,
 ): Map<string, string> => {
   const outputs = new Map<string, string>();
   for (const row of meta.values()) {

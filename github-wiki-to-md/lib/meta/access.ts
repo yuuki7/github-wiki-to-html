@@ -4,14 +4,14 @@
  * @packageDocumentation
  */
 
-import type { CommitBounds, History } from "../git/index.ts";
-import { type MetaHost, type MetaRow, loadMeta, syncMeta, writeMeta } from "./index.ts";
+import type { WikiCommitBounds, WikiHistory } from "../git/index.ts";
+import { type WikiMetaHost, type WikiMetaRow, loadMeta, syncMeta, writeMeta } from "./index.ts";
 import { WikiError } from "../wiki/errors.ts";
 import { collectPages } from "../wiki/pages.ts";
 
 /** What the metadata work needs from the wiki. */
-export interface MetaSource {
-  readonly history: History;
+export interface WikiMetaSource {
+  readonly history: WikiHistory;
   readonly metaPath: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
@@ -20,11 +20,11 @@ export interface MetaSource {
 }
 
 /** The wiki's metadata file, as one object. */
-export class MetaAccess implements MetaHost {
-  readonly #source: MetaSource;
-  #rows: Map<string, MetaRow> | null = null;
+export class WikiMetaAccess implements WikiMetaHost {
+  readonly #source: WikiMetaSource;
+  #rows: Map<string, WikiMetaRow> | null = null;
 
-  constructor(source: MetaSource) {
+  constructor(source: WikiMetaSource) {
     this.#source = source;
   }
 
@@ -32,7 +32,7 @@ export class MetaAccess implements MetaHost {
     return this.#source.history.getRenameHistory(page);
   }
 
-  getCommitBounds(page: string): CommitBounds {
+  getCommitBounds(page: string): WikiCommitBounds {
     return this.#source.history.getCommitBounds(page);
   }
 
@@ -58,7 +58,7 @@ export class MetaAccess implements MetaHost {
   }
 
   /** The rows as the file holds them; empty when no file is configured. */
-  rows(): ReadonlyMap<string, MetaRow> {
+  rows(): ReadonlyMap<string, WikiMetaRow> {
     const metaPath = this.#source.metaPath;
     this.#rows ??= metaPath
       ? loadMeta(metaPath, { ignoreMeta: this.#source.ignoreMeta })
@@ -67,7 +67,7 @@ export class MetaAccess implements MetaHost {
   }
 
   /** The rows synchronized with the history (the whole wiki, on first use). */
-  sync(): Map<string, MetaRow> {
+  sync(): Map<string, WikiMetaRow> {
     const metaPath = this.#source.metaPath;
     if (!metaPath) {
       this.#rows ??= new Map();

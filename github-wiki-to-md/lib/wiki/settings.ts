@@ -3,7 +3,7 @@
  * @packageDocumentation
  */
 
-import { type LanguageDetector, normalizeLanguage } from "../language.ts";
+import { type WikiLanguageDetector, normalizeLanguage } from "../language.ts";
 import { WikiError } from "./errors.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
@@ -20,14 +20,14 @@ export interface WikiOptions {
   supportedLanguages?: readonly string[];
 
   /** The language detector, or null (the default) for none. */
-  detectLanguage?: LanguageDetector;
+  detectLanguage?: WikiLanguageDetector;
 
   /** The language to fall back to when no row or detector names one. */
   defaultLanguage?: string;
 }
 
 /** The validated language settings. */
-export interface Settings {
+export interface WikiSettings {
   /** The declared languages, normalized and unique. */
   supported: string[];
 
@@ -40,7 +40,7 @@ export interface Settings {
  * @param options - The build's settings.
  * @returns The normalized languages.
  */
-export const resolveSettings = (options: WikiOptions): Settings => {
+export const resolveSettings = (options: WikiOptions): WikiSettings => {
   // A language that names nothing is an error, not a dropped entry.
   const supported = (options.supportedLanguages ?? []).map((code) => {
     const normalized = normalizeLanguage(code, null, options.supportedLanguages);

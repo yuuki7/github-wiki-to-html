@@ -5,11 +5,11 @@
  */
 
 import path from "node:path";
-import { type CommitBounds, commitIsoTime } from "../git/index.ts";
+import { type WikiCommitBounds, commitIsoTime } from "../git/index.ts";
 import { detectLanguage, normalizeLanguage } from "../language.ts";
 import { getTitle } from "../slugs.ts";
-import type { MetaHost } from "./host.ts";
-import type { MetaRow } from "./row.ts";
+import type { WikiMetaHost } from "./host.ts";
+import type { WikiMetaRow } from "./row.ts";
 
 /** A file name's slug: no directory, no .md. */
 export const getBasenameSlug = (page: string): string => path.basename(page, ".md");
@@ -34,11 +34,11 @@ export const getBasenameSlug = (page: string): string => path.basename(page, ".m
 
 /** The article row to inherit for a page: its slug, then its former names. */
 export const getInheritedRow = (
-  host: MetaHost,
-  previously: ReadonlyMap<string, MetaRow>,
+  host: WikiMetaHost,
+  previously: ReadonlyMap<string, WikiMetaRow>,
   page: string,
   slug: string,
-): MetaRow | null => {
+): WikiMetaRow | null => {
   const row = previously.get(slug);
   if (row && row.redirectTo === null) {
     return row;
@@ -61,7 +61,11 @@ export const getInheritedRow = (
 // a reviewed value.
 
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
-export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | null): MetaRow => {
+export const refreshRow = (
+  host: WikiMetaHost,
+  page: string,
+  previous: WikiMetaRow | null,
+): WikiMetaRow => {
   const slug = getBasenameSlug(page);
   const bounds = host.getCommitBounds(page);
   const last = bounds.latest;
@@ -87,7 +91,7 @@ export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | nul
  * Builds a fresh article row from git history (author and dates; fatal with no history) and the
  * page's detected language.
  */
-const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow => {
+const buildRow = (host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): WikiMetaRow => {
   const slug = getBasenameSlug(page);
   const resolved = bounds ?? host.getCommitBounds(page);
   const last = resolved.latest;

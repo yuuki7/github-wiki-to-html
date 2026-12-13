@@ -7,7 +7,7 @@
 import { getSlug } from "../slugs.ts";
 
 /** One row of META.md: a page or old name, with author, dates, language and redirect target. */
-export interface MetaRow {
+export interface WikiMetaRow {
   /** The row's page name, as a slug. */
   slug: string;
 
@@ -121,7 +121,7 @@ export const renderTableLine = (values: readonly string[]): string => {
  * @param lineNumber - Used in diagnostics, when known.
  * @returns The row, or null for a header, separator or blank line.
  */
-export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
+export const parseRow = (line: string, lineNumber?: number): WikiMetaRow | null => {
   const location = lineNumber === undefined ? "" : ` (line ${lineNumber})`;
   const cells = splitCells(line);
   if (cells.length === 0 || cells.every((cell) => /^-+$/u.test(cell))) {

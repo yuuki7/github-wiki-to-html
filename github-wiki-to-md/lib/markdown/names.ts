@@ -7,13 +7,13 @@
 import path from "node:path";
 
 /** The URL prefix of each page, by slug, as linked from a page in one language. */
-export type LinkRoutes = ReadonlyMap<string, string>;
+export type WikiLinkRoutes = ReadonlyMap<string, string>;
 
 /** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
 
 /** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
-export interface LinkIndex {
-  /** Page names by exact and folded key. */
+export interface WikiLinkIndex {
+  /** WikiPage names by exact and folded key. */
   pages: ReadonlyMap<string, string>;
 
   /** Asset names by exact and folded key. */
@@ -86,7 +86,7 @@ const buildNameIndex = (names: readonly string[]): Map<string, string> => {
 export const buildLinkIndex = (
   pageSlugs: readonly string[],
   assetNames: readonly string[],
-): LinkIndex => ({
+): WikiLinkIndex => ({
   pages: buildNameIndex(pageSlugs),
   files: buildNameIndex(assetNames),
 });
@@ -128,8 +128,8 @@ export const formatLinkDestination = (url: string): string => {
 };
 
 // Pipe parts of a wikilink, stripped: label then target for a link, target then options for an
-// image. Trailing empty parts vanish (Ruby's split), so [[Page|]] is a plain link to Page, while
-// [[Page| ]] keeps an empty label.
+// image. Trailing empty parts vanish (Ruby's split), so [[WikiPage|]] is a plain link to WikiPage, while
+// [[WikiPage| ]] keeps an empty label.
 
 /** A wikilink's pipe parts, stripped, trailing empties dropped. */
 export const getPipeParts = (ref: string): string[] => {

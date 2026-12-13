@@ -9,26 +9,26 @@ import path from "node:path";
 import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
 import { buildHistoryIndex, findCommit } from "./walk.ts";
 import {
-  type CommitBounds,
-  type CommitInfo,
-  type HistoryIndex,
+  type WikiCommitBounds,
+  type WikiCommitInfo,
+  type WikiHistoryIndex,
   drain,
   normalizeText,
 } from "./support.ts";
 
 export { commitIsoTime } from "./support.ts";
-export type { CommitBounds } from "./support.ts";
+export type { WikiCommitBounds } from "./support.ts";
 
 /** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */
-export class History {
+export class WikiHistory {
   readonly #repo: Repository;
   readonly #head: string;
 
   /** The repository's working directory. */
   readonly repoPath: string;
-  #index: HistoryIndex | null = null;
+  #index: WikiHistoryIndex | null = null;
 
-  // Page text by name: read once, so a page read for its language is not read again.
+  // WikiPage text by name: read once, so a page read for its language is not read again.
   #texts = new Map<string, string>();
 
   private constructor(repo: Repository, head: string, repoPath: string) {
@@ -37,13 +37,13 @@ export class History {
     this.repoPath = repoPath;
   }
 
-  static async open(path: string): Promise<History> {
+  static async open(path: string): Promise<WikiHistory> {
     const repo = await openRepository(path);
     const head = repo.head().target();
     if (!head) {
       throw new Error("HEAD does not name a commit");
     }
-    return new History(repo, head, path);
+    return new WikiHistory(repo, head, path);
   }
 
   /** The HEAD commit id. */
@@ -105,13 +105,13 @@ export class History {
   }
 
   /** The oldest and newest commits touching a path, renames followed. */
-  getCommitBounds(path: string): CommitBounds {
+  getCommitBounds(path: string): WikiCommitBounds {
     const { bounds } = this.getIndex();
 
     // A page's history is its path and every name it was renamed from: the
     // bounds are the extremes over all of them.
-    let earliest: CommitInfo | null = null;
-    let latest: CommitInfo | null = null;
+    let earliest: WikiCommitInfo | null = null;
+    let latest: WikiCommitInfo | null = null;
     for (const name of [path, ...this.getRenameHistory(path)]) {
       const found = bounds.get(name);
       if (!found) {
@@ -173,7 +173,7 @@ export class History {
   }
 
   /** The commit id a ref names, or null. */
-  private getIndex(): HistoryIndex {
+  private getIndex(): WikiHistoryIndex {
     this.#index ??= buildHistoryIndex(this.#repo);
     return this.#index;
   }

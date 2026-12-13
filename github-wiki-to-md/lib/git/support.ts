@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-export interface CommitInfo {
+export interface WikiCommitInfo {
   /** The commit id. */
   id: string;
 
@@ -18,17 +18,17 @@ export interface CommitInfo {
 /** The earliest and latest commits touching one page: its creation and last modification. */
 
 /** The earliest and latest commits touching one page: its creation and last modification. */
-export interface CommitBounds {
+export interface WikiCommitBounds {
   /** The oldest commit touching the page. */
-  earliest: CommitInfo | null;
+  earliest: WikiCommitInfo | null;
 
   /** The newest commit touching the page. */
-  latest: CommitInfo | null;
+  latest: WikiCommitInfo | null;
 }
 
-export interface HistoryIndex {
+export interface WikiHistoryIndex {
   /** Bounds by path, filled by the one history walk. */
-  bounds: Map<string, CommitBounds>;
+  bounds: Map<string, WikiCommitBounds>;
 
   /** Rename map: current path to the name it came from. */
   renames: Map<string, string>;

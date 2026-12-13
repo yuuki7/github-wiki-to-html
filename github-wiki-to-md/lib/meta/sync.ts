@@ -4,10 +4,10 @@
  * @packageDocumentation
  */
 
-import type { MetaHost } from "./host.ts";
+import type { WikiMetaHost } from "./host.ts";
 import { getTitle } from "../slugs.ts";
 import { absorbRenames, resolveRedirectRows, pruneCollidingAliases } from "./redirects.ts";
-import type { MetaRow } from "./row.ts";
+import type { WikiMetaRow } from "./row.ts";
 import { getBasenameSlug, getInheritedRow, refreshRow } from "./rows.ts";
 import { loadMeta } from "./table.ts";
 
@@ -26,11 +26,11 @@ import { loadMeta } from "./table.ts";
  * rows, and still absorb renames and prune aliases.
  */
 const syncUnchanged = (
-  host: MetaHost,
+  host: WikiMetaHost,
   pages: readonly string[],
-  previously: ReadonlyMap<string, MetaRow>,
-): Map<string, MetaRow> => {
-  const rows = new Map<string, MetaRow>(previously);
+  previously: ReadonlyMap<string, WikiMetaRow>,
+): Map<string, WikiMetaRow> => {
+  const rows = new Map<string, WikiMetaRow>(previously);
   const stillCurrent = new Set(pages.map(getBasenameSlug));
   for (const page of pages) {
     const slug = getBasenameSlug(page);
@@ -54,13 +54,13 @@ const syncUnchanged = (
   return rows;
 };
 
-/** The synced META rows for these pages; MetaHost says what it reads. */
+/** The synced META rows for these pages; WikiMetaHost says what it reads. */
 export const syncMeta = (
-  host: MetaHost,
+  host: WikiMetaHost,
   pages: readonly string[],
   metaPath: string,
   { ignoreMeta = false, prevHead = null }: { ignoreMeta?: boolean; prevHead?: string | null } = {},
-): Map<string, MetaRow> => {
+): Map<string, WikiMetaRow> => {
   // The rows as committed, and the paths touched since the last build
   // (null: no usable ref, so everything is rebuilt).
   const previously = loadMeta(metaPath, { ignoreMeta });
@@ -72,7 +72,7 @@ export const syncMeta = (
   }
 
   // Redirect rows survive as read; article rows are rebuilt below.
-  const rows = new Map<string, MetaRow>();
+  const rows = new Map<string, WikiMetaRow>();
   for (const row of previously.values()) {
     if (row.redirectTo !== null) {
       rows.set(row.slug, row);

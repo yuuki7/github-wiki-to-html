@@ -7,7 +7,7 @@
  */
 
 /** Names a text's language code. A placeholder today, for a local or cloud LLM later. */
-export type LanguageDetector = (text: string) => string;
+export type WikiLanguageDetector = (text: string) => string;
 
 /**
  * Characters whose Simplified and Traditional forms differ, in matching order; shared characters
@@ -93,7 +93,7 @@ export const normalizeLanguage = (
  * @param text - A page body.
  * @returns An ISO 639 code, `en` when nothing matches.
  */
-export const detectLanguage: LanguageDetector = (text: string): string => {
+export const detectLanguage: WikiLanguageDetector = (text: string): string => {
   if (/[\u3040-\u30ff]/u.test(text)) {
     return "ja";
   }

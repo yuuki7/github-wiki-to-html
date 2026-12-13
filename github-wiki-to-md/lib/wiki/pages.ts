@@ -5,14 +5,14 @@
  */
 
 import path from "node:path";
-import type { History } from "../git/index.ts";
-import { type LanguageDetector, normalizeLanguage } from "../language.ts";
-import type { MetaRow } from "../meta/index.ts";
+import type { WikiHistory } from "../git/index.ts";
+import { type WikiLanguageDetector, normalizeLanguage } from "../language.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
-import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
+import { type WikiLinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
 
 /** One original page: its file name in the wiki, and its own language. */
-export interface OriginalPage {
+export interface WikiOriginalPage {
   /** The file name in the wiki. */
   page: string;
 
@@ -42,7 +42,7 @@ export const isImageAsset = (name: string): boolean =>
  * @param history - The repository.
  * @returns The entries, subtrees and dotfiles left out.
  */
-export const getRootEntries = (history: History) =>
+export const getRootEntries = (history: WikiHistory) =>
   history.getRootEntries().filter((entry) => !entry.name().startsWith("."));
 
 /**
@@ -51,7 +51,10 @@ export const getRootEntries = (history: History) =>
  * @param ungeneratedPages - Pages never emitted as articles.
  * @returns Sorted root Markdown page names with safe slugs.
  */
-export const collectPages = (history: History, ungeneratedPages: ReadonlySet<string>): string[] =>
+export const collectPages = (
+  history: WikiHistory,
+  ungeneratedPages: ReadonlySet<string>,
+): string[] =>
   getRootEntries(history)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
@@ -64,7 +67,7 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
  * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
-export const buildSourceLinkIndex = (history: History): LinkIndex =>
+export const buildSourceLinkIndex = (history: WikiHistory): WikiLinkIndex =>
   buildLinkIndex(
     getRootEntries(history)
       .map((entry) => entry.name())
@@ -76,9 +79,9 @@ export const buildSourceLinkIndex = (history: History): LinkIndex =>
   );
 
 /** The language fallbacks a caller may supply: a detector, and a default. */
-export interface LanguageSettings {
+export interface WikiLanguageSettings {
   /** The language detector, when the caller has one. */
-  detect?: LanguageDetector | null;
+  detect?: WikiLanguageDetector | null;
 
   /** The language to fall back to when nothing else names one. */
   default?: string | null;
@@ -94,11 +97,11 @@ export interface LanguageSettings {
  * @returns The META language, a normalized detection, or null.
  */
 export const getPageLanguage = (
-  history: History,
+  history: WikiHistory,
   page: string,
   recordedLanguage: string | undefined,
   supportedLanguages: readonly string[],
-  { detect = null, default: defaultLanguage = null }: LanguageSettings = {},
+  { detect = null, default: defaultLanguage = null }: WikiLanguageSettings = {},
 ): string | null => {
   // The META row is the wiki's record; a detector (the caller's) reads the
   // text when there is one; the default is the last resort, and none means
@@ -125,13 +128,13 @@ export const getPageLanguage = (
  * @returns The originals by slug, each with its language.
  */
 export const getOriginalRecords = (
-  history: History,
+  history: WikiHistory,
   pages: readonly string[],
-  meta: ReadonlyMap<string, MetaRow>,
+  meta: ReadonlyMap<string, WikiMetaRow>,
   supportedLanguages: readonly string[],
-  settings: LanguageSettings = {},
-): Map<string, OriginalPage> => {
-  const records = new Map<string, OriginalPage>();
+  settings: WikiLanguageSettings = {},
+): Map<string, WikiOriginalPage> => {
+  const records = new Map<string, WikiOriginalPage>();
   for (const page of pages) {
     records.set(getBasenameSlug(page), {
       page,

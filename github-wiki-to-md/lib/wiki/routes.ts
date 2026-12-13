@@ -5,13 +5,13 @@
  */
 
 import { normalizeLanguage } from "../language.ts";
-import type { MetaRow } from "../meta/index.ts";
-import type { LinkRoutes } from "../markdown/index.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
+import type { WikiLinkRoutes } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
-import { getBasenameSlug, type OriginalPage } from "./pages.ts";
+import { getBasenameSlug, type WikiOriginalPage } from "./pages.ts";
 
 /** Which languages each page exists in: slug to language, true for a translation. */
-export type VersionMap = Map<string, Map<string, boolean>>;
+export type WikiVersionMap = Map<string, Map<string, boolean>>;
 
 /**
  * Which languages each page exists in.
@@ -19,7 +19,7 @@ export type VersionMap = Map<string, Map<string, boolean>>;
  * @param translations - The translations.
  * @returns Slug to language to "is a translation".
  */
-export const getVersionMap = (originals: ReadonlyMap<string, OriginalPage>): VersionMap => {
+export const getVersionMap = (originals: ReadonlyMap<string, WikiOriginalPage>): WikiVersionMap => {
   const versions = new Map<string, Map<string, boolean>>();
   for (const original of originals.values()) {
     const slug = getBasenameSlug(original.page);
@@ -62,8 +62,8 @@ export const getActiveLanguages = (
  * @param languages - The languages emitted.
  */
 export const verifyNoLanguageCollisions = (
-  originals: ReadonlyMap<string, OriginalPage>,
-  meta: ReadonlyMap<string, MetaRow>,
+  originals: ReadonlyMap<string, WikiOriginalPage>,
+  meta: ReadonlyMap<string, WikiMetaRow>,
   languages: readonly string[],
 ): void => {
   const codes = languages.map((code) => code.toLowerCase());
@@ -90,10 +90,10 @@ export const verifyNoLanguageCollisions = (
 export const getRoutesByLanguage = (
   languages: readonly string[],
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
-  meta: ReadonlyMap<string, MetaRow>,
+  meta: ReadonlyMap<string, WikiMetaRow>,
   supportedLanguages: readonly string[],
-): Map<string, LinkRoutes> => {
-  const result = new Map<string, LinkRoutes>();
+): Map<string, WikiLinkRoutes> => {
+  const result = new Map<string, WikiLinkRoutes>();
   for (const language of languages) {
     const routes = new Map<string, string>();
     for (const [slug, byLanguage] of versions) {
@@ -129,10 +129,10 @@ const getRoutePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: stri
  * @returns Slug to URL prefix.
  */
 export const getLanguageRoutes = (
-  meta: ReadonlyMap<string, MetaRow>,
+  meta: ReadonlyMap<string, WikiMetaRow>,
   language: string,
   supportedLanguages: readonly string[],
-): LinkRoutes => {
+): WikiLinkRoutes => {
   const routes = new Map<string, string>();
   for (const row of meta.values()) {
     if (row.redirectTo !== null) {

@@ -4,13 +4,13 @@
  * @packageDocumentation
  */
 
-import type { MetaRow } from "../meta/index.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
 import { absorbRenames, pruneCollidingAliases, resolveRedirectRows } from "../meta/index.ts";
 import { getTitle } from "../slugs.ts";
-import { getBasenameSlug, type OriginalPage } from "./pages.ts";
+import { getBasenameSlug, type WikiOriginalPage } from "./pages.ts";
 
 /** The rows a redirect output needs, and nothing else. */
-export interface RedirectSource {
+export interface WikiRedirectSource {
   readonly metaPath: string | null;
   readonly ungeneratedPages: ReadonlySet<string>;
   getRenameHistory(page: string): string[];
@@ -22,12 +22,12 @@ export interface RedirectSource {
  * name claimed twice is dropped with a warning.
  */
 export const redirectRows = (
-  host: RedirectSource,
+  host: WikiRedirectSource,
   pages: readonly string[],
-  meta: ReadonlyMap<string, MetaRow>,
-  originals: ReadonlyMap<string, OriginalPage>,
-): Map<string, MetaRow> => {
-  const rows = new Map<string, MetaRow>();
+  meta: ReadonlyMap<string, WikiMetaRow>,
+  originals: ReadonlyMap<string, WikiOriginalPage>,
+): Map<string, WikiMetaRow> => {
+  const rows = new Map<string, WikiMetaRow>();
   for (const row of meta.values()) {
     if (row.redirectTo !== null) {
       rows.set(row.slug, row);
@@ -37,7 +37,7 @@ export const redirectRows = (
     // The sync absorbed the renames already (and wrote them to META.md).
     return rows;
   }
-  const all = new Map<string, MetaRow>();
+  const all = new Map<string, WikiMetaRow>();
   for (const page of pages) {
     const slug = getBasenameSlug(page);
     all.set(slug, {

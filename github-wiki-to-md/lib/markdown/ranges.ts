@@ -10,10 +10,10 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { visit } from "unist-util-visit";
 import { rewriteHtmlStream } from "./html.ts";
-import type { LinkResolver } from "./resolver.ts";
+import type { WikiLinkResolver } from "./resolver.ts";
 import { formatDisplayMath, formatDollarMath } from "./math.ts";
 
-export interface TypedRange {
+export interface WikiTypedRange {
   /** First source offset. */
   start: number;
 
@@ -29,11 +29,11 @@ export interface TypedRange {
 // ranges are rewritten as Markdown.
 
 /** Verbatim and rewritten source ranges, cut at the parser's offsets. */
-export const getTypedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
-  const ranges: TypedRange[] = [];
+export const getTypedRanges = (source: string, resolver: WikiLinkResolver): WikiTypedRange[] => {
+  const ranges: WikiTypedRange[] = [];
 
   // Block HTML is rewritten as one stream, so it is gathered apart first.
-  const htmlBlocks: TypedRange[] = [];
+  const htmlBlocks: WikiTypedRange[] = [];
 
   // The parser records each node's source offsets, so ranges are cut from
   // the source itself, not recomputed from lines and columns.
@@ -95,17 +95,17 @@ export const getTypedRanges = (source: string, resolver: LinkResolver): TypedRan
  * @returns The extended range, or null.
  */
 const getCodeMathRange = (
-  node: { value: string; position?: SourcePosition | undefined },
+  node: { value: string; position?: WikiSourcePosition | undefined },
   index: number | undefined,
   parent: { children?: unknown[] } | undefined,
-): TypedRange | null => {
+): WikiTypedRange | null => {
   if (index === undefined || !parent?.children) {
     return null;
   }
   const children = parent.children as {
     type: string;
     value?: string;
-    position?: SourcePosition;
+    position?: WikiSourcePosition;
   }[];
   const before = children[index - 1];
   const after = children[index + 1];
@@ -132,7 +132,7 @@ const getCodeMathRange = (
 };
 
 /** The source offsets of a node: what the parser records. */
-interface SourcePosition {
+interface WikiSourcePosition {
   start: { offset?: number | undefined };
   end: { offset?: number | undefined };
 }
@@ -150,9 +150,9 @@ const getMathRange = (
     type: string;
     lang?: string | null | undefined;
     value: string;
-    position?: SourcePosition | undefined;
+    position?: WikiSourcePosition | undefined;
   },
-): TypedRange | null => {
+): WikiTypedRange | null => {
   const start = node.position?.start.offset;
   const end = node.position?.end.offset;
   if (start === undefined || end === undefined) {

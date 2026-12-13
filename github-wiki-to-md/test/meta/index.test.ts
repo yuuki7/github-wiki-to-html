@@ -9,13 +9,13 @@ import {
   splitCells,
   renderTableLine,
   getWrittenLanguage,
-  type MetaRow,
+  type WikiMetaRow,
 } from "../../lib/meta/index.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const row = (values: Partial<MetaRow> & { slug: string }): MetaRow => ({
+const row = (values: Partial<WikiMetaRow> & { slug: string }): WikiMetaRow => ({
   title: values.slug,
   author: "",
   creationDate: "",
@@ -108,7 +108,7 @@ test("a redirect's empty language cell is filled from its target on load", () =>
 });
 
 test("a redirect writes its language only when it differs from its target's", () => {
-  const rows = new Map<string, MetaRow>([
+  const rows = new Map<string, WikiMetaRow>([
     ["New", row({ slug: "New", title: "New", language: "ja" })],
     ["Same", row({ slug: "Same", title: "Same", language: "ja", redirectTo: "New" })],
     ["Other", row({ slug: "Other", title: "Other", language: "en", redirectTo: "New" })],
@@ -122,7 +122,7 @@ test("a redirect writes its language only when it differs from its target's", ()
 });
 
 test("a redirect chain is flattened onto its article", () => {
-  const rows = new Map<string, MetaRow>([
+  const rows = new Map<string, WikiMetaRow>([
     ["A", row({ slug: "A", title: "A", redirectTo: "B" })],
     ["B", row({ slug: "B", title: "B", redirectTo: "C" })],
     ["C", row({ slug: "C", title: "C" })],

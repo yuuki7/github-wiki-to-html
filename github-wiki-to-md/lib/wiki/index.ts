@@ -5,29 +5,29 @@
  */
 
 import path from "node:path";
-import { type CommitBounds, History } from "../git/index.ts";
-import type { LanguageDetector } from "../language.ts";
-import type { MetaRow } from "../meta/index.ts";
-import { MetaAccess } from "../meta/access.ts";
-import type { LinkIndex, LinkRoutes } from "../markdown/index.ts";
-import type { PageHost } from "./page.ts";
-import { type Page, readPage, readPages } from "./page.ts";
+import { type WikiCommitBounds, WikiHistory } from "../git/index.ts";
+import type { WikiLanguageDetector } from "../language.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
+import { WikiMetaAccess } from "../meta/access.ts";
+import type { WikiLinkIndex, WikiLinkRoutes } from "../markdown/index.ts";
+import type { WikiPageHost } from "./page.ts";
+import { type WikiPage, readPage, readPages } from "./page.ts";
 import { buildSourceLinkIndex } from "./pages.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
-import { SPECIAL_PAGE_NAMES, type SpecialPageName } from "./special.ts";
+import { SPECIAL_PAGE_NAMES, type WikiSpecialPageName } from "./special.ts";
 import { type WikiOptions, resolveSettings } from "./settings.ts";
 export type { WikiOptions } from "./settings.ts";
-import type { OutputHost } from "./output-host.ts";
-import type { OutputContent } from "./write.ts";
+import type { WikiOutputHost } from "./output-host.ts";
+import type { WikiOutputContent } from "./write.ts";
 
 /**
  * A GitHub Wiki repository: its pages, history and metadata, with the Markdown
  * export as one capability. Reading a page reads that page; the export is the
  * only operation that resolves the whole wiki.
  */
-export class Wiki implements PageHost, OutputHost {
-  readonly history: History;
+export class Wiki implements WikiPageHost, WikiOutputHost {
+  readonly history: WikiHistory;
 
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
@@ -51,7 +51,7 @@ export class Wiki implements PageHost, OutputHost {
   readonly metaPath: string | null;
 
   /** The language detector, when the caller supplied one. */
-  readonly detectLanguage: LanguageDetector | null;
+  readonly detectLanguage: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
   readonly defaultLanguage: string | null;
@@ -59,14 +59,14 @@ export class Wiki implements PageHost, OutputHost {
   /** META.md as last read or synced. */
 
   /** META.md: rows, sync, write. */
-  readonly metadata: MetaAccess;
+  readonly metadata: WikiMetaAccess;
 
   /** The link index, built on first use and kept: the tree does not change. */
-  #linkIndex: LinkIndex | null = null;
+  #linkIndex: WikiLinkIndex | null = null;
 
   private constructor(
     repoPath: string,
-    history: History,
+    history: WikiHistory,
     options: WikiOptions,
     supported: string[],
     siteLanguage: string | null,
@@ -87,7 +87,7 @@ export class Wiki implements PageHost, OutputHost {
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
     this.metaPath = options.metaPath ? path.resolve(options.metaPath) : null;
-    this.metadata = new MetaAccess(this);
+    this.metadata = new WikiMetaAccess(this);
     this.detectLanguage = options.detectLanguage ?? null;
     this.defaultLanguage = options.defaultLanguage ?? null;
   }
@@ -100,7 +100,7 @@ export class Wiki implements PageHost, OutputHost {
    */
   static async open(repoPath: string, options: WikiOptions = {}): Promise<Wiki> {
     const resolved = path.resolve(repoPath);
-    const history = await History.open(resolved);
+    const history = await WikiHistory.open(resolved);
     const { supported, siteLanguage } = resolveSettings(options);
     return new Wiki(resolved, history, options, supported, siteLanguage);
   }
@@ -118,27 +118,27 @@ export class Wiki implements PageHost, OutputHost {
   }
 
   /** The page with this slug, if the wiki has it. */
-  getPage(slug: string): Page | undefined {
+  getPage(slug: string): WikiPage | undefined {
     return readPage(this, slug);
   }
 
   /** The special page with this name (Home, _Header, _Footer, _Sidebar), if the wiki has it. */
-  getSpecialPage(name: SpecialPageName): Page | undefined {
+  getSpecialPage(name: WikiSpecialPageName): WikiPage | undefined {
     return this.getPage(name);
   }
 
   /** The wiki's pages: the generated originals, and the special pages. */
-  getPages(): Page[] {
+  getPages(): WikiPage[] {
     return readPages(this);
   }
 
   /** The META.md rows, as the file holds them (empty with ignoreMeta). */
-  getMeta(): ReadonlyMap<string, MetaRow> {
+  getMeta(): ReadonlyMap<string, WikiMetaRow> {
     return this.metadata.rows();
   }
 
   /** META.md synchronized with the history (the whole wiki, on first use). */
-  syncMeta(): Map<string, MetaRow> {
+  syncMeta(): Map<string, WikiMetaRow> {
     return this.metadata.sync();
   }
 
@@ -148,7 +148,7 @@ export class Wiki implements PageHost, OutputHost {
   }
 
   /** The link index, built once. */
-  getLinkIndex(): LinkIndex {
+  getLinkIndex(): WikiLinkIndex {
     this.#linkIndex ??= buildSourceLinkIndex(this.history);
     return this.#linkIndex;
   }
@@ -159,12 +159,12 @@ export class Wiki implements PageHost, OutputHost {
   }
 
   /** The META.md row for a slug, when META.md is in use; none otherwise. */
-  getMetadata(slug: string): MetaRow | undefined {
+  getMetadata(slug: string): WikiMetaRow | undefined {
     return this.metaPath ? this.getMeta().get(slug) : undefined;
   }
 
   /** The link routes of one language: where internal links to each page point. */
-  getRoutes(language: string): LinkRoutes {
+  getRoutes(language: string): WikiLinkRoutes {
     // Redirect rows are META.md's: with no META.md there is nothing to route.
     return this.metaPath
       ? getLanguageRoutes(this.getMeta(), language, this.supportedLanguages)
@@ -176,14 +176,14 @@ export class Wiki implements PageHost, OutputHost {
   // --- The export
 
   /** The Markdown export of every page, by path. Pure: nothing is written. */
-  toMarkdown(): Map<string, OutputContent> {
+  toMarkdown(): Map<string, WikiOutputContent> {
     this.syncMeta();
     return renderMarkdown(this, resolveWiki(this));
   }
 
   // --- The history queries the metadata sync reads
 
-  getCommitBounds(page: string): CommitBounds {
+  getCommitBounds(page: string): WikiCommitBounds {
     return this.metadata.getCommitBounds(page);
   }
 }

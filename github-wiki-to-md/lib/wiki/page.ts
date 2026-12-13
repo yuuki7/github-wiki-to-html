@@ -5,35 +5,35 @@
  * @packageDocumentation
  */
 
-import type { LinkRoutes } from "../markdown/index.ts";
-import type { History } from "../git/index.ts";
-import type { LanguageDetector } from "../language.ts";
+import type { WikiLinkRoutes } from "../markdown/index.ts";
+import type { WikiHistory } from "../git/index.ts";
+import type { WikiLanguageDetector } from "../language.ts";
 import { collectPages, getPageLanguage } from "./pages.ts";
 import { SPECIAL_PAGE_NAMES, isSpecialPage } from "./special.ts";
 import {
-  type BodyHost,
-  type FrontMatterHost,
+  type WikiBodyHost,
+  type WikiFrontMatterHost,
   pageFrontMatter,
   renderPage,
 } from "./front-matter.ts";
 import { renderRedirectFrontMatter } from "./outputs.ts";
 
 /** What a page reads from the wiki it belongs to. */
-export interface PageHost extends FrontMatterHost, BodyHost {
+export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   /** The link routes of one language. */
-  getRoutes(language: string): LinkRoutes;
+  getRoutes(language: string): WikiLinkRoutes;
 
   /** The languages the site declares. */
   readonly supportedLanguages: readonly string[];
 
   /** The wiki's repository history. */
-  readonly history: History;
+  readonly history: WikiHistory;
 
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
-  readonly detectLanguage: LanguageDetector | null;
+  readonly detectLanguage: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
   readonly defaultLanguage: string | null;
@@ -43,13 +43,13 @@ export interface PageHost extends FrontMatterHost, BodyHost {
 }
 
 /** One page: its slug, file name, language, and what it holds. */
-export class Page {
+export class WikiPage {
   readonly slug: string;
   readonly name: string;
   readonly language: string | null;
-  readonly #host: PageHost;
+  readonly #host: WikiPageHost;
 
-  constructor(host: PageHost, slug: string, name: string, language: string | null) {
+  constructor(host: WikiPageHost, slug: string, name: string, language: string | null) {
     this.#host = host;
     this.slug = slug;
     this.name = name;
@@ -87,7 +87,7 @@ export class Page {
  * @param slug - The page name.
  * @returns The page.
  */
-export const readPage = (host: PageHost, slug: string): Page | undefined => {
+export const readPage = (host: WikiPageHost, slug: string): WikiPage | undefined => {
   const name = `${slug}.md`;
   if (!host.history.hasFile(name)) {
     return undefined;
@@ -106,7 +106,7 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
           default: host.defaultLanguage,
         },
       );
-  return new Page(host, slug, name, language);
+  return new WikiPage(host, slug, name, language);
 };
 
 /**
@@ -114,7 +114,7 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
  * @param host - The wiki.
  * @returns The pages, in order.
  */
-export const readPages = (host: PageHost): Page[] => {
+export const readPages = (host: WikiPageHost): WikiPage[] => {
   const pages = collectPages(host.history, host.ungeneratedPages).map((name) =>
     readPage(host, name.slice(0, -".md".length)),
   );
@@ -123,5 +123,5 @@ export const readPages = (host: PageHost): Page[] => {
       pages.push(readPage(host, name));
     }
   }
-  return pages.filter((page): page is Page => page !== undefined);
+  return pages.filter((page): page is WikiPage => page !== undefined);
 };

@@ -75,10 +75,10 @@ const specialSchema = z
 const pageSchema = z.discriminatedUnion("type", [articleSchema, redirectSchema, specialSchema]);
 
 /** One article's front matter, as parsed. */
-export type ArticleData = z.infer<typeof articleSchema>;
+export type WikiArticleData = z.infer<typeof articleSchema>;
 
 /** One content file's front matter, by page type. */
-export type PageData = z.infer<typeof pageSchema>;
+export type WikiPageData = z.infer<typeof pageSchema>;
 
 /**
  * Validates one content file's front matter.
@@ -86,7 +86,7 @@ export type PageData = z.infer<typeof pageSchema>;
  * @param filePath - Named in the error.
  * @returns The parsed data, with defaults filled.
  */
-export const parsePageData = (data: unknown, filePath: string): PageData => {
+export const parsePageData = (data: unknown, filePath: string): WikiPageData => {
   const parsed = pageSchema.safeParse(data);
   if (!parsed.success) {
     const issues = parsed.error.issues

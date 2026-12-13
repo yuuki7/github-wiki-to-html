@@ -9,7 +9,7 @@ import { walkFiles } from "../platform/files.ts";
 import { isLanguageCode } from "../i18n/language.ts";
 import { missingVersions } from "../i18n/missing-versions.ts";
 import { parsePageData } from "@wikinder/github-wiki/schema";
-import type { ArticleData, PageData } from "@wikinder/github-wiki/schema";
+import type { WikiArticleData, WikiPageData } from "@wikinder/github-wiki/schema";
 import { defaultLanguage, supportedLanguages, type SiteConfig } from "../site-config.ts";
 import { readTranslations } from "./translations.ts";
 
@@ -18,11 +18,11 @@ export interface PageEntry {
   // versions keep distinct ids.
   id: string;
   filePath: string;
-  data: PageData;
+  data: WikiPageData;
   body: string;
 }
 
-export type ArticleEntry = PageEntry & { data: ArticleData };
+export type ArticleEntry = PageEntry & { data: WikiArticleData };
 // The data directory is the workspace's (data/ at the root), passed by the
 // build as DATA_DIR; a plain run falls back to the command's directory. No
 // unit test reads it -- they build their fixtures.

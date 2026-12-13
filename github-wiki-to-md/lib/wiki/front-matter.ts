@@ -5,11 +5,11 @@
  */
 
 import { stringify as stringifyYaml } from "yaml";
-import type { CommitBounds } from "../git/index.ts";
+import type { WikiCommitBounds } from "../git/index.ts";
 import { commitIsoTime } from "../git/index.ts";
-import type { MetaRow } from "../meta/index.ts";
+import type { WikiMetaRow } from "../meta/index.ts";
 import { getTitle } from "../slugs.ts";
-import { type LinkIndex, type LinkRoutes, render } from "../markdown/index.ts";
+import { type WikiLinkIndex, type WikiLinkRoutes, render } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
 import { isSpecialPage } from "./special.ts";
 
@@ -33,15 +33,15 @@ export const renderFrontMatter = (data: Record<string, string | boolean>): strin
 };
 
 /** What front matter reads from the wiki. */
-export interface FrontMatterHost {
+export interface WikiFrontMatterHost {
   /** The META.md rows as the file holds them. */
-  getMetadata(slug: string): MetaRow | undefined;
+  getMetadata(slug: string): WikiMetaRow | undefined;
 
   /** Whether the wiki has the page committed. */
   isCommitted(name: string): boolean;
 
   /** The commits touching a page. */
-  getCommitBounds(page: string): CommitBounds;
+  getCommitBounds(page: string): WikiCommitBounds;
 
   /** The site's language. */
   readonly siteLanguage: string | null;
@@ -51,12 +51,12 @@ export interface FrontMatterHost {
 }
 
 /** What a body render reads from the wiki. */
-export interface BodyHost {
+export interface WikiBodyHost {
   /** A page's text. */
   getText(name: string): string;
 
   /** The link index. */
-  getLinkIndex(): LinkIndex;
+  getLinkIndex(): WikiLinkIndex;
 }
 
 /**
@@ -69,10 +69,10 @@ export interface BodyHost {
  * @returns The author and the ISO dates.
  */
 const authorAndDates = (
-  host: { getCommitBounds(page: string): CommitBounds },
+  host: { getCommitBounds(page: string): WikiCommitBounds },
   page: string,
   slug: string,
-  row: MetaRow | undefined,
+  row: WikiMetaRow | undefined,
 ): { author: string; creationDate: string; modifiedDate: string } => {
   if (row) {
     return { author: row.author, creationDate: row.creationDate, modifiedDate: row.modifiedDate };
@@ -101,7 +101,7 @@ const authorAndDates = (
  * @returns The YAML block, the opening `---` included.
  */
 export const pageFrontMatter = (
-  host: FrontMatterHost,
+  host: WikiFrontMatterHost,
   name: string,
   slug: string,
   language: string | null,
@@ -151,5 +151,5 @@ export const pageFrontMatter = (
  * @param routes - The link routes of the language rendered.
  * @returns The rendered Markdown.
  */
-export const renderPage = (host: BodyHost, name: string, routes?: LinkRoutes): string =>
+export const renderPage = (host: WikiBodyHost, name: string, routes?: WikiLinkRoutes): string =>
   render(host.getText(name), { getLinkIndex: host.getLinkIndex(), routes });

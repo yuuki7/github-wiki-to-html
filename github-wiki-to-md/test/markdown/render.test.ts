@@ -70,17 +70,17 @@ test("gap markers never leak, whatever the blocks hold", () => {
 });
 
 test("page targets are canonicalized against the link index", () => {
-  const index = buildLinkIndex(["My-Page", "Bear-Arithmetic"], ["kuma.png"]);
-  assert.match(render("[[my page]]", { getLinkIndex: index }), /\[my page\]\(\/My-Page\)/u);
+  const index = buildLinkIndex(["My-WikiPage", "Bear-Arithmetic"], ["kuma.png"]);
+  assert.match(render("[[my page]]", { getLinkIndex: index }), /\[my page\]\(\/My-WikiPage\)/u);
   assert.match(render("[[BEAR-ARITHMETIC]]", { getLinkIndex: index }), /\(\/Bear-Arithmetic\)/u);
-  assert.match(render("[[label|my-page]]", { getLinkIndex: index }), /\[label\]\(\/My-Page\)/u);
+  assert.match(render("[[label|my-page]]", { getLinkIndex: index }), /\[label\]\(\/My-WikiPage\)/u);
 });
 
 test("an unmatched target keeps its written form", () => {
-  const index = buildLinkIndex(["My-Page"], []);
+  const index = buildLinkIndex(["My-WikiPage"], []);
   assert.match(
-    render("[[Missing Page]]", { getLinkIndex: index }),
-    /\[Missing Page\]\(\/Missing-Page\)/u,
+    render("[[Missing WikiPage]]", { getLinkIndex: index }),
+    /\[Missing WikiPage\]\(\/Missing-WikiPage\)/u,
   );
 });
 
@@ -132,7 +132,7 @@ test("[[_TOC_]] and [[__TOC__]] pass through verbatim", () => {
 
 test("a long label still converts", () => {
   const label = "x".repeat(450);
-  assert.match(render(`[[${label}|Page]]`), /\]\(\/Page\)/u);
+  assert.match(render(`[[${label}|WikiPage]]`), /\]\(\/WikiPage\)/u);
 });
 
 test("a destination is angle-bracketed only when it must be", () => {

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "vitest";
-import type { ArticleData } from "@wikinder/github-wiki/schema";
+import type { WikiArticleData } from "@wikinder/github-wiki/schema";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import { readTranslations } from "../../../src/pipeline/translations.ts";
 
@@ -12,7 +12,7 @@ import { readTranslations } from "../../../src/pipeline/translations.ts";
 // re-routed. The fixtures are built here; no data/md is read.
 
 const article = (language: string, slug: string): PageEntry => {
-  const data: ArticleData = {
+  const data: WikiArticleData = {
     type: "article",
     title: slug,
     slug,

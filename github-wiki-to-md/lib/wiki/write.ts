@@ -13,7 +13,10 @@ import { WikiError } from "./errors.ts";
  * @param targetDir - The output directory.
  * @param outputs - The outputs to check, before anything is written.
  */
-const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, OutputContent>): void => {
+const verifyConfined = (
+  targetDir: string,
+  outputs: ReadonlyMap<string, WikiOutputContent>,
+): void => {
   const base = path.resolve(targetDir);
   for (const key of outputs.keys()) {
     if (key === "") {
@@ -31,7 +34,10 @@ const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, OutputCo
  * @param targetDir - The output directory.
  * @param outputs - What this build produced.
  */
-const removeStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, OutputContent>): void => {
+const removeStaleFiles = (
+  targetDir: string,
+  outputs: ReadonlyMap<string, WikiOutputContent>,
+): void => {
   const base = path.resolve(targetDir);
   const keep = new Set(outputs.keys());
   const stale = (relative: string): boolean =>
@@ -61,12 +67,12 @@ const removeStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, Output
 };
 
 /** One output: Markdown as text, or an asset as its bytes. */
-export type OutputContent = string | Uint8Array;
+export type WikiOutputContent = string | Uint8Array;
 
 /** Writes every output, then removes stale generated files. */
 export const writeMarkdownTree = (
   targetDir: string,
-  outputs: ReadonlyMap<string, OutputContent>,
+  outputs: ReadonlyMap<string, WikiOutputContent>,
 ): void => {
   verifyConfined(targetDir, outputs);
   fs.mkdirSync(targetDir, { recursive: true });

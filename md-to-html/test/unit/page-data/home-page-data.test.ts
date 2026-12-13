@@ -4,15 +4,15 @@ import { buildHomePageData } from "../../../src/page-data/home-page-data.ts";
 import { getUiStrings } from "../../../src/i18n/ui.ts";
 import { absoluteUrl, homeHref } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
-import type { ArticleData } from "@wikinder/github-wiki/schema";
+import type { WikiArticleData } from "@wikinder/github-wiki/schema";
 
 // The home page's model over a fixture collection: the listing, the
 // alternates and the rendered home and footer, with no generated
 // content behind it.
 
-const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
+const article = (id: string, extra: Partial<WikiArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;
-  const data: ArticleData = {
+  const data: WikiArticleData = {
     type: "article",
     title: name,
     slug: name,
