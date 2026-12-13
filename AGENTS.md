@@ -33,7 +33,7 @@ here so a wiki edit does not break a spec silently.
 - `/Wikinder`: ordinary article, translated, `/ar/Wikinder` right-to-left. Frame, navigation, menu, header, layout, style and assistant specs.
 - `/Bear-arithmetic`: Expressive Code copy button (precondition), TOC depths 2-3, a table, prose spacing. Interaction, menu, layout and style specs.
 - `/LilyPond-sheet-music`: long enough to scroll, wide content. Assistant, interaction, window and layout specs.
-- `/Ultimate-math-formulas`: GitHub code-math `` $`...`$ `` (precondition); Euler typesetting is asserted as a result.
+- `/Ultimate-math-formulas`: inline dollar math `$...$` (precondition); Euler typesetting is asserted as a result.
 - `/Next-prime-after-11-is-1111111111111111111`: inline code inside a table cell, for the code-size ratio.
 - `/`, `/ja`, `/de`, `/zh`, `/zh-hant`, `/ar`: the six language home pages, for coverage.
 - `/Anemone`: Chinese original served at the root; the home list links `/en/Anemone`. Navigation.

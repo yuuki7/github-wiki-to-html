@@ -42,6 +42,12 @@ export interface PageHost extends FrontMatterHost, BodyHost {
   readonly siteLanguage: string | null;
 }
 
+/** Options for a page's Markdown. */
+export interface MarkdownOptions {
+  /** Include the YAML front matter: reads the history for the dates. */
+  frontMatter?: boolean;
+}
+
 /** One page: its slug, file name, language, and what it holds. */
 export class Page {
   readonly slug: string;
@@ -61,8 +67,16 @@ export class Page {
     return this.#host.getText(this.name);
   }
 
-  /** The page's front matter (the opening `---` included) and its GFM body. */
-  toMarkdown(): string {
+  /**
+   * The GFM body, or with `frontMatter` the front matter too (which reads the
+   * git history, and refuses an uncommitted page).
+   * @param options - `frontMatter` includes the YAML block.
+   * @returns The Markdown.
+   */
+  toMarkdown({ frontMatter = false }: MarkdownOptions = {}): string {
+    if (!frontMatter) {
+      return renderPage(this.#host, this.name, this.#host.getRoutes(this.language ?? ""));
+    }
     const row = this.#host.getMetadata(this.slug);
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {
@@ -81,7 +95,7 @@ export class Page {
  */
 export const readPage = (host: PageHost, slug: string): Page | undefined => {
   const name = `${slug}.md`;
-  if (!host.history.getTreeEntry(name)) {
+  if (!host.history.hasFile(name)) {
     return undefined;
   }
   // A special page belongs to the site's language; another's language is its
@@ -105,7 +119,7 @@ export const readPages = (host: PageHost): Page[] => {
     readPage(host, name.slice(0, -".md".length)),
   );
   for (const name of SPECIAL_PAGE_NAMES) {
-    if (host.history.getTreeEntry(`${name}.md`)) {
+    if (host.history.hasFile(`${name}.md`)) {
       pages.push(readPage(host, name));
     }
   }

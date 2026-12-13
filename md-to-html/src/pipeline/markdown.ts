@@ -94,10 +94,9 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
-// Math stays the text MathJax reads, with its delimiters: parsed as math
-// nodes, its content is verbatim (no Markdown escapes), and written back as
-// $...$ or $$...$$ text. Without this, Markdown would eat the math's
-// backslashes before MathJax ever saw them.
+// Math stays the text MathJax reads, delimiters included: as math nodes its
+// content is verbatim, and written back as $...$ or $$...$$. Without this,
+// Markdown would eat its backslashes before MathJax saw them.
 /** The Markdown node shape the math step walks. */
 interface MdNode {
   type: string;

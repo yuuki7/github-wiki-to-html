@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 /**
  * The build's orchestration: pages, translations, routes, and every output
  * kind, from one resolved view of the wiki.
@@ -42,6 +45,9 @@ export interface BuildHost extends OutputHost {
   /** The META.md row for a slug, when META.md is in use. */
   getMetadata(slug: string): MetaRow | undefined;
 
+  /** Whether the wiki has the page committed. */
+  isCommitted(name: string): boolean;
+
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
 
@@ -85,7 +91,7 @@ const addSpecialOutputs = (
 ): void => {
   for (const name of SPECIAL_PAGE_NAMES) {
     const fileName = `${name}.md`;
-    if (!host.history.getTreeEntry(fileName)) {
+    if (!host.history.hasFile(fileName)) {
       continue;
     }
     const language = host.siteLanguage;
@@ -110,11 +116,7 @@ const addImageAssetOutputs = (
     if (!isImageAsset(entry.name())) {
       continue;
     }
-    const object = host.history.getEntryObject(entry);
-    if (object.type() !== "Blob") {
-      continue;
-    }
-    const content = new Uint8Array(object.peelToBlob().content());
+    const content = new Uint8Array(fs.readFileSync(path.join(host.history.repoPath, entry.name())));
     for (const language of languages) {
       outputs.set(`${language}/${entry.name()}`, content);
     }

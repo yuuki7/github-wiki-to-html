@@ -4,6 +4,8 @@
  * @packageDocumentation
  */
 
+import fs from "node:fs";
+import path from "node:path";
 import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
 import { buildHistoryIndex, findCommit } from "./walk.ts";
 import {
@@ -21,14 +23,18 @@ export type { CommitBounds } from "./support.ts";
 export class History {
   readonly #repo: Repository;
   readonly #head: string;
+
+  /** The repository's working directory. */
+  readonly repoPath: string;
   #index: HistoryIndex | null = null;
 
   // Page text by name: read once, so a page read for its language is not read again.
   #texts = new Map<string, string>();
 
-  private constructor(repo: Repository, head: string) {
+  private constructor(repo: Repository, head: string, repoPath: string) {
     this.#repo = repo;
     this.#head = head;
+    this.repoPath = repoPath;
   }
 
   static async open(path: string): Promise<History> {
@@ -37,7 +43,7 @@ export class History {
     if (!head) {
       throw new Error("HEAD does not name a commit");
     }
-    return new History(repo, head);
+    return new History(repo, head, path);
   }
 
   /** The HEAD commit id. */
@@ -61,8 +67,16 @@ export class History {
   }
 
   /** Every entry in the HEAD tree's root (the wiki is flat: no subtrees). */
-  getRootEntries(): TreeEntry[] {
-    return drain(this.getHeadTree().iter()).filter((entry) => entry.type() !== "Tree");
+  getRootEntries(): { name(): string }[] {
+    return fs
+      .readdirSync(this.repoPath, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => ({ name: () => entry.name }));
+  }
+
+  /** Whether the working tree holds a file. */
+  hasFile(name: string): boolean {
+    return fs.existsSync(path.join(this.repoPath, name));
   }
 
   /** A path in the HEAD tree, or in the given one. */
@@ -76,12 +90,11 @@ export class History {
     if (cached !== undefined) {
       return cached;
     }
-    const entry = this.getTreeEntry(name);
-    if (!entry || entry.type() !== "Blob") {
+    const full = path.join(this.repoPath, name);
+    if (!fs.existsSync(full)) {
       return "";
     }
-    const blob = entry.toObject(this.#repo).peelToBlob();
-    const content = normalizeText(Buffer.from(blob.content()).toString("utf8"));
+    const content = normalizeText(fs.readFileSync(full, "utf8"));
     if (content.includes("\uFFFD")) {
       console.warn(
         `getText: ${name} contains invalid UTF-8; invalid bytes were replaced with U+FFFD`,

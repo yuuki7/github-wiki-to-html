@@ -9,35 +9,21 @@ interface Node {
   childNodes?: Node[];
 }
 
-// The served form of GitHub code-math, $`...`$: the code span spends the
-// backticks, leaving a code element outside any pre between two "$" text
-// nodes -- the shape findCodeMath looks for.
-const hasCodeMath = (node: Node, inPre = false): boolean => {
+// Inline dollar math in the served HTML: a text node holding $...$, outside
+// code and pre, which is what MathJax reads.
+const hasInlineMath = (node: Node, inCode = false): boolean => {
   const children = node.childNodes ?? [];
-  const here = inPre || node.tagName === "pre";
-  if (!here) {
-    for (let i = 1; i + 1 < children.length; i += 1) {
-      const before = children[i - 1]!;
-      const code = children[i]!;
-      const after = children[i + 1]!;
-      if (
-        code.tagName === "code" &&
-        before.nodeName === "#text" &&
-        after.nodeName === "#text" &&
-        (before.value ?? "").endsWith("$") &&
-        (after.value ?? "").startsWith("$")
-      ) {
-        return true;
-      }
-    }
+  const here = inCode || node.tagName === "pre" || node.tagName === "code";
+  if (!here && node.nodeName === "#text" && /\$[^$\n]+\$/u.test(node.value ?? "")) {
+    return true;
   }
-  return children.some((child) => hasCodeMath(child, here));
+  return children.some((child) => hasInlineMath(child, here));
 };
 
 // Typesetting end to end: local MathJax (pinned in devDependencies), its
 // config, the post-hydration pass, and the Euler font.
 
-test("mathematics is typeset in the Euler font, code-math included", async ({ page }) => {
+test("mathematics is typeset in the Euler font", async ({ page }) => {
   // Requests to cdn.jsdelivr.net are recorded and refused: MathJax must
   // come from the site itself.
   const cdnRequests: string[] = [];
@@ -46,12 +32,12 @@ test("mathematics is typeset in the Euler font, code-math included", async ({ pa
     await route.abort();
   });
 
-  // Code-math presence is the fixture's part (see the fixture manifest).
+  // Math presence is the fixture's part (see the fixture manifest).
   const served = await page.request.get("/Ultimate-math-formulas");
   fixturePrecondition(
-    hasCodeMath(parse(await served.text())),
+    hasInlineMath(parse(await served.text())),
     "/Ultimate-math-formulas",
-    "carry mathematics in GitHub's code form, $`...`$",
+    "carry inline dollar math, $...$",
   );
   await page.goto("/Ultimate-math-formulas");
   await page.waitForFunction(

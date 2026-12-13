@@ -37,6 +37,9 @@ export interface FrontMatterHost {
   /** The META.md rows as the file holds them. */
   getMetadata(slug: string): MetaRow | undefined;
 
+  /** Whether the wiki has the page committed. */
+  isCommitted(name: string): boolean;
+
   /** The commits touching a page. */
   getCommitBounds(page: string): CommitBounds;
 
@@ -103,6 +106,10 @@ export const pageFrontMatter = (
   slug: string,
   language: string | null,
 ): string => {
+  // The dates are the repository's, so an uncommitted page has none to state.
+  if (!host.isCommitted(name)) {
+    throw new WikiError(`page ${slug} is not committed; its front matter cannot be written`);
+  }
   if (isSpecialPage(slug)) {
     const data: Record<string, string | boolean> = {
       type: "special",

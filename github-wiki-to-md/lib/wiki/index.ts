@@ -15,7 +15,7 @@ import { type Page, readPage, readPages } from "./page.ts";
 import { linkIndexOf } from "./pages.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { routesForLanguage } from "./routes.ts";
-import { SPECIAL_PAGE_NAMES, type SpecialPageName, isSpecialPage } from "./special.ts";
+import { SPECIAL_PAGE_NAMES, type SpecialPageName } from "./special.ts";
 import { type WikiOptions, resolveSettings } from "./settings.ts";
 export type { WikiOptions } from "./settings.ts";
 import type { OutputHost } from "./output-host.ts";
@@ -151,6 +151,11 @@ export class Wiki implements PageHost, OutputHost {
   getLinkIndex(): LinkIndex {
     this.#linkIndex ??= linkIndexOf(this.history);
     return this.#linkIndex;
+  }
+
+  /** Whether the wiki has the file committed (HEAD holds it). */
+  isCommitted(name: string): boolean {
+    return this.history.getTreeEntry(name) !== null;
   }
 
   /** The META.md row for a slug, when META.md is in use; none otherwise. */
