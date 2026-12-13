@@ -34,13 +34,18 @@ const sourceDirs = ["github-wiki-to-md", "md-to-html/scripts", "md-to-html/src"]
 const allSourceFiles = sourceDirs.flatMap(collectTsFiles);
 const siteFiles = allSourceFiles.filter((file) => !relative(file).startsWith("github-wiki-to-md"));
 
-test("only md-to-html/src/site-language.ts imports data/site.json directly", () => {
-  const allowed = new Set([path.join(repoRoot, "md-to-html", "src", "site-language.ts")]);
+test("only the applications' boundaries import data/site.json directly", () => {
+  // The site's language module and the wiki CLI's metadata reader: never a
+  // library module.
+  const allowed = new Set([
+    path.join(repoRoot, "md-to-html", "src", "site-language.ts"),
+    path.join(repoRoot, "github-wiki-to-md", "bin", "github-wiki-to-md.ts"),
+  ]);
   for (const file of allSourceFiles) {
     if (!allowed.has(file)) {
       assert.ok(
         !/from\s+["'][^"']*site\.json["']/u.test(read(file)),
-        `${relative(file)} must import from the site config or the site language instead of site.json`,
+        `${relative(file)} must reach site.json through its application boundary, not inside a library`,
       );
     }
   }

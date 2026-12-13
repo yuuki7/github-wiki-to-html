@@ -1,17 +1,73 @@
-// The GitHub Wiki to Markdown CLI (`pnpm exec nx build-convert`, from the
-// repository root): reads the test wiki, data/site.json and data/md-translations,
-// writes data/md, and rewrites the wiki's META.md and .cache/head as side effects.
+// The GitHub Wiki to Markdown CLI (`pnpm exec nx convert github-wiki-to-md`,
+// from the repository root): reads the test wiki, data/site.json and
+// data/md-translations, writes data/md, and rewrites the wiki's META.md and
+// .cache/head as side effects.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { Wiki } from "@wikinder/github-wiki";
-import { readSite } from "../lib/site.ts";
+import { z } from "zod";
 import { writeMarkdownTree } from "../lib/wiki/write.ts";
 
 // Pages the CLI never emits as articles (Home and _Footer still emit as
 // special pages), and pages kept out of the home page's article list.
 const UNGENERATED_PAGES = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
 const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan"]);
+
+// data/site.json as this CLI reads it: only the language keys, checked so a
+// wrong value fails the build instead of producing a wrong site (the site
+// validates the whole file on its own).
+const siteSchema = z.object({
+  language: z.string().min(1),
+  languages: z.array(z.string().min(1)).min(1),
+});
+
+interface SiteMetadata {
+  /** The site's default language. */
+  language: string;
+
+  /** Every language the site publishes. */
+  languages: string[];
+}
+
+/**
+ * Reads and validates data/site.json.
+ * @param sitePath - The file's path.
+ * @returns The language and the supported languages.
+ */
+const readSite = (sitePath: string): SiteMetadata => {
+  // Required, not defaulted: a missing file would silently produce a wrong site.
+  if (!fs.existsSync(sitePath)) {
+    throw new Error(`site metadata not found: ${sitePath}`);
+  }
+
+  // Parsed as unknown: the schema below, not a cast, decides the shape.
+  let raw: unknown;
+  try {
+    raw = JSON.parse(fs.readFileSync(sitePath, "utf8"));
+  } catch (error) {
+    throw new Error(`site metadata is not valid JSON: ${(error as Error).message}`);
+  }
+  const parsed = siteSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `${issue.path.join(".") || "site"}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`site metadata: ${issues}`);
+  }
+
+  // The cross-field rules the object schema cannot state.
+  const { language, languages } = parsed.data;
+  if (new Set(languages).size !== languages.length) {
+    throw new Error("site metadata: 'languages' contains a duplicate language");
+  }
+  if (!languages.includes(language)) {
+    throw new Error(
+      `site metadata: 'languages' does not include the site language ${JSON.stringify(language)}`,
+    );
+  }
+  return { language, languages };
+};
 
 const root = process.cwd();
 const paths = {
