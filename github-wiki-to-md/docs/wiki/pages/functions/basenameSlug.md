@@ -6,7 +6,7 @@
 function basenameSlug(page): string;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:28
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:43
 
 A file name's slug.
 

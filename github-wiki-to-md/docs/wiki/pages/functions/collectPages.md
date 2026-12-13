@@ -6,7 +6,7 @@
 function collectPages(history, ungeneratedPages): string[];
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:54
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:69
 
 The pages this build generates.
 

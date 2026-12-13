@@ -10,9 +10,11 @@ kind, from one resolved view of the wiki.
 | Interface | Description |
 | ------ | ------ |
 | [BuildHost](interfaces/BuildHost.md) | What the build reads from the wiki, and the settings it runs with. |
+| [PreparedWiki](interfaces/PreparedWiki.md) | What one build resolves before it renders anything: pages, metadata, languages and link routes. |
 
 ## Functions
 
 | Function | Description |
 | ------ | ------ |
-| [buildOutputs](functions/buildOutputs.md) | Every output the build produces, and the synced META rows to write back. |
+| [prepareWiki](functions/prepareWiki.md) | Resolves the wiki once: pages, META.md, languages and routes. |
+| [renderOutputs](functions/renderOutputs.md) | Every output of a prepared wiki. |

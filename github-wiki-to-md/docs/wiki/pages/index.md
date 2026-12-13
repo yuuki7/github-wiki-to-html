@@ -10,6 +10,7 @@ link index, the originals and their languages.
 | Interface | Description |
 | ------ | ------ |
 | [OriginalPage](interfaces/OriginalPage.md) | One original page: its file name in the wiki, and its own language. |
+| [WikiPage](interfaces/WikiPage.md) | One page of the wiki, as a reader sees it. |
 
 ## Functions
 

@@ -34,6 +34,7 @@
 | [wiki/front-matter](wiki/front-matter/index.md) | A page's front matter and its rendered body: the block the site reads, and the author and dates it carries. |
 | [wiki/output-host](wiki/output-host/index.md) | What rendering a page needs from the wiki, and nothing more. |
 | [wiki/outputs](wiki/outputs/index.md) | The page outputs: an article's front matter, the special pages, the translations, and the redirect rows. |
+| [wiki/page-views](wiki/page-views/index.md) | - |
 | [wiki/pages](wiki/pages/index.md) | Reading the wiki's pages: root entries, the generated page list, the link index, the originals and their languages. |
 | [wiki/routes](wiki/routes/index.md) | The language matrix of the build and the link routes it gives each language, with the checks that refuse an incomplete or ambiguous one. |
 | [wiki/write](wiki/write/index.md) | Writing the tree: confined paths only, stale generated files removed, META.md written back last. |

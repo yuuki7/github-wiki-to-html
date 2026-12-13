@@ -11,7 +11,7 @@ function originalRecords(
 ): Map<string, OriginalPage>;
 ```
 
-Defined in: github-wiki-to-md/lib/wiki/pages.ts:109
+Defined in: github-wiki-to-md/lib/wiki/pages.ts:124
 
 The original pages of this build.
 
