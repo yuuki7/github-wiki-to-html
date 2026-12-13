@@ -9,7 +9,7 @@ import { type CommitBounds, drain, warnUnlinkedRename } from "./support.ts";
 import type { CommitInfo, HistoryIndex } from "./support.ts";
 
 /** The commit id a ref names, or null. */
-export const revParse = (repo: Repository, ref: string): string | null => {
+export const findCommit = (repo: Repository, ref: string): string | null => {
   try {
     return repo.revparseSingle(ref);
   } catch {

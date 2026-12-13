@@ -2,8 +2,8 @@
 
 import "./globals.css";
 import { useEffect } from "react";
-import { directionFor } from "../i18n/language";
-import { uiFor } from "../i18n/ui";
+import { getTextDirection } from "../i18n/language";
+import { getUiStrings } from "../i18n/ui";
 import { rawSite } from "../site-language";
 import SiteLink from "../view/SiteLink";
 
@@ -18,13 +18,13 @@ export default function GlobalError({
   reset: () => void;
 }) {
   const language = rawSite.language;
-  const ui = uiFor(language);
+  const ui = getUiStrings(language);
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <html lang={language} dir={directionFor(language)}>
+    <html lang={language} dir={getTextDirection(language)}>
       <body className="p-6">
         <h1 className="text-2xl font-bold">{ui.errorTitle}</h1>
         <p className="mt-4 flex gap-6">

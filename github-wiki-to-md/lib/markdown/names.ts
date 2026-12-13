@@ -138,7 +138,7 @@ export const imageParts = (ref: string): [string, string] => {
 };
 
 /** Whether a wikilink names an image, by extension alone. */
-export const imageTarget = (ref: string): boolean => {
+export const isImageTarget = (ref: string): boolean => {
   if (ref.startsWith("#")) {
     return false;
   }
@@ -147,7 +147,7 @@ export const imageTarget = (ref: string): boolean => {
 };
 
 /** Whether a wikilink body is a literal TOC marker, left as written. */
-export const tocLiteral = (inner: string): boolean => tocLiterals.has(inner);
+export const isTocLiteral = (inner: string): boolean => tocLiterals.has(inner);
 
 // Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
 // which may be absent (no canonicalization, no language prefix). Carried as one object instead of

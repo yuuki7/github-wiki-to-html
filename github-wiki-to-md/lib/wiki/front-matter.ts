@@ -16,7 +16,7 @@ import type { OutputHost } from "./output-host.ts";
  * caller closes it and leaves a blank line. Date values are quoted so they
  * stay strings.
  */
-export const frontMatterBlock = (data: Record<string, string | boolean>): string => {
+export const renderFrontMatter = (data: Record<string, string | boolean>): string => {
   const yaml = stringifyYaml(data, { lineWidth: 0 }).replace(
     /^(creation_date|modified_date): (?!['"])(.+)$/gmu,
     (_line, key: string, value: string) => `${key}: '${value}'`,
@@ -40,7 +40,7 @@ export const frontMatterBlock = (data: Record<string, string | boolean>): string
  * @returns The rendered Markdown.
  */
 export const renderPage = (host: OutputHost, name: string, routes?: LinkRoutes): string =>
-  render(host.textFor(name), { linkIndex: host.linkIndex(), routes });
+  render(host.getText(name), { getLinkIndex: host.getLinkIndex(), routes });
 
 /**
  * An article's front matter.
@@ -61,7 +61,7 @@ export const authorAndDates = (
   if (row) {
     return { author: row.author, creationDate: row.creationDate, modifiedDate: row.modifiedDate };
   }
-  const bounds = host.commitBoundsFor(page);
+  const bounds = host.getCommitBounds(page);
   const first = bounds.earliest;
   const last = bounds.latest;
   if (!first || !last) {

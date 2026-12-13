@@ -71,28 +71,28 @@ test("gap markers never leak, whatever the blocks hold", () => {
 
 test("page targets are canonicalized against the link index", () => {
   const index = buildLinkIndex(["My-Page", "Bear-Arithmetic"], ["kuma.png"]);
-  assert.match(render("[[my page]]", { linkIndex: index }), /\[my page\]\(<\/My-Page>\)/u);
-  assert.match(render("[[BEAR-ARITHMETIC]]", { linkIndex: index }), /\(<\/Bear-Arithmetic>\)/u);
-  assert.match(render("[[label|my-page]]", { linkIndex: index }), /\[label\]\(<\/My-Page>\)/u);
+  assert.match(render("[[my page]]", { getLinkIndex: index }), /\[my page\]\(<\/My-Page>\)/u);
+  assert.match(render("[[BEAR-ARITHMETIC]]", { getLinkIndex: index }), /\(<\/Bear-Arithmetic>\)/u);
+  assert.match(render("[[label|my-page]]", { getLinkIndex: index }), /\[label\]\(<\/My-Page>\)/u);
 });
 
 test("an unmatched target keeps its written form", () => {
   const index = buildLinkIndex(["My-Page"], []);
   assert.match(
-    render("[[Missing Page]]", { linkIndex: index }),
+    render("[[Missing Page]]", { getLinkIndex: index }),
     /\[Missing Page\]\(<\/Missing-Page>\)/u,
   );
 });
 
 test("image targets are canonicalized against the file index", () => {
   const index = buildLinkIndex([], ["Kuma.png"]);
-  assert.match(render("![[kuma.png]]", { linkIndex: index }), /\(<Kuma\.png>\)/u);
+  assert.match(render("![[kuma.png]]", { getLinkIndex: index }), /\(<Kuma\.png>\)/u);
 });
 
 test("anchors inside HTML blocks are canonicalized too", () => {
   const index = buildLinkIndex(["Bear"], []);
   assert.match(
-    render("<td>Founder of [[bear]]</td>\n", { linkIndex: index }),
+    render("<td>Founder of [[bear]]</td>\n", { getLinkIndex: index }),
     /<a href="\/Bear">bear<\/a>/u,
   );
 });
@@ -107,7 +107,7 @@ test("routes give a link its language prefix", () => {
 
 test("a bang before a page link stays literal text, escaped for Markdown", () => {
   const index = buildLinkIndex(["Yuuki"], []);
-  const output = render("![[yuuki]]", { linkIndex: index });
+  const output = render("![[yuuki]]", { getLinkIndex: index });
   assert.equal(output, "\\![yuuki](</Yuuki>)");
 });
 

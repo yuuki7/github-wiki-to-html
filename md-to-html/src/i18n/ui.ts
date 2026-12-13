@@ -57,7 +57,7 @@ void i18n.init({
 
 // UI strings for a language, falling back per key to the default
 // language.
-export const uiFor = (language: string): UiStrings => {
+export const getUiStrings = (language: string): UiStrings => {
   const t = i18n.getFixedT(language);
   return {
     editPage: t("editPage"),
@@ -87,7 +87,7 @@ export const uiFor = (language: string): UiStrings => {
 };
 
 // The AI assistant's strings, mapped once from the UI vocabulary.
-export const aiStringsFor = (ui: UiStrings): AiStrings => ({
+export const getAiStrings = (ui: UiStrings): AiStrings => ({
   summarize: ui.aiSummarize,
   loading: ui.aiLoading,
   send: ui.aiSend,

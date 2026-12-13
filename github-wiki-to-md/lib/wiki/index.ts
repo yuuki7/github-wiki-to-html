@@ -7,14 +7,13 @@
 import path from "node:path";
 import { type CommitBounds, History } from "../git/index.ts";
 import { normalizeLanguage } from "../language.ts";
-import type { MetaHost } from "../meta/index.ts";
+import { type MetaHost, type MetaRow, writeMeta } from "../meta/index.ts";
 import type { LinkIndex } from "../markdown/index.ts";
-import { type PreparedWiki, prepareWiki, renderOutputs } from "./build.ts";
+import { type ResolvedWiki, resolveWiki, renderMarkdown } from "./build.ts";
 import { WikiError } from "./errors.ts";
 import type { OutputHost } from "./output-host.ts";
-import { type WikiPage, linkIndexOf } from "./pages.ts";
-import { pageView, pageViews } from "./page-views.ts";
-import { writeOutputs } from "./write.ts";
+import { type Page, linkIndexOf } from "./pages.ts";
+import { renderPageView, renderPageViews } from "./page-views.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
 export interface WikiOptions {
@@ -59,8 +58,8 @@ export class Wiki implements MetaHost, OutputHost {
   readonly metaPath: string;
 
   /** The link index, built on first use and kept: the tree does not change. */
-  #linkIndex: LinkIndex | null = null;
-  #prepared: PreparedWiki | null = null;
+  #getLinkIndex: LinkIndex | null = null;
+  #resolved: ResolvedWiki | null = null;
 
   /** Takes the resolved settings; `open` is the entry that validates them. */
   private constructor(
@@ -124,60 +123,69 @@ export class Wiki implements MetaHost, OutputHost {
 
   /** The wiki's HEAD commit id. */
   get head(): string {
-    return this.history.headId();
+    return this.history.getHeadId();
   }
 
   /** The names a page was renamed from. */
-  renameHistoryFor(page: string): string[] {
-    return this.history.renameHistoryFor(page);
+  getRenameHistory(page: string): string[] {
+    return this.history.getRenameHistory(page);
   }
 
   /** The commits touching a page. */
-  commitBoundsFor(page: string): CommitBounds {
-    return this.history.commitBoundsFor(page);
+  getCommitBounds(page: string): CommitBounds {
+    return this.history.getCommitBounds(page);
   }
 
   /** A page's text. */
-  textFor(name: string): string {
-    return this.history.textFor(name);
+  getText(name: string): string {
+    return this.history.getText(name);
   }
 
   /** Paths changed since a ref. */
-  changedPaths(fromRef: string | null): string[] | null {
-    return this.history.changedPaths(fromRef);
+  getChangedPaths(fromRef: string | null): string[] | null {
+    return this.history.getChangedPaths(fromRef);
   }
 
   /** The wiki's link index, built once. */
-  linkIndex(): LinkIndex {
+  getLinkIndex(): LinkIndex {
     // One walk of the root entries serves every page rendered.
-    this.#linkIndex ??= linkIndexOf(this.history);
-    return this.#linkIndex;
+    this.#getLinkIndex ??= linkIndexOf(this.history);
+    return this.#getLinkIndex;
   }
 
   /** The wiki's pages: the originals, and the special pages in the site's language. */
-  getPages(): WikiPage[] {
-    return pageViews(this, this.#preparedWiki());
+  getPages(): Page[] {
+    return renderPageViews(this, this.#initialize());
   }
 
   /** The page with this slug, if the wiki has it. */
-  getPage(slug: string): WikiPage | undefined {
-    return pageView(this, slug, this.#preparedWiki());
+  getPage(slug: string): Page | undefined {
+    return renderPageView(this, slug, this.#initialize());
   }
 
-  /** The wiki resolved once, for the page readers and the export alike. */
-  #preparedWiki(): PreparedWiki {
-    this.#prepared ??= prepareWiki(this);
-    return this.#prepared;
+  /** The Markdown export of every page, by path. Pure: nothing is written. */
+  toMarkdown(): Map<string, string> {
+    return renderMarkdown(this, this.#initialize());
   }
 
-  /** Exports the wiki as a Markdown tree: writes every output, removes stale ones, then META.md. */
-  exportMarkdown(targetDir: string): void {
-    const prepared = this.#preparedWiki();
-    writeOutputs(targetDir, renderOutputs(this, prepared), this.metaPath, prepared.meta);
+  /** The META.md rows this build synced, by slug. */
+  getMeta(): Map<string, MetaRow> {
+    return this.#initialize().meta;
   }
 
-  /** Every output the build would produce. Pure: nothing is written. */
-  computeOutputs(): Map<string, string> {
-    return renderOutputs(this, this.#preparedWiki());
+  /** Writes the synced rows back to the wiki's META.md, atomically. */
+  writeMeta(): void {
+    const { meta } = this.#initialize();
+    writeMeta(this.metaPath, meta);
+  }
+
+  /**
+   * Resolves the wiki once: pages, META.md, languages and routes, kept for
+   * every reader after.
+   * @returns The resolved view.
+   */
+  #initialize(): ResolvedWiki {
+    this.#resolved ??= resolveWiki(this);
+    return this.#resolved;
   }
 }

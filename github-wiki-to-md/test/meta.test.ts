@@ -7,7 +7,7 @@ import {
   resolveRedirectRows,
   sortDate,
   splitCells,
-  tableLine,
+  renderTableLine,
   writtenLanguage,
   type MetaRow,
 } from "../lib/meta/index.ts";
@@ -29,7 +29,7 @@ test("a cell round-trips through its escapes", () => {
   assert.equal(escapeCell("O-|Chan"), "O-\\|Chan");
   assert.equal(escapeCell("back\\slash"), "back\\\\slash");
   assert.equal(escapeCell("two\nlines"), "two lines");
-  const line = tableLine(["[[Title]]", "O-|Chan", "", "", "ja", ""]);
+  const line = renderTableLine(["[[Title]]", "O-|Chan", "", "", "ja", ""]);
   assert.deepEqual(splitCells(line), ["[[Title]]", "O-|Chan", "", "", "ja", ""]);
 });
 

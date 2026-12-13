@@ -15,7 +15,7 @@ import {
   isImageAsset,
   originalRecords,
   pageLanguage,
-  rootEntries,
+  getRootEntries,
 } from "./pages.ts";
 import {
   activeLanguages,
@@ -61,7 +61,7 @@ const addSpecialOutputs = (
 ): void => {
   for (const name of ["Home", "_Footer"]) {
     const fileName = `${name}.md`;
-    if (!host.history.treeEntry(fileName)) {
+    if (!host.history.getTreeEntry(fileName)) {
       continue;
     }
     const language = host.siteLanguage;
@@ -82,11 +82,11 @@ const addImageAssetOutputs = (
   host: BuildHost,
   languages: readonly string[],
 ): void => {
-  for (const entry of rootEntries(host.history)) {
+  for (const entry of getRootEntries(host.history)) {
     if (!isImageAsset(entry.name())) {
       continue;
     }
-    const object = host.history.entryObject(entry);
+    const object = host.history.getEntryObject(entry);
     if (object.type() !== "Blob") {
       continue;
     }
@@ -98,7 +98,7 @@ const addImageAssetOutputs = (
 };
 
 /** What one build resolves before it renders anything: pages, metadata, languages and link routes. */
-export interface PreparedWiki {
+export interface ResolvedWiki {
   /** The rows of META.md, synced from the history. */
   meta: Map<string, MetaRow>;
 
@@ -120,7 +120,7 @@ export interface PreparedWiki {
  * @param host - The wiki and its settings.
  * @returns Everything the outputs and the page readers need.
  */
-export const prepareWiki = (host: BuildHost): PreparedWiki => {
+export const resolveWiki = (host: BuildHost): ResolvedWiki => {
   // The generated pages, and META.md synced from the history (written back
   // by the caller, not here).
   const pages = collectPages(host.history, host.ungeneratedPages);
@@ -136,7 +136,7 @@ export const prepareWiki = (host: BuildHost): PreparedWiki => {
   const languages = activeLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
   const routes = routesByLanguage(languages, versions, meta, host.supportedLanguages);
-  const rootNames = new Set(rootEntries(host.history).map((entry) => entry.name()));
+  const rootNames = new Set(getRootEntries(host.history).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames };
 };
 
@@ -146,7 +146,7 @@ export const prepareWiki = (host: BuildHost): PreparedWiki => {
  * @param prepared - The resolved pages and routes.
  * @returns Output path to content.
  */
-export const renderOutputs = (host: BuildHost, prepared: PreparedWiki): Map<string, string> => {
+export const renderMarkdown = (host: BuildHost, prepared: ResolvedWiki): Map<string, string> => {
   const outputs = new Map<string, string>();
 
   // Every output kind, into one map.

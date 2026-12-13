@@ -7,7 +7,7 @@ import { useCallback, useSyncExternalStore } from "react";
 // in the stylesheet's variants and in this query alike.
 export const NARROW_SCREEN_QUERY = "(width < 48rem)";
 // Server snapshot is false: the first render assumes a wide screen.
-const serverSnapshot = (): boolean => false;
+const getServerSnapshot = (): boolean => false;
 
 export const useMediaQuery = (queryString: string): boolean => {
   const subscribe = useCallback(
@@ -20,5 +20,5 @@ export const useMediaQuery = (queryString: string): boolean => {
   );
   const getSnapshot = useCallback(() => window.matchMedia(queryString).matches, [queryString]);
 
-  return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 };

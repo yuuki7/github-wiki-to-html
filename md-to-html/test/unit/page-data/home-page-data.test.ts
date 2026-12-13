@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { buildHomePageData } from "../../../src/page-data/home-page-data.ts";
-import { uiFor } from "../../../src/i18n/ui.ts";
+import { getUiStrings } from "../../../src/i18n/ui.ts";
 import { absoluteUrl, homeHref } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { ArticleData } from "@wikinder/github-wiki/schema";
@@ -59,7 +59,7 @@ test("the home page model lists the language's listed articles, newest first", a
     data.listedPages.map((page) => page.title),
     ["Newer", "Older"],
   );
-  assert.equal(data.ui.contents, uiFor("en").contents);
+  assert.equal(data.ui.contents, getUiStrings("en").contents);
 });
 
 test("the home page model declares its URL, its alternates and its default", async () => {
@@ -77,11 +77,11 @@ test("the home page model renders the language's home and footer", async () => {
   assert.notEqual(data.body, undefined);
   assert.equal(data.hasMath, false);
   assert.equal(data.footer.editHref.endsWith("/Home"), true);
-  assert.equal(data.footer.editLabel, uiFor("en").editPage);
+  assert.equal(data.footer.editLabel, getUiStrings("en").editPage);
   assert.notEqual(data.footer.body, undefined);
 });
 
 test("a translated home names the original language in its edit label", async () => {
   const data = await buildHomePageData([...entries, home("ja", "ホーム")], "ja");
-  assert.notEqual(data.footer.editLabel, uiFor("ja").editPage);
+  assert.notEqual(data.footer.editLabel, getUiStrings("ja").editPage);
 });

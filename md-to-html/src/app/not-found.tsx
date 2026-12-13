@@ -1,6 +1,6 @@
 import "./globals.css";
-import { directionFor } from "../i18n/language";
-import { uiFor } from "../i18n/ui";
+import { getTextDirection } from "../i18n/language";
+import { getUiStrings } from "../i18n/ui";
 import NotFoundView from "../components/NotFoundView";
 import { NotFoundShell } from "../components/frame/RouteShell";
 import { defaultLanguage } from "../site-config";
@@ -11,9 +11,9 @@ import { licenseHref } from "../page-data/metadata-shared";
 // link, skip link, and the framed not-found body.
 export default function NotFound() {
   const language = defaultLanguage;
-  const ui = uiFor(language);
+  const ui = getUiStrings(language);
   return (
-    <div lang={language} dir={directionFor(language)}>
+    <div lang={language} dir={getTextDirection(language)}>
       <title>{ui.notFound}</title>
       <link rel="license" href={licenseHref} />
       <a

@@ -1,7 +1,7 @@
-import type { PreparedWiki } from "./build.ts";
+import type { ResolvedWiki } from "./build.ts";
 import { renderPage } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
-import type { WikiPage } from "./pages.ts";
+import type { Page } from "./pages.ts";
 
 // The page readers: one page's identity, and its rendering on demand.
 
@@ -11,8 +11,8 @@ const view = (
   slug: string,
   name: string,
   language: string,
-  prepared: PreparedWiki,
-): WikiPage => ({
+  prepared: ResolvedWiki,
+): Page => ({
   slug,
   name,
   language,
@@ -26,11 +26,11 @@ const view = (
  * @param prepared - The resolved wiki.
  * @returns The page view, or undefined.
  */
-const specialPageView = (
+const renderSpecialPageView = (
   host: OutputHost,
   slug: string,
-  prepared: PreparedWiki,
-): WikiPage | undefined => {
+  prepared: ResolvedWiki,
+): Page | undefined => {
   const special = (slug === "Home" || slug === "_Footer") && prepared.rootNames.has(`${slug}.md`);
   return special ? view(host, slug, `${slug}.md`, host.siteLanguage ?? "", prepared) : undefined;
 };
@@ -41,11 +41,11 @@ const specialPageView = (
  * @param prepared - The resolved wiki.
  * @returns The page views.
  */
-export const pageViews = (host: OutputHost, prepared: PreparedWiki): WikiPage[] => [
+export const renderPageViews = (host: OutputHost, prepared: ResolvedWiki): Page[] => [
   ...[...prepared.originals].map(([slug, original]) =>
     view(host, slug, original.page, original.language, prepared),
   ),
-  ...["Home", "_Footer"].flatMap((name) => specialPageView(host, name, prepared) ?? []),
+  ...["Home", "_Footer"].flatMap((name) => renderSpecialPageView(host, name, prepared) ?? []),
 ];
 
 /**
@@ -55,13 +55,13 @@ export const pageViews = (host: OutputHost, prepared: PreparedWiki): WikiPage[] 
  * @param prepared - The resolved wiki.
  * @returns The page view, or undefined.
  */
-export const pageView = (
+export const renderPageView = (
   host: OutputHost,
   slug: string,
-  prepared: PreparedWiki,
-): WikiPage | undefined => {
+  prepared: ResolvedWiki,
+): Page | undefined => {
   const original = prepared.originals.get(slug);
   return original
     ? view(host, slug, original.page, original.language, prepared)
-    : specialPageView(host, slug, prepared);
+    : renderSpecialPageView(host, slug, prepared);
 };

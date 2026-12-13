@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { uiFor } from "../../i18n/ui";
+import { getUiStrings } from "../../i18n/ui";
 import { defaultLanguage } from "../../site-language";
 
 // The page's error boundary: a rendering failure leaves the layout standing
@@ -14,7 +14,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const ui = uiFor(defaultLanguage);
+  const ui = getUiStrings(defaultLanguage);
   useEffect(() => {
     console.error(error);
   }, [error]);

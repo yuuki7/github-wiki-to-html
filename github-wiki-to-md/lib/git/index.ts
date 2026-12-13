@@ -5,7 +5,7 @@
  */
 
 import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
-import { buildHistoryIndex, revParse } from "./walk.ts";
+import { buildHistoryIndex, findCommit } from "./walk.ts";
 import {
   type CommitBounds,
   type CommitInfo,
@@ -38,38 +38,38 @@ export class History {
   }
 
   /** The HEAD commit id. */
-  headId(): string {
+  getHeadId(): string {
     return this.#head;
   }
 
   /** The HEAD commit. */
-  headCommit(): ReturnType<Repository["getCommit"]> {
+  getHeadCommit(): ReturnType<Repository["getCommit"]> {
     return this.#repo.getCommit(this.#head);
   }
 
   /** The HEAD tree. */
-  headTree(): Tree {
-    return this.headCommit().tree();
+  getHeadTree(): Tree {
+    return this.getHeadCommit().tree();
   }
 
   /** The git object a tree entry names. */
-  entryObject(entry: TreeEntry): GitObject {
+  getEntryObject(entry: TreeEntry): GitObject {
     return entry.toObject(this.#repo);
   }
 
   /** Every entry in the HEAD tree's root (the wiki is flat: no subtrees). */
-  rootEntries(): TreeEntry[] {
-    return drain(this.headTree().iter()).filter((entry) => entry.type() !== "Tree");
+  getRootEntries(): TreeEntry[] {
+    return drain(this.getHeadTree().iter()).filter((entry) => entry.type() !== "Tree");
   }
 
   /** A path in the HEAD tree, or in the given one. */
-  treeEntry(path: string, tree?: Tree): TreeEntry | null {
-    return (tree ?? this.headTree()).getPath(path);
+  getTreeEntry(path: string, tree?: Tree): TreeEntry | null {
+    return (tree ?? this.getHeadTree()).getPath(path);
   }
 
   /** A file's text, LF-normalized with invalid UTF-8 replaced. */
-  textFor(name: string): string {
-    const entry = this.treeEntry(name);
+  getText(name: string): string {
+    const entry = this.getTreeEntry(name);
     if (!entry || entry.type() !== "Blob") {
       return "";
     }
@@ -77,21 +77,21 @@ export class History {
     const content = normalizeText(Buffer.from(blob.content()).toString("utf8"));
     if (content.includes("\uFFFD")) {
       console.warn(
-        `textFor: ${name} contains invalid UTF-8; invalid bytes were replaced with U+FFFD`,
+        `getText: ${name} contains invalid UTF-8; invalid bytes were replaced with U+FFFD`,
       );
     }
     return content;
   }
 
   /** The oldest and newest commits touching a path, renames followed. */
-  commitBoundsFor(path: string): CommitBounds {
-    const { bounds } = this.ensureIndex();
+  getCommitBounds(path: string): CommitBounds {
+    const { bounds } = this.getIndex();
 
     // A page's history is its path and every name it was renamed from: the
     // bounds are the extremes over all of them.
     let earliest: CommitInfo | null = null;
     let latest: CommitInfo | null = null;
-    for (const name of [path, ...this.renameHistoryFor(path)]) {
+    for (const name of [path, ...this.getRenameHistory(path)]) {
       const found = bounds.get(name);
       if (!found) {
         continue;
@@ -107,8 +107,8 @@ export class History {
   }
 
   /** The names a path was renamed from, most recent first. */
-  renameHistoryFor(path: string): string[] {
-    const { renames } = this.ensureIndex();
+  getRenameHistory(path: string): string[] {
+    const { renames } = this.getIndex();
     const result: string[] = [];
     let current = path;
     const visited = new Set([current]);
@@ -124,20 +124,20 @@ export class History {
   }
 
   /** Paths changed since a ref; null means everything changed. */
-  changedPaths(fromRef: string | null): string[] | null {
+  getChangedPaths(fromRef: string | null): string[] | null {
     if (fromRef === null) {
       return null;
     }
     if (fromRef === this.#head) {
       return [];
     }
-    const previous = revParse(this.#repo, fromRef);
+    const previous = findCommit(this.#repo, fromRef);
     if (previous === null) {
       return null;
     }
     const diff = this.#repo.diffTreeToTree(
       this.#repo.getCommit(previous).tree(),
-      this.headCommit().tree(),
+      this.getHeadCommit().tree(),
     );
     const paths = new Set<string>();
     for (const delta of drain(diff.deltas())) {
@@ -152,7 +152,7 @@ export class History {
   }
 
   /** The commit id a ref names, or null. */
-  private ensureIndex(): HistoryIndex {
+  private getIndex(): HistoryIndex {
     this.#index ??= buildHistoryIndex(this.#repo);
     return this.#index;
   }

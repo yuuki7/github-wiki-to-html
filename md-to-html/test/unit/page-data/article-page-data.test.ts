@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { buildArticlePageDataFull } from "../../../src/page-data/article-page-data.ts";
-import { uiFor } from "../../../src/i18n/ui.ts";
+import { getUiStrings } from "../../../src/i18n/ui.ts";
 import { absoluteUrl, pageHref } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { ArticleData } from "@wikinder/github-wiki/schema";
@@ -58,7 +58,7 @@ test("an article's model carries its URL, byline, headings and footer", async ()
   assert.equal(data.hasMath, false);
   assert.equal(data.xDefaultHref, absoluteUrl(pageHref("en", "Bear")));
   assert.equal(data.footer.editHref.endsWith("/Bear"), true);
-  assert.equal(data.footer.editLabel, uiFor("en").editPage);
+  assert.equal(data.footer.editLabel, getUiStrings("en").editPage);
 });
 
 test("a translation's model points at its original and names its language", async () => {
@@ -73,7 +73,7 @@ test("a translation's model points at its original and names its language", asyn
   assert.equal(data.meta.translation?.originalHref, pageHref("en", "Bear"));
   // Only that the label is not the plain one is pinned here; which
   // language it names is not.
-  assert.notEqual(data.footer.editLabel, uiFor("ja").editPage);
+  assert.notEqual(data.footer.editLabel, getUiStrings("ja").editPage);
 });
 
 test("a redirect's model is only the target it sends the reader to", async () => {

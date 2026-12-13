@@ -110,7 +110,7 @@ const closeDrawerForMove = (from: AiPlacement, to: AiPlacement) =>
     ),
   }));
 
-const asksFor = (event: FrameEvent, placement: AiPlacement): boolean =>
+const isAskedFor = (event: FrameEvent, placement: AiPlacement): boolean =>
   event.type === "placement.set" && event.placement === placement;
 
 // Placement, toggle and narrowness transitions shared by every placement;
@@ -118,26 +118,26 @@ const asksFor = (event: FrameEvent, placement: AiPlacement): boolean =>
 const placementEvents = (from: AiPlacement) => ({
   "placement.set": [
     {
-      guard: ({ event }: { event: FrameEvent }) => asksFor(event, from),
+      guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, from),
     },
     {
       target: "minimized",
-      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "minimized"),
+      guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "minimized"),
       actions: closeDrawerForMove(from, "minimized"),
     },
     {
       target: "docked",
-      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "docked"),
+      guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "docked"),
       actions: closeDrawerForMove(from, "docked"),
     },
     {
       target: "floating",
-      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "floating"),
+      guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "floating"),
       actions: closeDrawerForMove(from, "floating"),
     },
     {
       target: "fullscreen",
-      guard: ({ event }: { event: FrameEvent }) => asksFor(event, "fullscreen"),
+      guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "fullscreen"),
       actions: closeDrawerForMove(from, "fullscreen"),
     },
   ],

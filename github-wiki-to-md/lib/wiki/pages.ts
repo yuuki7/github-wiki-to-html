@@ -12,7 +12,7 @@ import { isSafeSlug } from "../slugs.ts";
 import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
 
 /** One page of the wiki, as a reader sees it. */
-export interface WikiPage {
+export interface Page {
   /** Its slug: the file name without `.md`. */
   slug: string;
 
@@ -57,8 +57,8 @@ export const isImageAsset = (name: string): boolean =>
  * @param history - The repository.
  * @returns The entries, subtrees and dotfiles left out.
  */
-export const rootEntries = (history: History) =>
-  history.rootEntries().filter((entry) => !entry.name().startsWith("."));
+export const getRootEntries = (history: History) =>
+  history.getRootEntries().filter((entry) => !entry.name().startsWith("."));
 
 /**
  * The pages this build generates.
@@ -67,7 +67,7 @@ export const rootEntries = (history: History) =>
  * @returns Sorted root Markdown page names with safe slugs.
  */
 export const collectPages = (history: History, ungeneratedPages: ReadonlySet<string>): string[] =>
-  rootEntries(history)
+  getRootEntries(history)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
     .filter((name) => isSafeSlug(basenameSlug(name)))
@@ -81,11 +81,11 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
  */
 export const linkIndexOf = (history: History): LinkIndex =>
   buildLinkIndex(
-    rootEntries(history)
+    getRootEntries(history)
       .map((entry) => entry.name())
       .filter((name) => name.endsWith(".md"))
       .map(basenameSlug),
-    rootEntries(history)
+    getRootEntries(history)
       .map((entry) => entry.name())
       .filter(isImageAsset),
   );
@@ -105,7 +105,7 @@ export const pageLanguage = (
   supportedLanguages: readonly string[],
 ): string => {
   const slug = basenameSlug(page);
-  const text = history.textFor(page);
+  const text = history.getText(page);
   const raw = meta.get(slug)?.language || detectLanguage(text);
   const normalized = raw.toLowerCase().startsWith("zh")
     ? normalizeLanguage(raw, text, supportedLanguages)

@@ -1,4 +1,4 @@
-import { uiFor } from "../i18n/ui";
+import { getUiStrings } from "../i18n/ui";
 // The stub's body inputs: the language its link is written in, and the
 // target href for that language. The head is metadataForView's.
 interface RedirectProps {
@@ -12,7 +12,7 @@ import SiteLink from "../view/SiteLink";
 // follow it.
 
 export default function RedirectStub({ language = "en", targetHref }: RedirectProps) {
-  const ui = uiFor(language);
+  const ui = getUiStrings(language);
   return (
     <>
       <meta httpEquiv="refresh" content={`0; url=${targetHref}`} />

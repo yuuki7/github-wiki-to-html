@@ -6,7 +6,7 @@ import {
   type Route,
   buildRouteTable,
   pathsForLanguage,
-  routeFor,
+  findRoute,
   servedPaths,
 } from "../../../src/routing/routes.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
@@ -121,13 +121,13 @@ const generated = configArb.chain((config) =>
   corpusArb(config).map((entries) => ({ config, entries })),
 );
 
-test("every route in a generated table resolves back to itself through routeFor", () => {
+test("every route in a generated table resolves back to itself through findRoute", () => {
   fc.assert(
     fc.property(generated, ({ config, entries }) => {
       const table = buildRouteTable(entries, config);
       for (const [path, route] of table) {
         const segments = path === "" ? [] : path.split("/").map((s) => encodeURIComponent(s));
-        assert.equal(routeFor(table, segments), route, path);
+        assert.equal(findRoute(table, segments), route, path);
       }
     }),
   );
@@ -184,15 +184,15 @@ test("every declared language has its home, and the default's code redirects to 
       const table = buildRouteTable(entries, config);
       for (const language of config.supportedLanguages) {
         const route: Route | undefined =
-          language === config.defaultLanguage ? routeFor(table, []) : routeFor(table, [language]);
+          language === config.defaultLanguage ? findRoute(table, []) : findRoute(table, [language]);
         assert.deepEqual(route, { type: "home", lang: language });
       }
-      const stub = routeFor(table, [config.defaultLanguage]);
+      const stub = findRoute(table, [config.defaultLanguage]);
       assert.equal(stub?.type, "stub");
       assert.equal(stub?.type === "stub" ? stub.redirectTo : null, "/");
       for (const entry of entries) {
         if (entry.data.kind === "article" && !entry.data.translation) {
-          const prefixed = routeFor(table, [
+          const prefixed = findRoute(table, [
             entry.data.language,
             encodeURIComponent(entry.data.slug),
           ]);

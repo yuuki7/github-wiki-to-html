@@ -53,7 +53,7 @@ export const absorbRenames = (
     if (!pageRow) {
       continue;
     }
-    const predecessors = host.renameHistoryFor(page).map(basenameSlug);
+    const predecessors = host.getRenameHistory(page).map(basenameSlug);
     for (const predecessor of predecessors) {
       const title = titleForSlug(predecessor);
       const aliasSlug = slugForTitle(title);

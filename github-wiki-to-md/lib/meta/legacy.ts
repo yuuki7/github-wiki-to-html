@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import { META_HEADERS, metaTableHeader, splitCells, tableLine } from "./row.ts";
+import { META_HEADERS, metaTableHeader, splitCells, renderTableLine } from "./row.ts";
 import { slugForTitle } from "../slugs.ts";
 
 const legacyAliasesHeader = "Aliases";
@@ -19,7 +19,7 @@ const legacyAliasSeparator = "<br>";
  */
 
 /** Whether the file still uses the legacy Aliases column, judged by its header. */
-export const legacyFormat = (lines: readonly string[]): boolean =>
+export const isLegacyFormat = (lines: readonly string[]): boolean =>
   lines.some((line) => {
     const cells = splitCells(line);
     return cells[0] === "Title" && cells.includes(legacyAliasesHeader);
@@ -70,12 +70,19 @@ const rewriteLegacyArticle = (
   if (cells.length !== META_HEADERS.length) {
     // A row of the wrong width is re-emitted as-is in shape, so the parse
     // raises its usual error for it.
-    rewritten.push(tableLine(cells));
+    rewritten.push(renderTableLine(cells));
     return;
   }
   const title = (cells[0] ?? "").slice(2, -2).trim();
   rewritten.push(
-    tableLine([cells[0] ?? "", cells[1] ?? "", cells[2] ?? "", cells[3] ?? "", cells[4] ?? "", ""]),
+    renderTableLine([
+      cells[0] ?? "",
+      cells[1] ?? "",
+      cells[2] ?? "",
+      cells[3] ?? "",
+      cells[4] ?? "",
+      "",
+    ]),
   );
   for (const aliasTitle of (cells[5] ?? "")
     .split(legacyAliasSeparator)
@@ -92,7 +99,9 @@ const rewriteLegacyArticle = (
       continue;
     }
     emitted.add(aliasSlug);
-    rewritten.push(tableLine([`[[${aliasTitle}]]`, "", "", "", cells[4] ?? "", `[[${title}]]`]));
+    rewritten.push(
+      renderTableLine([`[[${aliasTitle}]]`, "", "", "", cells[4] ?? "", `[[${title}]]`]),
+    );
   }
 };
 

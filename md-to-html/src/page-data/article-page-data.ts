@@ -4,7 +4,7 @@ import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../view/SiteLink.ts";
 import { languageNameInNominative } from "../i18n/language.ts";
-import { type UiStrings, uiFor } from "../i18n/ui.ts";
+import { type UiStrings, getUiStrings } from "../i18n/ui.ts";
 import { articleRelations } from "./article-relations.ts";
 import { absoluteUrl, pageHref } from "../routing/urls.ts";
 import type { Heading } from "../pipeline/markdown.ts";
@@ -38,7 +38,7 @@ export const buildArticlePageDataFull = async (
   entries: PageEntry[],
   lang: string,
 ): Promise<ArticlePageDataFull> => {
-  const ui = uiFor(lang);
+  const ui = getUiStrings(lang);
   const base = articleRelations(entry, entries, lang);
 
   if (base.isRedirect || entry.data.kind !== "article") {

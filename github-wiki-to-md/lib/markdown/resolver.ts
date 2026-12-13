@@ -23,11 +23,11 @@ import {
  * threading the pair through every step.
  */
 export class LinkResolver {
-  readonly #linkIndex: LinkIndex | undefined;
+  readonly #getLinkIndex: LinkIndex | undefined;
   readonly #routes: LinkRoutes | undefined;
 
-  constructor(linkIndex: LinkIndex | undefined, routes: LinkRoutes | undefined) {
-    this.#linkIndex = linkIndex;
+  constructor(getLinkIndex: LinkIndex | undefined, routes: LinkRoutes | undefined) {
+    this.#getLinkIndex = getLinkIndex;
     this.#routes = routes;
   }
 
@@ -63,7 +63,7 @@ export class LinkResolver {
 
     // The wiki's own spelling wins, then the folded key; the written form is
     // the fallback for a target that matches nothing.
-    const canonical = this.#linkIndex ? indexLookup(this.#linkIndex.pages, name) : undefined;
+    const canonical = this.#getLinkIndex ? indexLookup(this.#getLinkIndex.pages, name) : undefined;
     const slug = canonical ?? slugForTitle(name);
 
     // The language prefix, when the caller supplied this language's routes.
@@ -76,10 +76,10 @@ export class LinkResolver {
 
   /** A file target canonicalized to the wiki's spelling. */
   canonicalFileName(target: string): string {
-    if (!this.#linkIndex || /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) || target.startsWith("/")) {
+    if (!this.#getLinkIndex || /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) || target.startsWith("/")) {
       return target;
     }
-    return indexLookup(this.#linkIndex.files, target) ?? target;
+    return indexLookup(this.#getLinkIndex.files, target) ?? target;
   }
 
   /** One wikilink as a Markdown link. */

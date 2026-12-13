@@ -3,7 +3,7 @@ import { getEntries } from "../pipeline/content.ts";
 import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../view/SiteLink.ts";
-import { type UiStrings, uiFor } from "../i18n/ui.ts";
+import { type UiStrings, getUiStrings } from "../i18n/ui.ts";
 import { homeListing } from "./home-listing.ts";
 import type { PageEntry } from "../pipeline/content.ts";
 import type { AlternateLink } from "../routing/urls.ts";
@@ -28,7 +28,7 @@ export const buildHomePageData = async (
   entries: PageEntry[],
   lang: string,
 ): Promise<HomePageData> => {
-  const ui = uiFor(lang);
+  const ui = getUiStrings(lang);
   const listing = homeListing(entries, lang);
 
   const home = entries.find(

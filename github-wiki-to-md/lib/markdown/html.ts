@@ -7,7 +7,7 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { type DefaultTreeAdapterMap, parseFragment, serialize } from "parse5";
-import { imageParts, imageTarget, rawTextElements, tocLiteral } from "./names.ts";
+import { imageParts, isImageTarget, rawTextElements, isTocLiteral } from "./names.ts";
 import type { LinkResolver } from "./resolver.ts";
 
 type Tree = DefaultTreeAdapterMap;
@@ -86,7 +86,7 @@ const rewriteFragmentTextNodes = (parent: ParentNode, resolver: LinkResolver): v
   for (const node of [...parent.childNodes]) {
     if (node.nodeName === "#text") {
       const value = (node as TextNode).value;
-      if (value.includes("[[") && !insideRawText(node)) {
+      if (value.includes("[[") && !isInsideRawText(node)) {
         const replacements = wikilinkNodes(value, resolver);
         if (replacements.length > 0) {
           replaceNode(node, replacements);
@@ -116,7 +116,7 @@ const replaceNode = (node: ChildNode, replacements: ChildNode[]): void => {
   parent.childNodes.splice(index, 1, ...replacements);
 };
 
-const insideRawText = (node: ChildNode): boolean => {
+const isInsideRawText = (node: ChildNode): boolean => {
   let current: ParentNode | null = node.parentNode;
   while (current) {
     const tagName = "tagName" in current ? current.tagName : undefined;
@@ -155,7 +155,7 @@ const wikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
     if (before !== "") {
       nodes.push(textNode(before));
     }
-    nodes.push(...elementsFor(match, resolver));
+    nodes.push(...buildElements(match, resolver));
     rest = rest.slice(match.index + match[0].length);
   }
   if (rest !== "") {
@@ -164,12 +164,12 @@ const wikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
   return nodes;
 };
 
-const elementsFor = (match: RegExpExecArray, resolver: LinkResolver): ChildNode[] => {
+const buildElements = (match: RegExpExecArray, resolver: LinkResolver): ChildNode[] => {
   const inner = (match[1] ?? "").trim();
-  if (tocLiteral(inner)) {
+  if (isTocLiteral(inner)) {
     return [textNode(match[0])];
   }
-  if (imageTarget(inner)) {
+  if (isImageTarget(inner)) {
     return fragmentChildren(imageSnippet(inner, resolver));
   }
   if (match[0].startsWith("!")) {

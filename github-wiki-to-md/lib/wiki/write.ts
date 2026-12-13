@@ -6,7 +6,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { type MetaRow, writeMeta } from "../meta/index.ts";
 import { WikiError } from "./errors.ts";
 
 /**
@@ -61,18 +60,17 @@ const cleanupStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, strin
   walk(base);
 };
 
-/** Writes every output, removes stale generated files, then writes META.md. */
-export const writeOutputs = (
+/** Writes every output, then removes stale generated files. */
+export const writeMarkdownTree = (
   targetDir: string,
   outputs: ReadonlyMap<string, string>,
-  metaPath: string,
-  metaRows: ReadonlyMap<string, MetaRow> | null,
 ): void => {
   verifyConfined(targetDir, outputs);
   fs.mkdirSync(targetDir, { recursive: true });
   for (const [relative, content] of outputs) {
     const destination = path.join(targetDir, relative);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
+    // A temp file renamed into place: a crash never tears one output.
     const temp = `${destination}.tmp.${process.pid}`;
     try {
       fs.writeFileSync(temp, content);
@@ -84,7 +82,4 @@ export const writeOutputs = (
     }
   }
   cleanupStaleFiles(targetDir, outputs);
-  if (metaRows) {
-    writeMeta(metaPath, metaRows);
-  }
 };

@@ -8,7 +8,7 @@ import type { MetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import { slugForTitle, titleForSlug } from "../slugs.ts";
 import type { LinkRoutes } from "../markdown/index.ts";
-import { authorAndDates, frontMatterBlock, renderPage } from "./front-matter.ts";
+import { authorAndDates, renderFrontMatter, renderPage } from "./front-matter.ts";
 import { basenameSlug } from "./pages.ts";
 import type { OutputHost } from "./output-host.ts";
 
@@ -40,7 +40,7 @@ export const articleFrontMatter = (
   if (host.unlistedPages.has(slug)) {
     data.listed = false;
   }
-  return frontMatterBlock(data);
+  return renderFrontMatter(data);
 };
 
 /** A page's author and dates: its META row, or git history; with neither, the build fails. */
@@ -67,7 +67,7 @@ export const specialOutput = (
   if (host.siteLanguage) {
     data.language = host.siteLanguage;
   }
-  return `${frontMatterBlock(data)}---\n\n${renderPage(host, fileName, routes)}`;
+  return `${renderFrontMatter(data)}---\n\n${renderPage(host, fileName, routes)}`;
 };
 
 /**
@@ -118,7 +118,7 @@ export const redirectOutputs = (
       target_slug: slugForTitle(row.redirectTo),
       language,
     };
-    outputs.set(`${language}/${row.slug}.md`, `${frontMatterBlock(data)}---\n\n`);
+    outputs.set(`${language}/${row.slug}.md`, `${renderFrontMatter(data)}---\n\n`);
   }
   return outputs;
 };

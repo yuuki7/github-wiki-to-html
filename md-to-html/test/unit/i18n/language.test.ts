@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
-  directionFor,
+  getTextDirection,
   isLanguageCode,
   languageName,
   languageNameIn,
@@ -9,16 +9,16 @@ import {
 } from "../../../src/i18n/language.ts";
 import { supportedLanguages } from "../../../src/site-config.ts";
 
-test("directionFor returns rtl for RTL base languages and ltr otherwise", () => {
-  assert.equal(directionFor("ar"), "rtl");
-  assert.equal(directionFor("ar-EG"), "rtl");
-  assert.equal(directionFor("fa"), "rtl");
-  assert.equal(directionFor("he-IL"), "rtl");
-  assert.equal(directionFor("ur"), "rtl");
-  assert.equal(directionFor("en"), "ltr");
-  assert.equal(directionFor("ja"), "ltr");
-  assert.equal(directionFor("zh-hant"), "ltr");
-  assert.equal(directionFor("fr"), "ltr");
+test("getTextDirection returns rtl for RTL base languages and ltr otherwise", () => {
+  assert.equal(getTextDirection("ar"), "rtl");
+  assert.equal(getTextDirection("ar-EG"), "rtl");
+  assert.equal(getTextDirection("fa"), "rtl");
+  assert.equal(getTextDirection("he-IL"), "rtl");
+  assert.equal(getTextDirection("ur"), "rtl");
+  assert.equal(getTextDirection("en"), "ltr");
+  assert.equal(getTextDirection("ja"), "ltr");
+  assert.equal(getTextDirection("zh-hant"), "ltr");
+  assert.equal(getTextDirection("fr"), "ltr");
 });
 
 test("isLanguageCode accepts ISO codes and rejects unknown tags", () => {

@@ -64,7 +64,7 @@ export const syncMeta = (
   // The rows as committed, and the paths touched since the last build
   // (null: no usable ref, so everything is rebuilt).
   const previously = loadMeta(metaPath, { ignoreMeta });
-  const changed = prevHead === null || ignoreMeta ? null : host.changedPaths(prevHead);
+  const changed = prevHead === null || ignoreMeta ? null : host.getChangedPaths(prevHead);
 
   // Nothing changed in the wiki, but META.md itself may have drifted.
   if (changed !== null && changed.length === 0) {

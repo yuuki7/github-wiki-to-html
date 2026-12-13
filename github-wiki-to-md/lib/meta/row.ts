@@ -100,7 +100,7 @@ export const splitCells = (line: string): string[] => {
  * @param values - The raw values.
  * @returns The line, escaped and padded as writing emits it.
  */
-export const tableLine = (values: readonly string[]): string => {
+export const renderTableLine = (values: readonly string[]): string => {
   const inner = values
     .map((value) => escapeCell(value))
     .map((cell) => (cell === "" ? " " : ` ${cell} `))

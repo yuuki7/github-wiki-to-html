@@ -1,4 +1,4 @@
-// UI strings by language. Keys must match what uiFor reads; the loose
+// UI strings by language. Keys must match what getUiStrings reads; the loose
 // record type does not check completeness.
 export const uiResources: Record<string, { translation: Record<string, string> }> = {
   en: {

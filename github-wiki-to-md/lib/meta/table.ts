@@ -6,7 +6,7 @@
 
 import fs from "node:fs";
 import { slugForTitle } from "../slugs.ts";
-import { legacyFormat, legacyLinesToCurrent } from "./legacy.ts";
+import { isLegacyFormat, legacyLinesToCurrent } from "./legacy.ts";
 import { type MetaRow, parseRow } from "./row.ts";
 
 /**
@@ -33,7 +33,7 @@ export const loadMeta = (
   if (lines.at(-1) === "") {
     lines = lines.slice(0, -1);
   }
-  if (legacyFormat(lines)) {
+  if (isLegacyFormat(lines)) {
     lines = legacyLinesToCurrent(lines);
   }
   lines.forEach((line, index) => {

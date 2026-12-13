@@ -172,7 +172,7 @@ const versionMatrix = (
  * @param language - The reading language.
  * @returns Slug to URL prefix (the language when it has a version).
  */
-const routesFor = (
+const getLinkRoutes = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   language: string,
 ): Map<string, string> => {
@@ -213,7 +213,7 @@ export const readTranslations = (
   const routesOf = (language: string): Map<string, string> => {
     let routes = routesByLanguage.get(language);
     if (!routes) {
-      routes = routesFor(versions, language);
+      routes = getLinkRoutes(versions, language);
       routesByLanguage.set(language, routes);
     }
     return routes;

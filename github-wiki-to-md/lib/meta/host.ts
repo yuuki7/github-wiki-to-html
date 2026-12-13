@@ -8,13 +8,13 @@ import type { CommitBounds } from "../git/index.ts";
 /** What the sync needs from the wiki: history queries, page text and build settings. */
 export interface MetaHost {
   /** The names a path was renamed from. */
-  renameHistoryFor(path: string): string[];
+  getRenameHistory(path: string): string[];
 
   /** The commits touching a path. */
-  commitBoundsFor(path: string): CommitBounds;
+  getCommitBounds(path: string): CommitBounds;
 
   /** A page's text. */
-  textFor(name: string): string;
+  getText(name: string): string;
 
   /** The languages the site declares. */
   supportedLanguages: readonly string[];
@@ -23,5 +23,5 @@ export interface MetaHost {
   ungeneratedPages: ReadonlySet<string>;
 
   /** Paths changed since a ref. */
-  changedPaths(fromRef: string | null): string[] | null;
+  getChangedPaths(fromRef: string | null): string[] | null;
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { articleRelations } from "../../../src/page-data/article-relations.ts";
 import { homeListing } from "../../../src/page-data/home-listing.ts";
-import { uiFor } from "../../../src/i18n/ui.ts";
+import { getUiStrings } from "../../../src/i18n/ui.ts";
 import { footerData } from "../../../src/page-data/page-data-shared.ts";
 import { site } from "../../../src/site-config.ts";
 import { absoluteUrl } from "../../../src/routing/urls.ts";
@@ -91,7 +91,7 @@ test("the home listing names its language's listed articles, newest first", () =
     listing.languageLinks.map((link) => link.href),
     ["/ar", "/de", "/", "/ja", "/zh", "/zh-hant"],
   );
-  assert.equal(listing.editLabel, uiFor("en").editPage);
+  assert.equal(listing.editLabel, getUiStrings("en").editPage);
 });
 
 test("a translation's home listing names only its own language, under its prefix", () => {
@@ -103,7 +103,7 @@ test("a translation's home listing names only its own language, under its prefix
   assert.equal(listing.canonical, absoluteUrl("/ja"));
   // Only that the label is not the plain one is pinned here; which
   // language it names is not.
-  assert.notEqual(listing.editLabel, uiFor("ja").editPage);
+  assert.notEqual(listing.editLabel, getUiStrings("ja").editPage);
 });
 
 test("an original's relations link every language's form of the page", () => {

@@ -7,7 +7,7 @@ import {
   buildRouteTable,
   pathsForLanguage,
   redirectRootLanguage,
-  routeFor,
+  findRoute,
   servedPaths,
 } from "../../../src/routing/routes.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
@@ -102,42 +102,42 @@ test("the fixture corpus is complete", () => {
 test("every declared language has a home route", () => {
   for (const language of config.supportedLanguages) {
     const route =
-      language === config.defaultLanguage ? routeFor(table, []) : routeFor(table, [language]);
+      language === config.defaultLanguage ? findRoute(table, []) : findRoute(table, [language]);
     assert.deepEqual(route, { type: "home", lang: language });
   }
 });
 
 test("the default language's code at the root redirects to the root", () => {
-  const route = routeFor(table, [config.defaultLanguage]);
+  const route = findRoute(table, [config.defaultLanguage]);
   assert.equal(route?.type, "stub");
   assert.equal(route?.type === "stub" ? route.redirectTo : null, "/");
   assert.equal(route?.type === "stub" ? route.title : null, config.name);
 });
 
-test("routeFor finds nothing outside the table", () => {
-  assert.equal(routeFor(table, ["no-such-page"]), undefined);
-  assert.equal(routeFor(table, ["ja", "no-such-page"]), undefined);
-  assert.equal(routeFor(table, ["no-such", "page", "here"]), undefined);
-  assert.equal(routeFor(table, ["fr", "Hello"]), undefined);
+test("findRoute finds nothing outside the table", () => {
+  assert.equal(findRoute(table, ["no-such-page"]), undefined);
+  assert.equal(findRoute(table, ["ja", "no-such-page"]), undefined);
+  assert.equal(findRoute(table, ["no-such", "page", "here"]), undefined);
+  assert.equal(findRoute(table, ["fr", "Hello"]), undefined);
 });
 
-test("routeFor decodes a segment once, and a malformed one serves nothing", () => {
-  assert.equal(routeFor(table, ["Hello"])?.type, "article");
+test("findRoute decodes a segment once, and a malformed one serves nothing", () => {
+  assert.equal(findRoute(table, ["Hello"])?.type, "article");
   // Params arrive percent-encoded: the Japanese slug as one segment,
   // decoded back to the slug.
   assert.equal(
-    routeFor(table, ["%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E8%A8%98%E4%BA%8B"])?.type,
+    findRoute(table, ["%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E8%A8%98%E4%BA%8B"])?.type,
     "article",
   );
-  assert.equal(routeFor(table, ["a%"]), undefined);
-  assert.equal(routeFor(table, ["%E6%97"]), undefined);
+  assert.equal(findRoute(table, ["a%"]), undefined);
+  assert.equal(findRoute(table, ["%E6%97"]), undefined);
 });
 
-test("routeFor decodes percent-encoded segments exactly once", () => {
+test("findRoute decodes percent-encoded segments exactly once", () => {
   const encoded = encodeURIComponent("日本語の記事");
-  assert.equal(routeFor(table, [encoded]), routeFor(table, ["日本語の記事"]));
-  assert.equal(routeFor(table, ["ja", encoded]), routeFor(table, ["ja", "日本語の記事"]));
-  assert.equal(routeFor(table, [encodeURIComponent(encoded)]), undefined);
+  assert.equal(findRoute(table, [encoded]), findRoute(table, ["日本語の記事"]));
+  assert.equal(findRoute(table, ["ja", encoded]), findRoute(table, ["ja", "日本語の記事"]));
+  assert.equal(findRoute(table, [encodeURIComponent(encoded)]), undefined);
 });
 
 test("a two-segment route is in its first segment's language", () => {
@@ -173,10 +173,10 @@ test("an original lives at the root, and its prefixed form redirects there", () 
     ["日本語の記事", "ja"],
     ["مرحبا", "ar"],
   ] as const) {
-    const root = routeFor(table, [slug]);
+    const root = findRoute(table, [slug]);
     assert.equal(root?.type, "article", slug);
     assert.equal(root?.lang, language, slug);
-    const prefixed = routeFor(table, [language, slug]);
+    const prefixed = findRoute(table, [language, slug]);
     assert.equal(prefixed?.type, "stub", slug);
     assert.equal(
       prefixed?.type === "stub" ? prefixed.redirectTo : null,
@@ -189,7 +189,7 @@ test("an original lives at the root, and its prefixed form redirects there", () 
 test("a translation lives under its language", () => {
   for (const language of config.supportedLanguages) {
     if (language !== "en") {
-      const route = routeFor(table, [language, "Hello"]);
+      const route = findRoute(table, [language, "Hello"]);
       assert.equal(route?.type, "article", language);
       assert.equal(route?.lang, language);
       assert.equal(
@@ -204,35 +204,35 @@ test("a translation lives under its language", () => {
 });
 
 test("a home wins its path over an article whose slug is a language code", () => {
-  assert.deepEqual(routeFor(table, ["ja"]), { type: "home", lang: "ja" });
+  assert.deepEqual(findRoute(table, ["ja"]), { type: "home", lang: "ja" });
   // Only the ja translation and the en stub are checked here; the ar and
   // de translations stand in the table-shape test below. The home's win
   // is no reservation in the scheme: the stub points at the home's URL.
-  assert.equal(routeFor(table, ["ja", "ja"])?.type, "article");
-  const stub = routeFor(table, ["en", "ja"]);
+  assert.equal(findRoute(table, ["ja", "ja"])?.type, "article");
+  const stub = findRoute(table, ["en", "ja"]);
   assert.equal(stub?.type, "stub");
   assert.equal(stub?.type === "stub" ? stub.redirectTo : null, "/ja");
 });
 
 test("a redirect's root form serves its own language's version", () => {
-  const english = routeFor(table, ["Old-hello"]);
+  const english = findRoute(table, ["Old-hello"]);
   assert.equal(english?.type, "article");
   assert.equal(english?.lang, "en");
   assert.equal(english?.type === "article" ? english.entry.data.kind : null, "redirect");
-  const japanese = routeFor(table, ["旧挨拶"]);
+  const japanese = findRoute(table, ["旧挨拶"]);
   assert.equal(japanese?.type, "article");
   assert.equal(japanese?.lang, "ja");
 });
 
 test("a redirect's prefixed own-language form redirects to the root form", () => {
-  const stub = routeFor(table, ["ja", "旧挨拶"]);
+  const stub = findRoute(table, ["ja", "旧挨拶"]);
   assert.equal(stub?.type, "stub");
   assert.equal(stub?.type === "stub" ? stub.redirectTo : null, pageHref("ja", "旧挨拶"));
 });
 
 test("a redirect's other languages serve those languages' versions", () => {
   for (const language of ["ar", "de", "ja"]) {
-    const route = routeFor(table, [language, "Old-hello"]);
+    const route = findRoute(table, [language, "Old-hello"]);
     assert.equal(route?.type, "article", language);
     assert.equal(route?.lang, language);
   }
@@ -241,12 +241,12 @@ test("a redirect's other languages serve those languages' versions", () => {
 test("a redirect in an undeclared language falls back to the target's own", () => {
   // French is undeclared: the root serves the target's original, no
   // fr-prefixed path exists, and declared languages serve theirs.
-  const root = routeFor(table, ["Ancien"]);
+  const root = findRoute(table, ["Ancien"]);
   assert.equal(root?.type, "article");
   assert.equal(root?.lang, "en");
-  assert.equal(routeFor(table, ["fr", "Ancien"]), undefined);
+  assert.equal(findRoute(table, ["fr", "Ancien"]), undefined);
   for (const language of ["ar", "de", "ja"]) {
-    assert.equal(routeFor(table, [language, "Ancien"])?.lang, language);
+    assert.equal(findRoute(table, [language, "Ancien"])?.lang, language);
   }
 });
 

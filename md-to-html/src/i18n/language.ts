@@ -4,7 +4,7 @@ const RTL_BASE_LANGUAGES = new Set(["ar", "fa", "he", "ur"]);
 
 // Direction by base language subtag, so regional variants follow their
 // language.
-export const directionFor = (language: string): "rtl" | "ltr" =>
+export const getTextDirection = (language: string): "rtl" | "ltr" =>
   RTL_BASE_LANGUAGES.has(language.split("-")[0] ?? "") ? "rtl" : "ltr";
 
 // Loose language-tag check: anything Intl.DisplayNames can name counts,

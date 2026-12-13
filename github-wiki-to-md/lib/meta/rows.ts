@@ -43,7 +43,7 @@ export const inheritedRow = (
   if (row && row.redirectTo === null) {
     return row;
   }
-  for (const predecessor of host.renameHistoryFor(page)) {
+  for (const predecessor of host.getRenameHistory(page)) {
     const inherited = previously.get(basenameSlug(predecessor));
     if (inherited && inherited.redirectTo === null) {
       return inherited;
@@ -63,7 +63,7 @@ export const inheritedRow = (
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
 export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | null): MetaRow => {
   const slug = basenameSlug(page);
-  const bounds = host.commitBoundsFor(page);
+  const bounds = host.getCommitBounds(page);
   const last = bounds.latest;
   if (previous) {
     return {
@@ -89,7 +89,7 @@ export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | nul
  */
 const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow => {
   const slug = basenameSlug(page);
-  const resolved = bounds ?? host.commitBoundsFor(page);
+  const resolved = bounds ?? host.getCommitBounds(page);
   const last = resolved.latest;
   const first = resolved.earliest;
   if (!first || !last) {
@@ -101,7 +101,7 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
     author: first.author,
     creationDate: commitTime(first),
     modifiedDate: commitTime(last),
-    language: languageForText(host.textFor(page), host.supportedLanguages),
+    language: languageForText(host.getText(page), host.supportedLanguages),
     redirectTo: null,
   };
 };

@@ -206,7 +206,7 @@ export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfi
 // What a path serves, if anything: the one lookup. Segments arrive
 // percent-encoded from Next.js, so decode each here -- exactly once, at this
 // boundary -- and callers pass params as received.
-export const routeFor = (
+export const findRoute = (
   table: ReadonlyMap<string, Route>,
   encodedSegments: string[],
 ): Route | undefined => {
@@ -221,4 +221,4 @@ export const routeFor = (
 };
 
 export const routeForSegments = (encodedSegments: string[]): Route | undefined =>
-  routeFor(routeTable(), encodedSegments);
+  findRoute(routeTable(), encodedSegments);

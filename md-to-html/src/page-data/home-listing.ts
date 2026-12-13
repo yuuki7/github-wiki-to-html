@@ -1,5 +1,5 @@
 import { languageNameInNominative } from "../i18n/language.ts";
-import { uiFor } from "../i18n/ui.ts";
+import { getUiStrings } from "../i18n/ui.ts";
 import { defaultLanguage, site, supportedLanguages } from "../site-config.ts";
 import { absoluteUrl, homeHref, pageHref } from "../routing/urls.ts";
 import type { AlternateLink } from "../routing/urls.ts";
@@ -21,7 +21,7 @@ export interface HomeListing {
 // Home listing: listed articles in this language, newest first, plus
 // language links, canonical URLs and the edit label.
 export const homeListing = (entries: PageEntry[], lang: string): HomeListing => {
-  const ui = uiFor(lang);
+  const ui = getUiStrings(lang);
 
   const listedPages = entries
     .filter(

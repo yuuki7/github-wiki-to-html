@@ -9,13 +9,13 @@ import type { LinkIndex } from "../markdown/index.ts";
 /** What rendering a page needs from the wiki, and nothing more. */
 export interface OutputHost {
   /** A page's text. */
-  textFor(name: string): string;
+  getText(name: string): string;
 
   /** The wiki's link index. */
-  linkIndex(): LinkIndex;
+  getLinkIndex(): LinkIndex;
 
   /** The commits touching a page. */
-  commitBoundsFor(page: string): CommitBounds;
+  getCommitBounds(page: string): CommitBounds;
 
   /** The languages the site declares. */
   supportedLanguages: readonly string[];

@@ -3,7 +3,7 @@
  * @packageDocumentation
  */
 
-import { imageTarget, tocLiteral, wikilinkPattern } from "./names.ts";
+import { isImageTarget, isTocLiteral, wikilinkPattern } from "./names.ts";
 import { type TypedRange, typedRanges } from "./ranges.ts";
 import type { LinkIndex, LinkRoutes } from "./names.ts";
 import { LinkResolver } from "./resolver.ts";
@@ -16,9 +16,9 @@ import { LinkResolver } from "./resolver.ts";
  */
 export const render = (
   source: string,
-  options: { linkIndex?: LinkIndex | undefined; routes?: LinkRoutes | undefined } = {},
+  options: { getLinkIndex?: LinkIndex | undefined; routes?: LinkRoutes | undefined } = {},
 ): string => {
-  const resolver = new LinkResolver(options.linkIndex, options.routes);
+  const resolver = new LinkResolver(options.getLinkIndex, options.routes);
   return rewrite(source, typedRanges(source, resolver), resolver);
 };
 
@@ -36,10 +36,10 @@ const rewrite = (source: string, segments: TypedRange[], resolver: LinkResolver)
 const rewriteFragment = (text: string, resolver: LinkResolver): string =>
   text.replace(wikilinkPattern, (match, inner: string) => {
     const name = inner.trim();
-    if (tocLiteral(name)) {
+    if (isTocLiteral(name)) {
       return match;
     }
-    if (imageTarget(name)) {
+    if (isImageTarget(name)) {
       return resolver.renderImage(name);
     }
     if (match.startsWith("!")) {

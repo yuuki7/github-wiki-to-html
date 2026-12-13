@@ -5,7 +5,7 @@
 
 import fs from "node:fs";
 import { slugForTitle } from "../slugs.ts";
-import { type MetaRow, metaTableHeader, tableLine } from "./row.ts";
+import { type MetaRow, metaTableHeader, renderTableLine } from "./row.ts";
 import { redirectTargetRow } from "./table.ts";
 
 /**
@@ -24,7 +24,7 @@ export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>):
   const lines = [...metaTableHeader];
   for (const row of sorted) {
     lines.push(
-      tableLine([
+      renderTableLine([
         `[[${row.title}]]`,
         row.author,
         row.creationDate,

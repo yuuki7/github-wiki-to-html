@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { languageNameIn } from "../i18n/language";
-import { uiFor } from "../i18n/ui";
+import { getUiStrings } from "../i18n/ui";
 import { formatArticleDates } from "../page-data/article-dates";
 import { defaultLanguage } from "../site-config";
 import type { ArticleMetaProps } from "../view/article-meta.ts";
@@ -18,7 +18,7 @@ export default function ArticleMeta({
   children,
 }: ArticleMetaProps & { children?: ReactNode }) {
   const locale = language ?? defaultLanguage;
-  const ui = uiFor(locale);
+  const ui = getUiStrings(locale);
   const formatted = formatArticleDates({ creationDate, modifiedDate }, locale);
 
   return (

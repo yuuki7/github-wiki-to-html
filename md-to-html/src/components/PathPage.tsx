@@ -9,7 +9,7 @@ import RedirectStub from "./RedirectStub";
 // path serves and renders that, so one catch-all route leaves path and
 // language decisions to the route view.
 export default async function PathPage({ segments }: { segments: string[] }) {
-  // Segments arrive percent-encoded; routeFor decodes them once.
+  // Segments arrive percent-encoded; findRoute decodes them once.
   const view = await routeView(segments);
   switch (view.kind) {
     case "home":

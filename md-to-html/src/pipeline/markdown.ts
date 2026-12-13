@@ -121,7 +121,7 @@ const isCodeMath = (
 };
 
 // Whether the tree contains math MathJax would find, code-math included.
-const treeHasMath = (tree: Root): boolean => {
+const hasMath = (tree: Root): boolean => {
   let found = false;
   const walk = (node: Root | Element): void => {
     if (found) {
@@ -186,5 +186,5 @@ export const processMarkdown = async (
     });
   });
 
-  return { tree, headings, hasMath: treeHasMath(tree) };
+  return { tree, headings, hasMath: hasMath(tree) };
 };

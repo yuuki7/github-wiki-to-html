@@ -1,5 +1,5 @@
 import { defaultLanguage, site } from "../site-config";
-import { uiFor } from "../i18n/ui";
+import { getUiStrings } from "../i18n/ui";
 import { homeHref } from "../routing/urls";
 import AiLauncher from "./ai/AiLauncher";
 import SiteLink from "../view/SiteLink";
@@ -7,7 +7,7 @@ import SiteLink from "../view/SiteLink";
 // The not-found body: a title and a link home, in the default language --
 // the path has none of its own.
 export default function NotFoundView() {
-  const ui = uiFor(defaultLanguage);
+  const ui = getUiStrings(defaultLanguage);
   return (
     <article>
       <header className="relative">

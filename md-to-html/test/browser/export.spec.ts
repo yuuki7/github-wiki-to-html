@@ -9,7 +9,7 @@ import { htmlFiles } from "./out-files.ts";
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
-const urlFor = (file: string): string => {
+const getUrl = (file: string): string => {
   const segments = path
     .relative(outDir, file)
     .replace(/\.html$/u, "")
@@ -58,7 +58,7 @@ test("every exported page is served, and framed unless it is a stub", async ({ r
 
   const failures: string[] = [];
   for (const file of files) {
-    const url = urlFor(file);
+    const url = getUrl(file);
     const response = await request.get(url);
     if (response.status() === 200) {
       const document = parse(await response.text());
