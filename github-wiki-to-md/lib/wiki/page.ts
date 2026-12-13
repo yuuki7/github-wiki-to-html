@@ -63,7 +63,7 @@ export class Page {
 
   /** The page's front matter (the opening `---` included) and its GFM body. */
   toMarkdown(): string {
-    const row = this.#host.getMetaRow(this.slug);
+    const row = this.#host.getMetadata(this.slug);
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {
       return `${redirectFrontMatter(this.#host, row)}---\n\n`;
@@ -88,7 +88,7 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
   // META row's, a detector's, the default's -- or none.
   const language = isSpecialPage(slug)
     ? host.siteLanguage
-    : pageLanguage(host.history, name, host.getMetaRow(slug)?.language, host.supportedLanguages, {
+    : pageLanguage(host.history, name, host.getMetadata(slug)?.language, host.supportedLanguages, {
         detect: host.detectLanguage,
         default: host.defaultLanguage,
       });

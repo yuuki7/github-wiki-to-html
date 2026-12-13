@@ -154,7 +154,7 @@ export class Wiki implements PageHost, OutputHost {
   }
 
   /** The META.md row for a slug, when META.md is in use; none otherwise. */
-  getMetaRow(slug: string): MetaRow | undefined {
+  getMetadata(slug: string): MetaRow | undefined {
     return this.metaPath ? this.getMeta().get(slug) : undefined;
   }
 
