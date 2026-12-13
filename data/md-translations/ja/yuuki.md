@@ -11,9 +11,9 @@ title: yuuki
   </tr>
 </tbody></table>
 
-[研究](</ja/yuuki's-research>) · [年表](</ja/yuuki's-timeline>)
+[研究](/ja/yuuki's-research) · [年表](/ja/yuuki's-timeline)
 
-![kuma](<kuma.png>)
+![kuma](kuma.png)
 
 **Yuuki Konno**（金野 裕希、_Konno Yūki_、1994年5月17日生まれ）は日本のWikidである。
 

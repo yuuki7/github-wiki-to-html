@@ -19,7 +19,7 @@ title: Wikinder
   </tr>
 </tbody></table>
 
-- [اليابان](</ar/Wikinder-Japan>)
+- [اليابان](/ar/Wikinder-Japan)
 
 ## استضافة الويكي
 

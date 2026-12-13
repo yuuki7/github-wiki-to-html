@@ -2,7 +2,7 @@
 title: yuuki 的研究
 ---
 
-< [yuuki](</zh-hant/yuuki>)
+< [yuuki](/zh-hant/yuuki)
 
 ## 字串生成
 
@@ -41,14 +41,13 @@ for length in range(1, MAX_LENGTH + 1):
 <details>
 <summary>字串的總數</summary>
 
-從 "a" 到 "z" 有 26 個字串，從 "aa" 到 "zz" 有 $`26^2`$ 個。長度為 $`n`$ 或更短的字串總數為
+從 "a" 到 "z" 有 26 個字串，從 "aa" 到 "zz" 有 $26^2$ 個。長度為 $n$ 或更短的字串總數為
 
-$`26 + 26^2 + \cdots + 26^n = \displaystyle \frac{26(26^n - 1)}{25}`$.
+$26 + 26^2 + \cdots + 26^n = \displaystyle \frac{26(26^n - 1)}{25}$.
 
-一般地，首項為 $`r`$、公比為 $`r`$ 的等比數列的前 $`n`$ 項之和為 $`\frac{r(1 - r^n)}{1 - r}`$:
+一般地，首項為 $r$、公比為 $r$ 的等比數列的前 $n$ 項之和為 $\frac{r(1 - r^n)}{1 - r}$:
 
-$`
-\begin{aligned}
+$\begin{aligned}
 r + r^2 + \cdots + r^n &= \frac{(r + r^2 + \cdots + r^n)(1 - r)}{1 - r} \\
 &= \frac{\begin{aligned}
   r &+ r^2 + \cdots + r^n \\
@@ -56,8 +55,7 @@ r + r^2 + \cdots + r^n &= \frac{(r + r^2 + \cdots + r^n)(1 - r)}{1 - r} \\
 \end{aligned}}{1 - r} \\
 &= \frac{r - r^{n + 1}}{1 - r} \\
 &= \frac{r(1 - r^n)}{1 - r}
-\end{aligned}
-`$
+\end{aligned}$
 
 </details>
 
@@ -78,13 +76,13 @@ alphabet = (
 )
 ```
 
-長度為 $`n`$ 的羅馬字字串的數量滿足常係數三階齊次線性遞推關係
+長度為 $n$ 的羅馬字字串的數量滿足常係數三階齊次線性遞推關係
 
-$`a_n = 5a_{n - 1} + 36a_{n - 2} + 3a_{n - 3}`$,
+$a_n = 5a_{n - 1} + 36a_{n - 2} + 3a_{n - 3}$,
 
-初始條件為 $`a_1 = 5`$、$`a_2 = 61`$ 和 $`a_3 = 488`$。
+初始條件為 $a_1 = 5$、$a_2 = 61$ 和 $a_3 = 488$。
 
-| $`n`$ | $`a_n`$ | $`26^n`$ |
+| $n$ | $a_n$ | $26^n$ |
 | --- | --- | --- |
 | 1 | 5 | 26 |
 | 2 | 61 | 676 |
@@ -97,43 +95,38 @@ $`a_n = 5a_{n - 1} + 36a_{n - 2} + 3a_{n - 3}`$,
 
 <img src="https://github.com/user-attachments/assets/d1cb0492-afd6-4d54-b0da-ab61ca5ddc18" alt="A human and a bot are touching each other; the distance between the centers of their bases is 50 at y = 0, but only 30 at y = 200." width="270" height="480">
 
-當你位於 $`(0, 0)`$ 時，機器人位於 $`(50, 0)`$ 時會觸碰到你，距離為 50。
+當你位於 $(0, 0)$ 時，機器人位於 $(50, 0)$ 時會觸碰到你，距離為 50。
 
-然而，當你位於 $`(0, 200)`$ 時，機器人位於 $`(30, 200)`$ 時就會觸碰到你，距離僅為 30。
+然而，當你位於 $(0, 200)$ 時，機器人位於 $(30, 200)$ 時就會觸碰到你，距離僅為 30。
 
-求機器人位置 $`(x', y')`$ 相對於你的位置 $`(x, y)`$ 的公式是什麼，才能使機器人跟隨你？
+求機器人位置 $(x', y')$ 相對於你的位置 $(x, y)$ 的公式是什麼，才能使機器人跟隨你？
 
 <details>
 <summary>答案</summary>
 
-當 $`y = 0`$ 時:
+當 $y = 0$ 時:
 
-$`x' = x + 50`$
+$x' = x + 50$
 
-當 $`y = 200`$ 時:
+當 $y = 200$ 時:
 
-$`x' = x + 30`$
+$x' = x + 30$
 
-可以看到 $`x'`$ 依賴於 $`y`$。設 $`x' = x + f(y)`$。假設 $`f(y) = ay + b`$。則:
+可以看到 $x'$ 依賴於 $y$。設 $x' = x + f(y)$。假設 $f(y) = ay + b$。則:
 
-$`
-\left\{ \begin{alignedat}{3}
+$\left\{ \begin{alignedat}{3}
 & f(0)   &&= b        &&= 50 \\
 & f(200) &&= 200a + b &&= 30
-\end{alignedat} \right.
-`$
+\end{alignedat} \right.$
 
-因此，$`f(y) = -\frac{y}{10} + 50`$。答案是二維仿射變換:
+因此，$f(y) = -\frac{y}{10} + 50$。答案是二維仿射變換:
 
-$`
-\left\{ \begin{alignedat}{2}
+$\left\{ \begin{alignedat}{2}
 & x' &&= x - \frac{y}{10} + 50 \\
 & y' &&= y
-\end{alignedat} \right.
-`$
+\end{alignedat} \right.$
 
-$`
-\iff \begin{pmatrix}
+$\iff \begin{pmatrix}
 x' \\
 y'
 \end{pmatrix} = \begin{pmatrix}
@@ -145,7 +138,6 @@ y
 \end{pmatrix} + \begin{pmatrix}
 50 \\
 0
-\end{pmatrix}
-`$
+\end{pmatrix}$
 
 </details>

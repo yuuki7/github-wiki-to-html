@@ -75,7 +75,7 @@ title: حساب الدببة
 | 🧸🧸🧸🧸🧸 | 🧸🧸<br>🧸🧸<br>🧸🧸<br>🧸🧸 |
 | 🧸🧸🧸🧸🧸🧸🧸 | 🧸🧸🧸<br>🧸🧸🧸<br>🧸🧸🧸 |
 
-[#math](</ar/Math>) [#yuuki](</ar/yuuki>)
+[#math](/ar/Math) [#yuuki](/ar/yuuki)
 
 ## ملاحظات
 

@@ -2,7 +2,7 @@
 title: Wikinder Japan
 ---
 
-< [關於](</zh-hant/Wikinder>)
+< [關於](/zh-hant/Wikinder)
 
 <table>
   <tbody><tr>

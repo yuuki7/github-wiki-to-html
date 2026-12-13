@@ -2,7 +2,7 @@
 title: Wikinder Japan
 ---
 
-< [حول](</ar/Wikinder>)
+< [حول](/ar/Wikinder)
 
 <table>
   <tbody><tr>

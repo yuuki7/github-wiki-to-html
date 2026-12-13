@@ -19,7 +19,7 @@ title: Wikinder
   </tr>
 </tbody></table>
 
-- [Japan](</Wikinder-Japan>)
+- [Japan](/Wikinder-Japan)
 
 ## Wiki-Hosts
 

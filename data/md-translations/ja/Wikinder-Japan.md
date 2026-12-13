@@ -2,7 +2,7 @@
 title: Wikinder Japan
 ---
 
-< [概要](</ja/Wikinder>)
+< [概要](/ja/Wikinder)
 
 <table>
   <tbody><tr>

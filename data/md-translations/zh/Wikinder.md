@@ -19,7 +19,7 @@ title: Wikinder
   </tr>
 </tbody></table>
 
-- [日本](</zh/Wikinder-Japan>)
+- [日本](/zh/Wikinder-Japan)
 
 ## Wiki托管
 

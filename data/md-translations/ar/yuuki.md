@@ -11,9 +11,9 @@ title: yuuki
   </tr>
 </tbody></table>
 
-[الأبحاث](</ar/yuuki's-research>) · [الخط الزمني](</ar/yuuki's-timeline>)
+[الأبحاث](/ar/yuuki's-research) · [الخط الزمني](/ar/yuuki's-timeline)
 
-![kuma](<kuma.png>)
+![kuma](kuma.png)
 
 **Yuuki Konno** (金野 裕希، _Konno Yūki_؛ وُلد في 17 مايو 1994) هو Wikid ياباني.
 

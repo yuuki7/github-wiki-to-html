@@ -2,7 +2,7 @@
 title: LilyPond-Noten
 ---
 
-[#yuuki](</de/yuuki>) [#music](</Music>)
+[#yuuki](/de/yuuki) [#music](/Music)
 
 Es ist interessant, die musikalische Notation als Zeichenketten zu formalisieren.
 
