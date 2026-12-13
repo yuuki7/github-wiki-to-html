@@ -9,10 +9,11 @@ import { type CommitBounds, History } from "../git/index.ts";
 import { normalizeLanguage } from "../language.ts";
 import type { MetaHost } from "../meta/index.ts";
 import type { LinkIndex } from "../markdown/index.ts";
-import { buildOutputs } from "./build.ts";
+import { type PreparedWiki, prepareWiki, renderOutputs } from "./build.ts";
 import { WikiError } from "./errors.ts";
 import type { OutputHost } from "./output-host.ts";
-import { linkIndexOf } from "./pages.ts";
+import { type WikiPage, linkIndexOf } from "./pages.ts";
+import { pageView, pageViews } from "./page-views.ts";
 import { writeOutputs } from "./write.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
@@ -59,6 +60,7 @@ export class Wiki implements MetaHost, OutputHost {
 
   /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: LinkIndex | null = null;
+  #prepared: PreparedWiki | null = null;
 
   /** Takes the resolved settings; `open` is the entry that validates them. */
   private constructor(
@@ -152,14 +154,30 @@ export class Wiki implements MetaHost, OutputHost {
     return this.#linkIndex;
   }
 
+  /** The wiki's pages: the originals, and the special pages in the site's language. */
+  getPages(): WikiPage[] {
+    return pageViews(this, this.#preparedWiki());
+  }
+
+  /** The page with this slug, if the wiki has it. */
+  getPage(slug: string): WikiPage | undefined {
+    return pageView(this, slug, this.#preparedWiki());
+  }
+
+  /** The wiki resolved once, for the page readers and the export alike. */
+  #preparedWiki(): PreparedWiki {
+    this.#prepared ??= prepareWiki(this);
+    return this.#prepared;
+  }
+
   /** Exports the wiki as a Markdown tree: writes every output, removes stale ones, then META.md. */
   exportMarkdown(targetDir: string): void {
-    const { outputs, metaRows } = buildOutputs(this);
-    writeOutputs(targetDir, outputs, this.metaPath, metaRows);
+    const prepared = this.#preparedWiki();
+    writeOutputs(targetDir, renderOutputs(this, prepared), this.metaPath, prepared.meta);
   }
 
   /** Every output the build would produce. Pure: nothing is written. */
   computeOutputs(): Map<string, string> {
-    return buildOutputs(this).outputs;
+    return renderOutputs(this, this.#preparedWiki());
   }
 }

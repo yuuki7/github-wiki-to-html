@@ -11,6 +11,21 @@ import type { MetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
 import { type LinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
 
+/** One page of the wiki, as a reader sees it. */
+export interface WikiPage {
+  /** Its slug: the file name without `.md`. */
+  slug: string;
+
+  /** Its file name, `.md` included. */
+  name: string;
+
+  /** The language its text is in. */
+  language: string;
+
+  /** Its text as GFM, internal links routed for its language. */
+  toMarkdown(): string;
+}
+
 /** One original page: its file name in the wiki, and its own language. */
 export interface OriginalPage {
   /** The file name in the wiki. */

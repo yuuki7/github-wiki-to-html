@@ -97,12 +97,30 @@ const addImageAssetOutputs = (
   }
 };
 
-/** Every output the build produces, and the synced META rows to write back. */
-export const buildOutputs = (
-  host: BuildHost,
-): { outputs: Map<string, string>; metaRows: Map<string, MetaRow> } => {
-  const outputs = new Map<string, string>();
+/** What one build resolves before it renders anything: pages, metadata, languages and link routes. */
+export interface PreparedWiki {
+  /** The rows of META.md, synced from the history. */
+  meta: Map<string, MetaRow>;
 
+  /** The original pages, by slug. */
+  originals: Map<string, OriginalPage>;
+
+  /** The languages with output. */
+  languages: string[];
+
+  /** The link routes of each language. */
+  routes: Map<string, LinkRoutes>;
+
+  /** The root file names: what the wiki holds. */
+  rootNames: Set<string>;
+}
+
+/**
+ * Resolves the wiki once: pages, META.md, languages and routes.
+ * @param host - The wiki and its settings.
+ * @returns Everything the outputs and the page readers need.
+ */
+export const prepareWiki = (host: BuildHost): PreparedWiki => {
   // The generated pages, and META.md synced from the history (written back
   // by the caller, not here).
   const pages = collectPages(host.history, host.ungeneratedPages);
@@ -118,14 +136,26 @@ export const buildOutputs = (
   const languages = activeLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
   const routes = routesByLanguage(languages, versions, meta, host.supportedLanguages);
+  const rootNames = new Set(rootEntries(host.history).map((entry) => entry.name()));
+  return { meta, originals, languages, routes, rootNames };
+};
+
+/**
+ * Every output of a prepared wiki.
+ * @param host - The wiki and its settings.
+ * @param prepared - The resolved pages and routes.
+ * @returns Output path to content.
+ */
+export const renderOutputs = (host: BuildHost, prepared: PreparedWiki): Map<string, string> => {
+  const outputs = new Map<string, string>();
 
   // Every output kind, into one map.
-  addArticleOutputs(outputs, host, originals, meta, routes);
-  addSpecialOutputs(outputs, host, routes);
-  for (const [relative, content] of redirectOutputs(host, meta)) {
+  addArticleOutputs(outputs, host, prepared.originals, prepared.meta, prepared.routes);
+  addSpecialOutputs(outputs, host, prepared.routes);
+  for (const [relative, content] of redirectOutputs(host, prepared.meta)) {
     outputs.set(relative, content);
   }
-  addImageAssetOutputs(outputs, host, languages);
+  addImageAssetOutputs(outputs, host, prepared.languages);
 
-  return { outputs, metaRows: meta };
+  return outputs;
 };

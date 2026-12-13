@@ -283,3 +283,32 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
     remove(outDir);
   }
 });
+
+test("one page can be read and converted on its own", async () => {
+  const scratchDir = scratch();
+  try {
+    write(scratchDir, "Home.md", "Home.");
+    write(scratchDir, "Foo.md", "See [[Bar]].");
+    write(scratchDir, "Bar.md", "Bar.");
+    commit(scratchDir, "initial");
+
+    const wiki = await Wiki.open(scratchDir.dir, { siteLanguage: "en" });
+    const foo = wiki.getPage("Foo");
+    assert.ok(foo);
+    assert.equal(foo.slug, "Foo");
+    assert.equal(foo.name, "Foo.md");
+    assert.equal(foo.language, "en");
+    assert.match(foo.toMarkdown(), /\[Bar\]\(<\/Bar>\)/u);
+    assert.equal(wiki.getPage("Home")?.name, "Home.md");
+    assert.equal(wiki.getPage("Nowhere"), undefined);
+    assert.deepEqual(
+      wiki
+        .getPages()
+        .map((page) => page.slug)
+        .sort(),
+      ["Bar", "Foo", "Home"],
+    );
+  } finally {
+    remove(scratchDir.dir);
+  }
+});
