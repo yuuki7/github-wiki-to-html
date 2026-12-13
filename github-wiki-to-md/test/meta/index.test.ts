@@ -10,7 +10,7 @@ import {
   renderTableLine,
   writtenLanguage,
   type MetaRow,
-} from "../lib/meta/index.ts";
+} from "../../lib/meta/index.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

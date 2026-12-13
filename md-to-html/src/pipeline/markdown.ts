@@ -7,6 +7,7 @@ import { unified } from "unified";
 import { expressiveCodeOptions } from "./expressive-code";
 import remarkSmartypants from "remark-smartypants";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import rehypeRaw from "rehype-raw";
@@ -93,6 +94,36 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
+// Math stays the text MathJax reads, with its delimiters: parsed as math
+// nodes, its content is verbatim (no Markdown escapes), and written back as
+// $...$ or $$...$$ text. Without this, Markdown would eat the math's
+// backslashes before MathJax ever saw them.
+/** The Markdown node shape the math step walks. */
+interface MdNode {
+  type: string;
+  value?: string | undefined;
+  children?: MdNode[];
+}
+
+const mathAsText = () => (tree: MdNode) => {
+  const walk = (node: MdNode): void => {
+    if (!node.children) {
+      return;
+    }
+    node.children = node.children.flatMap((child) => {
+      if (child.type === "inlineMath") {
+        return [{ type: "text", value: `$${child.value ?? ""}$` }];
+      }
+      if (child.type === "math") {
+        return [{ type: "text", value: `$$${child.value ?? ""}$$` }];
+      }
+      walk(child);
+      return [child];
+    });
+  };
+  walk(tree);
+};
+
 // Tags whose text is not prose math; code-math is detected separately.
 const nonMathTags = new Set(["pre", "code", "script", "style"]);
 
@@ -160,6 +191,8 @@ export const processMarkdown = async (
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkMath)
+    .use(mathAsText)
     .use(remarkSmartypants, { dashes: "oldschool" })
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(tableWrap)

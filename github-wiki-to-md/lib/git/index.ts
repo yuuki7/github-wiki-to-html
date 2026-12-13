@@ -23,6 +23,9 @@ export class History {
   readonly #head: string;
   #index: HistoryIndex | null = null;
 
+  // Page text by name: read once, so a page read for its language is not read again.
+  #texts = new Map<string, string>();
+
   private constructor(repo: Repository, head: string) {
     this.#repo = repo;
     this.#head = head;
@@ -67,8 +70,12 @@ export class History {
     return (tree ?? this.getHeadTree()).getPath(path);
   }
 
-  /** A file's text, LF-normalized with invalid UTF-8 replaced. */
+  /** A file's text, LF-normalized with invalid UTF-8 replaced; read once and kept. */
   getText(name: string): string {
+    const cached = this.#texts.get(name);
+    if (cached !== undefined) {
+      return cached;
+    }
     const entry = this.getTreeEntry(name);
     if (!entry || entry.type() !== "Blob") {
       return "";
@@ -80,6 +87,7 @@ export class History {
         `getText: ${name} contains invalid UTF-8; invalid bytes were replaced with U+FFFD`,
       );
     }
+    this.#texts.set(name, content);
     return content;
   }
 

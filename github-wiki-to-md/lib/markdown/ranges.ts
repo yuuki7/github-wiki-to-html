@@ -11,12 +11,7 @@ import remarkMath from "remark-math";
 import { visit } from "unist-util-visit";
 import { rewriteHtmlStream } from "./html.ts";
 import type { LinkResolver } from "./resolver.ts";
-
-/** The source offsets of a node: what the parser records. */
-interface SourcePosition {
-  start: { offset?: number | undefined };
-  end: { offset?: number | undefined };
-}
+import { displayMath, dollarMath } from "./math.ts";
 
 export interface TypedRange {
   /** First source offset. */
@@ -52,20 +47,15 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
     switch (node.type) {
       case "inlineCode": {
         // GitHub's code math, $`...`$, is a code span between two "$" text
-        // nodes: normalized to dollar math, $...$, the portable form.
-        ranges.push(
-          codeMathRange(node, index, parent) ?? {
-            start,
-            end,
-            replacement: source.slice(start, end),
-          },
-        );
+        // nodes: normalized to dollar math when its content survives as one.
+        const code = codeMathRange(node, index, parent);
+        ranges.push(code ?? { start, end, replacement: source.slice(start, end) });
         break;
       }
       case "code":
-      case "math":
       case "inlineMath":
-        // Code and math are verbatim, except that math is normalized.
+      case "math":
+        // Math is normalized to the forms GitHub reads; code is verbatim.
         ranges.push(
           mathRange(source, node) ?? { start, end, replacement: source.slice(start, end) },
         );
@@ -96,9 +86,9 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
 };
 
 /**
- * The range of GitHub's code math, `$` + a code span + `$`, as one range
- * replaced by `$code$`; null when the code span stands alone. The dollar signs
- * are the last and first characters of the text nodes around it.
+ * GitHub's code math, `$` + a code span + `$`, as one range replaced by dollar
+ * math; null when the code span stands alone. The dollar signs are the last
+ * and first characters of the text nodes around it.
  * @param node - The code span.
  * @param index - Its position among its siblings.
  * @param parent - Its parent.
@@ -112,7 +102,11 @@ const codeMathRange = (
   if (index === undefined || !parent?.children) {
     return null;
   }
-  const children = parent.children as { type: string; value?: string; position?: SourcePosition }[];
+  const children = parent.children as {
+    type: string;
+    value?: string;
+    position?: SourcePosition;
+  }[];
   const before = children[index - 1];
   const after = children[index + 1];
   const start = node.position?.start.offset;
@@ -125,9 +119,7 @@ const codeMathRange = (
   ) {
     return null;
   }
-  const beforeText = before.value ?? "";
-  const afterText = after.value ?? "";
-  if (!beforeText.endsWith("$") || !afterText.startsWith("$")) {
+  if (!(before.value ?? "").endsWith("$") || !(after.value ?? "").startsWith("$")) {
     return null;
   }
   const beforeEnd = before.position?.end.offset;
@@ -135,16 +127,22 @@ const codeMathRange = (
   if (beforeEnd === undefined || afterStart === undefined) {
     return null;
   }
-  return { start: beforeEnd - 1, end: afterStart + 1, replacement: `$${node.value}$` };
+  const replacement = dollarMath(node.value);
+  return replacement === null ? null : { start: beforeEnd - 1, end: afterStart + 1, replacement };
 };
 
+/** The source offsets of a node: what the parser records. */
+interface SourcePosition {
+  start: { offset?: number | undefined };
+  end: { offset?: number | undefined };
+}
+
 /**
- * The normalized range of a math node: GitHub's forms are $...$ inline,
- * $$...$$ display and $`...`$ code math (kept as $...$), and a math code
- * block becomes $$...$$. Null for an ordinary code block.
+ * A math node's normalized range ($`...`$ to $...$, a math block to $$...$$),
+ * or null for a non-math code block.
  * @param source - The page source.
- * @param node - The code or math node.
- * @returns The range with its normalized replacement, or null.
+ * @param node - A code or math node.
+ * @returns The range with its replacement, or null.
  */
 const mathRange = (
   source: string,
@@ -160,21 +158,22 @@ const mathRange = (
   if (start === undefined || end === undefined) {
     return null;
   }
+  const raw = source.slice(start, end);
   if (node.type === "code") {
-    return node.lang === "math"
-      ? { start, end, replacement: `$$\n${node.value.replace(/\n$/u, "")}\n$$` }
-      : null;
+    const dollars = node.lang === "math" ? displayMath(node.value) : null;
+    return dollars === null ? null : { start, end, replacement: dollars };
   }
   if (node.type === "math") {
-    return { start, end, replacement: source.slice(start, end) };
+    return { start, end, replacement: raw };
   }
-  const raw = source.slice(start, end);
+  // $$...$$ is display already; $`...`$ is code math, unwrapped; the rest
+  // is the canonical $...$ form.
   const code = /^(`+)([\s\S]*?)\1$/u.exec(node.value);
-  let replacement = `$${node.value}$`;
-  if (raw.startsWith("$`") && raw.endsWith("`$")) {
-    replacement = `$${code?.[2] ?? node.value}$`;
-  } else if (raw.startsWith("$$") && raw.endsWith("$$")) {
-    replacement = `$$${node.value}$$`;
-  }
+  const replacement =
+    raw.startsWith("$`") && raw.endsWith("`$")
+      ? (dollarMath(code?.[2] ?? "") ?? raw)
+      : raw.startsWith("$$") && raw.endsWith("$$")
+        ? raw
+        : `$${node.value}$`;
   return { start, end, replacement };
 };

@@ -17,6 +17,7 @@
     - `resolver.ts` — One wikilink resolved to its target and display text
     - `ranges.ts` — Verbatim and rewritten source ranges, cut at the parser's offsets
     - `html.ts` — Raw HTML blocks as one parse5 stream, wikilinks rewritten
+    - `math.ts` — Writing math as dollar delimiters when it can be
     - `render.ts` — The conversion's entry
   - `meta/`
     - `index.ts` — Its public surface

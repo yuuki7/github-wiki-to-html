@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { test } from "vitest";
-import { Wiki } from "../lib/wiki/index.ts";
-import { writeMarkdownTree } from "../lib/wiki/write.ts";
+import { Wiki } from "../../lib/wiki/index.ts";
+import { writeMarkdownTree } from "../../lib/wiki/write.ts";
 
 // The converter end to end, over a scratch git repository the test builds
 // itself: real history, the metadata sync, the dialect rewriting and the
@@ -136,7 +136,12 @@ test("special pages carry the site's language, and ungenerated pages are not wri
     write(scratchDir, "Foo.md", "Foo.");
     commit(scratchDir, "initial");
 
-    const { outputs, outDir } = await build(scratchDir, { siteLanguage: "en" });
+    // The module's default covers only the platform's special pages; a
+    // repository file such as META.md is the caller's to leave out.
+    const { outputs, outDir } = await build(scratchDir, {
+      siteLanguage: "en",
+      ungeneratedPages: new Set(["Home", "_Header", "_Footer", "_Sidebar", "META"]),
+    });
     fs.rmSync(outDir, { recursive: true, force: true });
     assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"/u);
     assert.match(outputs.get("en/Home.md") ?? "", /"language": "en"/u);

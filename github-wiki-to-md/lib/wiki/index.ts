@@ -72,9 +72,7 @@ export class Wiki implements PageHost, OutputHost {
     siteLanguage: string | null,
   ) {
     this.history = history;
-    this.ungeneratedPages = new Set(
-      options.ungeneratedPages ?? [...SPECIAL_PAGE_NAMES, "README", "LICENSE", "META"],
-    );
+    this.ungeneratedPages = new Set(options.ungeneratedPages ?? SPECIAL_PAGE_NAMES);
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
     this.prevHead = options.prevHead ?? null;

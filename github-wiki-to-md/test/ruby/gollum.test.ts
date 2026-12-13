@@ -154,6 +154,11 @@ const canonical = (html: string): string => {
       return "";
     }
     const attrs = canonicalAttributes(entry.tagName, entry.attrs ?? []);
+    // Math is its content, not its wrapper: gollum renders it as <code>, a
+    // converted page as <span>, and both mean the same math.
+    if ((entry.attrs ?? []).some((attr) => attr.name === "data-math-style")) {
+      return `MATH(${children})`;
+    }
     if (entry.tagName === "pre") {
       // The block's text, whatever wrapper and highlighting the
       // renderer put around it.

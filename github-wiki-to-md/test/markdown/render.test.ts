@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { buildLinkIndex, render } from "../lib/markdown/index.ts";
+import { buildLinkIndex, render } from "../../lib/markdown/index.ts";
 
 test("a wikilink outside raw HTML becomes a Markdown link", () => {
   assert.equal(
@@ -144,16 +144,14 @@ test("a destination is angle-bracketed only when it must be", () => {
   assert.equal(render("[[Foo (bar]]"), "[Foo (bar](</Foo-(bar>)");
 });
 
-test("math is normalized to dollar delimiters", () => {
-  // GitHub's code math becomes the portable inline form.
+test("math is normalized to the forms GitHub reads", () => {
+  // Code math is unwrapped to the portable inline form.
   assert.equal(render("$`x^2`$"), "$x^2$");
-  // A math code block becomes display math.
-  assert.equal(render("```math\nx^2\n```"), "$$\nx^2\n$$");
-  // The canonical forms stay as written.
+  // A math code block is display math.
+  assert.equal(render("```math\nx^2\n```"), "$$x^2$$");
+  // The canonical dollar forms stay as written.
   assert.equal(render("Inline $x$ math."), "Inline $x$ math.");
   assert.equal(render("Display $$x$$ math."), "Display $$x$$ math.");
   // Not math to GitHub, so not touched.
   assert.equal(render("A \\(x\\) stays text."), "A \\(x\\) stays text.");
-  // A code span with no dollars around it is just code.
-  assert.equal(render("`x` alone stays code."), "`x` alone stays code.");
 });

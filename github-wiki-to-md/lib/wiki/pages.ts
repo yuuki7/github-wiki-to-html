@@ -102,16 +102,21 @@ export const pageLanguage = (
   { detect = null, default: defaultLanguage = null }: LanguageSettings = {},
 ): string | null => {
   const slug = basenameSlug(page);
-  const text = history.getText(page);
-  // The META row is the wiki's record; a detector (the caller's) is the
-  // fallback; the default is the last resort, and none means no language.
-  const raw = meta.get(slug)?.language || detect?.(text) || defaultLanguage;
+  // The META row is the wiki's record; a detector (the caller's) reads the
+  // text when there is one; the default is the last resort, and none means
+  // no language.
+  const raw =
+    meta.get(slug)?.language ||
+    (detect ? detect(history.getText(page)) : undefined) ||
+    defaultLanguage;
   if (!raw) {
     return null;
   }
-  return raw.toLowerCase().startsWith("zh")
-    ? normalizeLanguage(raw, text, supportedLanguages)
-    : normalizeLanguage(raw, null, supportedLanguages);
+  if (!raw.toLowerCase().startsWith("zh")) {
+    return normalizeLanguage(raw, null, supportedLanguages);
+  }
+  // The script of Chinese is decided by the text, so only then is it read.
+  return normalizeLanguage(raw, history.getText(page), supportedLanguages);
 };
 
 /**

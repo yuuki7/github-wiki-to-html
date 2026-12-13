@@ -5,13 +5,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { Wiki } from "@wikinder/github-wiki";
+import { SPECIAL_PAGE_NAMES, Wiki } from "@wikinder/github-wiki";
 import { z } from "zod";
 import { writeMarkdownTree } from "../lib/wiki/write.ts";
 
 // Pages the CLI never emits as articles (Home and _Footer still emit as
 // special pages), and pages kept out of the home page's article list.
-const UNGENERATED_PAGES = new Set(["Home", "README", "LICENSE", "META", "_Footer"]);
+const UNGENERATED_PAGES = new Set([...SPECIAL_PAGE_NAMES, "README", "LICENSE", "META"]);
 const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan"]);
 
 // data/site.json as this CLI reads it: only the language keys, checked so a
