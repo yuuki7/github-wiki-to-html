@@ -64,7 +64,7 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
  * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
-export const buildLinkIndexFor = (history: History): LinkIndex =>
+export const buildSourceLinkIndex = (history: History): LinkIndex =>
   buildLinkIndex(
     getRootEntries(history)
       .map((entry) => entry.name())
@@ -93,7 +93,7 @@ export interface LanguageSettings {
  * @param settings - The caller's detector and default, if any.
  * @returns The META language, a normalized detection, or null.
  */
-export const detectPageLanguage = (
+export const getPageLanguage = (
   history: History,
   page: string,
   recordedLanguage: string | undefined,
@@ -124,7 +124,7 @@ export const detectPageLanguage = (
  * @param settings - The caller's detector and default, if any.
  * @returns The originals by slug, each with its language.
  */
-export const collectOriginalRecords = (
+export const getOriginalRecords = (
   history: History,
   pages: readonly string[],
   meta: ReadonlyMap<string, MetaRow>,
@@ -135,7 +135,7 @@ export const collectOriginalRecords = (
   for (const page of pages) {
     records.set(getBasenameSlug(page), {
       page,
-      language: detectPageLanguage(
+      language: getPageLanguage(
         history,
         page,
         meta.get(getBasenameSlug(page))?.language,

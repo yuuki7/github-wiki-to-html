@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import { slugForTitle } from "../slugs.ts";
+import { getSlug } from "../slugs.ts";
 
 /** One row of META.md: a page or old name, with author, dates, language and redirect target. */
 export interface MetaRow {
@@ -161,7 +161,7 @@ export const parseRow = (line: string, lineNumber?: number): MetaRow | null => {
     }
   }
   return {
-    slug: slugForTitle(title),
+    slug: getSlug(title),
     title,
     author: cells[1] ?? "",
     creationDate: cells[2] ?? "",

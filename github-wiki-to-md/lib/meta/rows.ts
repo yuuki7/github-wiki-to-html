@@ -7,7 +7,7 @@
 import path from "node:path";
 import { type CommitBounds, commitIsoTime } from "../git/index.ts";
 import { detectLanguage, normalizeLanguage } from "../language.ts";
-import { titleForSlug } from "../slugs.ts";
+import { getTitle } from "../slugs.ts";
 import type { MetaHost } from "./host.ts";
 import type { MetaRow } from "./row.ts";
 
@@ -69,7 +69,7 @@ export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | nul
     return {
       ...previous,
       slug,
-      title: titleForSlug(slug),
+      title: getTitle(slug),
       modifiedDate: last ? commitTime(last) : previous.modifiedDate,
       redirectTo: null,
     };
@@ -97,7 +97,7 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
   }
   return {
     slug,
-    title: titleForSlug(slug),
+    title: getTitle(slug),
     author: first.author,
     creationDate: commitTime(first),
     modifiedDate: commitTime(last),

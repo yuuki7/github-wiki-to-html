@@ -11,7 +11,7 @@ import {
   isSafeSlug,
   isSpecialPage,
   normalizeLanguage,
-  titleForSlug,
+  getTitle,
 } from "@wikinder/github-wiki/format";
 import type { PageEntry } from "./content.ts";
 import { rerouteLinks } from "./links.ts";
@@ -234,7 +234,7 @@ export const readTranslations = (
         filePath,
         data: {
           type: "special",
-          title: titleForSlug(file.slug),
+          title: getTitle(file.slug),
           slug: file.slug,
           language: file.language,
         },
@@ -250,7 +250,7 @@ export const readTranslations = (
       filePath,
       data: {
         ...original.data,
-        title: file.title ?? titleForSlug(file.slug),
+        title: file.title ?? getTitle(file.slug),
         language: file.language,
         original_language: original.data.language,
         translation: true,

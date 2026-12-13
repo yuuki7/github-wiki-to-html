@@ -5,7 +5,7 @@
  */
 
 import { META_HEADERS, metaTableHeader, splitCells, renderTableLine } from "./row.ts";
-import { slugForTitle } from "../slugs.ts";
+import { getSlug } from "../slugs.ts";
 
 const legacyAliasesHeader = "Aliases";
 
@@ -50,7 +50,7 @@ const legacyArticles = (
     articles.push(cells);
     const first = cells[0] ?? "";
     if (first.startsWith("[[")) {
-      articleSlugs.add(slugForTitle(first.slice(2, -2).trim()));
+      articleSlugs.add(getSlug(first.slice(2, -2).trim()));
     }
   }
   return { articles, articleSlugs };
@@ -88,7 +88,7 @@ const rewriteLegacyArticle = (
     .split(legacyAliasSeparator)
     .map((part) => part.trim())
     .filter((part) => part !== "")) {
-    const aliasSlug = slugForTitle(aliasTitle);
+    const aliasSlug = getSlug(aliasTitle);
     if (articleSlugs.has(aliasSlug)) {
       continue;
     }

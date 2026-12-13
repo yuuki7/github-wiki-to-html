@@ -5,7 +5,7 @@
  */
 
 import path from "node:path";
-import { slugForTitle } from "../slugs.ts";
+import { getSlug } from "../slugs.ts";
 import {
   type LinkIndex,
   type LinkRoutes,
@@ -64,7 +64,7 @@ export class LinkResolver {
     // The wiki's own spelling wins, then the folded key; the written form is
     // the fallback for a target that matches nothing.
     const canonical = this.#getLinkIndex ? indexLookup(this.#getLinkIndex.pages, name) : undefined;
-    const slug = canonical ?? slugForTitle(name);
+    const slug = canonical ?? getSlug(name);
 
     // The language prefix, when the caller supplied this language's routes.
     const prefix = this.#routes

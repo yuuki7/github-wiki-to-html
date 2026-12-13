@@ -5,7 +5,7 @@
 
 import type { MetaRow } from "../meta/index.ts";
 import { normalizeLanguage } from "../language.ts";
-import { slugForTitle } from "../slugs.ts";
+import { getSlug } from "../slugs.ts";
 import { renderFrontMatter } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
 
@@ -24,7 +24,7 @@ export const renderRedirectFrontMatter = (
     type: "redirect",
     title: row.title,
     slug: row.slug,
-    target_slug: slugForTitle(row.redirectTo ?? ""),
+    target_slug: getSlug(row.redirectTo ?? ""),
     language,
   });
 };

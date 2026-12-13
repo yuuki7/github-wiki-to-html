@@ -4,7 +4,7 @@
  */
 
 import fs from "node:fs";
-import { slugForTitle } from "../slugs.ts";
+import { getSlug } from "../slugs.ts";
 import { type MetaRow, metaTableHeader, renderTableLine } from "./row.ts";
 import { getRedirectTargetRow } from "./table.ts";
 
@@ -107,7 +107,7 @@ export const sortDate = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): stri
   if (row.redirectTo === null) {
     return row.creationDate;
   }
-  return rows.get(slugForTitle(row.redirectTo))?.creationDate ?? "";
+  return rows.get(getSlug(row.redirectTo))?.creationDate ?? "";
 };
 
 // Writes via a temporary file renamed into place, so a crash mid-write leaves either the old

@@ -5,7 +5,7 @@ import { pageHref } from "../../../src/routing/urls.ts";
 import {
   type Route,
   buildRouteTable,
-  pathsForLanguage,
+  getLanguagePaths,
   redirectRootLanguage,
   findRoute,
   servedPaths,
@@ -258,9 +258,9 @@ test("a redirect claims only paths no page already serves", () => {
   assert.deepEqual([...withLosingRedirect.entries()], [...table.entries()]);
 });
 
-test("pathsForLanguage partitions the whole table by language", () => {
+test("getLanguagePaths partitions the whole table by language", () => {
   const all = config.supportedLanguages.flatMap((language) =>
-    pathsForLanguage(table, language).map((segments) => segments.join("/")),
+    getLanguagePaths(table, language).map((segments) => segments.join("/")),
   );
   assert.equal(all.length, table.size);
   assert.deepEqual([...all].sort(), [...table.keys()].sort());
@@ -375,7 +375,7 @@ test("the fixture table is exactly these routes", () => {
 
 test("a language's home path is the empty segment list", () => {
   assert.ok(
-    pathsForLanguage(table, config.defaultLanguage).some((segments) => segments.length === 0),
+    getLanguagePaths(table, config.defaultLanguage).some((segments) => segments.length === 0),
   );
 });
 

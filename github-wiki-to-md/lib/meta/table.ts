@@ -5,7 +5,7 @@
  */
 
 import fs from "node:fs";
-import { slugForTitle } from "../slugs.ts";
+import { getSlug } from "../slugs.ts";
 import { isLegacyFormat, legacyLinesToCurrent } from "./legacy.ts";
 import { type MetaRow, parseRow } from "./row.ts";
 
@@ -96,7 +96,7 @@ export const getRedirectTargetRow = (
   const seen = new Set([row.slug]);
   let current = row;
   while (current.redirectTo !== null) {
-    const slug = slugForTitle(current.redirectTo);
+    const slug = getSlug(current.redirectTo);
     if (seen.has(slug)) {
       return null;
     }

@@ -6,5 +6,5 @@
  */
 
 export { normalizeLanguage } from "./language.ts";
-export { isSafeSlug, slugForTitle, titleForSlug } from "./slugs.ts";
+export { isSafeSlug, getSlug, getTitle } from "./slugs.ts";
 export { SPECIAL_PAGE_NAMES, type SpecialPageName, isSpecialPage } from "./wiki/special.ts";

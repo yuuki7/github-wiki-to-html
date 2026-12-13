@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { isSafeSlug, slugForTitle, titleForSlug } from "../lib/slugs.ts";
+import { isSafeSlug, getSlug, getTitle } from "../lib/slugs.ts";
 
 test("a title's spaces become hyphens, and only those", () => {
-  assert.equal(slugForTitle("Hello world"), "Hello-world");
-  assert.equal(slugForTitle("  padded  "), "padded");
+  assert.equal(getSlug("Hello world"), "Hello-world");
+  assert.equal(getSlug("  padded  "), "padded");
   // Beyond trimming and the spaces, everything passes through, the
   // wiki's own characters too.
-  assert.equal(slugForTitle("2次方程式が嫌い"), "2次方程式が嫌い");
-  assert.equal(slugForTitle("it's a-b"), "it's-a-b");
+  assert.equal(getSlug("2次方程式が嫌い"), "2次方程式が嫌い");
+  assert.equal(getSlug("it's a-b"), "it's-a-b");
 });
 
 test("a slug's hyphens read as spaces, and the mapping is lossy", () => {
-  assert.equal(titleForSlug("Hello-world"), "Hello world");
-  assert.equal(titleForSlug("it's-a-b"), "it's a b");
-  assert.equal(slugForTitle("a-b"), "a-b");
-  assert.notEqual(titleForSlug(slugForTitle("a-b")), "a-b");
+  assert.equal(getTitle("Hello-world"), "Hello world");
+  assert.equal(getTitle("it's-a-b"), "it's a b");
+  assert.equal(getSlug("a-b"), "a-b");
+  assert.notEqual(getTitle(getSlug("a-b")), "a-b");
 });
 
 test("a safe slug is a plain, visible, bounded path segment", () => {

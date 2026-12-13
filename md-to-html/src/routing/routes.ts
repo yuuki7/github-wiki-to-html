@@ -193,7 +193,7 @@ export const routeTable = (): ReadonlyMap<string, Route> => {
 };
 
 // Paths served in one language, as segment lists.
-export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string): string[][] =>
+export const getLanguagePaths = (table: ReadonlyMap<string, Route>, lang: string): string[][] =>
   [...table.entries()]
     .filter(([, route]) => route.lang === lang)
     .map(([path]) => (path === "" ? [] : path.split("/")));
@@ -201,7 +201,7 @@ export const pathsForLanguage = (table: ReadonlyMap<string, Route>, lang: string
 // Every served path for generateStaticParams, grouped by declared
 // language; routes in undeclared languages are omitted.
 export const servedPaths = (table: ReadonlyMap<string, Route>, config: SiteConfig): string[][] =>
-  config.supportedLanguages.flatMap((lang) => pathsForLanguage(table, lang));
+  config.supportedLanguages.flatMap((lang) => getLanguagePaths(table, lang));
 
 // What a path serves, if anything: the one lookup. Segments arrive
 // percent-encoded from Next.js, so decode each here -- exactly once, at this

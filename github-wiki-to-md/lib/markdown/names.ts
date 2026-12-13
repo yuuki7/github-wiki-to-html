@@ -56,14 +56,13 @@ const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")}
  * Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
  * lenient comparison GitHub Wiki resolves names with.
  */
-const getFoldedKey = (name: string): string =>
-  name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
+const foldKey = (name: string): string => name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
 
 const buildNameIndex = (names: readonly string[]): Map<string, string> => {
   const index = new Map<string, string>();
   for (const name of names) {
     index.set(name, name);
-    const folded = getFoldedKey(name);
+    const folded = foldKey(name);
     if (!index.has(folded)) {
       index.set(folded, name);
     }
@@ -94,7 +93,7 @@ export const buildLinkIndex = (
 
 /** Exact spelling first, then the folded key. */
 export const indexLookup = (index: ReadonlyMap<string, string>, name: string): string | undefined =>
-  index.get(name) ?? index.get(getFoldedKey(name));
+  index.get(name) ?? index.get(foldKey(name));
 
 // Percent-encoding of one path segment. Duplicated from the site's escapeUrlPath because the
 // module cannot import the site; the two must agree, or a page ends up with two URLs.

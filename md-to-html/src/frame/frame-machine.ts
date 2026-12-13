@@ -102,7 +102,7 @@ const frameSetup = setup({
 
 const { assign } = frameSetup;
 
-const closeDrawerForMove = (from: AiPlacement, to: AiPlacement) =>
+const closeDrawerOnMove = (from: AiPlacement, to: AiPlacement) =>
   assign(({ context }: { context: FrameContext }) => ({
     drawerOpen: drawerOpenAfter(
       { placement: from, narrowScreen: context.narrowScreen, drawerOpen: context.drawerOpen },
@@ -123,22 +123,22 @@ const placementEvents = (from: AiPlacement) => ({
     {
       target: "minimized",
       guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "minimized"),
-      actions: closeDrawerForMove(from, "minimized"),
+      actions: closeDrawerOnMove(from, "minimized"),
     },
     {
       target: "docked",
       guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "docked"),
-      actions: closeDrawerForMove(from, "docked"),
+      actions: closeDrawerOnMove(from, "docked"),
     },
     {
       target: "floating",
       guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "floating"),
-      actions: closeDrawerForMove(from, "floating"),
+      actions: closeDrawerOnMove(from, "floating"),
     },
     {
       target: "fullscreen",
       guard: ({ event }: { event: FrameEvent }) => isAskedFor(event, "fullscreen"),
-      actions: closeDrawerForMove(from, "fullscreen"),
+      actions: closeDrawerOnMove(from, "fullscreen"),
     },
   ],
   "placement.toggle":
@@ -147,17 +147,17 @@ const placementEvents = (from: AiPlacement) => ({
           {
             target: "floating",
             guard: ({ context }: { context: FrameContext }) => context.narrowScreen,
-            actions: closeDrawerForMove("minimized", "floating"),
+            actions: closeDrawerOnMove("minimized", "floating"),
           },
           {
             target: "docked",
-            actions: closeDrawerForMove("minimized", "docked"),
+            actions: closeDrawerOnMove("minimized", "docked"),
           },
         ]
       : [
           {
             target: "minimized",
-            actions: closeDrawerForMove(from, "minimized"),
+            actions: closeDrawerOnMove(from, "minimized"),
           },
         ],
   "screen.narrowChanged": {

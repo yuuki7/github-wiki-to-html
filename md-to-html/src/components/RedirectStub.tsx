@@ -1,6 +1,6 @@
 import { getUiStrings } from "../i18n/ui";
 // The stub's body inputs: the language its link is written in, and the
-// target href for that language. The head is metadataForView's.
+// target href for that language. The head is getViewMetadata's.
 interface RedirectProps {
   language?: string;
   targetHref: string;

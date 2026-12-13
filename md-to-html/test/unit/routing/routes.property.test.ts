@@ -5,7 +5,7 @@ import { pageHref } from "../../../src/routing/urls.ts";
 import {
   type Route,
   buildRouteTable,
-  pathsForLanguage,
+  getLanguagePaths,
   findRoute,
   servedPaths,
 } from "../../../src/routing/routes.ts";
@@ -144,12 +144,12 @@ test("servedPaths is exactly the generated table's paths, each once", () => {
   );
 });
 
-test("pathsForLanguage partitions a generated table by language", () => {
+test("getLanguagePaths partitions a generated table by language", () => {
   fc.assert(
     fc.property(generated, ({ config, entries }) => {
       const table = buildRouteTable(entries, config);
       const all = config.supportedLanguages.flatMap((language) =>
-        pathsForLanguage(table, language).map((segments) => segments.join("/")),
+        getLanguagePaths(table, language).map((segments) => segments.join("/")),
       );
       assert.equal(all.length, table.size);
       assert.deepEqual([...all].sort(), [...table.keys()].sort());

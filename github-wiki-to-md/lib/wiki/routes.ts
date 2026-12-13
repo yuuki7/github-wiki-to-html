@@ -19,7 +19,7 @@ export type VersionMap = Map<string, Map<string, boolean>>;
  * @param translations - The translations.
  * @returns Slug to language to "is a translation".
  */
-export const buildVersionMap = (originals: ReadonlyMap<string, OriginalPage>): VersionMap => {
+export const getVersionMap = (originals: ReadonlyMap<string, OriginalPage>): VersionMap => {
   const versions = new Map<string, Map<string, boolean>>();
   for (const original of originals.values()) {
     const slug = getBasenameSlug(original.page);
@@ -39,7 +39,7 @@ export const buildVersionMap = (originals: ReadonlyMap<string, OriginalPage>): V
  * @param siteLanguage - The site's language, when it has one.
  * @returns The languages, sorted.
  */
-export const collectActiveLanguages = (
+export const getActiveLanguages = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   siteLanguage: string | null,
 ): string[] => {
@@ -87,7 +87,7 @@ export const verifyNoLanguageCollisions = (
  * @param supportedLanguages - The declared languages.
  * @returns Language to slug to the URL prefix its links use.
  */
-export const buildRoutesByLanguage = (
+export const getRoutesByLanguage = (
   languages: readonly string[],
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   meta: ReadonlyMap<string, MetaRow>,
@@ -128,7 +128,7 @@ const getRoutePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: stri
  * @param supportedLanguages - The site's declared languages.
  * @returns Slug to URL prefix.
  */
-export const getRoutesForLanguage = (
+export const getLanguageRoutes = (
   meta: ReadonlyMap<string, MetaRow>,
   language: string,
   supportedLanguages: readonly string[],

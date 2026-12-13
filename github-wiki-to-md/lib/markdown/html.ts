@@ -7,8 +7,9 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { type DefaultTreeAdapterMap, parseFragment, serialize } from "parse5";
-import { getImageParts, isImageTarget, rawTextElements, isTocLiteral } from "./names.ts";
+import { getImageParts, isImageTarget, isTocLiteral } from "./names.ts";
 import type { LinkResolver } from "./resolver.ts";
+import { isInsideRawText } from "./html-dom.ts";
 
 type Tree = DefaultTreeAdapterMap;
 
@@ -116,18 +117,6 @@ const replaceNode = (node: ChildNode, replacements: ChildNode[]): void => {
   parent.childNodes.splice(index, 1, ...replacements);
 };
 
-const isInsideRawText = (node: ChildNode): boolean => {
-  let current: ParentNode | null = node.parentNode;
-  while (current) {
-    const tagName = "tagName" in current ? current.tagName : undefined;
-    if (tagName !== undefined && rawTextElements.has(tagName)) {
-      return true;
-    }
-    current = "parentNode" in current ? current.parentNode : null;
-  }
-  return false;
-};
-
 const createTextNode = (value: string): TextNode => ({
   nodeName: "#text",
   value,
@@ -174,20 +163,20 @@ const buildElements = (match: RegExpExecArray, resolver: LinkResolver): ChildNod
     return [createTextNode(match[0])];
   }
   if (isImageTarget(inner)) {
-    return getFragmentChildren(renderImageSnippet(inner, resolver));
+    return getFragmentChildren(getImageSnippet(inner, resolver));
   }
   if (match[0].startsWith("!")) {
-    return [createTextNode("!"), ...getFragmentChildren(renderAnchorSnippet(inner, resolver))];
+    return [createTextNode("!"), ...getFragmentChildren(getAnchorSnippet(inner, resolver))];
   }
-  return getFragmentChildren(renderAnchorSnippet(inner, resolver));
+  return getFragmentChildren(getAnchorSnippet(inner, resolver));
 };
 
-const renderAnchorSnippet = (inner: string, resolver: LinkResolver): string => {
+const getAnchorSnippet = (inner: string, resolver: LinkResolver): string => {
   const [href, label] = resolver.splitRef(inner);
   return `<a href="${escapeAttribute(href)}">${escapeText(label)}</a>`;
 };
 
-const renderImageSnippet = (inner: string, resolver: LinkResolver): string => {
+const getImageSnippet = (inner: string, resolver: LinkResolver): string => {
   const [rawTarget, rawAlt] = getImageParts(inner);
   const target = resolver.canonicalFileName(rawTarget);
   const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;

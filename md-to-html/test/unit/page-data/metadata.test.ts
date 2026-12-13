@@ -5,7 +5,7 @@ import { absoluteUrl } from "../../../src/routing/urls.ts";
 import { articleJsonLd } from "../../../src/page-data/article-metadata.ts";
 import { homeJsonLd } from "../../../src/page-data/home-metadata.ts";
 import { buildMetadata, licenseHref } from "../../../src/page-data/metadata-shared.ts";
-import { metadataForView } from "../../../src/page-data/route-metadata.ts";
+import { getViewMetadata } from "../../../src/page-data/route-metadata.ts";
 
 test("buildMetadata with a title alone declares the fixed parts", () => {
   const metadata = buildMetadata({ title: "Example" });
@@ -128,7 +128,7 @@ test("articleJsonLd escapes a literal < so a title cannot close the script", () 
 });
 
 test("a redirect stub's metadata is its title, canonical target and noindex", () => {
-  const metadata = metadataForView({
+  const metadata = getViewMetadata({
     kind: "stub",
     language: "ja",
     title: "Old name",
@@ -144,7 +144,7 @@ test("a redirect stub's metadata is its title, canonical target and noindex", ()
 });
 
 test("an old name's metadata is its redirect's", () => {
-  const metadata = metadataForView({
+  const metadata = getViewMetadata({
     kind: "redirect",
     language: "en",
     entry: {
@@ -161,5 +161,5 @@ test("an old name's metadata is its redirect's", () => {
 });
 
 test("the not-found page declares no metadata of its own", () => {
-  assert.deepEqual(metadataForView({ kind: "notFound", language: "en" }), {});
+  assert.deepEqual(getViewMetadata({ kind: "notFound", language: "en" }), {});
 });

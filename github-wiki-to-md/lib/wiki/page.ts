@@ -8,7 +8,7 @@
 import type { LinkRoutes } from "../markdown/index.ts";
 import type { History } from "../git/index.ts";
 import type { LanguageDetector } from "../language.ts";
-import { collectPages, detectPageLanguage } from "./pages.ts";
+import { collectPages, getPageLanguage } from "./pages.ts";
 import { SPECIAL_PAGE_NAMES, isSpecialPage } from "./special.ts";
 import {
   type BodyHost,
@@ -96,7 +96,7 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
   // META row's, a detector's, the default's -- or none.
   const language = isSpecialPage(slug)
     ? host.siteLanguage
-    : detectPageLanguage(
+    : getPageLanguage(
         host.history,
         name,
         host.getMetadata(slug)?.language,

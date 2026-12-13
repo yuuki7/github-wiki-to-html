@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import { isSafeSlug, slugForTitle, titleForSlug } from "../slugs.ts";
+import { isSafeSlug, getSlug, getTitle } from "../slugs.ts";
 import type { MetaHost } from "./host.ts";
 import type { MetaRow } from "./row.ts";
 import { getBasenameSlug } from "./rows.ts";
@@ -27,7 +27,7 @@ const dropContestedAliases = (
       continue;
     }
     const names = owners
-      .map((slug) => `[[${titleForSlug(slug)}]]`)
+      .map((slug) => `[[${getTitle(slug)}]]`)
       .sort()
       .join(", ");
     console.warn(`META.md: alias ${JSON.stringify(row.title)} is claimed by ${names}; ignoring it`);
@@ -55,8 +55,8 @@ export const absorbRenames = (
     }
     const predecessors = host.getRenameHistory(page).map(getBasenameSlug);
     for (const predecessor of predecessors) {
-      const title = titleForSlug(predecessor);
-      const aliasSlug = slugForTitle(title);
+      const title = getTitle(predecessor);
+      const aliasSlug = getSlug(title);
       if (aliasSlug === slug) {
         continue;
       }
@@ -75,7 +75,7 @@ export const absorbRenames = (
           redirectTo: pageRow.title,
         });
       } else if (existing.redirectTo !== null) {
-        const targetSlug = slugForTitle(existing.redirectTo);
+        const targetSlug = getSlug(existing.redirectTo);
         if (targetSlug !== slug && predecessors.includes(targetSlug)) {
           rows.set(aliasSlug, { ...existing, redirectTo: pageRow.title });
         }
@@ -110,7 +110,7 @@ export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
     if (row.redirectTo === null) {
       continue;
     }
-    let targetSlug = slugForTitle(row.redirectTo);
+    let targetSlug = getSlug(row.redirectTo);
     const seen = new Set([row.slug]);
     for (;;) {
       const target = rows.get(targetSlug);
@@ -122,7 +122,7 @@ export const resolveRedirectRows = (rows: Map<string, MetaRow>): void => {
         throw new Error(`META.md: redirect cycle at [[${row.title}]]`);
       }
       seen.add(targetSlug);
-      targetSlug = slugForTitle(nextTitle);
+      targetSlug = getSlug(nextTitle);
     }
     const target = rows.get(targetSlug);
     if (!target) {
@@ -170,7 +170,7 @@ export const pruneCollidingAliases = (
       rows.delete(slug);
       continue;
     }
-    const targetSlug = slugForTitle(row.redirectTo);
+    const targetSlug = getSlug(row.redirectTo);
     if (slug.toLowerCase() === targetSlug.toLowerCase() || occupied.has(slug.toLowerCase())) {
       rows.delete(slug);
     }

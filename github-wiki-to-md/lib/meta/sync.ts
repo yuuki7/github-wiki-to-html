@@ -5,7 +5,7 @@
  */
 
 import type { MetaHost } from "./host.ts";
-import { titleForSlug } from "../slugs.ts";
+import { getTitle } from "../slugs.ts";
 import { absorbRenames, resolveRedirectRows, pruneCollidingAliases } from "./redirects.ts";
 import type { MetaRow } from "./row.ts";
 import { getBasenameSlug, getInheritedRow, refreshRow } from "./rows.ts";
@@ -85,7 +85,7 @@ export const syncMeta = (
     // slug); a touched or new one is refreshed from history.
     const inherited = getInheritedRow(host, previously, page, slug);
     if (changed !== null && inherited && !changed.includes(page)) {
-      rows.set(slug, { ...inherited, slug, title: titleForSlug(slug), redirectTo: null });
+      rows.set(slug, { ...inherited, slug, title: getTitle(slug), redirectTo: null });
       continue;
     }
     rows.set(slug, refreshRow(host, page, inherited));

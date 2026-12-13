@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "../globals.css";
 import RouteShell from "../../components/frame/RouteShell";
 import LanguageDocument from "../../components/language/LanguageDocument";
-import { metadataForView } from "../../page-data/route-metadata";
+import { getViewMetadata } from "../../page-data/route-metadata";
 import { routeView } from "../../page-data/route-view";
 
 // The one root layout, over every path. Layout, metadata and page each read
@@ -32,5 +32,5 @@ export const generateMetadata = async ({
   params: Promise<{ segments?: string[] }>;
 }): Promise<Metadata> => {
   const { segments = [] } = await params;
-  return metadataForView(await routeView(segments));
+  return getViewMetadata(await routeView(segments));
 };

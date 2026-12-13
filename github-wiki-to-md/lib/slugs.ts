@@ -1,7 +1,7 @@
 /**
  * Page titles and slugs, the way gollum's page files do it: trimmed, spaces become hyphens,
  * everything else passes through. The transform is lossy by design -- a literal hyphen is
- * indistinguishable from a mapped space -- so titleForSlug turns every hyphen back into a space and
+ * indistinguishable from a mapped space -- so getTitle turns every hyphen back into a space and
  * no round trip is assumed.
  * @packageDocumentation
  */
@@ -11,14 +11,14 @@
  * @param title - The page title.
  * @returns The slug.
  */
-export const slugForTitle = (title: string): string => title.trim().replaceAll(" ", "-");
+export const getSlug = (title: string): string => title.trim().replaceAll(" ", "-");
 
 /**
  * A slug's title: hyphens read as spaces, lossy by design.
  * @param slug - The page slug.
  * @returns The title.
  */
-export const titleForSlug = (slug: string): string => slug.replaceAll("-", " ");
+export const getTitle = (slug: string): string => slug.replaceAll("-", " ");
 
 /**
  * Whether a slug is usable as one path segment.

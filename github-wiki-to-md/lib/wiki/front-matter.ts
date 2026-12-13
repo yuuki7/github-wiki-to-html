@@ -8,7 +8,7 @@ import { stringify as stringifyYaml } from "yaml";
 import type { CommitBounds } from "../git/index.ts";
 import { commitIsoTime } from "../git/index.ts";
 import type { MetaRow } from "../meta/index.ts";
-import { titleForSlug } from "../slugs.ts";
+import { getTitle } from "../slugs.ts";
 import { type LinkIndex, type LinkRoutes, render } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
 import { isSpecialPage } from "./special.ts";
@@ -113,7 +113,7 @@ export const pageFrontMatter = (
   if (isSpecialPage(slug)) {
     const data: Record<string, string | boolean> = {
       type: "special",
-      title: titleForSlug(slug),
+      title: getTitle(slug),
       slug,
     };
     if (host.siteLanguage) {
@@ -129,7 +129,7 @@ export const pageFrontMatter = (
   );
   const data: Record<string, string | boolean> = {
     type: "article",
-    title: titleForSlug(slug),
+    title: getTitle(slug),
     slug,
     author,
     creation_date: creationDate,

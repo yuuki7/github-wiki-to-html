@@ -6,7 +6,7 @@ import { buildStubMetadata } from "./metadata-shared.ts";
 import type { RouteView } from "./route-view.ts";
 
 // Head metadata for a route view; not-found adds none of its own.
-export const metadataForView = (view: RouteView): Metadata => {
+export const getViewMetadata = (view: RouteView): Metadata => {
   switch (view.kind) {
     case "home":
       return homeMetadata(view.data);

@@ -29,7 +29,7 @@ export interface TypedRange {
 // ranges are rewritten as Markdown.
 
 /** Verbatim and rewritten source ranges, cut at the parser's offsets. */
-export const collectTypedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
+export const getTypedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
   const ranges: TypedRange[] = [];
 
   // Block HTML is rewritten as one stream, so it is gathered apart first.

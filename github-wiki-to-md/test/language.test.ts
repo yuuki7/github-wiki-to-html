@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { detectChineseVariant, detectLanguage, normalizeLanguage } from "../lib/language.ts";
+import { getChineseVariant, detectLanguage, normalizeLanguage } from "../lib/language.ts";
 
 test("Chinese normalizes to a script code, and regions to plain codes", () => {
   assert.equal(normalizeLanguage("zh"), "zh");
@@ -12,18 +12,18 @@ test("Chinese normalizes to a script code, and regions to plain codes", () => {
 });
 
 test("the Chinese script is read from region codes first", () => {
-  assert.equal(detectChineseVariant("zh-tw"), "zh-hant");
-  assert.equal(detectChineseVariant("zh-hk"), "zh-hant");
-  assert.equal(detectChineseVariant("zh-cn"), "zh");
-  assert.equal(detectChineseVariant("zh-sg"), "zh");
+  assert.equal(getChineseVariant("zh-tw"), "zh-hant");
+  assert.equal(getChineseVariant("zh-hk"), "zh-hant");
+  assert.equal(getChineseVariant("zh-cn"), "zh");
+  assert.equal(getChineseVariant("zh-sg"), "zh");
 });
 
 test("the script of Chinese text is decided by its characters", () => {
-  assert.equal(detectChineseVariant("zh", "这是我的文章，我们学习汉语，讨论数学问题。"), "zh");
-  assert.equal(detectChineseVariant("zh", "這是我的文章，我們學習漢語，討論數學問題。"), "zh-hant");
+  assert.equal(getChineseVariant("zh", "这是我的文章，我们学习汉语，讨论数学问题。"), "zh");
+  assert.equal(getChineseVariant("zh", "這是我的文章，我們學習漢語，討論數學問題。"), "zh-hant");
   // No distinguishing character, or a tie: Simplified, the larger readership.
-  assert.equal(detectChineseVariant("zh", "你好"), "zh");
-  assert.equal(detectChineseVariant("zh", ""), "zh");
+  assert.equal(getChineseVariant("zh", "你好"), "zh");
+  assert.equal(getChineseVariant("zh", ""), "zh");
 });
 
 test("detection reads writing systems, as the placeholder it is", () => {
