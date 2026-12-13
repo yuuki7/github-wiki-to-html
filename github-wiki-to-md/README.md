@@ -30,6 +30,7 @@
   - `format.ts` / `schema.ts` — The public entries besides the root: the format's vocabulary, and the front matter schema
   - `index.ts` — Public API: the `Wiki` class
   - `language.ts` / `slugs.ts` — Language codes and slugs
+  - `wiki/special.ts` — The special pages (Home, _Header, _Footer, _Sidebar)
 - `test/`
   - `ruby/` — The Gollum compatibility check (`gollum.test.ts`) and its Ruby driver (`render.rb`)
   - `*.test.ts` — Unit tests of the module

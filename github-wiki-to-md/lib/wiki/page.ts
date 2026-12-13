@@ -6,6 +6,7 @@
  */
 
 import type { LinkRoutes } from "../markdown/index.ts";
+import { SPECIAL_PAGE_NAMES } from "./special.ts";
 import {
   type BodyHost,
   type FrontMatterHost,
@@ -81,7 +82,7 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
  */
 export const readPages = (host: PageHost): Page[] => {
   const pages = host.generatedPages().map((name) => readPage(host, name.slice(0, -".md".length)));
-  for (const name of ["Home", "_Footer"]) {
+  for (const name of SPECIAL_PAGE_NAMES) {
     if (host.hasPage(`${name}.md`)) {
       pages.push(readPage(host, name));
     }

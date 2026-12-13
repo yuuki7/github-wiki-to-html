@@ -27,6 +27,7 @@ import {
   versionMap,
 } from "./routes.ts";
 import type { LinkRoutes } from "../markdown/index.ts";
+import { SPECIAL_PAGE_NAMES } from "./special.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
 export interface BuildHost extends OutputHost {
@@ -79,7 +80,7 @@ const addSpecialOutputs = (
   host: BuildHost,
   routes: ReadonlyMap<string, LinkRoutes>,
 ): void => {
-  for (const name of ["Home", "_Footer"]) {
+  for (const name of SPECIAL_PAGE_NAMES) {
     const fileName = `${name}.md`;
     if (!host.history.getTreeEntry(fileName)) {
       continue;

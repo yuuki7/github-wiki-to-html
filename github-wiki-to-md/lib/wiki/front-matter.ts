@@ -11,6 +11,7 @@ import type { MetaRow } from "../meta/index.ts";
 import { titleForSlug } from "../slugs.ts";
 import { type LinkIndex, type LinkRoutes, render } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
+import { isSpecialPage } from "./special.ts";
 
 /**
  * Front matter as the site reads it: the opening `---` line and the YAML; the
@@ -102,7 +103,7 @@ export const pageFrontMatter = (
   slug: string,
   language: string | null,
 ): string => {
-  if (slug === "Home" || slug === "_Footer") {
+  if (isSpecialPage(slug)) {
     const data: Record<string, string | boolean> = {
       type: "special",
       title: titleForSlug(slug),

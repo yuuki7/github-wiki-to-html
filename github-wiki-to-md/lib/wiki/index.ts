@@ -15,6 +15,7 @@ import { type Page, readPage, readPages } from "./page.ts";
 import { collectPages, linkIndexOf, pageLanguage } from "./pages.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { routesForLanguage } from "./routes.ts";
+import { SPECIAL_PAGE_NAMES, type SpecialPageName, isSpecialPage } from "./special.ts";
 import { type WikiOptions, resolveSettings } from "./settings.ts";
 export type { WikiOptions } from "./settings.ts";
 import type { OutputHost } from "./output-host.ts";
@@ -72,7 +73,7 @@ export class Wiki implements PageHost, OutputHost {
   ) {
     this.history = history;
     this.ungeneratedPages = new Set(
-      options.ungeneratedPages ?? ["Home", "README", "LICENSE", "META", "_Footer"],
+      options.ungeneratedPages ?? [...SPECIAL_PAGE_NAMES, "README", "LICENSE", "META"],
     );
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
@@ -117,6 +118,11 @@ export class Wiki implements PageHost, OutputHost {
     return readPage(this, slug);
   }
 
+  /** The special page with this name (Home, _Header, _Footer, _Sidebar), if the wiki has it. */
+  getSpecialPage(name: SpecialPageName): Page | undefined {
+    return this.getPage(name);
+  }
+
   /** The wiki's pages: the generated originals, and the special pages. */
   getPages(): Page[] {
     return readPages(this);
@@ -156,7 +162,7 @@ export class Wiki implements PageHost, OutputHost {
   /** The language of a page, by file name: a special page's is the site's. */
   pageLanguage(name: string): string | null {
     const slug = name.replace(/\.md$/u, "");
-    if (slug === "Home" || slug === "_Footer") {
+    if (isSpecialPage(slug)) {
       return this.siteLanguage;
     }
     return pageLanguage(this.history, name, this.getMeta(), this.supportedLanguages, {
