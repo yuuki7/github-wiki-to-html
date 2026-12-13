@@ -91,8 +91,8 @@ test("a wiki builds into Markdown with front matter, links resolved", async () =
     assert.ok(foo);
     assert.match(foo, /^---\n"type": "article"\n"title": "Foo"\n"slug": "Foo"\n/mu);
     assert.match(foo, /"creation_date": "2025-01-01T00:00:00Z"/u);
-    assert.match(foo, /\[Bar\]\(<\/Bar>\)/u);
-    assert.match(foo, /!\[kuma\]\(<kuma\.png>\)/u);
+    assert.match(foo, /\[Bar\]\(\/Bar\)/u);
+    assert.match(foo, /!\[kuma\]\(kuma\.png\)/u);
     assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"\n(?:.*\n)*"language": "en"/u);
     assert.equal(outputs.get("en/kuma.png"), "not really a png");
   } finally {
@@ -322,7 +322,7 @@ test("one page can be read and converted on its own", async () => {
     assert.equal(foo.slug, "Foo");
     assert.equal(foo.name, "Foo.md");
     assert.equal(foo.language, "en");
-    assert.match(foo.toMarkdown(), /\[Bar\]\(<\/Bar>\)/u);
+    assert.match(foo.toMarkdown(), /\[Bar\]\(\/Bar\)/u);
     assert.equal(wiki.getPage("Home")?.name, "Home.md");
     assert.equal(wiki.getPage("Nowhere"), undefined);
     // Without a default or a detector, the language is simply unknown.

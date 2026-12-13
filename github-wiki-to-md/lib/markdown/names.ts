@@ -105,11 +105,27 @@ export const escapeUrlPath = (value: string): string => encodeURIComponent(value
 export const escapeMarkdownText = (text: string): string =>
   text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 
-// A URL as a Markdown link destination, always angle-bracketed, so parentheses and spaces in it
-// cannot end the destination early.
+// A URL as a Markdown link destination. A bare destination ends early at a space or an
+// unbalanced parenthesis, and our URLs keep parentheses raw; the angle form is used only then.
 
-/** A URL as an angle-bracketed Markdown destination. */
-export const linkDestination = (url: string): string => `<${url}>`;
+/** A URL as a Markdown destination, angle-bracketed only when it must be. */
+export const linkDestination = (url: string): string => {
+  if (/[\s<>]/u.test(url)) {
+    return `<${url}>`;
+  }
+  let depth = 0;
+  for (const character of url) {
+    if (character === "(") {
+      depth += 1;
+    } else if (character === ")") {
+      depth -= 1;
+      if (depth < 0) {
+        return `<${url}>`;
+      }
+    }
+  }
+  return depth === 0 ? url : `<${url}>`;
+};
 
 // Pipe parts of a wikilink, stripped: label then target for a link, target then options for an
 // image. Trailing empty parts vanish (Ruby's split), so [[Page|]] is a plain link to Page, while

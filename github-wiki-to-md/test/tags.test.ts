@@ -5,7 +5,7 @@ import { buildLinkIndex, render } from "../lib/markdown/index.ts";
 test("a wikilink outside raw HTML becomes a Markdown link", () => {
   assert.equal(
     render("body [[Bear-arithmetic]] end"),
-    "body [Bear-arithmetic](</Bear-arithmetic>) end",
+    "body [Bear-arithmetic](/Bear-arithmetic) end",
   );
 });
 
@@ -15,11 +15,11 @@ test("a wikilink inside an HTML block becomes an HTML anchor", () => {
 });
 
 test("a bare image reference becomes a Markdown image", () => {
-  assert.match(render("![[kuma.png]]"), /!\[kuma\]\(<kuma\.png>\)/u);
+  assert.match(render("![[kuma.png]]"), /!\[kuma\]\(kuma\.png\)/u);
 });
 
 test("pipe images read the left part as the path and the right as the caption", () => {
-  assert.match(render("[[kuma.png|caption here]]"), /!\[caption here\]\(<kuma\.png>\)/u);
+  assert.match(render("[[kuma.png|caption here]]"), /!\[caption here\]\(kuma\.png\)/u);
 });
 
 test("images inside raw HTML become HTML images", () => {
@@ -34,26 +34,26 @@ test("wikilinks at the end of an HTML block are rewritten", () => {
 test("comments, script bodies and attributes are never rewritten", () => {
   const comment = render("<!-- keep [[keep]] -->\n[[Link]]\n");
   assert.match(comment, /<!-- keep \[\[keep\]\] -->/u);
-  assert.match(comment, /\[Link\]\(<\/Link>\)/u);
+  assert.match(comment, /\[Link\]\(\/Link\)/u);
 
   const script = render("<script>\nvar x = '[[keep]]';\n</script>\n[[Link]]\n");
   assert.match(script, /var x = '\[\[keep\]\]';/u);
-  assert.match(script, /\[Link\]\(<\/Link>\)/u);
+  assert.match(script, /\[Link\]\(\/Link\)/u);
 
   const attribute = render('<a href="[[keep]]">text [[Link]]</a>\n');
   assert.match(attribute, /href="\[\[keep\]\]"/u);
-  assert.match(attribute, /\[Link\]\(<\/Link>\)/u);
+  assert.match(attribute, /\[Link\]\(\/Link\)/u);
 });
 
 test("the .md suffix is stripped before the anchor is kept", () => {
-  assert.match(render("[[Foo.md#anchor]]"), /\[Foo\.md#anchor\]\(<\/Foo#anchor>\)/u);
+  assert.match(render("[[Foo.md#anchor]]"), /\[Foo\.md#anchor\]\(\/Foo#anchor\)/u);
 });
 
 test("a <details> spanning several HTML blocks stays one element", () => {
   const source = "<details>\n<summary>[show]</summary>\n\nBody [[Bear]] text\n\n</details>\n";
   assert.equal(
     render(source),
-    "<details>\n<summary>[show]</summary>\n\nBody [Bear](</Bear>) text\n\n</details>\n",
+    "<details>\n<summary>[show]</summary>\n\nBody [Bear](/Bear) text\n\n</details>\n",
   );
 });
 
@@ -71,22 +71,22 @@ test("gap markers never leak, whatever the blocks hold", () => {
 
 test("page targets are canonicalized against the link index", () => {
   const index = buildLinkIndex(["My-Page", "Bear-Arithmetic"], ["kuma.png"]);
-  assert.match(render("[[my page]]", { getLinkIndex: index }), /\[my page\]\(<\/My-Page>\)/u);
-  assert.match(render("[[BEAR-ARITHMETIC]]", { getLinkIndex: index }), /\(<\/Bear-Arithmetic>\)/u);
-  assert.match(render("[[label|my-page]]", { getLinkIndex: index }), /\[label\]\(<\/My-Page>\)/u);
+  assert.match(render("[[my page]]", { getLinkIndex: index }), /\[my page\]\(\/My-Page\)/u);
+  assert.match(render("[[BEAR-ARITHMETIC]]", { getLinkIndex: index }), /\(\/Bear-Arithmetic\)/u);
+  assert.match(render("[[label|my-page]]", { getLinkIndex: index }), /\[label\]\(\/My-Page\)/u);
 });
 
 test("an unmatched target keeps its written form", () => {
   const index = buildLinkIndex(["My-Page"], []);
   assert.match(
     render("[[Missing Page]]", { getLinkIndex: index }),
-    /\[Missing Page\]\(<\/Missing-Page>\)/u,
+    /\[Missing Page\]\(\/Missing-Page\)/u,
   );
 });
 
 test("image targets are canonicalized against the file index", () => {
   const index = buildLinkIndex([], ["Kuma.png"]);
-  assert.match(render("![[kuma.png]]", { getLinkIndex: index }), /\(<Kuma\.png>\)/u);
+  assert.match(render("![[kuma.png]]", { getLinkIndex: index }), /\(Kuma\.png\)/u);
 });
 
 test("anchors inside HTML blocks are canonicalized too", () => {
@@ -102,13 +102,13 @@ test("routes give a link its language prefix", () => {
     ["Bear", "/ja"],
     ["Home", ""],
   ]);
-  assert.equal(render("[[Bear]] [[Home]]", { routes }), "[Bear](</ja/Bear>) [Home](</Home>)");
+  assert.equal(render("[[Bear]] [[Home]]", { routes }), "[Bear](/ja/Bear) [Home](/Home)");
 });
 
 test("a bang before a page link stays literal text, escaped for Markdown", () => {
   const index = buildLinkIndex(["Yuuki"], []);
   const output = render("![[yuuki]]", { getLinkIndex: index });
-  assert.equal(output, "\\![yuuki](</Yuuki>)");
+  assert.equal(output, "\\![yuuki](/Yuuki)");
 });
 
 test("a bang before a page anchor in HTML stays text", () => {
@@ -116,12 +116,12 @@ test("a bang before a page anchor in HTML stays text", () => {
 });
 
 test("only the first two pipe segments count", () => {
-  assert.equal(render("[[a|b|c]]"), "[a](</b>)");
-  assert.match(render("[[kuma.png|cap|extra]]"), /!\[cap\]\(<kuma\.png>\)/u);
+  assert.equal(render("[[a|b|c]]"), "[a](/b)");
+  assert.match(render("[[kuma.png|cap|extra]]"), /!\[cap\]\(kuma\.png\)/u);
 });
 
 test("a trailing empty pipe segment leaves an ordinary link", () => {
-  assert.match(render("[[Other|]]"), /\[Other\]\(<\/Other>\)/u);
+  assert.match(render("[[Other|]]"), /\[Other\]\(\/Other\)/u);
 });
 
 test("[[_TOC_]] and [[__TOC__]] pass through verbatim", () => {
@@ -132,5 +132,28 @@ test("[[_TOC_]] and [[__TOC__]] pass through verbatim", () => {
 
 test("a long label still converts", () => {
   const label = "x".repeat(450);
-  assert.match(render(`[[${label}|Page]]`), /\]\(<\/Page>\)/u);
+  assert.match(render(`[[${label}|Page]]`), /\]\(\/Page\)/u);
+});
+
+test("a destination is angle-bracketed only when it must be", () => {
+  // A plain URL reads best bare.
+  assert.equal(render("[[Bear]]"), "[Bear](/Bear)");
+  // Balanced parentheses are legal in a bare destination.
+  assert.equal(render("[[Foo (bar)]]"), "[Foo (bar)](/Foo-(bar))");
+  // An unbalanced one is not: the angle form keeps the link whole.
+  assert.equal(render("[[Foo (bar]]"), "[Foo (bar](</Foo-(bar>)");
+});
+
+test("math is normalized to dollar delimiters", () => {
+  // GitHub's code math becomes the portable inline form.
+  assert.equal(render("$`x^2`$"), "$x^2$");
+  // A math code block becomes display math.
+  assert.equal(render("```math\nx^2\n```"), "$$\nx^2\n$$");
+  // The canonical forms stay as written.
+  assert.equal(render("Inline $x$ math."), "Inline $x$ math.");
+  assert.equal(render("Display $$x$$ math."), "Display $$x$$ math.");
+  // Not math to GitHub, so not touched.
+  assert.equal(render("A \\(x\\) stays text."), "A \\(x\\) stays text.");
+  // A code span with no dollars around it is just code.
+  assert.equal(render("`x` alone stays code."), "`x` alone stays code.");
 });
