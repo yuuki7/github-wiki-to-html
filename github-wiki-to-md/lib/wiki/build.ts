@@ -14,20 +14,20 @@ import type { MetaAccess } from "../meta/access.ts";
 import { redirectRows } from "./redirects.ts";
 import { pageFrontMatter, renderPage } from "./front-matter.ts";
 import type { OutputHost } from "./output-host.ts";
-import { redirectOutputs } from "./outputs.ts";
+import { renderRedirectOutputs } from "./outputs.ts";
 import type { OutputContent } from "./write.ts";
 import {
   type OriginalPage,
   collectPages,
   isImageAsset,
-  originalRecords,
+  collectOriginalRecords,
   getRootEntries,
 } from "./pages.ts";
 import {
-  activeLanguages,
-  routesByLanguage,
+  collectActiveLanguages,
+  buildRoutesByLanguage,
   verifyNoLanguageCollisions,
-  versionMap,
+  buildVersionMap,
 } from "./routes.ts";
 import type { LinkRoutes } from "../markdown/index.ts";
 import { SPECIAL_PAGE_NAMES } from "./special.ts";
@@ -157,15 +157,15 @@ export const resolveWiki = (host: BuildHost): ResolvedWiki => {
 
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
-  const originals = originalRecords(host.history, pages, meta, host.supportedLanguages, {
+  const originals = collectOriginalRecords(host.history, pages, meta, host.supportedLanguages, {
     detect: host.detectLanguage,
     default: host.defaultLanguage,
   });
-  const versions = versionMap(originals);
-  const languages = activeLanguages(versions, host.siteLanguage);
+  const versions = buildVersionMap(originals);
+  const languages = collectActiveLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
   const redirects = redirectRows(host.metadata, pages, meta, originals);
-  const routes = routesByLanguage(languages, versions, redirects, host.supportedLanguages);
+  const routes = buildRoutesByLanguage(languages, versions, redirects, host.supportedLanguages);
   const rootNames = new Set(getRootEntries(host.history).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames, redirects };
 };
@@ -185,7 +185,7 @@ export const renderMarkdown = (
   // Every output kind, into one map.
   addArticleOutputs(outputs, host, prepared.originals, prepared.meta, prepared.routes);
   addSpecialOutputs(outputs, host, prepared.routes);
-  for (const [relative, content] of redirectOutputs(host, prepared.redirects)) {
+  for (const [relative, content] of renderRedirectOutputs(host, prepared.redirects)) {
     outputs.set(relative, content);
   }
   addImageAssetOutputs(outputs, host, prepared.languages);

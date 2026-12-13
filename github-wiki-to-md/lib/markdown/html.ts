@@ -7,7 +7,7 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { type DefaultTreeAdapterMap, parseFragment, serialize } from "parse5";
-import { imageParts, isImageTarget, rawTextElements, isTocLiteral } from "./names.ts";
+import { getImageParts, isImageTarget, rawTextElements, isTocLiteral } from "./names.ts";
 import type { LinkResolver } from "./resolver.ts";
 
 type Tree = DefaultTreeAdapterMap;
@@ -20,7 +20,7 @@ type TextNode = Tree["textNode"];
 
 /** The URL prefix of each page, by slug, as linked from a page in one language. */
 
-const gapMarker = (blocks: readonly string[]): string => {
+const makeGapMarker = (blocks: readonly string[]): string => {
   let marker = "wikinder-gap";
   while (blocks.some((block) => block.includes(marker))) {
     marker = `wikinder-gap-${randomBytes(4).toString("hex")}`;
@@ -63,7 +63,7 @@ export const rewriteHtmlStream = (blocks: readonly string[], resolver: LinkResol
   if (blocks.length === 0) {
     return [];
   }
-  const marker = gapMarker(blocks);
+  const marker = makeGapMarker(blocks);
   let stream = "";
   blocks.forEach((text, index) => {
     stream += `<!--${marker}:${index}-->${text}`;
@@ -87,7 +87,7 @@ const rewriteFragmentTextNodes = (parent: ParentNode, resolver: LinkResolver): v
     if (node.nodeName === "#text") {
       const value = (node as TextNode).value;
       if (value.includes("[[") && !isInsideRawText(node)) {
-        const replacements = wikilinkNodes(value, resolver);
+        const replacements = buildWikilinkNodes(value, resolver);
         if (replacements.length > 0) {
           replaceNode(node, replacements);
         }
@@ -128,7 +128,11 @@ const isInsideRawText = (node: ChildNode): boolean => {
   return false;
 };
 
-const textNode = (value: string): TextNode => ({ nodeName: "#text", value, parentNode: null });
+const createTextNode = (value: string): TextNode => ({
+  nodeName: "#text",
+  value,
+  parentNode: null,
+});
 
 const escapeAttribute = (value: string): string =>
   value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
@@ -143,7 +147,7 @@ const escapeText = (value: string): string =>
  * A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
  * snippet it spells, so the tree is the parser's own shape.
  */
-const wikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
+const buildWikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
   const nodes: ChildNode[] = [];
   let rest = text;
   for (;;) {
@@ -153,13 +157,13 @@ const wikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
     }
     const before = rest.slice(0, match.index);
     if (before !== "") {
-      nodes.push(textNode(before));
+      nodes.push(createTextNode(before));
     }
     nodes.push(...buildElements(match, resolver));
     rest = rest.slice(match.index + match[0].length);
   }
   if (rest !== "") {
-    nodes.push(textNode(rest));
+    nodes.push(createTextNode(rest));
   }
   return nodes;
 };
@@ -167,30 +171,32 @@ const wikilinkNodes = (text: string, resolver: LinkResolver): ChildNode[] => {
 const buildElements = (match: RegExpExecArray, resolver: LinkResolver): ChildNode[] => {
   const inner = (match[1] ?? "").trim();
   if (isTocLiteral(inner)) {
-    return [textNode(match[0])];
+    return [createTextNode(match[0])];
   }
   if (isImageTarget(inner)) {
-    return fragmentChildren(imageSnippet(inner, resolver));
+    return getFragmentChildren(renderImageSnippet(inner, resolver));
   }
   if (match[0].startsWith("!")) {
-    return [textNode("!"), ...fragmentChildren(anchorSnippet(inner, resolver))];
+    return [createTextNode("!"), ...getFragmentChildren(renderAnchorSnippet(inner, resolver))];
   }
-  return fragmentChildren(anchorSnippet(inner, resolver));
+  return getFragmentChildren(renderAnchorSnippet(inner, resolver));
 };
 
-const anchorSnippet = (inner: string, resolver: LinkResolver): string => {
+const renderAnchorSnippet = (inner: string, resolver: LinkResolver): string => {
   const [href, label] = resolver.splitRef(inner);
   return `<a href="${escapeAttribute(href)}">${escapeText(label)}</a>`;
 };
 
-const imageSnippet = (inner: string, resolver: LinkResolver): string => {
-  const [rawTarget, rawAlt] = imageParts(inner);
+const renderImageSnippet = (inner: string, resolver: LinkResolver): string => {
+  const [rawTarget, rawAlt] = getImageParts(inner);
   const target = resolver.canonicalFileName(rawTarget);
   const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
   return `<img src="${escapeAttribute(target)}" alt="${escapeAttribute(alt)}">`;
 };
 
-const fragmentChildren = (snippet: string): ChildNode[] => [...parseFragment(snippet).childNodes];
+const getFragmentChildren = (snippet: string): ChildNode[] => [
+  ...parseFragment(snippet).childNodes,
+];
 
 const rewriteHtmlBlock = (fragmentText: string, resolver: LinkResolver): string => {
   const fragment = parseFragment(fragmentText);

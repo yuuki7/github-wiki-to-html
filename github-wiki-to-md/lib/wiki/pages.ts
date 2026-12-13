@@ -25,7 +25,7 @@ export interface OriginalPage {
  * @param page - A file name.
  * @returns The name without `.md` or any directory.
  */
-export const basenameSlug = (page: string): string => path.basename(page, ".md");
+export const getBasenameSlug = (page: string): string => path.basename(page, ".md");
 
 const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${extension}`));
 
@@ -55,8 +55,8 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
   getRootEntries(history)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
-    .filter((name) => isSafeSlug(basenameSlug(name)))
-    .filter((name) => !ungeneratedPages.has(basenameSlug(name)))
+    .filter((name) => isSafeSlug(getBasenameSlug(name)))
+    .filter((name) => !ungeneratedPages.has(getBasenameSlug(name)))
     .sort();
 
 /**
@@ -64,12 +64,12 @@ export const collectPages = (history: History, ungeneratedPages: ReadonlySet<str
  * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
-export const linkIndexOf = (history: History): LinkIndex =>
+export const buildLinkIndexFor = (history: History): LinkIndex =>
   buildLinkIndex(
     getRootEntries(history)
       .map((entry) => entry.name())
       .filter((name) => name.endsWith(".md"))
-      .map(basenameSlug),
+      .map(getBasenameSlug),
     getRootEntries(history)
       .map((entry) => entry.name())
       .filter(isImageAsset),
@@ -93,7 +93,7 @@ export interface LanguageSettings {
  * @param settings - The caller's detector and default, if any.
  * @returns The META language, a normalized detection, or null.
  */
-export const pageLanguage = (
+export const detectPageLanguage = (
   history: History,
   page: string,
   recordedLanguage: string | undefined,
@@ -124,7 +124,7 @@ export const pageLanguage = (
  * @param settings - The caller's detector and default, if any.
  * @returns The originals by slug, each with its language.
  */
-export const originalRecords = (
+export const collectOriginalRecords = (
   history: History,
   pages: readonly string[],
   meta: ReadonlyMap<string, MetaRow>,
@@ -133,12 +133,12 @@ export const originalRecords = (
 ): Map<string, OriginalPage> => {
   const records = new Map<string, OriginalPage>();
   for (const page of pages) {
-    records.set(basenameSlug(page), {
+    records.set(getBasenameSlug(page), {
       page,
-      language: pageLanguage(
+      language: detectPageLanguage(
         history,
         page,
-        meta.get(basenameSlug(page))?.language,
+        meta.get(getBasenameSlug(page))?.language,
         supportedLanguages,
         settings,
       ),

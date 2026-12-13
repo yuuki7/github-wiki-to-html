@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import { slugForTitle } from "../slugs.ts";
 import { type MetaRow, metaTableHeader, renderTableLine } from "./row.ts";
-import { redirectTargetRow } from "./table.ts";
+import { getRedirectTargetRow } from "./table.ts";
 
 /**
  * Writes the rows as META.md.
@@ -29,7 +29,7 @@ export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>):
         row.author,
         row.creationDate,
         row.modifiedDate,
-        writtenLanguage(row, rows),
+        getWrittenLanguage(row, rows),
         row.redirectTo === null ? "" : `[[${row.redirectTo}]]`,
       ]),
     );
@@ -68,11 +68,11 @@ export const writeMeta = (metaPath: string, rows: ReadonlyMap<string, MetaRow>):
  * @param rows - All rows, for a redirect's target.
  * @returns The target's language left empty for a redirect.
  */
-export const writtenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
+export const getWrittenLanguage = (row: MetaRow, rows: ReadonlyMap<string, MetaRow>): string => {
   if (row.redirectTo === null) {
     return row.language;
   }
-  const target = redirectTargetRow(rows, row);
+  const target = getRedirectTargetRow(rows, row);
   return target && target.language === row.language ? "" : row.language;
 };
 

@@ -12,7 +12,7 @@ import type { MetaHost } from "./host.ts";
 import type { MetaRow } from "./row.ts";
 
 /** A file name's slug: no directory, no .md. */
-export const basenameSlug = (page: string): string => path.basename(page, ".md");
+export const getBasenameSlug = (page: string): string => path.basename(page, ".md");
 
 /**
  * The synced META rows for these pages.
@@ -33,7 +33,7 @@ export const basenameSlug = (page: string): string => path.basename(page, ".md")
  */
 
 /** The article row to inherit for a page: its slug, then its former names. */
-export const inheritedRow = (
+export const getInheritedRow = (
   host: MetaHost,
   previously: ReadonlyMap<string, MetaRow>,
   page: string,
@@ -44,7 +44,7 @@ export const inheritedRow = (
     return row;
   }
   for (const predecessor of host.getRenameHistory(page)) {
-    const inherited = previously.get(basenameSlug(predecessor));
+    const inherited = previously.get(getBasenameSlug(predecessor));
     if (inherited && inherited.redirectTo === null) {
       return inherited;
     }
@@ -62,7 +62,7 @@ export const inheritedRow = (
 
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
 export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | null): MetaRow => {
-  const slug = basenameSlug(page);
+  const slug = getBasenameSlug(page);
   const bounds = host.getCommitBounds(page);
   const last = bounds.latest;
   if (previous) {
@@ -88,7 +88,7 @@ export const refreshRow = (host: MetaHost, page: string, previous: MetaRow | nul
  * page's detected language.
  */
 const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow => {
-  const slug = basenameSlug(page);
+  const slug = getBasenameSlug(page);
   const resolved = bounds ?? host.getCommitBounds(page);
   const last = resolved.latest;
   const first = resolved.earliest;
@@ -101,7 +101,7 @@ const buildRow = (host: MetaHost, page: string, bounds?: CommitBounds): MetaRow 
     author: first.author,
     creationDate: commitTime(first),
     modifiedDate: commitTime(last),
-    language: languageForText(host.getText(page), host.supportedLanguages),
+    language: detectLanguageOf(host.getText(page), host.supportedLanguages),
     redirectTo: null,
   };
 };
@@ -119,7 +119,7 @@ const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
 /**
  * A language for a fresh row: detected from the text, normalized to the site's language form.
  */
-const languageForText = (text: string, supported: readonly string[]): string => {
+const detectLanguageOf = (text: string, supported: readonly string[]): string => {
   const raw = detectLanguage(text);
   return normalizeLanguage(raw, text, supported) ?? "en";
 };

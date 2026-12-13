@@ -9,7 +9,7 @@
  * @param content - The block's text.
  * @returns The $$-delimited form, or null.
  */
-export const displayMath = (content: string): string | null => {
+export const formatDisplayMath = (content: string): string | null => {
   const trimmed = content.trim();
   return trimmed === "" || trimmed.includes("$") ? null : `$$${trimmed}$$`;
 };
@@ -20,7 +20,7 @@ export const displayMath = (content: string): string | null => {
  * @param content - The math's content.
  * @returns The delimited form, or null.
  */
-export const dollarMath = (content: string): string | null => {
+export const formatDollarMath = (content: string): string | null => {
   const trimmed = content.trim();
   if (trimmed === "" || trimmed.includes("$")) {
     return null;

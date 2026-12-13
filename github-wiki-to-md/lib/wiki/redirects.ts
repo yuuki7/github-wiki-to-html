@@ -7,7 +7,7 @@
 import type { MetaRow } from "../meta/index.ts";
 import { absorbRenames, pruneCollidingAliases, resolveRedirectRows } from "../meta/index.ts";
 import { titleForSlug } from "../slugs.ts";
-import { basenameSlug, type OriginalPage } from "./pages.ts";
+import { getBasenameSlug, type OriginalPage } from "./pages.ts";
 
 /** The rows a redirect output needs, and nothing else. */
 export interface RedirectSource {
@@ -39,7 +39,7 @@ export const redirectRows = (
   }
   const all = new Map<string, MetaRow>();
   for (const page of pages) {
-    const slug = basenameSlug(page);
+    const slug = getBasenameSlug(page);
     all.set(slug, {
       slug,
       title: titleForSlug(slug),

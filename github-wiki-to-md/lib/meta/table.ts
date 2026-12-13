@@ -46,7 +46,7 @@ export const loadMeta = (
     }
     rows.set(row.slug, row);
   });
-  inheritRedirectLanguages(rows);
+  fillRedirectLanguages(rows);
   return rows;
 };
 
@@ -67,12 +67,12 @@ export const loadMeta = (
  * ultimately names. A broken chain (a missing target or a cycle)
  * leaves the cell empty; the sync's resolution reports it.
  */
-const inheritRedirectLanguages = (rows: Map<string, MetaRow>): void => {
+const fillRedirectLanguages = (rows: Map<string, MetaRow>): void => {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null || row.language !== "") {
       continue;
     }
-    const target = redirectTargetRow(rows, row);
+    const target = getRedirectTargetRow(rows, row);
     if (target) {
       rows.set(row.slug, { ...row, language: target.language });
     }
@@ -89,7 +89,7 @@ const inheritRedirectLanguages = (rows: Map<string, MetaRow>): void => {
 // the chain is broken or cyclic. An article row itself yields null.
 
 /** The article row a redirect ultimately names, or null for a broken chain. */
-export const redirectTargetRow = (
+export const getRedirectTargetRow = (
   rows: ReadonlyMap<string, MetaRow>,
   row: MetaRow,
 ): MetaRow | null => {

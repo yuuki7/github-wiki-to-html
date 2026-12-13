@@ -8,7 +8,7 @@
 import type { LinkRoutes } from "../markdown/index.ts";
 import type { History } from "../git/index.ts";
 import type { LanguageDetector } from "../language.ts";
-import { collectPages, pageLanguage } from "./pages.ts";
+import { collectPages, detectPageLanguage } from "./pages.ts";
 import { SPECIAL_PAGE_NAMES, isSpecialPage } from "./special.ts";
 import {
   type BodyHost,
@@ -16,7 +16,7 @@ import {
   pageFrontMatter,
   renderPage,
 } from "./front-matter.ts";
-import { redirectFrontMatter } from "./outputs.ts";
+import { renderRedirectFrontMatter } from "./outputs.ts";
 
 /** What a page reads from the wiki it belongs to. */
 export interface PageHost extends FrontMatterHost, BodyHost {
@@ -75,7 +75,7 @@ export class Page {
     const row = this.#host.getMetadata(this.slug);
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {
-      return `${redirectFrontMatter(this.#host, row)}---\n\n`;
+      return `${renderRedirectFrontMatter(this.#host, row)}---\n\n`;
     }
     return `${pageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${this.toMarkdown()}`;
   }
@@ -96,10 +96,16 @@ export const readPage = (host: PageHost, slug: string): Page | undefined => {
   // META row's, a detector's, the default's -- or none.
   const language = isSpecialPage(slug)
     ? host.siteLanguage
-    : pageLanguage(host.history, name, host.getMetadata(slug)?.language, host.supportedLanguages, {
-        detect: host.detectLanguage,
-        default: host.defaultLanguage,
-      });
+    : detectPageLanguage(
+        host.history,
+        name,
+        host.getMetadata(slug)?.language,
+        host.supportedLanguages,
+        {
+          detect: host.detectLanguage,
+          default: host.defaultLanguage,
+        },
+      );
   return new Page(host, slug, name, language);
 };
 

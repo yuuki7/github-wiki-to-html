@@ -11,7 +11,7 @@ import remarkMath from "remark-math";
 import { visit } from "unist-util-visit";
 import { rewriteHtmlStream } from "./html.ts";
 import type { LinkResolver } from "./resolver.ts";
-import { displayMath, dollarMath } from "./math.ts";
+import { formatDisplayMath, formatDollarMath } from "./math.ts";
 
 export interface TypedRange {
   /** First source offset. */
@@ -29,7 +29,7 @@ export interface TypedRange {
 // ranges are rewritten as Markdown.
 
 /** Verbatim and rewritten source ranges, cut at the parser's offsets. */
-export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
+export const collectTypedRanges = (source: string, resolver: LinkResolver): TypedRange[] => {
   const ranges: TypedRange[] = [];
 
   // Block HTML is rewritten as one stream, so it is gathered apart first.
@@ -48,7 +48,7 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
       case "inlineCode": {
         // GitHub's code math, $`...`$, is a code span between two "$" text
         // nodes: normalized to dollar math when its content survives as one.
-        const code = codeMathRange(node, index, parent);
+        const code = getCodeMathRange(node, index, parent);
         ranges.push(code ?? { start, end, replacement: source.slice(start, end) });
         break;
       }
@@ -57,7 +57,7 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
       case "math":
         // Math is normalized to the forms GitHub reads; code is verbatim.
         ranges.push(
-          mathRange(source, node) ?? { start, end, replacement: source.slice(start, end) },
+          getMathRange(source, node) ?? { start, end, replacement: source.slice(start, end) },
         );
         break;
       case "html":
@@ -94,7 +94,7 @@ export const typedRanges = (source: string, resolver: LinkResolver): TypedRange[
  * @param parent - Its parent.
  * @returns The extended range, or null.
  */
-const codeMathRange = (
+const getCodeMathRange = (
   node: { value: string; position?: SourcePosition | undefined },
   index: number | undefined,
   parent: { children?: unknown[] } | undefined,
@@ -127,7 +127,7 @@ const codeMathRange = (
   if (beforeEnd === undefined || afterStart === undefined) {
     return null;
   }
-  const replacement = dollarMath(node.value);
+  const replacement = formatDollarMath(node.value);
   return replacement === null ? null : { start: beforeEnd - 1, end: afterStart + 1, replacement };
 };
 
@@ -144,7 +144,7 @@ interface SourcePosition {
  * @param node - A code or math node.
  * @returns The range with its replacement, or null.
  */
-const mathRange = (
+const getMathRange = (
   source: string,
   node: {
     type: string;
@@ -160,7 +160,7 @@ const mathRange = (
   }
   const raw = source.slice(start, end);
   if (node.type === "code") {
-    const dollars = node.lang === "math" ? displayMath(node.value) : null;
+    const dollars = node.lang === "math" ? formatDisplayMath(node.value) : null;
     return dollars === null ? null : { start, end, replacement: dollars };
   }
   if (node.type === "math") {
@@ -171,7 +171,7 @@ const mathRange = (
   const code = /^(`+)([\s\S]*?)\1$/u.exec(node.value);
   const replacement =
     raw.startsWith("$`") && raw.endsWith("`$")
-      ? (dollarMath(code?.[2] ?? "") ?? raw)
+      ? (formatDollarMath(code?.[2] ?? "") ?? raw)
       : raw.startsWith("$$") && raw.endsWith("$$")
         ? raw
         : `$${node.value}$`;

@@ -11,10 +11,10 @@ import {
   type LinkRoutes,
   escapeMarkdownText,
   escapeUrlPath,
-  imageParts,
+  getImageParts,
   indexLookup,
-  linkDestination,
-  pipeParts,
+  formatLinkDestination,
+  getPipeParts,
 } from "./names.ts";
 
 /**
@@ -33,7 +33,7 @@ export class LinkResolver {
 
   /** A wikilink's resolved target and display text. */
   splitRef(ref: string): [string, string] {
-    const parts = pipeParts(ref);
+    const parts = getPipeParts(ref);
     if (parts.length >= 2) {
       return [this.resolveLinkTarget(parts[1] ?? ""), parts[0] ?? ""];
     }
@@ -85,15 +85,15 @@ export class LinkResolver {
   /** One wikilink as a Markdown link. */
   renderAnchor(ref: string): string {
     const [href, label] = this.splitRef(ref);
-    return `[${escapeMarkdownText(label)}](${linkDestination(href)})`;
+    return `[${escapeMarkdownText(label)}](${formatLinkDestination(href)})`;
   }
 
   /** One wikilink as a Markdown image. */
   renderImage(ref: string): string {
-    const [rawTarget, rawAlt] = imageParts(ref);
+    const [rawTarget, rawAlt] = getImageParts(ref);
     const target = this.canonicalFileName(rawTarget);
     const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
-    return `![${escapeMarkdownText(alt)}](${linkDestination(target)})`;
+    return `![${escapeMarkdownText(alt)}](${formatLinkDestination(target)})`;
   }
 }
 

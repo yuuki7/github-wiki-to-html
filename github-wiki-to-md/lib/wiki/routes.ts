@@ -8,7 +8,7 @@ import { normalizeLanguage } from "../language.ts";
 import type { MetaRow } from "../meta/index.ts";
 import type { LinkRoutes } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
-import { basenameSlug, type OriginalPage } from "./pages.ts";
+import { getBasenameSlug, type OriginalPage } from "./pages.ts";
 
 /** Which languages each page exists in: slug to language, true for a translation. */
 export type VersionMap = Map<string, Map<string, boolean>>;
@@ -19,10 +19,10 @@ export type VersionMap = Map<string, Map<string, boolean>>;
  * @param translations - The translations.
  * @returns Slug to language to "is a translation".
  */
-export const versionMap = (originals: ReadonlyMap<string, OriginalPage>): VersionMap => {
+export const buildVersionMap = (originals: ReadonlyMap<string, OriginalPage>): VersionMap => {
   const versions = new Map<string, Map<string, boolean>>();
   for (const original of originals.values()) {
-    const slug = basenameSlug(original.page);
+    const slug = getBasenameSlug(original.page);
     const byLanguage = versions.get(slug) ?? new Map<string, boolean>();
     if (original.language) {
       byLanguage.set(original.language, false);
@@ -39,7 +39,7 @@ export const versionMap = (originals: ReadonlyMap<string, OriginalPage>): Versio
  * @param siteLanguage - The site's language, when it has one.
  * @returns The languages, sorted.
  */
-export const activeLanguages = (
+export const collectActiveLanguages = (
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   siteLanguage: string | null,
 ): string[] => {
@@ -87,7 +87,7 @@ export const verifyNoLanguageCollisions = (
  * @param supportedLanguages - The declared languages.
  * @returns Language to slug to the URL prefix its links use.
  */
-export const routesByLanguage = (
+export const buildRoutesByLanguage = (
   languages: readonly string[],
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   meta: ReadonlyMap<string, MetaRow>,
@@ -97,7 +97,7 @@ export const routesByLanguage = (
   for (const language of languages) {
     const routes = new Map<string, string>();
     for (const [slug, byLanguage] of versions) {
-      routes.set(slug, routePrefix(byLanguage, language));
+      routes.set(slug, getRoutePrefix(byLanguage, language));
     }
     for (const row of meta.values()) {
       if (row.redirectTo === null) {
@@ -116,7 +116,7 @@ export const routesByLanguage = (
  * a translation, empty for the original. A declared language with no version
  * throws (completeness is checked first); an undeclared one links the original.
  */
-const routePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: string): string =>
+const getRoutePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: string): string =>
   byLanguage.get(language) ? `/${language}` : "";
 
 /**
@@ -128,7 +128,7 @@ const routePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: string)
  * @param supportedLanguages - The site's declared languages.
  * @returns Slug to URL prefix.
  */
-export const routesForLanguage = (
+export const getRoutesForLanguage = (
   meta: ReadonlyMap<string, MetaRow>,
   language: string,
   supportedLanguages: readonly string[],

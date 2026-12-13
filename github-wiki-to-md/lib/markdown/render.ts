@@ -4,7 +4,7 @@
  */
 
 import { isImageTarget, isTocLiteral, wikilinkPattern } from "./names.ts";
-import { type TypedRange, typedRanges } from "./ranges.ts";
+import { type TypedRange, collectTypedRanges } from "./ranges.ts";
 import type { LinkIndex, LinkRoutes } from "./names.ts";
 import { LinkResolver } from "./resolver.ts";
 
@@ -19,7 +19,7 @@ export const render = (
   options: { getLinkIndex?: LinkIndex | undefined; routes?: LinkRoutes | undefined } = {},
 ): string => {
   const resolver = new LinkResolver(options.getLinkIndex, options.routes);
-  return rewrite(source, typedRanges(source, resolver), resolver);
+  return rewrite(source, collectTypedRanges(source, resolver), resolver);
 };
 
 const rewrite = (source: string, segments: TypedRange[], resolver: LinkResolver): string => {

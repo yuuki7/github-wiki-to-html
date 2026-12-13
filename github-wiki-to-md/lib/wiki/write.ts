@@ -31,10 +31,7 @@ const verifyConfined = (targetDir: string, outputs: ReadonlyMap<string, OutputCo
  * @param targetDir - The output directory.
  * @param outputs - What this build produced.
  */
-const cleanupStaleFiles = (
-  targetDir: string,
-  outputs: ReadonlyMap<string, OutputContent>,
-): void => {
+const removeStaleFiles = (targetDir: string, outputs: ReadonlyMap<string, OutputContent>): void => {
   const base = path.resolve(targetDir);
   const keep = new Set(outputs.keys());
   const stale = (relative: string): boolean =>
@@ -87,5 +84,5 @@ export const writeMarkdownTree = (
       }
     }
   }
-  cleanupStaleFiles(targetDir, outputs);
+  removeStaleFiles(targetDir, outputs);
 };

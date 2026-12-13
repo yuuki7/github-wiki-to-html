@@ -56,13 +56,14 @@ const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")}
  * Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
  * lenient comparison GitHub Wiki resolves names with.
  */
-const foldKey = (name: string): string => name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
+const getFoldedKey = (name: string): string =>
+  name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
 
 const buildNameIndex = (names: readonly string[]): Map<string, string> => {
   const index = new Map<string, string>();
   for (const name of names) {
     index.set(name, name);
-    const folded = foldKey(name);
+    const folded = getFoldedKey(name);
     if (!index.has(folded)) {
       index.set(folded, name);
     }
@@ -93,7 +94,7 @@ export const buildLinkIndex = (
 
 /** Exact spelling first, then the folded key. */
 export const indexLookup = (index: ReadonlyMap<string, string>, name: string): string | undefined =>
-  index.get(name) ?? index.get(foldKey(name));
+  index.get(name) ?? index.get(getFoldedKey(name));
 
 // Percent-encoding of one path segment. Duplicated from the site's escapeUrlPath because the
 // module cannot import the site; the two must agree, or a page ends up with two URLs.
@@ -109,7 +110,7 @@ export const escapeMarkdownText = (text: string): string =>
 // unbalanced parenthesis, and our URLs keep parentheses raw; the angle form is used only then.
 
 /** A URL as a Markdown destination, angle-bracketed only when it must be. */
-export const linkDestination = (url: string): string => {
+export const formatLinkDestination = (url: string): string => {
   if (/[\s<>]/u.test(url)) {
     return `<${url}>`;
   }
@@ -132,7 +133,7 @@ export const linkDestination = (url: string): string => {
 // [[Page| ]] keeps an empty label.
 
 /** A wikilink's pipe parts, stripped, trailing empties dropped. */
-export const pipeParts = (ref: string): string[] => {
+export const getPipeParts = (ref: string): string[] => {
   const parts = ref.split("|");
   while (parts.length > 1 && parts[parts.length - 1] === "") {
     parts.pop();
@@ -144,8 +145,8 @@ export const pipeParts = (ref: string): string[] => {
 // it becomes alt text verbatim. With no options, alt is the file name without its extension.
 
 /** An image's target and alt: the second pipe part, or the file name. */
-export const imageParts = (ref: string): [string, string] => {
-  const parts = pipeParts(ref);
+export const getImageParts = (ref: string): [string, string] => {
+  const parts = getPipeParts(ref);
   if (parts.length >= 2) {
     return [parts[0] ?? "", parts[1] ?? ""];
   }

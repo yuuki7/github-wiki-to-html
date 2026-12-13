@@ -12,9 +12,9 @@ import { MetaAccess } from "../meta/access.ts";
 import type { LinkIndex, LinkRoutes } from "../markdown/index.ts";
 import type { PageHost } from "./page.ts";
 import { type Page, readPage, readPages } from "./page.ts";
-import { linkIndexOf } from "./pages.ts";
+import { buildLinkIndexFor } from "./pages.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
-import { routesForLanguage } from "./routes.ts";
+import { getRoutesForLanguage } from "./routes.ts";
 import { SPECIAL_PAGE_NAMES, type SpecialPageName } from "./special.ts";
 import { type WikiOptions, resolveSettings } from "./settings.ts";
 export type { WikiOptions } from "./settings.ts";
@@ -149,7 +149,7 @@ export class Wiki implements PageHost, OutputHost {
 
   /** The link index, built once. */
   getLinkIndex(): LinkIndex {
-    this.#linkIndex ??= linkIndexOf(this.history);
+    this.#linkIndex ??= buildLinkIndexFor(this.history);
     return this.#linkIndex;
   }
 
@@ -167,7 +167,7 @@ export class Wiki implements PageHost, OutputHost {
   getRoutes(language: string): LinkRoutes {
     // Redirect rows are META.md's: with no META.md there is nothing to route.
     return this.metaPath
-      ? routesForLanguage(this.getMeta(), language, this.supportedLanguages)
+      ? getRoutesForLanguage(this.getMeta(), language, this.supportedLanguages)
       : new Map();
   }
 

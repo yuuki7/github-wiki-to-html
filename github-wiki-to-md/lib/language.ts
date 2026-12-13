@@ -52,7 +52,7 @@ const countOf = (text: string, characters: string): number => {
  * @param text - The text that decides the script when the code names no region.
  * @returns `zh` (Simplified) or `zh-hant` (Traditional).
  */
-export const chineseVariant = (code: string, text?: string): string => {
+export const detectChineseVariant = (code: string, text?: string): string => {
   if (["zh-tw", "zh-hk", "zh-mo", "zh-hant"].includes(code)) {
     return "zh-hant";
   }
@@ -82,7 +82,7 @@ export const normalizeLanguage = (
   }
   const downcased = code.toLowerCase();
   if (downcased === "zh" || downcased.startsWith("zh-")) {
-    return chineseVariant(downcased, text ?? undefined);
+    return detectChineseVariant(downcased, text ?? undefined);
   }
   const base = downcased.split("-")[0] ?? "";
   return supported.includes(base) ? base : downcased;

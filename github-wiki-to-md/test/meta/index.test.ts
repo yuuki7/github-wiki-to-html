@@ -8,7 +8,7 @@ import {
   sortDate,
   splitCells,
   renderTableLine,
-  writtenLanguage,
+  getWrittenLanguage,
   type MetaRow,
 } from "../../lib/meta/index.ts";
 import fs from "node:fs";
@@ -113,8 +113,8 @@ test("a redirect writes its language only when it differs from its target's", ()
     ["Same", row({ slug: "Same", title: "Same", language: "ja", redirectTo: "New" })],
     ["Other", row({ slug: "Other", title: "Other", language: "en", redirectTo: "New" })],
   ]);
-  assert.equal(writtenLanguage(rows.get("Same")!, rows), "");
-  assert.equal(writtenLanguage(rows.get("Other")!, rows), "en");
+  assert.equal(getWrittenLanguage(rows.get("Same")!, rows), "");
+  assert.equal(getWrittenLanguage(rows.get("Other")!, rows), "en");
   // sortDate falls through to the target here: the redirect's own
   // creationDate is empty, so ignoring a stated one is not pinned.
   rows.get("New")!.creationDate = "2025-01-01T00:00:00Z";

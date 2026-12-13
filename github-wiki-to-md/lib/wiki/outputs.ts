@@ -15,7 +15,7 @@ import type { OutputHost } from "./output-host.ts";
  * @param row - The redirect row.
  * @returns The YAML block, the opening `---` included.
  */
-export const redirectFrontMatter = (
+export const renderRedirectFrontMatter = (
   host: Pick<OutputHost, "supportedLanguages">,
   row: MetaRow,
 ): string => {
@@ -36,7 +36,7 @@ export const redirectFrontMatter = (
  * @param meta - The META rows.
  * @returns Output path to content.
  */
-export const redirectOutputs = (
+export const renderRedirectOutputs = (
   host: OutputHost,
   meta: ReadonlyMap<string, MetaRow>,
 ): Map<string, string> => {
@@ -46,7 +46,7 @@ export const redirectOutputs = (
       continue;
     }
     const language = normalizeLanguage(row.language, null, host.supportedLanguages) ?? row.language;
-    outputs.set(`${language}/${row.slug}.md`, `${redirectFrontMatter(host, row)}---\n\n`);
+    outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(host, row)}---\n\n`);
   }
   return outputs;
 };

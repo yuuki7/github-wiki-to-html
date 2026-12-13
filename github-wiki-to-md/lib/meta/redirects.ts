@@ -7,7 +7,7 @@
 import { isSafeSlug, slugForTitle, titleForSlug } from "../slugs.ts";
 import type { MetaHost } from "./host.ts";
 import type { MetaRow } from "./row.ts";
-import { basenameSlug } from "./rows.ts";
+import { getBasenameSlug } from "./rows.ts";
 
 /**
  * A name claimed by more than one page gets no redirect: one target is all a
@@ -48,12 +48,12 @@ export const absorbRenames = (
 ): void => {
   const absorbedBy = new Map<string, string[]>();
   for (const page of pages) {
-    const slug = basenameSlug(page);
+    const slug = getBasenameSlug(page);
     const pageRow = rows.get(slug);
     if (!pageRow) {
       continue;
     }
-    const predecessors = host.getRenameHistory(page).map(basenameSlug);
+    const predecessors = host.getRenameHistory(page).map(getBasenameSlug);
     for (const predecessor of predecessors) {
       const title = titleForSlug(predecessor);
       const aliasSlug = slugForTitle(title);
@@ -156,7 +156,7 @@ export const pruneCollidingAliases = (
 ): void => {
   const occupied = new Set([...ungeneratedPages].map((name) => name.toLowerCase()));
   for (const page of pages) {
-    occupied.add(basenameSlug(page).toLowerCase());
+    occupied.add(getBasenameSlug(page).toLowerCase());
   }
   for (const slug of [...rows.keys()]) {
     const row = rows.get(slug);

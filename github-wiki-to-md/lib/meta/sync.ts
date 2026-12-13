@@ -8,7 +8,7 @@ import type { MetaHost } from "./host.ts";
 import { titleForSlug } from "../slugs.ts";
 import { absorbRenames, resolveRedirectRows, pruneCollidingAliases } from "./redirects.ts";
 import type { MetaRow } from "./row.ts";
-import { basenameSlug, inheritedRow, refreshRow } from "./rows.ts";
+import { getBasenameSlug, getInheritedRow, refreshRow } from "./rows.ts";
 import { loadMeta } from "./table.ts";
 
 /**
@@ -31,14 +31,14 @@ const syncUnchanged = (
   previously: ReadonlyMap<string, MetaRow>,
 ): Map<string, MetaRow> => {
   const rows = new Map<string, MetaRow>(previously);
-  const stillCurrent = new Set(pages.map(basenameSlug));
+  const stillCurrent = new Set(pages.map(getBasenameSlug));
   for (const page of pages) {
-    const slug = basenameSlug(page);
+    const slug = getBasenameSlug(page);
     const current = rows.get(slug);
     if (current && current.redirectTo === null) {
       continue;
     }
-    rows.set(slug, refreshRow(host, page, inheritedRow(host, previously, page, slug)));
+    rows.set(slug, refreshRow(host, page, getInheritedRow(host, previously, page, slug)));
   }
   for (const [slug, row] of [...rows]) {
     if (row.redirectTo === null && !stillCurrent.has(slug)) {
@@ -79,11 +79,11 @@ export const syncMeta = (
     }
   }
   for (const page of pages) {
-    const slug = basenameSlug(page);
+    const slug = getBasenameSlug(page);
 
     // A page untouched since the last build keeps its row (retitled by
     // slug); a touched or new one is refreshed from history.
-    const inherited = inheritedRow(host, previously, page, slug);
+    const inherited = getInheritedRow(host, previously, page, slug);
     if (changed !== null && inherited && !changed.includes(page)) {
       rows.set(slug, { ...inherited, slug, title: titleForSlug(slug), redirectTo: null });
       continue;
