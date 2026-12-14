@@ -39,6 +39,11 @@
           "stryker.config.ts"
         ]
       }
+    },
+    ".": {
+      "entry": [
+        "lint/comment-rules.ts"
+      ]
     }
   },
   "ignoreDependencies": [
@@ -49,8 +54,5 @@
     "eslint-plugin-tsdoc",
     "mathjax",
     "oxlint-plugin-eslint"
-  ],
-  "entry": [
-    "lint/comment-rules.ts"
   ]
 }
