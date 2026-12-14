@@ -11,13 +11,6 @@ const legacyAliasesHeader = "Aliases";
 
 const legacyAliasSeparator = "<br>";
 
-/**
- * The rows already in META.md.
- * @param metaFile - The META.md path.
- * @param options - `ignoreMeta` reads nothing.
- * @returns The rows by slug: redirects' empty languages filled from their targets.
- */
-
 /** Whether the file still uses the legacy Aliases column, judged by its header. */
 export function isLegacyFormat(lines: readonly string[]): boolean {
   return lines.some((line) => {
@@ -25,10 +18,6 @@ export function isLegacyFormat(lines: readonly string[]): boolean {
     return cells[0] === "Title" && cells.includes(legacyAliasesHeader);
   });
 }
-
-// Rewrites legacy lines in memory: each article keeps its cells with an empty redirect cell, each
-// alias becomes a redirect row in the article's language. An alias shadowed by a page is dropped;
-// claimed twice, the first claim stands and later ones warn.
 
 /**
  * The article rows of a legacy table, and the slugs they already bear.
@@ -117,16 +106,3 @@ export function legacyLinesToCurrent(lines: readonly string[]): string[] {
   }
   return rewritten;
 }
-
-/**
- * Parses one META.md table line.
- * @param line - The line.
- * @param lineNumber - Used in diagnostics, when known.
- * @returns The row, or null for a header, separator or blank line.
- */
-
-/**
- * Writes the rows as META.md.
- * @param metaFile - The META.md path.
- * @param rows - The rows to write, sorted; no write when the file already matches.
- */

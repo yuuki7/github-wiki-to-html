@@ -17,16 +17,6 @@ export interface WikiOutputHost {
   /** The commits touching a page. */
   getCommitBounds(page: string): WikiCommitBounds;
 
-  /** The languages the site declares. */
-
-  /** Pages kept out of the home list. */
-
   /** The site's default language. */
   siteLanguage: string | null;
 }
-
-/**
- * Front matter as the site reads it: the opening `---` line and the YAML; the
- * caller closes it and leaves a blank line. Date values are quoted so they
- * stay strings.
- */

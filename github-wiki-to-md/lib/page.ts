@@ -20,15 +20,11 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   /** The link routes of one language. */
   getRoutes(language: string): WikiLinkRoutes;
 
-  /** The languages the site declares. */
-
   /** Pages never emitted as articles. */
   readonly specialPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
   readonly languageDetector: WikiLanguageDetector | null;
-
-  /** The fallback language, when the caller supplied one. */
 
   /** The site's language, for the special pages. */
   readonly siteLanguage: string | null;

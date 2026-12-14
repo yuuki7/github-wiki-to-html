@@ -47,10 +47,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** The language detector, when the caller supplied one. */
   readonly languageDetector: WikiLanguageDetector | null;
 
-  /** The fallback language, when the caller supplied one. */
-
-  /** META.md as last read or synced. */
-
   /** META.md: rows, sync, write. */
   readonly meta: WikiMeta;
 
@@ -92,8 +88,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   get head(): string {
     return this.git.getHeadId();
   }
-
-  // --- Reading
 
   /** A page's raw text, by file name. */
   getText(name: string): string {
@@ -168,10 +162,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     return this.metaFile ? getLanguageRoutes(this.getMeta(), language) : new Map();
   }
 
-  // --- Metadata
-
-  // --- The export
-
   /** The Markdown export of every page, by path. Pure: nothing is written. */
   toMarkdown(): Map<string, WikiOutputContent> {
     this.syncMeta();
@@ -179,7 +169,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   }
 
   // --- The history queries the metadata sync reads
-
   getCommitBounds(page: string): WikiCommitBounds {
     return this.meta.getCommitBounds(page);
   }

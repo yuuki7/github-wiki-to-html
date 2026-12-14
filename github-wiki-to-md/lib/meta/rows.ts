@@ -16,15 +16,6 @@ export function getBasenameSlug(page: string): string {
   return path.basename(page, ".md");
 }
 
-/**
- * The synced META rows for these pages.
- * @param host - The wiki the history is read from.
- * @param pages - The generated page file names.
- * @param metaFile - The META.md path.
- * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
- * @returns The rows by slug.
- */
-
 /** The article row to inherit for a page: its slug, then its former names. */
 export function getInheritedRow(
   host: WikiMeta,
@@ -44,10 +35,6 @@ export function getInheritedRow(
   }
   return null;
 }
-
-// Rebuilds one article row. With a previous row, only the modified date refreshes from git; author,
-// creation date and language are kept, never re-detected -- a heuristic flip would silently rewrite
-// a reviewed value.
 
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
 export function refreshRow(
@@ -70,9 +57,6 @@ export function refreshRow(
   }
   return buildRow(host, page, bounds);
 }
-
-// Builds a fresh article row from git history (author and dates; fatal with no history) and the
-// page's detected language.
 
 /**
  * Builds a fresh article row from git history (author and dates; fatal with no history) and the
@@ -101,12 +85,6 @@ function buildRow(host: WikiMeta, page: string, bounds?: WikiCommitBounds): Wiki
 function commitTime(info: { time: Date }): string {
   return commitIsoTime(info.time);
 }
-
-/**
- * Writes the rows as META.md.
- * @param metaFile - The META.md path.
- * @param rows - The rows to write, sorted; no write when the file already matches.
- */
 
 /**
  * A language for a fresh row: detected from the text, or English.

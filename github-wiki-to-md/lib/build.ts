@@ -6,7 +6,6 @@ import path from "node:path";
  * kind, from one resolved view of the wiki.
  * @packageDocumentation
  */
-
 import type { WikiGit } from "./git/index.ts";
 import type { WikiLanguageDetector } from "./language.ts";
 import type { WikiMetaRow } from "./meta/index.ts";
@@ -53,8 +52,6 @@ export interface WikiBuildHost extends WikiOutputHost {
 
   /** The language detector, when the caller supplied one. */
   readonly languageDetector: WikiLanguageDetector | null;
-
-  /** The fallback language, when the caller supplied one. */
 
   /** The META rows, as last read or synced. */
   getMeta(): ReadonlyMap<string, WikiMetaRow>;

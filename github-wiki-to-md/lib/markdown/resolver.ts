@@ -96,10 +96,3 @@ export class WikiLinkResolver {
     return `![${escapeMarkdownText(alt)}](${formatLinkDestination(target)})`;
   }
 }
-
-/**
- * Converts one page of GitHub Wiki Markdown to GFM.
- * @param source - The wiki Markdown.
- * @param options - The wiki's name index, and the language's link routes.
- * @returns Standard GFM Markdown.
- */

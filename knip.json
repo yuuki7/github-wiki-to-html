@@ -49,5 +49,8 @@
     "eslint-plugin-tsdoc",
     "mathjax",
     "oxlint-plugin-eslint"
+  ],
+  "entry": [
+    "lint/comment-rules.ts"
   ]
 }

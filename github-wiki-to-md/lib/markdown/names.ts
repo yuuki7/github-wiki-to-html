@@ -10,7 +10,6 @@ import path from "node:path";
 export type WikiLinkRoutes = ReadonlyMap<string, string>;
 
 /** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
-
 export interface WikiLinkIndex {
   /** WikiPage names by exact and folded key. */
   pages: ReadonlyMap<string, string>;
@@ -18,9 +17,6 @@ export interface WikiLinkIndex {
   /** Asset names by exact and folded key. */
   files: ReadonlyMap<string, string>;
 }
-
-// Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be
-// rewritten.
 
 /**
  * Elements whose contents are not markup (raw text and RCDATA): wikilinks inside them must not be
@@ -30,10 +26,6 @@ export const rawTextElements = new Set(["script", "style", "textarea", "title"])
 
 const tocLiterals = new Set(["_TOC_", "__TOC__"]);
 
-// No length cap on the tag body: gollum sets none, and the label of a piped link can legitimately
-// run long. The negated class keeps the scan linear, and a match can never span lines. A body
-// containing brackets is not a wikilink at all.
-
 /**
  * No length cap on the tag body: gollum sets none, and the label of a piped link can legitimately
  * run long. The negated class keeps the scan linear, and a match can never span lines. A body
@@ -42,13 +34,9 @@ const tocLiterals = new Set(["_TOC_", "__TOC__"]);
 export const wikilinkPattern = /!?\[\[([^[\]\n]+)\]\]/gu;
 
 /** The image file extensions the wiki recognizes. */
-
 export const imageFileExtensions = ["png", "jpg", "jpeg", "gif", "webp", "svg"] as const;
 
 const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")})([?#].*)?$`, "iu");
-
-// Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
-// lenient comparison GitHub Wiki resolves names with.
 
 /**
  * Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
@@ -76,7 +64,6 @@ function buildNameIndex(names: readonly string[]): Map<string, string> {
  * @param assetNames - The asset file names.
  * @returns The lookup by exact spelling and by folded key.
  */
-
 export function buildLinkIndex(
   pageSlugs: readonly string[],
   assetNames: readonly string[],
@@ -92,9 +79,6 @@ export function indexLookup(index: ReadonlyMap<string, string>, name: string): s
   return index.get(name) ?? index.get(foldKey(name));
 }
 
-// Percent-encoding of one path segment. Duplicated from the site's escapeUrlPath because the
-// module cannot import the site; the two must agree, or a page ends up with two URLs.
-
 /** encodeURIComponent: the one spelling of a path segment. */
 export function escapeUrlPath(value: string): string {
   return encodeURIComponent(value);
@@ -104,9 +88,6 @@ export function escapeUrlPath(value: string): string {
 export function escapeMarkdownText(text: string): string {
   return text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 }
-
-// A URL as a Markdown link destination. A bare destination ends early at a space or an
-// unbalanced parenthesis, and our URLs keep parentheses raw; the angle form is used only then.
 
 /** A URL as a Markdown destination, angle-bracketed only when it must be. */
 export function formatLinkDestination(url: string): string {
@@ -127,10 +108,6 @@ export function formatLinkDestination(url: string): string {
   return depth === 0 ? url : `<${url}>`;
 }
 
-// Pipe parts of a wikilink, stripped: label then target for a link, target then options for an
-// image. Trailing empty parts vanish (Ruby's split), so [[WikiPage|]] is a plain link to WikiPage, while
-// [[WikiPage| ]] keeps an empty label.
-
 /** A wikilink's pipe parts, stripped, trailing empties dropped. */
 export function getPipeParts(ref: string): string[] {
   const parts = ref.split("|");
@@ -139,9 +116,6 @@ export function getPipeParts(ref: string): string[] {
   }
   return parts.map((part) => part.trim());
 }
-
-// Gollum's post-pipe part is image options (width=100, frame...); Markdown cannot express them, so
-// it becomes alt text verbatim. With no options, alt is the file name without its extension.
 
 /** An image's target and alt: the second pipe part, or the file name. */
 export function getImageParts(ref: string): [string, string] {
@@ -166,7 +140,3 @@ export function isImageTarget(ref: string): boolean {
 export function isTocLiteral(inner: string): boolean {
   return tocLiterals.has(inner);
 }
-
-// Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
-// which may be absent (no canonicalization, no language prefix). Carried as one object instead of
-// threading the pair through every step.

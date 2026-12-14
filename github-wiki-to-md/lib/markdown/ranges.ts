@@ -24,10 +24,6 @@ export interface WikiTypedRange {
   replacement: string;
 }
 
-// Non-overlapping source ranges cut from the parser's own offsets: verbatim for code, math and
-// inline HTML (wikilinks there stay literal), rewritten for raw HTML blocks. The gaps between
-// ranges are rewritten as Markdown.
-
 /** Verbatim and rewritten source ranges, cut at the parser's offsets. */
 export function getTypedRanges(source: string, resolver: WikiLinkResolver): WikiTypedRange[] {
   const ranges: WikiTypedRange[] = [];

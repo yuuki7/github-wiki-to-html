@@ -14,7 +14,8 @@
     "eslint-plugin-no-comment-slop",
     { "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" },
     "eslint-plugin-tsdoc",
-    { "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }
+    { "name": "eslint-js", "specifier": "oxlint-plugin-eslint" },
+    "./lint/comment-rules.ts"
   ],
   "ignorePatterns": ["github-wiki-to-md/docs/**", "md-to-html/out/**", ".next/**", "node_modules/**"],
   // The module's sources stay small enough to read: lib/ has a hard cap.
@@ -25,6 +26,8 @@
     // Named functions are declarations; arrows are for callbacks.
     "func-style": ["error", "declaration"],
         "jsdoc-js/lines-before-block": ["error", { "lines": 1, "ignoreSingleLines": false }],
+        // A comment block with no code after it is a leftover.
+        "comment-rules/no-detached-comment": "error",
         "max-lines": ["error", { "max": 300, "skipBlankLines": false, "skipComments": false }],
         // An unused binding is a bug, not a style choice: every one is an error.
     "no-unused-vars": ["error", { "args": "all", "argsIgnorePattern": "^_" }],

@@ -50,7 +50,6 @@ export function writeMeta(metaFile: string, rows: ReadonlyMap<string, WikiMetaRo
  * @param rows - All rows, for a redirect's target.
  * @returns The target's language left empty for a redirect.
  */
-
 export function getWrittenLanguage(
   row: WikiMetaRow,
   rows: ReadonlyMap<string, WikiMetaRow>,
@@ -68,16 +67,12 @@ export function getWrittenLanguage(
  * @param rows - All rows, for a redirect's target.
  * @returns Its own date, or its target's.
  */
-
 export function sortDate(row: WikiMetaRow, rows: ReadonlyMap<string, WikiMetaRow>): string {
   if (row.redirectTo === null) {
     return row.creationDate;
   }
   return rows.get(getSlug(row.redirectTo))?.creationDate ?? "";
 }
-
-// Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
-// META.md or the new one, never a torn file.
 
 /**
  * Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
@@ -94,5 +89,3 @@ function writeAtomically(metaFile: string, content: string): void {
     }
   }
 }
-
-// A language for a fresh row: detected from the text, normalized to the site's language form.

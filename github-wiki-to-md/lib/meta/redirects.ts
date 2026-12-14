@@ -35,8 +35,6 @@ function dropContestedAliases(
   }
 }
 
-/** Turns names a page was renamed from into redirect rows for it. */
-
 /**
  * Turns names a page was renamed away from into redirect rows for it (language:
  * the page's current one), retargeting redirects whose target was renamed away.
@@ -91,7 +89,6 @@ export function absorbRenames(
  * Flattens every redirect row onto the article it ultimately names.
  * @param rows - The rows to rewrite in place.
  */
-
 export function resolveRedirectRows(rows: Map<string, WikiMetaRow>): void {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null) {
@@ -123,10 +120,6 @@ export function resolveRedirectRows(rows: Map<string, WikiMetaRow>): void {
   }
 }
 
-// Drops redirect rows that name a generated or ungenerated page, point at themselves, or have an
-// unsafe slug (warned): the page always wins over a redirect. Compared case-insensitively: output
-// may sit on a case-insensitive filesystem.
-
 /** Drops redirect rows that would shadow a page or point at themselves. */
 export function pruneCollidingAliases(
   rows: Map<string, WikiMetaRow>,
@@ -155,7 +148,3 @@ export function pruneCollidingAliases(
     }
   }
 }
-
-// Finds the article row to inherit for a page: the current slug first,
-// then every predecessor slug from rename history. Redirect rows are
-// never inherited: they carry none of an article row's curated fields.

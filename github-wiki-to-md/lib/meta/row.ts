@@ -34,7 +34,6 @@ export interface WikiMetaRow {
 }
 
 /** What the sync needs from the wiki: history queries, page text and build settings. */
-
 // The column names are the front matter's key style: one vocabulary for the
 // table and the pages it describes.
 export const META_HEADERS = [
@@ -65,7 +64,6 @@ export function escapeCell(text: string | null | undefined): string {
  * @param line - One table line.
  * @returns Its cells, trimmed.
  */
-
 export function splitCells(line: string): string[] {
   const body = line.replace(/\n$/u, "");
   if (!body.startsWith("|") || !body.endsWith("|")) {
@@ -96,7 +94,6 @@ export function splitCells(line: string): string[] {
  * @param values - The raw values.
  * @returns The line, escaped and padded as writing emits it.
  */
-
 export function renderTableLine(values: readonly string[]): string {
   const inner = values
     .map((value) => escapeCell(value))
@@ -104,13 +101,6 @@ export function renderTableLine(values: readonly string[]): string {
     .join("|");
   return `|${inner}|`;
 }
-
-/**
- * The rows already in META.md.
- * @param metaFile - The META.md path.
- * @param options - `ignoreMeta` reads nothing.
- * @returns The rows by slug: redirects' empty languages filled from their targets.
- */
 
 /**
  * Parses one META.md table line.

@@ -20,7 +20,6 @@ type WikiChildNode = WikiTree["childNode"];
 type WikiTextNode = WikiTree["textNode"];
 
 /** The URL prefix of each page, by slug, as linked from a page in one language. */
-
 function makeGapMarker(blocks: readonly string[]): string {
   let marker = "wikinder-gap";
   while (blocks.some((block) => block.includes(marker))) {
@@ -32,9 +31,6 @@ function makeGapMarker(blocks: readonly string[]): string {
 function escapeRegExp(value: string): string {
   return value.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 }
-
-// Splits a serialized HTML stream at the gap markers, returning one string per original block, or
-// null when the markers did not all survive in order. The caller guarantees at least one block.
 
 /**
  * Splits a serialized HTML stream at the gap markers, returning one string per original block, or
@@ -58,9 +54,6 @@ function splitStream(serialized: string, marker: string, count: number): string[
   return pieces;
 }
 
-// Joins raw HTML blocks with marker comments and parses them as one stream; if a marker does not
-// survive serialization, each block is rewritten alone.
-
 /** Raw HTML blocks as one parse5 stream, wikilinks in text nodes rewritten. */
 export function rewriteHtmlStream(blocks: readonly string[], resolver: WikiLinkResolver): string[] {
   if (blocks.length === 0) {
@@ -77,9 +70,6 @@ export function rewriteHtmlStream(blocks: readonly string[], resolver: WikiLinkR
   const pieces = splitStream(serialize(fragment), marker, blocks.length);
   return pieces ?? blocks.map((text) => rewriteHtmlBlock(text, resolver));
 }
-
-// Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
-// element contents are left verbatim, as are attribute values.
 
 /**
  * Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
@@ -134,9 +124,6 @@ function escapeAttribute(value: string): string {
 function escapeText(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
-
-// A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
-// snippet it spells, so the tree is the parser's own shape.
 
 /**
  * A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
