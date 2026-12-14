@@ -70,7 +70,12 @@ const openWiki = (
   scratchDir: Scratch,
   options: Parameters<typeof Wiki.open>[1] = {},
 ): ReturnType<typeof Wiki.open> =>
-  Wiki.open(scratchDir.dir, { metaFile: path.join(scratchDir.dir, "META.md"), ...options });
+  Wiki.open(scratchDir.dir, {
+    metaFile: path.join(scratchDir.dir, "META.md"),
+    // The site language stands in for a detector here, as it does in the CLI.
+    siteLanguage: "en",
+    ...options,
+  });
 
 const remove = (dir: string): void => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -364,7 +369,10 @@ test("one page can be read and converted on its own", async () => {
     assert.equal(wiki.getPage("Foo")?.isSpecial(), false);
     assert.equal(wiki.getPage("Nowhere"), undefined);
     // Without a default or a detector, the language is simply unknown.
-    assert.equal((await openWiki(scratchDir)).getPage("Foo")?.language, null);
+    assert.equal(
+      (await openWiki(scratchDir, { siteLanguage: null })).getPage("Foo")?.language,
+      null,
+    );
     assert.deepEqual(
       wiki
         .getPages()

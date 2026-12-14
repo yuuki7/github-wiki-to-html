@@ -5,6 +5,7 @@
  */
 
 import type { WikiCommitBounds, WikiGit } from "../git/index.ts";
+import type { WikiLanguageDetector } from "../language.ts";
 import { WikiError } from "../wiki/errors.ts";
 import { collectPages } from "../wiki/page-reading.ts";
 import type { WikiMetaHost } from "./host.ts";
@@ -29,6 +30,12 @@ export interface WikiMetaSource {
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
   readonly specialPages: ReadonlySet<string>;
+
+  /** The language detector, when the caller supplied one. */
+  readonly detectLanguage: WikiLanguageDetector | null;
+
+  /** The site's language: the fallback when nothing detects one. */
+  readonly siteLanguage: string | null;
 }
 
 /** The wiki's metadata file, as one object. */
@@ -59,6 +66,16 @@ export class WikiMeta implements WikiMetaHost {
 
   get specialPages(): ReadonlySet<string> {
     return this.#source.specialPages;
+  }
+
+  /** The language detector, when the caller supplied one. */
+  get detectLanguage(): WikiLanguageDetector | null {
+    return this.#source.detectLanguage;
+  }
+
+  /** The site's language: the fallback when nothing detects one. */
+  get siteLanguage(): string | null {
+    return this.#source.siteLanguage;
   }
 
   getChangedPaths(fromRef: string | null): string[] | null {

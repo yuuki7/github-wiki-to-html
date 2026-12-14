@@ -68,6 +68,24 @@ const readSite = (sitePath: string): SiteMetadata => {
   return { language, languages };
 };
 
+// The placeholder language detector: writing systems only, until an
+// LLM-backed one replaces it. It is the CLI's choice, not the module's.
+const detectLanguage = (text: string): string => {
+  if (/[\u3040-\u30ff]/u.test(text)) {
+    return "ja";
+  }
+  if (/[\uac00-\ud7af]/u.test(text)) {
+    return "ko";
+  }
+  if (/[\u0600-\u06ff]/u.test(text)) {
+    return "ar";
+  }
+  if (/[\u4e00-\u9fff]/u.test(text)) {
+    return "zh";
+  }
+  return "en";
+};
+
 const root = process.cwd();
 const paths = {
   wiki: path.join(root, "github-wiki-to-md", "test", "fixtures", "test-wiki"),
@@ -104,6 +122,7 @@ const wiki = await Wiki.open(paths.wiki, {
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,
+  detectLanguage,
 });
 
 writeMarkdownTree(paths.markdown, wiki.toMarkdown());
