@@ -1,4 +1,4 @@
-import { isDefaultSpecial } from "@wikinder/github-wiki/format";
+import { isSpecial } from "@wikinder/github-wiki/format";
 import type { SiteConfig } from "../site-config.ts";
 
 // The fields completeness needs from an entry; redirects are ignored by type.
@@ -28,9 +28,7 @@ export const missingVersions = (entries: { data: PageVersion }[], config: SiteCo
       // Only the platform's special pages are site chrome that needs every
       // language; a caller's utility page does not.
       if (
-        type === "article"
-          ? !translation
-          : language === config.defaultLanguage && isDefaultSpecial(slug)
+        type === "article" ? !translation : language === config.defaultLanguage && isSpecial(slug)
       ) {
         originals.push({ slug, language });
       }

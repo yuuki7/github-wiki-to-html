@@ -15,7 +15,7 @@ import { type WikiPage, readPage, readPages } from "./page.ts";
 import { buildSourceLinkIndex } from "./page-reading.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
-import { SPECIAL_PAGES, type WikiDefaultSpecialPage } from "./special.ts";
+import { SPECIAL_PAGES, type WikiSpecialPage } from "./special.ts";
 import type { WikiOptions } from "./options.ts";
 export type { WikiOptions } from "./options.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -106,7 +106,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   }
 
   /** The special page with this name (Home, _Header, _Footer, _Sidebar), if the wiki has it. */
-  getSpecialPage(name: WikiDefaultSpecialPage): WikiPage | undefined {
+  getSpecialPage(name: WikiSpecialPage): WikiPage | undefined {
     return this.getPage(name);
   }
 

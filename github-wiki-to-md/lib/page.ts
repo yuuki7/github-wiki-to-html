@@ -9,7 +9,7 @@ import type { WikiLinkRoutes } from "./markdown/index.ts";
 import type { WikiGit } from "./git/index.ts";
 import type { WikiLanguageDetector } from "./language.ts";
 import { collectPages, getPageLanguage } from "./page-reading.ts";
-import { SPECIAL_PAGES, isDefaultSpecial } from "./special.ts";
+import { SPECIAL_PAGES, isSpecial } from "./special.ts";
 import {
   type WikiBodyHost,
   type WikiFrontMatterHost,
@@ -99,7 +99,7 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
 
   // A special page belongs to the site's language; another's language is its
   // META row's, a detector's, the default's -- or none.
-  const language = isDefaultSpecial(slug)
+  const language = isSpecial(slug)
     ? host.siteLanguage
     : getPageLanguage(host.git, name, host.getMetadata(slug)?.language, {
         detect: host.languageDetector,
