@@ -17,5 +17,4 @@ export interface WikiOptions {
   detectLanguage?: WikiLanguageDetector;
 
   /** The language to fall back to when no row or detector names one. */
-  defaultLanguage?: string;
 }

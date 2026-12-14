@@ -350,8 +350,8 @@ test("one page can be read and converted on its own", async () => {
     write(scratchDir, "Bar.md", "Bar.");
     commit(scratchDir, "initial");
 
-    // No detector and no META row: the language is the caller's default.
-    const wiki = await openWiki(scratchDir, { defaultLanguage: "en" });
+    // No detector and no META row: the language is the site's.
+    const wiki = await openWiki(scratchDir, { siteLanguage: "en" });
     const foo = wiki.getPage("Foo");
     assert.ok(foo);
     assert.equal(foo.slug, "Foo");

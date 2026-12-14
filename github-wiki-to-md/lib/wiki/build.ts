@@ -55,7 +55,6 @@ export interface WikiBuildHost extends WikiOutputHost {
   readonly detectLanguage: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
-  readonly defaultLanguage: string | null;
 
   /** The META rows, as last read or synced. */
   getMeta(): ReadonlyMap<string, WikiMetaRow>;
@@ -161,7 +160,7 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   // prefix of the language it is read in.
   const originals = getOriginalRecords(host.wikiGit, pages, meta, {
     detect: host.detectLanguage,
-    default: host.defaultLanguage,
+    default: host.siteLanguage,
   });
   const versions = getVersionMap(originals);
   const languages = getActiveLanguages(versions, host.siteLanguage);

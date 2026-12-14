@@ -35,7 +35,6 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   readonly detectLanguage: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
-  readonly defaultLanguage: string | null;
 
   /** The site's language, for the special pages. */
   readonly siteLanguage: string | null;
@@ -104,7 +103,7 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
     ? host.siteLanguage
     : getPageLanguage(host.wikiGit, name, host.getMetadata(slug)?.language, {
         detect: host.detectLanguage,
-        default: host.defaultLanguage,
+        default: host.siteLanguage,
       });
   return new WikiPage(host, slug, name, language);
 }

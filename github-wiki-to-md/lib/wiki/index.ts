@@ -48,7 +48,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   readonly detectLanguage: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
-  readonly defaultLanguage: string | null;
 
   /** META.md as last read or synced. */
 
@@ -73,7 +72,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     this.metaFile = options.metaFile ? path.resolve(options.metaFile) : null;
     this.metadata = new WikiMetaAccess(this);
     this.detectLanguage = options.detectLanguage ?? null;
-    this.defaultLanguage = options.defaultLanguage ?? null;
   }
 
   /**
