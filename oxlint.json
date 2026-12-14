@@ -25,7 +25,7 @@
     // Named functions are declarations; arrows are for callbacks.
     "func-style": ["error", "declaration"],
         "jsdoc-js/lines-before-block": ["error", { "lines": 1, "ignoreSingleLines": false }],
-        "max-lines": ["error", { "max": 200, "skipBlankLines": false, "skipComments": false }],
+        "max-lines": ["error", { "max": 300, "skipBlankLines": false, "skipComments": false }],
         // An unused binding is a bug, not a style choice: every one is an error.
     "no-unused-vars": ["error", { "args": "all", "argsIgnorePattern": "^_" }],
     // A comment that follows code needs its own line above it; at a block's

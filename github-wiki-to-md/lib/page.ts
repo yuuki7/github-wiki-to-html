@@ -6,10 +6,7 @@
  */
 
 import type { WikiLinkRoutes } from "./markdown/index.ts";
-import type { WikiGit } from "./git/index.ts";
 import type { WikiLanguageDetector } from "./language.ts";
-import { collectPages, getPageLanguage } from "./page-reading.ts";
-import { SPECIAL_PAGES, isSpecial } from "./special.ts";
 import {
   type WikiBodyHost,
   type WikiFrontMatterHost,
@@ -24,9 +21,6 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   getRoutes(language: string): WikiLinkRoutes;
 
   /** The languages the site declares. */
-
-  /** The wiki's repository history. */
-  readonly git: WikiGit;
 
   /** Pages never emitted as articles. */
   readonly specialPages: ReadonlySet<string>;
@@ -83,44 +77,4 @@ export class WikiPage {
     }
     return `${pageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${this.toMarkdown()}`;
   }
-}
-
-/**
- * One page, by slug, or undefined when the wiki has no such page.
- * @param host - The wiki.
- * @param slug - The page name.
- * @returns The page.
- */
-export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined {
-  const name = `${slug}.md`;
-  if (!host.git.hasFile(name)) {
-    return undefined;
-  }
-
-  // A special page belongs to the site's language; another's language is its
-  // META row's, a detector's, the default's -- or none.
-  const language = isSpecial(slug)
-    ? host.siteLanguage
-    : getPageLanguage(host.git, name, host.getMetadata(slug)?.language, {
-        detect: host.languageDetector,
-        default: host.siteLanguage,
-      });
-  return new WikiPage(host, slug, name, language);
-}
-
-/**
- * The wiki's pages: the generated originals, and the special pages.
- * @param host - The wiki.
- * @returns The pages, in order.
- */
-export function readPages(host: WikiPageHost): WikiPage[] {
-  const pages = collectPages(host.git, host.specialPages).map((name) =>
-    readPage(host, name.slice(0, -".md".length)),
-  );
-  for (const name of SPECIAL_PAGES) {
-    if (host.git.hasFile(`${name}.md`)) {
-      pages.push(readPage(host, name));
-    }
-  }
-  return pages.filter((page): page is WikiPage => page !== undefined);
 }

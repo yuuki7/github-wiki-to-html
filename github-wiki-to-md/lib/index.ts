@@ -11,11 +11,11 @@ import type { WikiMetaRow } from "./meta/index.ts";
 import { WikiMeta } from "./meta/index.ts";
 import type { WikiLinkIndex, WikiLinkRoutes } from "./markdown/index.ts";
 import type { WikiPageHost } from "./page.ts";
-import { type WikiPage, readPage, readPages } from "./page.ts";
-import { buildSourceLinkIndex } from "./page-reading.ts";
+import { WikiPage } from "./page.ts";
+import { buildSourceLinkIndex, collectPages, getPageLanguage } from "./page-reading.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
-import { SPECIAL_PAGES, type WikiSpecialPage } from "./special.ts";
+import { SPECIAL_PAGES, isSpecial, type WikiSpecialPage } from "./special.ts";
 import type { WikiOptions } from "./options.ts";
 export type { WikiOptions } from "./options.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -102,7 +102,20 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The page with this slug, if the wiki has it. */
   getPage(slug: string): WikiPage | undefined {
-    return readPage(this, slug);
+    const name = `${slug}.md`;
+    if (!this.git.hasFile(name)) {
+      return undefined;
+    }
+
+    // A special page belongs to the site's language; another's language is
+    // its META row's, a detector's, the site's -- or none.
+    const language = isSpecial(slug)
+      ? this.siteLanguage
+      : getPageLanguage(this.git, name, this.getMetadata(slug)?.language, {
+          detect: this.languageDetector,
+          default: this.siteLanguage,
+        });
+    return new WikiPage(this, slug, name, language);
   }
 
   /** The special page with this name (Home, _Header, _Footer, _Sidebar), if the wiki has it. */
@@ -112,7 +125,15 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The wiki's pages: the generated originals, and the special pages. */
   getPages(): WikiPage[] {
-    return readPages(this);
+    const pages = collectPages(this.git, this.specialPages).map((name) =>
+      this.getPage(name.slice(0, -".md".length)),
+    );
+    for (const name of SPECIAL_PAGES) {
+      if (this.git.hasFile(`${name}.md`)) {
+        pages.push(this.getPage(name));
+      }
+    }
+    return pages.filter((page): page is WikiPage => page !== undefined);
   }
 
   /** The META.md rows, as the file holds them (empty with ignoreMeta). */
