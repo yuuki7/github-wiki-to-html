@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaHost } from "./host.ts";
+import type { WikiMeta } from "./index.ts";
 import { getTitle } from "../slugs.ts";
 import { absorbRenames, resolveRedirectRows, pruneCollidingAliases } from "./redirects.ts";
 import type { WikiMetaRow } from "./row.ts";
@@ -26,7 +26,7 @@ import { loadMeta } from "./table.ts";
  * rows, and still absorb renames and prune aliases.
  */
 function syncUnchanged(
-  host: WikiMetaHost,
+  host: WikiMeta,
   pages: readonly string[],
   previously: ReadonlyMap<string, WikiMetaRow>,
 ): Map<string, WikiMetaRow> {
@@ -56,7 +56,7 @@ function syncUnchanged(
 
 /** The synced META rows for these pages; WikiMetaHost says what it reads. */
 export function syncMeta(
-  host: WikiMetaHost,
+  host: WikiMeta,
   pages: readonly string[],
   metaFile: string,
   { ignoreMeta = false, prevHead = null }: { ignoreMeta?: boolean; prevHead?: string | null } = {},

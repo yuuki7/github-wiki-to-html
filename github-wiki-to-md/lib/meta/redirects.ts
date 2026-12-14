@@ -5,9 +5,9 @@
  */
 
 import { isSafeSlug, getSlug, getTitle } from "../slugs.ts";
-import type { WikiMetaHost } from "./host.ts";
 import type { WikiMetaRow } from "./row.ts";
 import { getBasenameSlug } from "./rows.ts";
+import type { WikiMeta } from "./index.ts";
 
 /**
  * A name claimed by more than one page gets no redirect: one target is all a
@@ -42,7 +42,7 @@ function dropContestedAliases(
  * the page's current one), retargeting redirects whose target was renamed away.
  */
 export function absorbRenames(
-  host: Pick<WikiMetaHost, "getRenameHistory">,
+  host: Pick<WikiMeta, "getRenameHistory">,
   pages: readonly string[],
   rows: Map<string, WikiMetaRow>,
 ): void {

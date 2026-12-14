@@ -7,9 +7,9 @@
 import path from "node:path";
 import { type WikiCommitBounds, commitIsoTime } from "../git/index.ts";
 import { getTitle } from "../slugs.ts";
-import type { WikiMetaHost } from "./host.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "./row.ts";
+import type { WikiMeta } from "./index.ts";
 
 /** A file name's slug: no directory, no .md. */
 export function getBasenameSlug(page: string): string {
@@ -36,7 +36,7 @@ export function getBasenameSlug(page: string): string {
 
 /** The article row to inherit for a page: its slug, then its former names. */
 export function getInheritedRow(
-  host: WikiMetaHost,
+  host: WikiMeta,
   previously: ReadonlyMap<string, WikiMetaRow>,
   page: string,
   slug: string,
@@ -64,7 +64,7 @@ export function getInheritedRow(
 
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
 export function refreshRow(
-  host: WikiMetaHost,
+  host: WikiMeta,
   page: string,
   previous: WikiMetaRow | null,
 ): WikiMetaRow {
@@ -94,7 +94,7 @@ export function refreshRow(
  * Builds a fresh article row from git history (author and dates; fatal with no history) and the
  * page's detected language.
  */
-function buildRow(host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): WikiMetaRow {
+function buildRow(host: WikiMeta, page: string, bounds?: WikiCommitBounds): WikiMetaRow {
   const slug = getBasenameSlug(page);
   const resolved = bounds ?? host.getCommitBounds(page);
   const last = resolved.latest;

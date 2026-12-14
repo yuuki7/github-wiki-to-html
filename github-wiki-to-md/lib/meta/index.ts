@@ -8,13 +8,11 @@ import type { WikiCommitBounds, WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import { WikiError } from "../errors.ts";
 import { collectPages } from "../page-reading.ts";
-import type { WikiMetaHost } from "./host.ts";
 import type { WikiMetaRow } from "./row.ts";
 import { loadMeta } from "./table.ts";
 import { syncMeta } from "./sync.ts";
 import { writeMeta } from "./write.ts";
 
-export * from "./host.ts";
 export * from "./legacy.ts";
 export * from "./row.ts";
 export * from "./table.ts";
@@ -39,7 +37,7 @@ export interface WikiMetaSource {
 }
 
 /** The wiki's metadata file, as one object. */
-export class WikiMeta implements WikiMetaHost {
+export class WikiMeta {
   readonly #source: WikiMetaSource;
   #rows: Map<string, WikiMetaRow> | null = null;
 
