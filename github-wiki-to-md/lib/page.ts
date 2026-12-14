@@ -5,9 +5,9 @@
  * @packageDocumentation
  */
 
-import type { WikiLinkRoutes } from "../markdown/index.ts";
-import type { WikiGit } from "../git/index.ts";
-import type { WikiLanguageDetector } from "../language.ts";
+import type { WikiLinkRoutes } from "./markdown/index.ts";
+import type { WikiGit } from "./git/index.ts";
+import type { WikiLanguageDetector } from "./language.ts";
 import { collectPages, getPageLanguage } from "./page-reading.ts";
 import { SPECIAL_PAGES, isDefaultSpecial } from "./special.ts";
 import {

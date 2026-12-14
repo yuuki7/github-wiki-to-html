@@ -7,10 +7,10 @@ import path from "node:path";
  * @packageDocumentation
  */
 
-import type { WikiGit } from "../git/index.ts";
-import type { WikiLanguageDetector } from "../language.ts";
-import type { WikiMetaRow } from "../meta/index.ts";
-import type { WikiMeta } from "../meta/index.ts";
+import type { WikiGit } from "./git/index.ts";
+import type { WikiLanguageDetector } from "./language.ts";
+import type { WikiMetaRow } from "./meta/index.ts";
+import type { WikiMeta } from "./meta/index.ts";
 import { redirectRows } from "./redirects.ts";
 import { pageFrontMatter, renderPage } from "./front-matter.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -29,8 +29,8 @@ import {
   verifyNoLanguageCollisions,
   getVersionMap,
 } from "./routes.ts";
-import type { WikiLinkRoutes } from "../markdown/index.ts";
-import { toLanguageDirectory } from "../language.ts";
+import type { WikiLinkRoutes } from "./markdown/index.ts";
+import { toLanguageDirectory } from "./language.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
 export interface WikiBuildHost extends WikiOutputHost {

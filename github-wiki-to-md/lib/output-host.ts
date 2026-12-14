@@ -3,8 +3,8 @@
  * @packageDocumentation
  */
 
-import type { WikiCommitBounds } from "../git/index.ts";
-import type { WikiLinkIndex } from "../markdown/index.ts";
+import type { WikiCommitBounds } from "./git/index.ts";
+import type { WikiLinkIndex } from "./markdown/index.ts";
 
 /** What rendering a page needs from the wiki, and nothing more. */
 export interface WikiOutputHost {

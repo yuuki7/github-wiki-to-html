@@ -4,9 +4,9 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaRow } from "../meta/index.ts";
-import { absorbRenames, pruneCollidingAliases, resolveRedirectRows } from "../meta/index.ts";
-import { getTitle } from "../slugs.ts";
+import type { WikiMetaRow } from "./meta/index.ts";
+import { absorbRenames, pruneCollidingAliases, resolveRedirectRows } from "./meta/index.ts";
+import { getTitle } from "./slugs.ts";
 import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
 
 /** The rows a redirect output needs, and nothing else. */

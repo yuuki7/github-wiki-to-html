@@ -4,8 +4,8 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaRow } from "../meta/index.ts";
-import type { WikiLinkRoutes } from "../markdown/index.ts";
+import type { WikiMetaRow } from "./meta/index.ts";
+import type { WikiLinkRoutes } from "./markdown/index.ts";
 import { WikiError } from "./errors.ts";
 import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
 

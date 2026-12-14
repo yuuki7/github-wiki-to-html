@@ -5,11 +5,11 @@
  */
 
 import path from "node:path";
-import type { WikiGit } from "../git/index.ts";
-import { type WikiLanguageDetector, toLanguageDirectory } from "../language.ts";
-import type { WikiMetaRow } from "../meta/index.ts";
-import { isSafeSlug } from "../slugs.ts";
-import { type WikiLinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
+import type { WikiGit } from "./git/index.ts";
+import { type WikiLanguageDetector, toLanguageDirectory } from "./language.ts";
+import type { WikiMetaRow } from "./meta/index.ts";
+import { isSafeSlug } from "./slugs.ts";
+import { type WikiLinkIndex, buildLinkIndex, imageFileExtensions } from "./markdown/index.ts";
 
 /** One original page: its file name in the wiki, and its own language. */
 export interface WikiOriginalPage {

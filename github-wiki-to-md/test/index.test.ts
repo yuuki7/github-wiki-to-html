@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { test } from "vitest";
-import { Wiki } from "../../lib/wiki/index.ts";
-import { writeMarkdownTree } from "../../lib/wiki/write.ts";
+import { Wiki } from "../lib/index.ts";
+import { writeMarkdownTree } from "../lib/write.ts";
 
 // The converter end to end, over a scratch git repository the test builds
 // itself: real history, the metadata sync, the dialect rewriting and the

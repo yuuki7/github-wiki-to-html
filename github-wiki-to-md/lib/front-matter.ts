@@ -5,12 +5,12 @@
  */
 
 import { stringify as stringifyYaml } from "yaml";
-import type { WikiCommitBounds } from "../git/index.ts";
-import { commitIsoTime } from "../git/index.ts";
-import type { WikiMetaRow } from "../meta/index.ts";
-import { getTitle } from "../slugs.ts";
-import { type WikiLinkIndex, type WikiLinkRoutes, render } from "../markdown/index.ts";
-import { toLanguageDirectory } from "../language.ts";
+import type { WikiCommitBounds } from "./git/index.ts";
+import { commitIsoTime } from "./git/index.ts";
+import type { WikiMetaRow } from "./meta/index.ts";
+import { getTitle } from "./slugs.ts";
+import { type WikiLinkIndex, type WikiLinkRoutes, render } from "./markdown/index.ts";
+import { toLanguageDirectory } from "./language.ts";
 import { WikiError } from "./errors.ts";
 
 /**

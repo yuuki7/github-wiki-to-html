@@ -3,9 +3,9 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaRow } from "../meta/index.ts";
-import { getSlug } from "../slugs.ts";
-import { toLanguageDirectory, undeterminedLanguage } from "../language.ts";
+import type { WikiMetaRow } from "./meta/index.ts";
+import { getSlug } from "./slugs.ts";
+import { toLanguageDirectory, undeterminedLanguage } from "./language.ts";
 import { renderFrontMatter } from "./front-matter.ts";
 
 /**

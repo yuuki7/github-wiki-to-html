@@ -3,7 +3,7 @@
  * @packageDocumentation
  */
 
-import type { WikiLanguageDetector } from "../language.ts";
+import type { WikiLanguageDetector } from "./language.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
 export interface WikiOptions {

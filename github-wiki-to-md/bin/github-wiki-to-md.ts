@@ -7,7 +7,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Wiki } from "@wikinder/github-wiki";
 import { z } from "zod";
-import { writeMarkdownTree } from "../lib/wiki/write.ts";
+import { writeMarkdownTree } from "../lib/write.ts";
 
 // Every page is exported: the module already keeps the special pages (and
 // META.md, when it reads it) out of the article list. What the site shows is

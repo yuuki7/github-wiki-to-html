@@ -6,8 +6,8 @@
 
 import type { WikiCommitBounds, WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
-import { WikiError } from "../wiki/errors.ts";
-import { collectPages } from "../wiki/page-reading.ts";
+import { WikiError } from "../errors.ts";
+import { collectPages } from "../page-reading.ts";
 import type { WikiMetaHost } from "./host.ts";
 import type { WikiMetaRow } from "./row.ts";
 import { loadMeta } from "./table.ts";
