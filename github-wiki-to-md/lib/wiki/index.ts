@@ -15,7 +15,7 @@ import { type WikiPage, readPage, readPages } from "./page.ts";
 import { buildSourceLinkIndex } from "./page-reading.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
-import { SPECIAL_PAGE_NAMES, type WikiSpecialPageName } from "./special.ts";
+import { DEFAULT_SPECIAL_PAGES, type WikiDefaultSpecialPage } from "./special.ts";
 import type { WikiOptions } from "./options.ts";
 export type { WikiOptions } from "./options.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -30,7 +30,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   readonly wikiGit: WikiGit;
 
   /** Pages never emitted as articles. */
-  readonly ungeneratedPages: ReadonlySet<string>;
+  readonly specialPages: ReadonlySet<string>;
 
   /** Pages kept out of the home list. */
   readonly unlistedPages: ReadonlySet<string>;
@@ -66,10 +66,10 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
     // The special pages are never articles; META.md is not one either when
     // it is read; the option adds further pages the caller names.
-    this.ungeneratedPages = new Set([
-      ...SPECIAL_PAGE_NAMES,
+    this.specialPages = new Set([
+      ...DEFAULT_SPECIAL_PAGES,
       ...(options.metaPath ? ["META"] : []),
-      ...(options.ungeneratedPages ?? []),
+      ...(options.userSpecialPages ?? []),
     ]);
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
@@ -116,7 +116,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   }
 
   /** The special page with this name (Home, _Header, _Footer, _Sidebar), if the wiki has it. */
-  getSpecialPage(name: WikiSpecialPageName): WikiPage | undefined {
+  getSpecialPage(name: WikiDefaultSpecialPage): WikiPage | undefined {
     return this.getPage(name);
   }
 

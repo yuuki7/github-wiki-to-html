@@ -9,7 +9,7 @@ import type { WikiLinkRoutes } from "../markdown/index.ts";
 import type { WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import { collectPages, getPageLanguage } from "./page-reading.ts";
-import { SPECIAL_PAGE_NAMES, isSpecialPage } from "./special.ts";
+import { DEFAULT_SPECIAL_PAGES, isDefaultSpecialPage } from "./special.ts";
 import {
   type WikiBodyHost,
   type WikiFrontMatterHost,
@@ -29,7 +29,7 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   readonly wikiGit: WikiGit;
 
   /** Pages never emitted as articles. */
-  readonly ungeneratedPages: ReadonlySet<string>;
+  readonly specialPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
   readonly detectLanguage: WikiLanguageDetector | null;
@@ -53,6 +53,11 @@ export class WikiPage {
     this.slug = slug;
     this.name = name;
     this.language = language;
+  }
+
+  /** Whether this page is treated as a special page. */
+  isSpecial(): boolean {
+    return this.#host.specialPages.has(this.slug);
   }
 
   /** The raw GitHub Wiki Markdown, as the wiki holds it. */
@@ -95,7 +100,7 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
 
   // A special page belongs to the site's language; another's language is its
   // META row's, a detector's, the default's -- or none.
-  const language = isSpecialPage(slug)
+  const language = isDefaultSpecialPage(slug)
     ? host.siteLanguage
     : getPageLanguage(host.wikiGit, name, host.getMetadata(slug)?.language, {
         detect: host.detectLanguage,
@@ -110,10 +115,10 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
  * @returns The pages, in order.
  */
 export function readPages(host: WikiPageHost): WikiPage[] {
-  const pages = collectPages(host.wikiGit, host.ungeneratedPages).map((name) =>
+  const pages = collectPages(host.wikiGit, host.specialPages).map((name) =>
     readPage(host, name.slice(0, -".md".length)),
   );
-  for (const name of SPECIAL_PAGE_NAMES) {
+  for (const name of DEFAULT_SPECIAL_PAGES) {
     if (host.wikiGit.hasFile(`${name}.md`)) {
       pages.push(readPage(host, name));
     }

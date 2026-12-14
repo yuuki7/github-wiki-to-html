@@ -12,7 +12,7 @@ import { getTitle } from "../slugs.ts";
 import { type WikiLinkIndex, type WikiLinkRoutes, render } from "../markdown/index.ts";
 import { toLanguageDirectory } from "../language.ts";
 import { WikiError } from "./errors.ts";
-import { isSpecialPage } from "./special.ts";
+import { isDefaultSpecialPage } from "./special.ts";
 
 /**
  * Front matter as the site reads it: the opening `---` line and the YAML; the
@@ -111,7 +111,7 @@ export function pageFrontMatter(
   if (!host.isCommitted(name)) {
     throw new WikiError(`page ${slug} is not committed; its front matter cannot be written`);
   }
-  if (isSpecialPage(slug)) {
+  if (isDefaultSpecialPage(slug)) {
     const data: Record<string, string | boolean> = {
       type: "special",
       title: getTitle(slug),

@@ -172,7 +172,7 @@ test("special pages carry the site's language, and ungenerated pages are not wri
     // repository file such as META.md is the caller's to leave out.
     const { outputs, outDir } = await build(scratchDir, {
       siteLanguage: "en",
-      ungeneratedPages: new Set(["META"]),
+      userSpecialPages: new Set(["META"]),
     });
     fs.rmSync(outDir, { recursive: true, force: true });
     assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"/u);
@@ -360,6 +360,9 @@ test("one page can be read and converted on its own", async () => {
     assert.equal(foo.language, "en");
     assert.match(foo.toMarkdown(), /\[Bar\]\(\/Bar\)/u);
     assert.equal(wiki.getPage("Home")?.name, "Home.md");
+    // The special set: the platform's, the caller's, and META when in use.
+    assert.equal(wiki.getPage("Home")?.isSpecial(), true);
+    assert.equal(wiki.getPage("Foo")?.isSpecial(), false);
     assert.equal(wiki.getPage("Nowhere"), undefined);
     // Without a default or a detector, the language is simply unknown.
     assert.equal((await openWiki(scratchDir)).getPage("Foo")?.language, null);

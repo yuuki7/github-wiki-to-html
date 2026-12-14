@@ -12,7 +12,7 @@ import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
 /** The rows a redirect output needs, and nothing else. */
 export interface WikiRedirectSource {
   readonly metaPath: string | null;
-  readonly ungeneratedPages: ReadonlySet<string>;
+  readonly specialPages: ReadonlySet<string>;
   getRenameHistory(page: string): string[];
 }
 
@@ -52,7 +52,7 @@ export function redirectRows(
   }
   absorbRenames(host, pages, all);
   resolveRedirectRows(all);
-  pruneCollidingAliases(all, pages, host.ungeneratedPages);
+  pruneCollidingAliases(all, pages, host.specialPages);
   for (const row of all.values()) {
     if (row.redirectTo !== null) {
       rows.set(row.slug, row);

@@ -6,15 +6,20 @@ export interface PageVersion {
   slug: string;
   language?: string | undefined;
   translation?: boolean | undefined;
+  listed?: boolean | undefined;
 }
 
-// Missing "Slug (language)" versions: every non-translation article, and
-// each default-language special page, needs every supported language.
+// Missing "Slug (language)" versions: every non-translation article, and each
+// default-language special page, needs every supported language. A page kept
+// off the site's lists (listed: false) is not content, so needs no translation.
 export const missingVersions = (entries: { data: PageVersion }[], config: SiteConfig): string[] => {
   const present = new Set<string>();
   const originals: { slug: string; language: string }[] = [];
   for (const entry of entries) {
-    const { type, slug, language, translation } = entry.data;
+    const { type, slug, language, translation, listed } = entry.data;
+    if (listed === false) {
+      continue;
+    }
     if ((type === "article" || type === "special") && language) {
       present.add(`${language}/${slug}`);
       if (type === "article" ? !translation : language === config.defaultLanguage) {

@@ -9,11 +9,10 @@ import { Wiki } from "@wikinder/github-wiki";
 import { z } from "zod";
 import { writeMarkdownTree } from "../lib/wiki/write.ts";
 
-// Pages the CLI never emits as articles (Home and _Footer still emit as
-// special pages), and pages kept out of the home page's article list.
-// (The module adds META.md itself when it reads it, and the special pages.)
-const UNGENERATED_PAGES = new Set(["README", "LICENSE"]);
-const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan"]);
+// Every page is exported: the module already keeps the special pages out of
+// the article list (and META.md, when it reads it), and the CLI excludes
+// nothing more. Utility pages are just kept off the home page's list.
+const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan", "README", "LICENSE"]);
 
 // data/site.json as this CLI reads it: only the language keys, checked so a
 // wrong value fails the build instead of producing a wrong site (the site
@@ -101,7 +100,6 @@ const prevHead = ((): string | null => {
 })();
 
 const wiki = await Wiki.open(paths.wiki, {
-  ungeneratedPages: UNGENERATED_PAGES,
   unlistedPages: UNLISTED_PAGES,
   // META.md is this project's extension: the CLI is what opts into it.
   metaPath: path.join(paths.wiki, "META.md"),

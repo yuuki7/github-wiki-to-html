@@ -5,16 +5,16 @@
  */
 
 /** The special page names, as GitHub Wiki spells them. */
-export const SPECIAL_PAGE_NAMES = ["Home", "_Header", "_Footer", "_Sidebar"] as const;
+export const DEFAULT_SPECIAL_PAGES = ["Home", "_Header", "_Footer", "_Sidebar"] as const;
 
 /** One of the special page names. */
-export type WikiSpecialPageName = (typeof SPECIAL_PAGE_NAMES)[number];
+export type WikiDefaultSpecialPage = (typeof DEFAULT_SPECIAL_PAGES)[number];
 
 /**
- * Whether a slug names a special page.
+ * Whether a slug names one of the platform's special pages.
  * @param slug - The page slug.
  * @returns True for Home, _Header, _Footer or _Sidebar.
  */
-export function isSpecialPage(slug: string): slug is WikiSpecialPageName {
-  return (SPECIAL_PAGE_NAMES as readonly string[]).includes(slug);
+export function isDefaultSpecialPage(slug: string): slug is WikiDefaultSpecialPage {
+  return (DEFAULT_SPECIAL_PAGES as readonly string[]).includes(slug);
 }

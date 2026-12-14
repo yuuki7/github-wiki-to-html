@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { isSafeSlug, isSpecialPage, getTitle } from "@wikinder/github-wiki/format";
+import { isSafeSlug, isDefaultSpecialPage, getTitle } from "@wikinder/github-wiki/format";
 import type { PageEntry } from "./content.ts";
 import { rerouteLinks } from "./links.ts";
 
@@ -113,7 +113,7 @@ const readTranslationFiles = (
       if (!isSafeSlug(slug)) {
         throw new Error(`translations: ${language}/${slug}.md is not a safe page name`);
       }
-      const special = isSpecialPage(slug);
+      const special = isDefaultSpecialPage(slug);
       const original = originals.get(slug);
       if (special) {
         if (language === siteLanguage) {

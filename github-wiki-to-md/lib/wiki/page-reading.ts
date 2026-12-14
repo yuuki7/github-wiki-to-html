@@ -52,15 +52,15 @@ export function getRootEntries(wikiGit: WikiGit) {
 /**
  * The pages this build generates.
  * @param history - The repository.
- * @param ungeneratedPages - Pages never emitted as articles.
+ * @param specialPages - Pages never emitted as articles.
  * @returns Sorted root Markdown page names with safe slugs.
  */
-export function collectPages(wikiGit: WikiGit, ungeneratedPages: ReadonlySet<string>): string[] {
+export function collectPages(wikiGit: WikiGit, specialPages: ReadonlySet<string>): string[] {
   return getRootEntries(wikiGit)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
     .filter((name) => isSafeSlug(getBasenameSlug(name)))
-    .filter((name) => !ungeneratedPages.has(getBasenameSlug(name)))
+    .filter((name) => !specialPages.has(getBasenameSlug(name)))
     .sort();
 }
 

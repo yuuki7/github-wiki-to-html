@@ -6,4 +6,8 @@
  */
 
 export { isSafeSlug, getSlug, getTitle } from "./slugs.ts";
-export { SPECIAL_PAGE_NAMES, type WikiSpecialPageName, isSpecialPage } from "./wiki/special.ts";
+export {
+  DEFAULT_SPECIAL_PAGES,
+  type WikiDefaultSpecialPage,
+  isDefaultSpecialPage,
+} from "./wiki/special.ts";

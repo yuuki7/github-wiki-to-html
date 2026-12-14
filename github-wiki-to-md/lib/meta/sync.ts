@@ -50,7 +50,7 @@ function syncUnchanged(
   // shadow a page are dropped.
   absorbRenames(host, pages, rows);
   resolveRedirectRows(rows);
-  pruneCollidingAliases(rows, pages, host.ungeneratedPages);
+  pruneCollidingAliases(rows, pages, host.specialPages);
   return rows;
 }
 
@@ -93,7 +93,7 @@ export function syncMeta(
 
   absorbRenames(host, pages, rows);
   resolveRedirectRows(rows);
-  pruneCollidingAliases(rows, pages, host.ungeneratedPages);
+  pruneCollidingAliases(rows, pages, host.specialPages);
   return rows;
 }
 

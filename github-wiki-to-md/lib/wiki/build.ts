@@ -30,7 +30,7 @@ import {
   getVersionMap,
 } from "./routes.ts";
 import type { WikiLinkRoutes } from "../markdown/index.ts";
-import { SPECIAL_PAGE_NAMES } from "./special.ts";
+import { DEFAULT_SPECIAL_PAGES } from "./special.ts";
 import { toLanguageDirectory } from "../language.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
@@ -50,7 +50,7 @@ export interface WikiBuildHost extends WikiOutputHost {
   isCommitted(name: string): boolean;
 
   /** Pages never emitted as articles. */
-  readonly ungeneratedPages: ReadonlySet<string>;
+  readonly specialPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
   readonly detectLanguage: WikiLanguageDetector | null;
@@ -89,7 +89,7 @@ function addSpecialOutputs(
   host: WikiBuildHost,
   routes: ReadonlyMap<string, WikiLinkRoutes>,
 ): void {
-  for (const name of SPECIAL_PAGE_NAMES) {
+  for (const name of DEFAULT_SPECIAL_PAGES) {
     const fileName = `${name}.md`;
     if (!host.wikiGit.hasFile(fileName)) {
       continue;
@@ -152,7 +152,7 @@ export interface WikiResolvedWiki {
 export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   // The generated pages, and (when one is configured) META.md synced from
   // the history; the caller writes it back, not here.
-  const pages = collectPages(host.wikiGit, host.ungeneratedPages);
+  const pages = collectPages(host.wikiGit, host.specialPages);
   const meta = host.metadata.sync();
 
   // One language matrix over the originals, so each link can carry the

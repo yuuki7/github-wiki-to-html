@@ -15,7 +15,7 @@ export interface WikiMetaSource {
   readonly metaPath: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
-  readonly ungeneratedPages: ReadonlySet<string>;
+  readonly specialPages: ReadonlySet<string>;
 }
 
 /** The wiki's metadata file, as one object. */
@@ -44,8 +44,8 @@ export class WikiMetaAccess implements WikiMetaHost {
     return this.#source.metaPath;
   }
 
-  get ungeneratedPages(): ReadonlySet<string> {
-    return this.#source.ungeneratedPages;
+  get specialPages(): ReadonlySet<string> {
+    return this.#source.specialPages;
   }
 
   getChangedPaths(fromRef: string | null): string[] | null {
@@ -70,7 +70,7 @@ export class WikiMetaAccess implements WikiMetaHost {
     }
     this.#rows ??= syncMeta(
       this,
-      collectPages(this.#source.wikiGit, this.#source.ungeneratedPages),
+      collectPages(this.#source.wikiGit, this.#source.specialPages),
       metaPath,
       {
         ignoreMeta: this.#source.ignoreMeta,

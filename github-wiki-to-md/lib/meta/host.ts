@@ -19,7 +19,7 @@ export interface WikiMetaHost {
   /** The languages the site declares. */
 
   /** Pages never emitted as articles. */
-  ungeneratedPages: ReadonlySet<string>;
+  specialPages: ReadonlySet<string>;
 
   /** Paths changed since a ref. */
   getChangedPaths(fromRef: string | null): string[] | null;

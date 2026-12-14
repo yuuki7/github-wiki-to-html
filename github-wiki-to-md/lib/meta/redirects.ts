@@ -152,9 +152,9 @@ export function resolveRedirectRows(rows: Map<string, WikiMetaRow>): void {
 export function pruneCollidingAliases(
   rows: Map<string, WikiMetaRow>,
   pages: readonly string[],
-  ungeneratedPages: ReadonlySet<string>,
+  specialPages: ReadonlySet<string>,
 ): void {
-  const occupied = new Set([...ungeneratedPages].map((name) => name.toLowerCase()));
+  const occupied = new Set([...specialPages].map((name) => name.toLowerCase()));
   for (const page of pages) {
     occupied.add(getBasenameSlug(page).toLowerCase());
   }
