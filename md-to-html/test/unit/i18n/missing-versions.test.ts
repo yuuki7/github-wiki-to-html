@@ -30,10 +30,18 @@ test("missingVersions is empty for a complete set of versions", () => {
   assert.deepEqual(missingVersions(entries, fixtureConfig), []);
 });
 
-test("missingVersions treats a default-language special as an original", () => {
+test("missingVersions requires every language for a platform special", () => {
+  // Home is site chrome: a missing version is fatal.
+  const entries = [{ type: "special", slug: "Home", language: "en" }].map((data) => ({ data }));
+
+  assert.deepEqual(missingVersions(entries, fixtureConfig), ["Home (de)", "Home (ja)"]);
+});
+
+test("missingVersions exempts a caller's utility special", () => {
+  // About is not one of the platform's special pages: no version is required.
   const entries = [{ type: "special", slug: "About", language: "en" }].map((data) => ({ data }));
 
-  assert.deepEqual(missingVersions(entries, fixtureConfig), ["About (de)", "About (ja)"]);
+  assert.deepEqual(missingVersions(entries, fixtureConfig), []);
 });
 
 test("missingVersions makes no originals of translations, redirects, or languageless entries", () => {

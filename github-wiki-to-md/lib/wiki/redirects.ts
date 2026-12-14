@@ -11,7 +11,7 @@ import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
 
 /** The rows a redirect output needs, and nothing else. */
 export interface WikiRedirectSource {
-  readonly metaPath: string | null;
+  readonly metaFile: string | null;
   readonly specialPages: ReadonlySet<string>;
   getRenameHistory(page: string): string[];
 }
@@ -33,7 +33,7 @@ export function redirectRows(
       rows.set(row.slug, row);
     }
   }
-  if (host.metaPath !== null) {
+  if (host.metaFile !== null) {
     // The sync absorbed the renames already (and wrote them to META.md).
     return rows;
   }
@@ -48,6 +48,7 @@ export function redirectRows(
       modifiedDate: "",
       language: originals.get(slug)?.language ?? "",
       redirectTo: null,
+      label: "",
     });
   }
   absorbRenames(host, pages, all);

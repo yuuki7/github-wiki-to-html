@@ -44,6 +44,7 @@ const articleSchema = z
     original_language: requiredText.optional(),
     translation: z.boolean().default(false).optional(),
     listed: z.boolean().default(true).optional(),
+    label: z.string().optional(),
   })
   .strict();
 

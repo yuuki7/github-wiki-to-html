@@ -12,7 +12,9 @@ import { writeMarkdownTree } from "../lib/wiki/write.ts";
 // Every page is exported: the module already keeps the special pages out of
 // the article list (and META.md, when it reads it), and the CLI excludes
 // nothing more. Utility pages are just kept off the home page's list.
-const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan", "README", "LICENSE"]);
+const UNLISTED_PAGES = new Set(["Wikinder", "Wikinder-Japan"]);
+// Utility pages are special: not articles, still exported.
+const USER_SPECIAL_PAGES = new Set(["README", "LICENSE"]);
 
 // data/site.json as this CLI reads it: only the language keys, checked so a
 // wrong value fails the build instead of producing a wrong site (the site
@@ -101,8 +103,9 @@ const prevHead = ((): string | null => {
 
 const wiki = await Wiki.open(paths.wiki, {
   unlistedPages: UNLISTED_PAGES,
+  userSpecialPages: USER_SPECIAL_PAGES,
   // META.md is this project's extension: the CLI is what opts into it.
-  metaPath: path.join(paths.wiki, "META.md"),
+  metaFile: path.join(paths.wiki, "META.md"),
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,

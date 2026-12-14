@@ -10,10 +10,10 @@ import { getRedirectTargetRow } from "./table.ts";
 
 /**
  * Writes the rows as META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param rows - The rows to write, sorted; no write when the file already matches.
  */
-export function writeMeta(metaPath: string, rows: ReadonlyMap<string, WikiMetaRow>): void {
+export function writeMeta(metaFile: string, rows: ReadonlyMap<string, WikiMetaRow>): void {
   function compare(a: string, b: string): number {
     return a < b ? -1 : a > b ? 1 : 0;
   }
@@ -33,14 +33,15 @@ export function writeMeta(metaPath: string, rows: ReadonlyMap<string, WikiMetaRo
         row.modifiedDate,
         getWrittenLanguage(row, rows),
         row.redirectTo === null ? "" : `[[${row.redirectTo}]]`,
+        row.label,
       ]),
     );
   }
   const content = `${lines.join("\n")}\n`;
-  if (fs.existsSync(metaPath) && fs.readFileSync(metaPath, "utf8") === content) {
+  if (fs.existsSync(metaFile) && fs.readFileSync(metaFile, "utf8") === content) {
     return;
   }
-  writeAtomically(metaPath, content);
+  writeAtomically(metaFile, content);
 }
 
 /**
@@ -128,11 +129,11 @@ export function sortDate(row: WikiMetaRow, rows: ReadonlyMap<string, WikiMetaRow
  * Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
  * META.md or the new one, never a torn file.
  */
-function writeAtomically(metaPath: string, content: string): void {
-  const temp = `${metaPath}.tmp.${process.pid}`;
+function writeAtomically(metaFile: string, content: string): void {
+  const temp = `${metaFile}.tmp.${process.pid}`;
   try {
     fs.writeFileSync(temp, content);
-    fs.renameSync(temp, metaPath);
+    fs.renameSync(temp, metaFile);
   } finally {
     if (fs.existsSync(temp)) {
       fs.rmSync(temp);

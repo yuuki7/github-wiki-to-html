@@ -12,7 +12,6 @@ import { getTitle } from "../slugs.ts";
 import { type WikiLinkIndex, type WikiLinkRoutes, render } from "../markdown/index.ts";
 import { toLanguageDirectory } from "../language.ts";
 import { WikiError } from "./errors.ts";
-import { isDefaultSpecialPage } from "./special.ts";
 
 /**
  * Front matter as the site reads it: the opening `---` line and the YAML; the
@@ -46,6 +45,9 @@ export interface WikiFrontMatterHost {
 
   /** The site's language. */
   readonly siteLanguage: string | null;
+
+  /** The pages treated as special by this wiki. */
+  readonly specialPages: ReadonlySet<string>;
 
   /** Pages kept out of the home list. */
   readonly unlistedPages: ReadonlySet<string>;
@@ -111,7 +113,7 @@ export function pageFrontMatter(
   if (!host.isCommitted(name)) {
     throw new WikiError(`page ${slug} is not committed; its front matter cannot be written`);
   }
-  if (isDefaultSpecialPage(slug)) {
+  if (host.specialPages.has(slug)) {
     const data: Record<string, string | boolean> = {
       type: "special",
       title: getTitle(slug),
@@ -129,6 +131,7 @@ export function pageFrontMatter(
     slug,
     host.getMetadata(slug),
   );
+  const label = host.getMetadata(slug)?.label ?? "";
   const data: Record<string, string | boolean> = {
     type: "article",
     title: getTitle(slug),
@@ -140,8 +143,8 @@ export function pageFrontMatter(
   if (language) {
     data.language = language;
   }
-  if (host.unlistedPages.has(slug)) {
-    data.listed = false;
+  if (label) {
+    data.label = label;
   }
   return renderFrontMatter(data);
 }

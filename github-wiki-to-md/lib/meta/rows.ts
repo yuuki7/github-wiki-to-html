@@ -20,7 +20,7 @@ export function getBasenameSlug(page: string): string {
  * The synced META rows for these pages.
  * @param host - The wiki the history is read from.
  * @param pages - The generated page file names.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
@@ -29,7 +29,7 @@ export function getBasenameSlug(page: string): string {
  * The synced META rows for these pages.
  * @param host - The wiki the history is read from.
  * @param pages - The generated page file names.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
@@ -78,6 +78,7 @@ export function refreshRow(
       title: getTitle(slug),
       modifiedDate: last ? commitTime(last) : previous.modifiedDate,
       redirectTo: null,
+      label: previous.label,
     };
   }
   return buildRow(host, page, bounds);
@@ -109,6 +110,7 @@ function buildRow(host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): 
     modifiedDate: commitTime(last),
     language: detectLanguageOf(host.getText(page)),
     redirectTo: null,
+    label: "",
   };
 }
 
@@ -118,7 +120,7 @@ function commitTime(info: { time: Date }): string {
 
 /**
  * Writes the rows as META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param rows - The rows to write, sorted; no write when the file already matches.
  */
 

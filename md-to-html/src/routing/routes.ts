@@ -52,7 +52,7 @@ const addArticleRoutes = (
   add: ReturnType<typeof claimant>,
 ): void => {
   for (const entry of entries) {
-    if (entry.data.type === "article") {
+    if (entry.data.type === "article" && entry.data.label !== "unpublished") {
       if (entry.data.translation) {
         add(
           [entry.data.language, entry.data.slug],

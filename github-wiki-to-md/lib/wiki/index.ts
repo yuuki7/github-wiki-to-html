@@ -45,7 +45,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   readonly siteLanguage: string | null;
 
   /** The wiki's META.md, read and written by the build; null when none is used. */
-  readonly metaPath: string | null;
+  readonly metaFile: string | null;
 
   /** The language detector, when the caller supplied one. */
   readonly detectLanguage: WikiLanguageDetector | null;
@@ -68,7 +68,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // it is read; the option adds further pages the caller names.
     this.specialPages = new Set([
       ...DEFAULT_SPECIAL_PAGES,
-      ...(options.metaPath ? ["META"] : []),
+      ...(options.metaFile ? ["META"] : []),
       ...(options.userSpecialPages ?? []),
     ]);
     this.unlistedPages = new Set(options.unlistedPages ?? []);
@@ -78,7 +78,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
-    this.metaPath = options.metaPath ? path.resolve(options.metaPath) : null;
+    this.metaFile = options.metaFile ? path.resolve(options.metaFile) : null;
     this.metadata = new WikiMetaAccess(this);
     this.detectLanguage = options.detectLanguage ?? null;
     this.defaultLanguage = options.defaultLanguage ?? null;
@@ -153,13 +153,13 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The META.md row for a slug, when META.md is in use; none otherwise. */
   getMetadata(slug: string): WikiMetaRow | undefined {
-    return this.metaPath ? this.getMeta().get(slug) : undefined;
+    return this.metaFile ? this.getMeta().get(slug) : undefined;
   }
 
   /** The link routes of one language: where internal links to each page point. */
   getRoutes(language: string): WikiLinkRoutes {
     // Redirect rows are META.md's: with no META.md there is nothing to route.
-    return this.metaPath ? getLanguageRoutes(this.getMeta(), language) : new Map();
+    return this.metaFile ? getLanguageRoutes(this.getMeta(), language) : new Map();
   }
 
   // --- Metadata

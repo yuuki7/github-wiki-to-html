@@ -11,23 +11,23 @@ import { type WikiMetaRow, parseRow } from "./row.ts";
 
 /**
  * The rows already in META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
 export function loadMeta(
-  metaPath: string,
+  metaFile: string,
   { ignoreMeta = false }: { ignoreMeta?: boolean } = {},
 ): Map<string, WikiMetaRow> {
   const rows = new Map<string, WikiMetaRow>();
-  if (ignoreMeta || !fs.existsSync(metaPath)) {
+  if (ignoreMeta || !fs.existsSync(metaFile)) {
     return rows;
   }
 
   // Invalid UTF-8 decodes to U+FFFD rather than throwing here; a structurally broken row still
   // fails in parseRow.
   let lines = fs
-    .readFileSync(metaPath, "utf8")
+    .readFileSync(metaFile, "utf8")
     .split("\n")
     .map((line) => line.replace(/\r$/u, ""));
   if (lines.at(-1) === "") {
@@ -121,6 +121,6 @@ export function getRedirectTargetRow(
 
 /**
  * Writes the rows as META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param rows - The rows to write, sorted; no write when the file already matches.
  */

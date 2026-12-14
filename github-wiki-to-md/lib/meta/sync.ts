@@ -15,7 +15,7 @@ import { loadMeta } from "./table.ts";
  * The synced META rows for these pages.
  * @param host - The wiki the history is read from.
  * @param pages - The generated page file names.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param options - `ignoreMeta` rebuilds from history; `prevHead` makes it incremental.
  * @returns The rows by slug.
  */
@@ -58,12 +58,12 @@ function syncUnchanged(
 export function syncMeta(
   host: WikiMetaHost,
   pages: readonly string[],
-  metaPath: string,
+  metaFile: string,
   { ignoreMeta = false, prevHead = null }: { ignoreMeta?: boolean; prevHead?: string | null } = {},
 ): Map<string, WikiMetaRow> {
   // The rows as committed, and the paths touched since the last build
   // (null: no usable ref, so everything is rebuilt).
-  const previously = loadMeta(metaPath, { ignoreMeta });
+  const previously = loadMeta(metaFile, { ignoreMeta });
   const changed = prevHead === null || ignoreMeta ? null : host.getChangedPaths(prevHead);
 
   // Nothing changed in the wiki, but META.md itself may have drifted.

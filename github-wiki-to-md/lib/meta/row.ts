@@ -28,17 +28,23 @@ export interface WikiMetaRow {
 
   /** The current title this old name redirects to, or null. */
   redirectTo: string | null;
+
+  /** The application's label for the page (opaque here): unlisted, unpublished, or any identifier. */
+  label: string;
 }
 
 /** What the sync needs from the wiki: history queries, page text and build settings. */
 
+// The column names are the front matter's key style: one vocabulary for the
+// table and the pages it describes.
 export const META_HEADERS = [
-  "Title",
-  "Author",
-  "Creation date",
-  "Modified date",
-  "Language",
-  "Redirect to",
+  "title",
+  "author",
+  "creation_date",
+  "modified_date",
+  "language",
+  "redirect_to",
+  "label",
 ] as const;
 
 /**
@@ -111,7 +117,7 @@ export function renderTableLine(values: readonly string[]): string {
 
 /**
  * The rows already in META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
@@ -131,7 +137,7 @@ export function parseRow(line: string, lineNumber?: number): WikiMetaRow | null 
   if (cells.length === 1 && cells[0] === "") {
     return null;
   }
-  if (cells[0] === "Title") {
+  if (cells[0] === "title") {
     return null;
   }
   if (cells.length < META_HEADERS.length) {
@@ -169,6 +175,7 @@ export function parseRow(line: string, lineNumber?: number): WikiMetaRow | null 
     modifiedDate: cells[3] ?? "",
     language: cells[4] ?? "",
     redirectTo,
+    label: cells[6] ?? "",
   };
 }
 

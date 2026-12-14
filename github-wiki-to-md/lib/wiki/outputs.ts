@@ -22,6 +22,7 @@ export function renderRedirectFrontMatter(row: WikiMetaRow): string {
     slug: row.slug,
     target_slug: getSlug(row.redirectTo ?? ""),
     language,
+    ...(row.label ? { label: row.label } : {}),
   });
 }
 

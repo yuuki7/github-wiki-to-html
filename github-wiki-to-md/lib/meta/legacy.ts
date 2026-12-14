@@ -13,7 +13,7 @@ const legacyAliasSeparator = "<br>";
 
 /**
  * The rows already in META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
@@ -127,6 +127,6 @@ export function legacyLinesToCurrent(lines: readonly string[]): string[] {
 
 /**
  * Writes the rows as META.md.
- * @param metaPath - The META.md path.
+ * @param metaFile - The META.md path.
  * @param rows - The rows to write, sorted; no write when the file already matches.
  */

@@ -73,6 +73,7 @@ export function absorbRenames(
           modifiedDate: "",
           language: pageRow.language,
           redirectTo: pageRow.title,
+          label: "",
         });
       } else if (existing.redirectTo !== null) {
         const targetSlug = getSlug(existing.redirectTo);

@@ -70,7 +70,7 @@ const openWiki = (
   scratchDir: Scratch,
   options: Parameters<typeof Wiki.open>[1] = {},
 ): ReturnType<typeof Wiki.open> =>
-  Wiki.open(scratchDir.dir, { metaPath: path.join(scratchDir.dir, "META.md"), ...options });
+  Wiki.open(scratchDir.dir, { metaFile: path.join(scratchDir.dir, "META.md"), ...options });
 
 const remove = (dir: string): void => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -163,7 +163,7 @@ test("special pages carry the site's language, and ungenerated pages are not wri
     write(
       scratchDir,
       "META.md",
-      "| Title | Author | Creation date | Modified date | Language | Redirect to |\n",
+      "| title | author | creation_date | modified_date | language | redirect_to | label |\n",
     );
     write(scratchDir, "Foo.md", "Foo.");
     commit(scratchDir, "initial");
@@ -285,20 +285,20 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     writeMarkdownTree(firstOut, (await openWiki(scratchDir)).toMarkdown());
     (await openWiki(scratchDir)).writeMeta();
     fs.rmSync(firstOut, { recursive: true, force: true });
-    const metaPath = path.join(scratchDir.dir, "META.md");
+    const metaFile = path.join(scratchDir.dir, "META.md");
     const lines = fs
-      .readFileSync(metaPath, "utf8")
+      .readFileSync(metaFile, "utf8")
       .trimEnd()
       .split("\n")
       .filter((line) => !line.includes("[[Foo]]"));
-    lines.push("| [[Foo]] | | | | en | [[Bar]] |");
-    lines.push("| [[Home]] | | | | en | [[Bar]] |");
-    lines.push("| [[Free]] | | | | en | [[Bar]] |");
-    fs.writeFileSync(metaPath, `${lines.join("\n")}\n`);
+    lines.push("| [[Foo]] | | | | en | [[Bar]] | |");
+    lines.push("| [[Home]] | | | | en | [[Bar]] | |");
+    lines.push("| [[Free]] | | | | en | [[Bar]] | |");
+    fs.writeFileSync(metaFile, `${lines.join("\n")}\n`);
 
     const { outputs, outDir } = await build(scratchDir);
     fs.rmSync(outDir, { recursive: true, force: true });
-    const meta = fs.readFileSync(metaPath, "utf8");
+    const meta = fs.readFileSync(metaFile, "utf8");
     assert.equal(/\[\[Foo\]\][^\n]*\[\[Bar\]\]/u.test(meta), false);
     assert.equal(/\[\[Home\]\][^\n]*\[\[Bar\]\]/u.test(meta), false);
     assert.match(meta, /\[\[Free\]\][^\n]*\[\[Bar\]\]/u);
@@ -322,15 +322,15 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
       encoding: "utf8",
     }).trim();
 
-    const metaPath = path.join(scratchDir.dir, "META.md");
-    fs.writeFileSync(metaPath, fs.readFileSync(metaPath, "utf8").replace(/fixture/u, "curator"));
+    const metaFile = path.join(scratchDir.dir, "META.md");
+    fs.writeFileSync(metaFile, fs.readFileSync(metaFile, "utf8").replace(/fixture/u, "curator"));
     scratchDir.git("mv", "Old-name.md", "New-name.md");
     commit(scratchDir, "rename");
 
     const incremental = await openWiki(scratchDir, { prevHead: head });
     writeMarkdownTree(outDir, incremental.toMarkdown());
     incremental.writeMeta();
-    const meta = fs.readFileSync(metaPath, "utf8");
+    const meta = fs.readFileSync(metaFile, "utf8");
     assert.match(meta, /\[\[New name\]\][^\n]*curator/u);
     assert.match(meta, /\[\[Old name\]\][^\n]*\[\[New name\]\]/u);
     assert.match(

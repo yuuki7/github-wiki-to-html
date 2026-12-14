@@ -15,6 +15,6 @@ export type WikiDefaultSpecialPage = (typeof DEFAULT_SPECIAL_PAGES)[number];
  * @param slug - The page slug.
  * @returns True for Home, _Header, _Footer or _Sidebar.
  */
-export function isDefaultSpecialPage(slug: string): slug is WikiDefaultSpecialPage {
+export function isDefaultSpecial(slug: string): slug is WikiDefaultSpecialPage {
   return (DEFAULT_SPECIAL_PAGES as readonly string[]).includes(slug);
 }

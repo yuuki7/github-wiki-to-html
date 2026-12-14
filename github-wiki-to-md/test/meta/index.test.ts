@@ -22,6 +22,7 @@ const row = (values: Partial<WikiMetaRow> & { slug: string }): WikiMetaRow => ({
   modifiedDate: "",
   language: "",
   redirectTo: null,
+  label: "",
   ...values,
 });
 
@@ -35,7 +36,7 @@ test("a cell round-trips through its escapes", () => {
 
 test("a table line is not a row: headers, separators and blanks are skipped", () => {
   assert.equal(
-    parseRow("| Title | Author | Creation date | Modified date | Language | Redirect to |"),
+    parseRow("| title | author | creation_date | modified_date | language | redirect_to | label |"),
     null,
   );
   assert.equal(parseRow("| --- | --- | --- | --- | --- | --- |"), null);
@@ -45,7 +46,7 @@ test("a table line is not a row: headers, separators and blanks are skipped", ()
 
 test("a row is read into its fields, redirect included", () => {
   const parsed = parseRow(
-    "| [[Old name]] | t | 2024-01-01T00:00:00Z | 2024-01-02T00:00:00Z | ja | [[New name]] |",
+    "| [[Old name]] | t | 2024-01-01T00:00:00Z | 2024-01-02T00:00:00Z | ja | [[New name]] | |",
   );
   assert.deepEqual(parsed, {
     slug: "Old-name",
@@ -55,36 +56,37 @@ test("a row is read into its fields, redirect included", () => {
     modifiedDate: "2024-01-02T00:00:00Z",
     language: "ja",
     redirectTo: "New name",
+    label: "",
   });
 });
 
 test("a broken row fails, naming the reason and the line", () => {
   assert.throws(() => parseRow("| [[A]] | t |", 3), /too few cells \(line 3\)/u);
   assert.throws(
-    () => parseRow("| [[A]] | a | b | c | d | e | f |", 4),
+    () => parseRow("| [[A]] | a | b | c | d | e | f | g |", 4),
     /extra cell\(s\) \(line 4\)/u,
   );
-  assert.throws(() => parseRow("| A | a | b | c | d | |"), /without a \[\[Title\]\] cell/u);
-  assert.throws(() => parseRow("| [[]] | a | b | c | d | |"), /empty \[\[\]\] cell/u);
+  assert.throws(() => parseRow("| A | a | b | c | d | | |"), /without a \[\[Title\]\] cell/u);
+  assert.throws(() => parseRow("| [[]] | a | b | c | d | | |"), /empty \[\[\]\] cell/u);
   assert.throws(
-    () => parseRow("| [[A]] | a | b | c | d | no-target |"),
+    () => parseRow("| [[A]] | a | b | c | d | no-target | |"),
     /without a \[\[Title\]\] target/u,
   );
-  assert.throws(() => parseRow("| [[A]] | a | b | c | d | [[]] |"), /empty \[\[\]\] target/u);
+  assert.throws(() => parseRow("| [[A]] | a | b | c | d | [[]] | |"), /empty \[\[\]\] target/u);
 });
 
 test("a stored file with a duplicate row is refused", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "meta-"));
   try {
-    const metaPath = path.join(dir, "META.md");
+    const metaFile = path.join(dir, "META.md");
     fs.writeFileSync(
-      metaPath,
-      "| Title | Author | Creation date | Modified date | Language | Redirect to |\n" +
-        "| --- | --- | --- | --- | --- | --- |\n" +
-        "| [[Same]] | a | b | c | en | |\n" +
-        "| [[Same]] | a | b | c | en | |\n",
+      metaFile,
+      "| title | author | creation_date | modified_date | language | redirect_to | label |\n" +
+        "| --- | --- | --- | --- | --- | --- | --- |\n" +
+        "| [[Same]] | a | b | c | en | | |\n" +
+        "| [[Same]] | a | b | c | en | | |\n",
     );
-    assert.throws(() => loadMeta(metaPath), /duplicate row for \[\[Same\]\] on line 4/u);
+    assert.throws(() => loadMeta(metaFile), /duplicate row for \[\[Same\]\] on line 4/u);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -93,15 +95,15 @@ test("a stored file with a duplicate row is refused", () => {
 test("a redirect's empty language cell is filled from its target on load", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "meta-"));
   try {
-    const metaPath = path.join(dir, "META.md");
+    const metaFile = path.join(dir, "META.md");
     fs.writeFileSync(
-      metaPath,
-      "| Title | Author | Creation date | Modified date | Language | Redirect to |\n" +
-        "| --- | --- | --- | --- | --- | --- |\n" +
-        "| [[New name]] | t | 2024-01-01T00:00:00Z | 2024-01-01T00:00:00Z | ja | |\n" +
-        "| [[Old name]] | | | | | [[New name]] |\n",
+      metaFile,
+      "| title | author | creation_date | modified_date | language | redirect_to | label |\n" +
+        "| --- | --- | --- | --- | --- | --- | --- |\n" +
+        "| [[New name]] | t | 2024-01-01T00:00:00Z | 2024-01-01T00:00:00Z | ja | | |\n" +
+        "| [[Old name]] | | | | | [[New name]] | |\n",
     );
-    assert.equal(loadMeta(metaPath).get("Old-name")?.language, "ja");
+    assert.equal(loadMeta(metaFile).get("Old-name")?.language, "ja");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -30,13 +30,12 @@ import {
   getVersionMap,
 } from "./routes.ts";
 import type { WikiLinkRoutes } from "../markdown/index.ts";
-import { DEFAULT_SPECIAL_PAGES } from "./special.ts";
 import { toLanguageDirectory } from "../language.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
 export interface WikiBuildHost extends WikiOutputHost {
   readonly wikiGit: WikiGit;
-  readonly metaPath: string | null;
+  readonly metaFile: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
 
@@ -89,9 +88,12 @@ function addSpecialOutputs(
   host: WikiBuildHost,
   routes: ReadonlyMap<string, WikiLinkRoutes>,
 ): void {
-  for (const name of DEFAULT_SPECIAL_PAGES) {
+  const metadataName = host.metaFile ? path.basename(host.metaFile) : null;
+  for (const name of host.specialPages) {
     const fileName = `${name}.md`;
-    if (!host.wikiGit.hasFile(fileName)) {
+
+    // The metadata file is read, never exported as a page.
+    if (fileName === metadataName || !host.wikiGit.hasFile(fileName)) {
       continue;
     }
     const language = toLanguageDirectory(host.siteLanguage);

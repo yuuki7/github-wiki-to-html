@@ -12,7 +12,7 @@ export interface WikiOptions {
   unlistedPages?: ReadonlySet<string>;
 
   /** The wiki's META.md, or null (the default) to read no wiki metadata file. */
-  metaPath?: string | null;
+  metaFile?: string | null;
   ignoreMeta?: boolean;
   prevHead?: string | null;
   siteLanguage?: string | null;

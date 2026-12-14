@@ -12,7 +12,7 @@ import { collectPages } from "../wiki/page-reading.ts";
 /** What the metadata work needs from the wiki. */
 export interface WikiMetaSource {
   readonly wikiGit: WikiGit;
-  readonly metaPath: string | null;
+  readonly metaFile: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
   readonly specialPages: ReadonlySet<string>;
@@ -40,8 +40,8 @@ export class WikiMetaAccess implements WikiMetaHost {
   }
 
   /** The META.md path, or null. */
-  get metaPath(): string | null {
-    return this.#source.metaPath;
+  get metaFile(): string | null {
+    return this.#source.metaFile;
   }
 
   get specialPages(): ReadonlySet<string> {
@@ -54,24 +54,24 @@ export class WikiMetaAccess implements WikiMetaHost {
 
   /** The rows as the file holds them; empty when no file is configured. */
   rows(): ReadonlyMap<string, WikiMetaRow> {
-    const metaPath = this.#source.metaPath;
-    this.#rows ??= metaPath
-      ? loadMeta(metaPath, { ignoreMeta: this.#source.ignoreMeta })
+    const metaFile = this.#source.metaFile;
+    this.#rows ??= metaFile
+      ? loadMeta(metaFile, { ignoreMeta: this.#source.ignoreMeta })
       : new Map();
     return this.#rows;
   }
 
   /** The rows synchronized with the history (the whole wiki, on first use). */
   sync(): Map<string, WikiMetaRow> {
-    const metaPath = this.#source.metaPath;
-    if (!metaPath) {
+    const metaFile = this.#source.metaFile;
+    if (!metaFile) {
       this.#rows ??= new Map();
       return this.#rows;
     }
     this.#rows ??= syncMeta(
       this,
       collectPages(this.#source.wikiGit, this.#source.specialPages),
-      metaPath,
+      metaFile,
       {
         ignoreMeta: this.#source.ignoreMeta,
         prevHead: this.#source.prevHead,
@@ -83,10 +83,10 @@ export class WikiMetaAccess implements WikiMetaHost {
   /** Writes the synced rows back to META.md, atomically. */
   write(): void {
     const rows = this.sync();
-    const metaPath = this.#source.metaPath;
-    if (!metaPath) {
+    const metaFile = this.#source.metaFile;
+    if (!metaFile) {
       throw new WikiError("no META.md is configured to write");
     }
-    writeMeta(metaPath, rows);
+    writeMeta(metaFile, rows);
   }
 }
