@@ -20,7 +20,6 @@ export interface WikiOutputHost {
   /** The languages the site declares. */
 
   /** Pages kept out of the home list. */
-  unlistedPages: ReadonlySet<string>;
 
   /** The site's default language. */
   siteLanguage: string | null;

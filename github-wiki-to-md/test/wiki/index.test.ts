@@ -172,7 +172,6 @@ test("special pages carry the site's language, and ungenerated pages are not wri
     // repository file such as META.md is the caller's to leave out.
     const { outputs, outDir } = await build(scratchDir, {
       siteLanguage: "en",
-      userSpecialPages: new Set(["META"]),
     });
     fs.rmSync(outDir, { recursive: true, force: true });
     assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"/u);

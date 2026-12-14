@@ -5,4 +5,4 @@
  * @packageDocumentation
  */
 export { Wiki } from "./wiki/index.ts";
-export { DEFAULT_SPECIAL_PAGES } from "./wiki/special.ts";
+export { SPECIAL_PAGES } from "./wiki/special.ts";

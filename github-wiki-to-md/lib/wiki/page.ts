@@ -9,7 +9,7 @@ import type { WikiLinkRoutes } from "../markdown/index.ts";
 import type { WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import { collectPages, getPageLanguage } from "./page-reading.ts";
-import { DEFAULT_SPECIAL_PAGES, isDefaultSpecial } from "./special.ts";
+import { SPECIAL_PAGES, isDefaultSpecial } from "./special.ts";
 import {
   type WikiBodyHost,
   type WikiFrontMatterHost,
@@ -118,7 +118,7 @@ export function readPages(host: WikiPageHost): WikiPage[] {
   const pages = collectPages(host.wikiGit, host.specialPages).map((name) =>
     readPage(host, name.slice(0, -".md".length)),
   );
-  for (const name of DEFAULT_SPECIAL_PAGES) {
+  for (const name of SPECIAL_PAGES) {
     if (host.wikiGit.hasFile(`${name}.md`)) {
       pages.push(readPage(host, name));
     }

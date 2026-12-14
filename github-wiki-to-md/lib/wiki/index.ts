@@ -15,7 +15,7 @@ import { type WikiPage, readPage, readPages } from "./page.ts";
 import { buildSourceLinkIndex } from "./page-reading.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
-import { DEFAULT_SPECIAL_PAGES, type WikiDefaultSpecialPage } from "./special.ts";
+import { SPECIAL_PAGES, type WikiDefaultSpecialPage } from "./special.ts";
 import type { WikiOptions } from "./options.ts";
 export type { WikiOptions } from "./options.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -31,9 +31,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** Pages never emitted as articles. */
   readonly specialPages: ReadonlySet<string>;
-
-  /** Pages kept out of the home list. */
-  readonly unlistedPages: ReadonlySet<string>;
 
   /** Whether the committed META.md is disregarded. */
   readonly ignoreMeta: boolean;
@@ -66,12 +63,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
     // The special pages are never articles; META.md is not one either when
     // it is read; the option adds further pages the caller names.
-    this.specialPages = new Set([
-      ...DEFAULT_SPECIAL_PAGES,
-      ...(options.metaFile ? ["META"] : []),
-      ...(options.userSpecialPages ?? []),
-    ]);
-    this.unlistedPages = new Set(options.unlistedPages ?? []);
+    this.specialPages = new Set([...SPECIAL_PAGES, ...(options.metaFile ? ["META"] : [])]);
     this.ignoreMeta = options.ignoreMeta === true;
     this.prevHead = options.prevHead ?? null;
     this.siteLanguage = options.siteLanguage ?? null;

@@ -50,7 +50,6 @@ export interface WikiFrontMatterHost {
   readonly specialPages: ReadonlySet<string>;
 
   /** Pages kept out of the home list. */
-  readonly unlistedPages: ReadonlySet<string>;
 }
 
 /** What a body render reads from the wiki. */
