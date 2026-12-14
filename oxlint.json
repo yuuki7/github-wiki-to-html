@@ -21,6 +21,8 @@
     {
       "files": ["github-wiki-to-md/lib/**/*.ts"],
       "rules": {
+    // Named functions are declarations; arrows are for callbacks.
+    "func-style": ["error", "declaration"],
         "jsdoc-js/lines-before-block": ["error", { "lines": 1, "ignoreSingleLines": false }],
         "max-lines": ["error", { "max": 200, "skipBlankLines": false, "skipComments": false }],
         "max-depth": ["error", { "max": 4 }],
@@ -30,7 +32,8 @@
         "tsdoc/syntax": "error",
         "jsdoc-js/require-jsdoc": ["error", {
           "publicOnly": true,
-          "require": { "ArrowFunctionExpression": true, "FunctionExpression": true, "MethodDefinition": true }
+          "require": { "ArrowFunctionExpression": true, "FunctionExpression": true, "MethodDefinition": true },
+          "contexts": ["ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression"]
         }],
         "max-lines-per-function": ["error", { "max": 50, "skipBlankLines": true, "skipComments": true, "IIFEs": true }]
       }

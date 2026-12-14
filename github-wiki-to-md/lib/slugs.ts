@@ -11,21 +11,25 @@
  * @param title - The page title.
  * @returns The slug.
  */
-export const getSlug = (title: string): string => title.trim().replaceAll(" ", "-");
+export function getSlug(title: string): string {
+  return title.trim().replaceAll(" ", "-");
+}
 
 /**
  * A slug's title: hyphens read as spaces, lossy by design.
  * @param slug - The page slug.
  * @returns The title.
  */
-export const getTitle = (slug: string): string => slug.replaceAll("-", " ");
+export function getTitle(slug: string): string {
+  return slug.replaceAll("-", " ");
+}
 
 /**
  * Whether a slug is usable as one path segment.
  * @param slug - The slug.
  * @returns False for separators, parent references, hidden or empty names, and over-long ones.
  */
-export const isSafeSlug = (slug: string): boolean => {
+export function isSafeSlug(slug: string): boolean {
   if (slug === "" || slug === "." || slug === "..") {
     return false;
   }
@@ -39,4 +43,4 @@ export const isSafeSlug = (slug: string): boolean => {
   // Filesystems cap one path component at typically 255 bytes; 252 leaves exactly room for the .md
   // extension.
   return Buffer.byteLength(slug, "utf8") <= 252;
-};
+}

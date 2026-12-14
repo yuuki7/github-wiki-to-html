@@ -56,9 +56,11 @@ const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")}
  * Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
  * lenient comparison GitHub Wiki resolves names with.
  */
-const foldKey = (name: string): string => name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
+function foldKey(name: string): string {
+  return name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
+}
 
-const buildNameIndex = (names: readonly string[]): Map<string, string> => {
+function buildNameIndex(names: readonly string[]): Map<string, string> {
   const index = new Map<string, string>();
   for (const name of names) {
     index.set(name, name);
@@ -68,7 +70,7 @@ const buildNameIndex = (names: readonly string[]): Map<string, string> => {
     }
   }
   return index;
-};
+}
 
 /**
  * The lenient name index for a wiki's pages and assets.
@@ -83,33 +85,39 @@ const buildNameIndex = (names: readonly string[]): Map<string, string> => {
  * @param assetNames - The asset file names.
  * @returns The lookup by exact spelling and by folded key.
  */
-export const buildLinkIndex = (
+export function buildLinkIndex(
   pageSlugs: readonly string[],
   assetNames: readonly string[],
-): WikiLinkIndex => ({
-  pages: buildNameIndex(pageSlugs),
-  files: buildNameIndex(assetNames),
-});
+): WikiLinkIndex {
+  return {
+    pages: buildNameIndex(pageSlugs),
+    files: buildNameIndex(assetNames),
+  };
+}
 
 /** Exact spelling first, then the folded key. */
-export const indexLookup = (index: ReadonlyMap<string, string>, name: string): string | undefined =>
-  index.get(name) ?? index.get(foldKey(name));
+export function indexLookup(index: ReadonlyMap<string, string>, name: string): string | undefined {
+  return index.get(name) ?? index.get(foldKey(name));
+}
 
 // Percent-encoding of one path segment. Duplicated from the site's escapeUrlPath because the
 // module cannot import the site; the two must agree, or a page ends up with two URLs.
 
 /** encodeURIComponent: the one spelling of a path segment. */
-export const escapeUrlPath = (value: string): string => encodeURIComponent(value);
+export function escapeUrlPath(value: string): string {
+  return encodeURIComponent(value);
+}
 
 /** Text safe inside a Markdown link label. */
-export const escapeMarkdownText = (text: string): string =>
-  text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
+export function escapeMarkdownText(text: string): string {
+  return text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
+}
 
 // A URL as a Markdown link destination. A bare destination ends early at a space or an
 // unbalanced parenthesis, and our URLs keep parentheses raw; the angle form is used only then.
 
 /** A URL as a Markdown destination, angle-bracketed only when it must be. */
-export const formatLinkDestination = (url: string): string => {
+export function formatLinkDestination(url: string): string {
   if (/[\s<>]/u.test(url)) {
     return `<${url}>`;
   }
@@ -125,45 +133,47 @@ export const formatLinkDestination = (url: string): string => {
     }
   }
   return depth === 0 ? url : `<${url}>`;
-};
+}
 
 // Pipe parts of a wikilink, stripped: label then target for a link, target then options for an
 // image. Trailing empty parts vanish (Ruby's split), so [[WikiPage|]] is a plain link to WikiPage, while
 // [[WikiPage| ]] keeps an empty label.
 
 /** A wikilink's pipe parts, stripped, trailing empties dropped. */
-export const getPipeParts = (ref: string): string[] => {
+export function getPipeParts(ref: string): string[] {
   const parts = ref.split("|");
   while (parts.length > 1 && parts[parts.length - 1] === "") {
     parts.pop();
   }
   return parts.map((part) => part.trim());
-};
+}
 
 // Gollum's post-pipe part is image options (width=100, frame...); Markdown cannot express them, so
 // it becomes alt text verbatim. With no options, alt is the file name without its extension.
 
 /** An image's target and alt: the second pipe part, or the file name. */
-export const getImageParts = (ref: string): [string, string] => {
+export function getImageParts(ref: string): [string, string] {
   const parts = getPipeParts(ref);
   if (parts.length >= 2) {
     return [parts[0] ?? "", parts[1] ?? ""];
   }
   const target = parts[0] ?? "";
   return [target, path.basename(target, path.extname(target))];
-};
+}
 
 /** Whether a wikilink names an image, by extension alone. */
-export const isImageTarget = (ref: string): boolean => {
+export function isImageTarget(ref: string): boolean {
   if (ref.startsWith("#")) {
     return false;
   }
   const target = ref.includes("|") ? (ref.split("|", 2)[0] ?? "").trim() : ref;
   return imageExtensionPattern.test(target);
-};
+}
 
 /** Whether a wikilink body is a literal TOC marker, left as written. */
-export const isTocLiteral = (inner: string): boolean => tocLiterals.has(inner);
+export function isTocLiteral(inner: string): boolean {
+  return tocLiterals.has(inner);
+}
 
 // Resolves wikilinks against the wiki's name index and the rendered language's routes, either of
 // which may be absent (no canonicalization, no language prefix). Carried as one object instead of

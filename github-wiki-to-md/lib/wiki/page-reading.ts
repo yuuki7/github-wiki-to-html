@@ -25,7 +25,9 @@ export interface WikiOriginalPage {
  * @param page - A file name.
  * @returns The name without `.md` or any directory.
  */
-export const getBasenameSlug = (page: string): string => path.basename(page, ".md");
+export function getBasenameSlug(page: string): string {
+  return path.basename(page, ".md");
+}
 
 const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${extension}`));
 
@@ -34,16 +36,18 @@ const imageAssetExtensions = new Set(imageFileExtensions.map((extension) => `.${
  * @param name - The file name.
  * @returns True for a known image extension, either case.
  */
-export const isImageAsset = (name: string): boolean =>
-  imageAssetExtensions.has(path.extname(name).toLowerCase());
+export function isImageAsset(name: string): boolean {
+  return imageAssetExtensions.has(path.extname(name).toLowerCase());
+}
 
 /**
  * Root entries that may be pages or assets.
  * @param history - The repository.
  * @returns The entries, subtrees and dotfiles left out.
  */
-export const getRootEntries = (wikiGit: WikiGit) =>
-  wikiGit.getRootEntries().filter((entry) => !entry.name().startsWith("."));
+export function getRootEntries(wikiGit: WikiGit) {
+  return wikiGit.getRootEntries().filter((entry) => !entry.name().startsWith("."));
+}
 
 /**
  * The pages this build generates.
@@ -51,21 +55,22 @@ export const getRootEntries = (wikiGit: WikiGit) =>
  * @param ungeneratedPages - Pages never emitted as articles.
  * @returns Sorted root Markdown page names with safe slugs.
  */
-export const collectPages = (wikiGit: WikiGit, ungeneratedPages: ReadonlySet<string>): string[] =>
-  getRootEntries(wikiGit)
+export function collectPages(wikiGit: WikiGit, ungeneratedPages: ReadonlySet<string>): string[] {
+  return getRootEntries(wikiGit)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
     .filter((name) => isSafeSlug(getBasenameSlug(name)))
     .filter((name) => !ungeneratedPages.has(getBasenameSlug(name)))
     .sort();
+}
 
 /**
  * The wiki's link index.
  * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
-export const buildSourceLinkIndex = (wikiGit: WikiGit): WikiLinkIndex =>
-  buildLinkIndex(
+export function buildSourceLinkIndex(wikiGit: WikiGit): WikiLinkIndex {
+  return buildLinkIndex(
     getRootEntries(wikiGit)
       .map((entry) => entry.name())
       .filter((name) => name.endsWith(".md"))
@@ -74,6 +79,7 @@ export const buildSourceLinkIndex = (wikiGit: WikiGit): WikiLinkIndex =>
       .map((entry) => entry.name())
       .filter(isImageAsset),
   );
+}
 
 /** The language fallbacks a caller may supply: a detector, and a default. */
 export interface WikiLanguageSettings {
@@ -93,13 +99,13 @@ export interface WikiLanguageSettings {
  * @param settings - The caller's detector and default, if any.
  * @returns The META language, a normalized detection, or null.
  */
-export const getPageLanguage = (
+export function getPageLanguage(
   wikiGit: WikiGit,
   page: string,
   recordedLanguage: string | undefined,
   supportedLanguages: readonly string[],
   { detect = null, default: defaultLanguage = null }: WikiLanguageSettings = {},
-): string | null => {
+): string | null {
   // The META row is the wiki's record; a detector (the caller's) reads the
   // text when there is one; the default is the last resort, and none means
   // no language.
@@ -113,7 +119,7 @@ export const getPageLanguage = (
   }
   // The script of Chinese is decided by the text, so only then is it read.
   return normalizeLanguage(raw, wikiGit.getText(page), supportedLanguages);
-};
+}
 
 /**
  * The original pages of this build.
@@ -124,13 +130,13 @@ export const getPageLanguage = (
  * @param settings - The caller's detector and default, if any.
  * @returns The originals by slug, each with its language.
  */
-export const getOriginalRecords = (
+export function getOriginalRecords(
   wikiGit: WikiGit,
   pages: readonly string[],
   meta: ReadonlyMap<string, WikiMetaRow>,
   supportedLanguages: readonly string[],
   settings: WikiLanguageSettings = {},
-): Map<string, WikiOriginalPage> => {
+): Map<string, WikiOriginalPage> {
   const records = new Map<string, WikiOriginalPage>();
   for (const page of pages) {
     records.set(getBasenameSlug(page), {
@@ -145,4 +151,4 @@ export const getOriginalRecords = (
     });
   }
   return records;
-};
+}

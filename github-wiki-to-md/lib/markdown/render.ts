@@ -14,19 +14,15 @@ import { WikiLinkResolver } from "./resolver.ts";
  * @param options - The wiki's name index, and the language's link routes.
  * @returns Standard GFM Markdown.
  */
-export const render = (
+export function render(
   source: string,
   options: { getLinkIndex?: WikiLinkIndex | undefined; routes?: WikiLinkRoutes | undefined } = {},
-): string => {
+): string {
   const resolver = new WikiLinkResolver(options.getLinkIndex, options.routes);
   return rewrite(source, getTypedRanges(source, resolver), resolver);
-};
+}
 
-const rewrite = (
-  source: string,
-  segments: WikiTypedRange[],
-  resolver: WikiLinkResolver,
-): string => {
+function rewrite(source: string, segments: WikiTypedRange[], resolver: WikiLinkResolver): string {
   let out = "";
   let position = 0;
   for (const segment of segments) {
@@ -35,10 +31,10 @@ const rewrite = (
     position = segment.end;
   }
   return out + rewriteFragment(source.slice(position), resolver);
-};
+}
 
-const rewriteFragment = (text: string, resolver: WikiLinkResolver): string =>
-  text.replace(wikilinkPattern, (match, inner: string) => {
+function rewriteFragment(text: string, resolver: WikiLinkResolver): string {
+  return text.replace(wikilinkPattern, (match, inner: string) => {
     const name = inner.trim();
     if (isTocLiteral(name)) {
       return match;
@@ -54,3 +50,4 @@ const rewriteFragment = (text: string, resolver: WikiLinkResolver): string =>
     }
     return resolver.renderAnchor(name);
   });
+}

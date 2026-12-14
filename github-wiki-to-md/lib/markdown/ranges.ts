@@ -29,7 +29,7 @@ export interface WikiTypedRange {
 // ranges are rewritten as Markdown.
 
 /** Verbatim and rewritten source ranges, cut at the parser's offsets. */
-export const getTypedRanges = (source: string, resolver: WikiLinkResolver): WikiTypedRange[] => {
+export function getTypedRanges(source: string, resolver: WikiLinkResolver): WikiTypedRange[] {
   const ranges: WikiTypedRange[] = [];
 
   // Block HTML is rewritten as one stream, so it is gathered apart first.
@@ -83,7 +83,7 @@ export const getTypedRanges = (source: string, resolver: WikiLinkResolver): Wiki
     ranges.push({ ...block, replacement: rewritten[index] ?? block.replacement });
   });
   return ranges.sort((a, b) => a.start - b.start);
-};
+}
 
 /**
  * GitHub's code math, `$` + a code span + `$`, as one range replaced by dollar
@@ -94,11 +94,11 @@ export const getTypedRanges = (source: string, resolver: WikiLinkResolver): Wiki
  * @param parent - Its parent.
  * @returns The extended range, or null.
  */
-const getCodeMathRange = (
+function getCodeMathRange(
   node: { value: string; position?: WikiSourcePosition | undefined },
   index: number | undefined,
   parent: { children?: unknown[] } | undefined,
-): WikiTypedRange | null => {
+): WikiTypedRange | null {
   if (index === undefined || !parent?.children) {
     return null;
   }
@@ -129,7 +129,7 @@ const getCodeMathRange = (
   }
   const replacement = formatDollarMath(node.value);
   return replacement === null ? null : { start: beforeEnd - 1, end: afterStart + 1, replacement };
-};
+}
 
 /** The source offsets of a node: what the parser records. */
 interface WikiSourcePosition {
@@ -144,7 +144,7 @@ interface WikiSourcePosition {
  * @param node - A code or math node.
  * @returns The range with its replacement, or null.
  */
-const getMathRange = (
+function getMathRange(
   source: string,
   node: {
     type: string;
@@ -152,7 +152,7 @@ const getMathRange = (
     value: string;
     position?: WikiSourcePosition | undefined;
   },
-): WikiTypedRange | null => {
+): WikiTypedRange | null {
   const start = node.position?.start.offset;
   const end = node.position?.end.offset;
   if (start === undefined || end === undefined) {
@@ -176,4 +176,4 @@ const getMathRange = (
         ? raw
         : `$${node.value}$`;
   return { start, end, replacement };
-};
+}

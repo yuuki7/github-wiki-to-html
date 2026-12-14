@@ -13,10 +13,10 @@ import { getBasenameSlug } from "./rows.ts";
  * A name claimed by more than one page gets no redirect: one target is all a
  * redirect can have, and letting the last page win would hide the ambiguity.
  */
-const dropContestedAliases = (
+function dropContestedAliases(
   rows: Map<string, WikiMetaRow>,
   absorbedBy: ReadonlyMap<string, string[]>,
-): void => {
+): void {
   for (const [aliasSlug, claimants] of absorbedBy) {
     const owners = [...new Set(claimants)];
     if (owners.length <= 1) {
@@ -33,7 +33,7 @@ const dropContestedAliases = (
     console.warn(`META.md: alias ${JSON.stringify(row.title)} is claimed by ${names}; ignoring it`);
     rows.delete(aliasSlug);
   }
-};
+}
 
 /** Turns names a page was renamed from into redirect rows for it. */
 
@@ -41,11 +41,11 @@ const dropContestedAliases = (
  * Turns names a page was renamed away from into redirect rows for it (language:
  * the page's current one), retargeting redirects whose target was renamed away.
  */
-export const absorbRenames = (
+export function absorbRenames(
   host: Pick<WikiMetaHost, "getRenameHistory">,
   pages: readonly string[],
   rows: Map<string, WikiMetaRow>,
-): void => {
+): void {
   const absorbedBy = new Map<string, string[]>();
   for (const page of pages) {
     const slug = getBasenameSlug(page);
@@ -84,7 +84,7 @@ export const absorbRenames = (
   }
 
   dropContestedAliases(rows, absorbedBy);
-};
+}
 
 /**
  * Flattens every redirect row onto the article it ultimately names.
@@ -105,7 +105,7 @@ export const absorbRenames = (
  * Flattens every redirect row onto the article it ultimately names.
  * @param rows - The rows to rewrite in place.
  */
-export const resolveRedirectRows = (rows: Map<string, WikiMetaRow>): void => {
+export function resolveRedirectRows(rows: Map<string, WikiMetaRow>): void {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null) {
       continue;
@@ -134,7 +134,7 @@ export const resolveRedirectRows = (rows: Map<string, WikiMetaRow>): void => {
       rows.set(row.slug, { ...row, redirectTo: target.title });
     }
   }
-};
+}
 
 // Drops redirect rows that name a generated or ungenerated page, point at themselves, or have an
 // unsafe slug (warned): the page always wins over a redirect. Compared case-insensitively: output
@@ -149,11 +149,11 @@ export const resolveRedirectRows = (rows: Map<string, WikiMetaRow>): void => {
 // may sit on a case-insensitive filesystem.
 
 /** Drops redirect rows that would shadow a page or point at themselves. */
-export const pruneCollidingAliases = (
+export function pruneCollidingAliases(
   rows: Map<string, WikiMetaRow>,
   pages: readonly string[],
   ungeneratedPages: ReadonlySet<string>,
-): void => {
+): void {
   const occupied = new Set([...ungeneratedPages].map((name) => name.toLowerCase()));
   for (const page of pages) {
     occupied.add(getBasenameSlug(page).toLowerCase());
@@ -175,7 +175,7 @@ export const pruneCollidingAliases = (
       rows.delete(slug);
     }
   }
-};
+}
 
 // Finds the article row to inherit for a page: the current slug first,
 // then every predecessor slug from rename history. Redirect rows are

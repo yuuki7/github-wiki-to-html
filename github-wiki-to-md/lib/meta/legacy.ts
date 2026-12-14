@@ -19,11 +19,12 @@ const legacyAliasSeparator = "<br>";
  */
 
 /** Whether the file still uses the legacy Aliases column, judged by its header. */
-export const isLegacyFormat = (lines: readonly string[]): boolean =>
-  lines.some((line) => {
+export function isLegacyFormat(lines: readonly string[]): boolean {
+  return lines.some((line) => {
     const cells = splitCells(line);
     return cells[0] === "Title" && cells.includes(legacyAliasesHeader);
   });
+}
 
 // Rewrites legacy lines in memory: each article keeps its cells with an empty redirect cell, each
 // alias becomes a redirect row in the article's language. An alias shadowed by a page is dropped;
@@ -32,9 +33,10 @@ export const isLegacyFormat = (lines: readonly string[]): boolean =>
 /**
  * The article rows of a legacy table, and the slugs they already bear.
  */
-const legacyArticles = (
-  lines: readonly string[],
-): { articles: string[][]; articleSlugs: Set<string> } => {
+function legacyArticles(lines: readonly string[]): {
+  articles: string[][];
+  articleSlugs: Set<string>;
+} {
   const articles: string[][] = [];
   const articleSlugs = new Set<string>();
   for (const line of lines) {
@@ -54,19 +56,19 @@ const legacyArticles = (
     }
   }
   return { articles, articleSlugs };
-};
+}
 
 /**
  * One legacy article rewritten: its cells kept with an empty redirect cell,
  * and each alias as a redirect row in the article's language. An alias a page
  * bears is dropped; one claimed twice is dropped with a warning.
  */
-const rewriteLegacyArticle = (
+function rewriteLegacyArticle(
   cells: string[],
   articleSlugs: ReadonlySet<string>,
   emitted: Set<string>,
   rewritten: string[],
-): void => {
+): void {
   if (cells.length !== META_HEADERS.length) {
     // A row of the wrong width is re-emitted as-is in shape, so the parse
     // raises its usual error for it.
@@ -103,10 +105,10 @@ const rewriteLegacyArticle = (
       renderTableLine([`[[${aliasTitle}]]`, "", "", "", cells[4] ?? "", `[[${title}]]`]),
     );
   }
-};
+}
 
 /** Legacy lines rewritten in the current table form, in memory. */
-export const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
+export function legacyLinesToCurrent(lines: readonly string[]): string[] {
   const { articles, articleSlugs } = legacyArticles(lines);
   const emitted = new Set<string>();
   const rewritten = [...metaTableHeader];
@@ -114,7 +116,7 @@ export const legacyLinesToCurrent = (lines: readonly string[]): string[] => {
     rewriteLegacyArticle(cells, articleSlugs, emitted, rewritten);
   }
   return rewritten;
-};
+}
 
 /**
  * Parses one META.md table line.

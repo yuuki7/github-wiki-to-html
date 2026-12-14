@@ -21,15 +21,17 @@ type WikiTextNode = WikiTree["textNode"];
 
 /** The URL prefix of each page, by slug, as linked from a page in one language. */
 
-const makeGapMarker = (blocks: readonly string[]): string => {
+function makeGapMarker(blocks: readonly string[]): string {
   let marker = "wikinder-gap";
   while (blocks.some((block) => block.includes(marker))) {
     marker = `wikinder-gap-${randomBytes(4).toString("hex")}`;
   }
   return marker;
-};
+}
 
-const escapeRegExp = (value: string): string => value.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+function escapeRegExp(value: string): string {
+  return value.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
 
 // Splits a serialized HTML stream at the gap markers, returning one string per original block, or
 // null when the markers did not all survive in order. The caller guarantees at least one block.
@@ -38,7 +40,7 @@ const escapeRegExp = (value: string): string => value.replaceAll(/[.*+?^${}()|[\
  * Splits a serialized HTML stream at the gap markers, returning one string per original block, or
  * null when the markers did not all survive in order. The caller guarantees at least one block.
  */
-const splitStream = (serialized: string, marker: string, count: number): string[] | null => {
+function splitStream(serialized: string, marker: string, count: number): string[] | null {
   const parts = serialized.split(new RegExp(`<!--${escapeRegExp(marker)}:(\\d+)-->`, "u"));
   if (parts.length !== 2 * count + 3) {
     return null;
@@ -54,16 +56,13 @@ const splitStream = (serialized: string, marker: string, count: number): string[
   pieces[0] = `${parts[0] ?? ""}${pieces[0] ?? ""}`;
   pieces[count - 1] = `${pieces[count - 1] ?? ""}${parts[2 * count + 2] ?? ""}`;
   return pieces;
-};
+}
 
 // Joins raw HTML blocks with marker comments and parses them as one stream; if a marker does not
 // survive serialization, each block is rewritten alone.
 
 /** Raw HTML blocks as one parse5 stream, wikilinks in text nodes rewritten. */
-export const rewriteHtmlStream = (
-  blocks: readonly string[],
-  resolver: WikiLinkResolver,
-): string[] => {
+export function rewriteHtmlStream(blocks: readonly string[], resolver: WikiLinkResolver): string[] {
   if (blocks.length === 0) {
     return [];
   }
@@ -77,7 +76,7 @@ export const rewriteHtmlStream = (
   rewriteFragmentTextNodes(fragment, resolver);
   const pieces = splitStream(serialize(fragment), marker, blocks.length);
   return pieces ?? blocks.map((text) => rewriteHtmlBlock(text, resolver));
-};
+}
 
 // Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
 // element contents are left verbatim, as are attribute values.
@@ -86,7 +85,7 @@ export const rewriteHtmlStream = (
  * Rewrites wikilinks in the text nodes of a parsed fragment. Raw-text
  * element contents are left verbatim, as are attribute values.
  */
-const rewriteFragmentTextNodes = (parent: WikiParentNode, resolver: WikiLinkResolver): void => {
+function rewriteFragmentTextNodes(parent: WikiParentNode, resolver: WikiLinkResolver): void {
   for (const node of [...parent.childNodes]) {
     if (node.nodeName === "#text") {
       const value = (node as WikiTextNode).value;
@@ -103,9 +102,9 @@ const rewriteFragmentTextNodes = (parent: WikiParentNode, resolver: WikiLinkReso
     }
     rewriteFragmentTextNodes(node as WikiParentNode, resolver);
   }
-};
+}
 
-const replaceNode = (node: WikiChildNode, replacements: WikiChildNode[]): void => {
+function replaceNode(node: WikiChildNode, replacements: WikiChildNode[]): void {
   const parent = node.parentNode;
   if (!parent) {
     return;
@@ -118,19 +117,23 @@ const replaceNode = (node: WikiChildNode, replacements: WikiChildNode[]): void =
     replacement.parentNode = parent;
   }
   parent.childNodes.splice(index, 1, ...replacements);
-};
+}
 
-const createTextNode = (value: string): WikiTextNode => ({
-  nodeName: "#text",
-  value,
-  parentNode: null,
-});
+function createTextNode(value: string): WikiTextNode {
+  return {
+    nodeName: "#text",
+    value,
+    parentNode: null,
+  };
+}
 
-const escapeAttribute = (value: string): string =>
-  value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+function escapeAttribute(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+}
 
-const escapeText = (value: string): string =>
-  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+function escapeText(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
 
 // A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
 // snippet it spells, so the tree is the parser's own shape.
@@ -139,7 +142,7 @@ const escapeText = (value: string): string =>
  * A text node's replacement nodes: surrounding text kept, each wikilink built by parsing the HTML
  * snippet it spells, so the tree is the parser's own shape.
  */
-const buildWikilinkNodes = (text: string, resolver: WikiLinkResolver): WikiChildNode[] => {
+function buildWikilinkNodes(text: string, resolver: WikiLinkResolver): WikiChildNode[] {
   const nodes: WikiChildNode[] = [];
   let rest = text;
   for (;;) {
@@ -158,9 +161,9 @@ const buildWikilinkNodes = (text: string, resolver: WikiLinkResolver): WikiChild
     nodes.push(createTextNode(rest));
   }
   return nodes;
-};
+}
 
-const buildElements = (match: RegExpExecArray, resolver: WikiLinkResolver): WikiChildNode[] => {
+function buildElements(match: RegExpExecArray, resolver: WikiLinkResolver): WikiChildNode[] {
   const inner = (match[1] ?? "").trim();
   if (isTocLiteral(inner)) {
     return [createTextNode(match[0])];
@@ -172,26 +175,26 @@ const buildElements = (match: RegExpExecArray, resolver: WikiLinkResolver): Wiki
     return [createTextNode("!"), ...getFragmentChildren(getAnchorSnippet(inner, resolver))];
   }
   return getFragmentChildren(getAnchorSnippet(inner, resolver));
-};
+}
 
-const getAnchorSnippet = (inner: string, resolver: WikiLinkResolver): string => {
+function getAnchorSnippet(inner: string, resolver: WikiLinkResolver): string {
   const [href, label] = resolver.splitRef(inner);
   return `<a href="${escapeAttribute(href)}">${escapeText(label)}</a>`;
-};
+}
 
-const getImageSnippet = (inner: string, resolver: WikiLinkResolver): string => {
+function getImageSnippet(inner: string, resolver: WikiLinkResolver): string {
   const [rawTarget, rawAlt] = getImageParts(inner);
   const target = resolver.canonicalFileName(rawTarget);
   const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
   return `<img src="${escapeAttribute(target)}" alt="${escapeAttribute(alt)}">`;
-};
+}
 
-const getFragmentChildren = (snippet: string): WikiChildNode[] => [
-  ...parseFragment(snippet).childNodes,
-];
+function getFragmentChildren(snippet: string): WikiChildNode[] {
+  return [...parseFragment(snippet).childNodes];
+}
 
-const rewriteHtmlBlock = (fragmentText: string, resolver: WikiLinkResolver): string => {
+function rewriteHtmlBlock(fragmentText: string, resolver: WikiLinkResolver): string {
   const fragment = parseFragment(fragmentText);
   rewriteFragmentTextNodes(fragment, resolver);
   return serialize(fragment);
-};
+}

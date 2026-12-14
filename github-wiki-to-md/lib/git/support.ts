@@ -35,19 +35,21 @@ export interface WikiGitIndex {
 }
 
 /** A time at the front matter's precision: ISO, UTC, seconds. */
-const getIsoTime = (time: Date): string => time.toISOString().replace(/\.\d{3}Z$/u, "Z");
+function getIsoTime(time: Date): string {
+  return time.toISOString().replace(/\.\d{3}Z$/u, "Z");
+}
 
 // es-git's iterators are Iterator objects without Symbol.iterator, so
 // they cannot be spread or used in for...of; this drains one.
 
 /** An es-git iterator (no Symbol.iterator) as an array. */
-export const drain = <T>(iterator: Iterator<T>): T[] => {
+export function drain<T>(iterator: Iterator<T>): T[] {
   const items: T[] = [];
   for (let next = iterator.next(); next.done !== true; next = iterator.next()) {
     items.push(next.value);
   }
   return items;
-};
+}
 
 /** A commit time at the front matter's precision: ISO 8601, UTC, seconds. */
 
@@ -57,16 +59,18 @@ export const commitIsoTime = getIsoTime;
 /** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */
 
 /** CRLF and CR line endings as LF. */
-export const normalizeText = (text: string): string => text.replaceAll(/\r\n?/gu, "\n");
+export function normalizeText(text: string): string {
+  return text.replaceAll(/\r\n?/gu, "\n");
+}
 
 // Warns when a commit deletes and adds .md files the rename detector could not link: the shape of
 // "rename and fully rewrite", whose alias must be added to META.md by hand. Diagnostics only.
 
 /** Warns when a commit deletes and adds .md files no rename could link. */
-export const warnUnlinkedRename = (
+export function warnUnlinkedRename(
   plain: readonly (readonly [string, string | null])[],
   marked: ReadonlySet<string>,
-): void => {
+): void {
   const deleted = plain
     .filter(([status, path]) => status === "Deleted" && path?.endsWith(".md"))
     .map(([, path]) => path ?? "");
@@ -82,4 +86,4 @@ export const warnUnlinkedRename = (
     `git could not link this rename: ${[...new Set(unmatchedAdded)].join(", ")} seems to succeed ` +
       `${[...new Set(unmatchedDeleted)].join(", ")} after a heavy rewrite; alias must be set in META.md manually`,
   );
-};
+}

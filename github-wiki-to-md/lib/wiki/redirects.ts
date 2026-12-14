@@ -21,12 +21,12 @@ export interface WikiRedirectSource {
  * -- the old names of the rename history, as rows that are never written. A
  * name claimed twice is dropped with a warning.
  */
-export const redirectRows = (
+export function redirectRows(
   host: WikiRedirectSource,
   pages: readonly string[],
   meta: ReadonlyMap<string, WikiMetaRow>,
   originals: ReadonlyMap<string, WikiOriginalPage>,
-): Map<string, WikiMetaRow> => {
+): Map<string, WikiMetaRow> {
   const rows = new Map<string, WikiMetaRow>();
   for (const row of meta.values()) {
     if (row.redirectTo !== null) {
@@ -59,4 +59,4 @@ export const redirectRows = (
     }
   }
   return rows;
-};
+}

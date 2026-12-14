@@ -20,7 +20,7 @@ import { isSpecialPage } from "./special.ts";
  * @param data - The front matter fields.
  * @returns The YAML block, the opening `---` included.
  */
-export const renderFrontMatter = (data: Record<string, string | boolean>): string => {
+export function renderFrontMatter(data: Record<string, string | boolean>): string {
   // The contract is YAML 1.2, but every string is quoted, so a YAML 1.1
   // reader (js-yaml, a Date for an unquoted timestamp) reads the same
   // meaning. Booleans stay unquoted: they are booleans in both.
@@ -30,7 +30,7 @@ export const renderFrontMatter = (data: Record<string, string | boolean>): strin
     defaultKeyType: "QUOTE_DOUBLE",
   });
   return `---\n${yaml}`;
-};
+}
 
 /** What front matter reads from the wiki. */
 export interface WikiFrontMatterHost {
@@ -68,12 +68,12 @@ export interface WikiBodyHost {
  * @param row - The page's META row, if it has one.
  * @returns The author and the ISO dates.
  */
-const authorAndDates = (
+function authorAndDates(
   host: { getCommitBounds(page: string): WikiCommitBounds },
   page: string,
   slug: string,
   row: WikiMetaRow | undefined,
-): { author: string; creationDate: string; modifiedDate: string } => {
+): { author: string; creationDate: string; modifiedDate: string } {
   if (row) {
     return { author: row.author, creationDate: row.creationDate, modifiedDate: row.modifiedDate };
   }
@@ -90,7 +90,7 @@ const authorAndDates = (
     creationDate: commitIsoTime(first.time),
     modifiedDate: commitIsoTime(last.time),
   };
-};
+}
 
 /**
  * A page's front matter: an article's, or a special page's.
@@ -100,12 +100,12 @@ const authorAndDates = (
  * @param language - The page's effective language.
  * @returns The YAML block, the opening `---` included.
  */
-export const pageFrontMatter = (
+export function pageFrontMatter(
   host: WikiFrontMatterHost,
   name: string,
   slug: string,
   language: string | null,
-): string => {
+): string {
   // The dates are the repository's, so an uncommitted page has none to state.
   if (!host.isCommitted(name)) {
     throw new WikiError(`page ${slug} is not committed; its front matter cannot be written`);
@@ -142,7 +142,7 @@ export const pageFrontMatter = (
     data.listed = false;
   }
   return renderFrontMatter(data);
-};
+}
 
 /**
  * One page's body as GFM.
@@ -151,5 +151,6 @@ export const pageFrontMatter = (
  * @param routes - The link routes of the language rendered.
  * @returns The rendered Markdown.
  */
-export const renderPage = (host: WikiBodyHost, name: string, routes?: WikiLinkRoutes): string =>
-  render(host.getText(name), { getLinkIndex: host.getLinkIndex(), routes });
+export function renderPage(host: WikiBodyHost, name: string, routes?: WikiLinkRoutes): string {
+  return render(host.getText(name), { getLinkIndex: host.getLinkIndex(), routes });
+}

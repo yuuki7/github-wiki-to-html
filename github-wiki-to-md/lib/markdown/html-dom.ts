@@ -16,7 +16,7 @@ type WikiParentNode = WikiTree["parentNode"];
  * @param node - The node.
  * @returns True for script, style, textarea or title ancestry.
  */
-export const isInsideRawText = (node: WikiChildNode): boolean => {
+export function isInsideRawText(node: WikiChildNode): boolean {
   let current: WikiParentNode | null = node.parentNode;
   while (current) {
     const tagName = "tagName" in current ? current.tagName : undefined;
@@ -26,4 +26,4 @@ export const isInsideRawText = (node: WikiChildNode): boolean => {
     current = "parentNode" in current ? current.parentNode : null;
   }
   return false;
-};
+}

@@ -25,11 +25,11 @@ import { loadMeta } from "./table.ts";
  * rows read, rebuild the ones no longer covering a page, drop deleted pages'
  * rows, and still absorb renames and prune aliases.
  */
-const syncUnchanged = (
+function syncUnchanged(
   host: WikiMetaHost,
   pages: readonly string[],
   previously: ReadonlyMap<string, WikiMetaRow>,
-): Map<string, WikiMetaRow> => {
+): Map<string, WikiMetaRow> {
   const rows = new Map<string, WikiMetaRow>(previously);
   const stillCurrent = new Set(pages.map(getBasenameSlug));
   for (const page of pages) {
@@ -52,15 +52,15 @@ const syncUnchanged = (
   resolveRedirectRows(rows);
   pruneCollidingAliases(rows, pages, host.ungeneratedPages);
   return rows;
-};
+}
 
 /** The synced META rows for these pages; WikiMetaHost says what it reads. */
-export const syncMeta = (
+export function syncMeta(
   host: WikiMetaHost,
   pages: readonly string[],
   metaPath: string,
   { ignoreMeta = false, prevHead = null }: { ignoreMeta?: boolean; prevHead?: string | null } = {},
-): Map<string, WikiMetaRow> => {
+): Map<string, WikiMetaRow> {
   // The rows as committed, and the paths touched since the last build
   // (null: no usable ref, so everything is rebuilt).
   const previously = loadMeta(metaPath, { ignoreMeta });
@@ -95,7 +95,7 @@ export const syncMeta = (
   resolveRedirectRows(rows);
   pruneCollidingAliases(rows, pages, host.ungeneratedPages);
   return rows;
-};
+}
 
 // Turns names a page was renamed away from into redirect rows for it (language: the page's current
 // one), and retargets redirects whose target was itself renamed away. A name claimed by two pages,

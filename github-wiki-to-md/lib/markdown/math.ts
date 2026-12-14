@@ -9,10 +9,10 @@
  * @param content - The block's text.
  * @returns The $$-delimited form, or null.
  */
-export const formatDisplayMath = (content: string): string | null => {
+export function formatDisplayMath(content: string): string | null {
   const trimmed = content.trim();
   return trimmed === "" || trimmed.includes("$") ? null : `$$${trimmed}$$`;
-};
+}
 
 /**
  * Content as inline dollar math: trimmed (or the delimiters would not pair),
@@ -20,7 +20,7 @@ export const formatDisplayMath = (content: string): string | null => {
  * @param content - The math's content.
  * @returns The delimited form, or null.
  */
-export const formatDollarMath = (content: string): string | null => {
+export function formatDollarMath(content: string): string | null {
   const trimmed = content.trim();
   if (trimmed === "" || trimmed.includes("$")) {
     return null;
@@ -28,4 +28,4 @@ export const formatDollarMath = (content: string): string | null => {
   // Inline, always: only the whitespace the delimiters cannot have is eaten.
   // The content's own lines stay, and nothing in it is read as LaTeX.
   return `$${trimmed}$`;
-};
+}

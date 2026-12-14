@@ -12,7 +12,9 @@ import type { WikiMetaHost } from "./host.ts";
 import type { WikiMetaRow } from "./row.ts";
 
 /** A file name's slug: no directory, no .md. */
-export const getBasenameSlug = (page: string): string => path.basename(page, ".md");
+export function getBasenameSlug(page: string): string {
+  return path.basename(page, ".md");
+}
 
 /**
  * The synced META rows for these pages.
@@ -33,12 +35,12 @@ export const getBasenameSlug = (page: string): string => path.basename(page, ".m
  */
 
 /** The article row to inherit for a page: its slug, then its former names. */
-export const getInheritedRow = (
+export function getInheritedRow(
   host: WikiMetaHost,
   previously: ReadonlyMap<string, WikiMetaRow>,
   page: string,
   slug: string,
-): WikiMetaRow | null => {
+): WikiMetaRow | null {
   const row = previously.get(slug);
   if (row && row.redirectTo === null) {
     return row;
@@ -50,7 +52,7 @@ export const getInheritedRow = (
     }
   }
   return null;
-};
+}
 
 // Rebuilds one article row. With a previous row, only the modified date refreshes from git; author,
 // creation date and language are kept, never re-detected -- a heuristic flip would silently rewrite
@@ -61,11 +63,11 @@ export const getInheritedRow = (
 // a reviewed value.
 
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
-export const refreshRow = (
+export function refreshRow(
   host: WikiMetaHost,
   page: string,
   previous: WikiMetaRow | null,
-): WikiMetaRow => {
+): WikiMetaRow {
   const slug = getBasenameSlug(page);
   const bounds = host.getCommitBounds(page);
   const last = bounds.latest;
@@ -79,7 +81,7 @@ export const refreshRow = (
     };
   }
   return buildRow(host, page, bounds);
-};
+}
 
 // Builds a fresh article row from git history (author and dates; fatal with no history) and the
 // page's detected language.
@@ -91,7 +93,7 @@ export const refreshRow = (
  * Builds a fresh article row from git history (author and dates; fatal with no history) and the
  * page's detected language.
  */
-const buildRow = (host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): WikiMetaRow => {
+function buildRow(host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): WikiMetaRow {
   const slug = getBasenameSlug(page);
   const resolved = bounds ?? host.getCommitBounds(page);
   const last = resolved.latest;
@@ -108,9 +110,11 @@ const buildRow = (host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): 
     language: detectLanguageOf(host.getText(page), host.supportedLanguages),
     redirectTo: null,
   };
-};
+}
 
-const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
+function commitTime(info: { time: Date }): string {
+  return commitIsoTime(info.time);
+}
 
 /**
  * Writes the rows as META.md.
@@ -123,7 +127,7 @@ const commitTime = (info: { time: Date }): string => commitIsoTime(info.time);
 /**
  * A language for a fresh row: detected from the text, normalized to the site's language form.
  */
-const detectLanguageOf = (text: string, supported: readonly string[]): string => {
+function detectLanguageOf(text: string, supported: readonly string[]): string {
   const raw = detectLanguage(text);
   return normalizeLanguage(raw, text, supported) ?? "en";
-};
+}

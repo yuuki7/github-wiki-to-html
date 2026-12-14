@@ -46,12 +46,13 @@ export const META_HEADERS = [
  * @param text - The raw value.
  * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
  */
-export const escapeCell = (text: string | null | undefined): string =>
-  (text ?? "")
+export function escapeCell(text: string | null | undefined): string {
+  return (text ?? "")
     .replaceAll("\\", "\\\\")
     .replaceAll("|", "\\|")
     .replaceAll(/[\r\n]+/gu, " ")
     .trim();
+}
 
 /**
  * Splits a table line into cells, undressing the backslash escapes.
@@ -64,7 +65,7 @@ export const escapeCell = (text: string | null | undefined): string =>
  * @param line - One table line.
  * @returns Its cells, trimmed.
  */
-export const splitCells = (line: string): string[] => {
+export function splitCells(line: string): string[] {
   const body = line.replace(/\n$/u, "");
   if (!body.startsWith("|") || !body.endsWith("|")) {
     return [];
@@ -87,7 +88,7 @@ export const splitCells = (line: string): string[] => {
   }
   cells.push(current);
   return cells.map((cell) => cell.trim());
-};
+}
 
 /**
  * One META.md table line for raw cell values.
@@ -100,13 +101,13 @@ export const splitCells = (line: string): string[] => {
  * @param values - The raw values.
  * @returns The line, escaped and padded as writing emits it.
  */
-export const renderTableLine = (values: readonly string[]): string => {
+export function renderTableLine(values: readonly string[]): string {
   const inner = values
     .map((value) => escapeCell(value))
     .map((cell) => (cell === "" ? " " : ` ${cell} `))
     .join("|");
   return `|${inner}|`;
-};
+}
 
 /**
  * The rows already in META.md.
@@ -121,7 +122,7 @@ export const renderTableLine = (values: readonly string[]): string => {
  * @param lineNumber - Used in diagnostics, when known.
  * @returns The row, or null for a header, separator or blank line.
  */
-export const parseRow = (line: string, lineNumber?: number): WikiMetaRow | null => {
+export function parseRow(line: string, lineNumber?: number): WikiMetaRow | null {
   const location = lineNumber === undefined ? "" : ` (line ${lineNumber})`;
   const cells = splitCells(line);
   if (cells.length === 0 || cells.every((cell) => /^-+$/u.test(cell))) {
@@ -169,7 +170,7 @@ export const parseRow = (line: string, lineNumber?: number): WikiMetaRow | null 
     language: cells[4] ?? "",
     redirectTo,
   };
-};
+}
 
 export const metaTableHeader = [
   `| ${META_HEADERS.join(" | ")} |`,

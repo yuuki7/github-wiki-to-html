@@ -64,13 +64,13 @@ export interface WikiBuildHost extends WikiOutputHost {
 /**
  * One output per article: front matter, then the rendered body.
  */
-const addArticleOutputs = (
+function addArticleOutputs(
   outputs: Map<string, WikiOutputContent>,
   host: WikiBuildHost,
   originals: ReadonlyMap<string, WikiOriginalPage>,
   meta: ReadonlyMap<string, WikiMetaRow>,
   routes: ReadonlyMap<string, WikiLinkRoutes>,
-): void => {
+): void {
   for (const [slug, original] of originals) {
     // The language is the original's, when one is known: unknown pages sit
     // at the root, and their front matter carries no language.
@@ -79,16 +79,16 @@ const addArticleOutputs = (
     const body = renderPage(host, original.page, routes.get(language ?? ""));
     outputs.set(`${language ? `${language}/` : ""}${slug}.md`, `${frontMatter}---\n\n${body}`);
   }
-};
+}
 
 /**
  * The special pages, in the site's language when it has one.
  */
-const addSpecialOutputs = (
+function addSpecialOutputs(
   outputs: Map<string, WikiOutputContent>,
   host: WikiBuildHost,
   routes: ReadonlyMap<string, WikiLinkRoutes>,
-): void => {
+): void {
   for (const name of SPECIAL_PAGE_NAMES) {
     const fileName = `${name}.md`;
     if (!host.wikiGit.hasFile(fileName)) {
@@ -101,17 +101,17 @@ const addSpecialOutputs = (
       `${pageFrontMatter(host, fileName, name, language ?? "")}---\n\n${renderPage(host, fileName, language ? routes.get(language) : undefined)}`,
     );
   }
-};
+}
 
 /**
  * Image assets are language-neutral, but pages reference them by relative name,
  * so every emitted language directory gets its own copy.
  */
-const addImageAssetOutputs = (
+function addImageAssetOutputs(
   outputs: Map<string, WikiOutputContent>,
   host: WikiBuildHost,
   languages: readonly string[],
-): void => {
+): void {
   for (const entry of getRootEntries(host.wikiGit)) {
     if (!isImageAsset(entry.name())) {
       continue;
@@ -121,7 +121,7 @@ const addImageAssetOutputs = (
       outputs.set(`${language}/${entry.name()}`, content);
     }
   }
-};
+}
 
 /** What one build resolves before it renders anything: pages, metadata, languages and link routes. */
 export interface WikiResolvedWiki {
@@ -149,7 +149,7 @@ export interface WikiResolvedWiki {
  * @param host - The wiki and its settings.
  * @returns Everything the outputs and the page readers need.
  */
-export const resolveWiki = (host: WikiBuildHost): WikiResolvedWiki => {
+export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   // The generated pages, and (when one is configured) META.md synced from
   // the history; the caller writes it back, not here.
   const pages = collectPages(host.wikiGit, host.ungeneratedPages);
@@ -168,7 +168,7 @@ export const resolveWiki = (host: WikiBuildHost): WikiResolvedWiki => {
   const routes = getRoutesByLanguage(languages, versions, redirects, host.supportedLanguages);
   const rootNames = new Set(getRootEntries(host.wikiGit).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames, redirects };
-};
+}
 
 /**
  * Every output of a prepared wiki.
@@ -176,10 +176,10 @@ export const resolveWiki = (host: WikiBuildHost): WikiResolvedWiki => {
  * @param prepared - The resolved pages and routes.
  * @returns Output path to content.
  */
-export const renderMarkdown = (
+export function renderMarkdown(
   host: WikiBuildHost,
   prepared: WikiResolvedWiki,
-): Map<string, WikiOutputContent> => {
+): Map<string, WikiOutputContent> {
   const outputs = new Map<string, WikiOutputContent>();
 
   // Every output kind, into one map.
@@ -191,4 +191,4 @@ export const renderMarkdown = (
   addImageAssetOutputs(outputs, host, prepared.languages);
 
   return outputs;
-};
+}

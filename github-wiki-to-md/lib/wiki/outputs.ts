@@ -15,10 +15,10 @@ import type { WikiOutputHost } from "./output-host.ts";
  * @param row - The redirect row.
  * @returns The YAML block, the opening `---` included.
  */
-export const renderRedirectFrontMatter = (
+export function renderRedirectFrontMatter(
   host: Pick<WikiOutputHost, "supportedLanguages">,
   row: WikiMetaRow,
-): string => {
+): string {
   const language = normalizeLanguage(row.language, null, host.supportedLanguages) ?? row.language;
   return renderFrontMatter({
     type: "redirect",
@@ -27,7 +27,7 @@ export const renderRedirectFrontMatter = (
     target_slug: getSlug(row.redirectTo ?? ""),
     language,
   });
-};
+}
 
 /**
  * One redirect page per redirect row, in the directory of the row's
@@ -36,10 +36,10 @@ export const renderRedirectFrontMatter = (
  * @param meta - The META rows.
  * @returns Output path to content.
  */
-export const renderRedirectOutputs = (
+export function renderRedirectOutputs(
   host: WikiOutputHost,
   meta: ReadonlyMap<string, WikiMetaRow>,
-): Map<string, string> => {
+): Map<string, string> {
   const outputs = new Map<string, string>();
   for (const row of meta.values()) {
     if (row.redirectTo === null) {
@@ -49,4 +49,4 @@ export const renderRedirectOutputs = (
     outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(host, row)}---\n\n`);
   }
   return outputs;
-};
+}

@@ -86,7 +86,7 @@ export type WikiPageData = z.infer<typeof pageSchema>;
  * @param filePath - Named in the error.
  * @returns The parsed data, with defaults filled.
  */
-export const parsePageData = (data: unknown, filePath: string): WikiPageData => {
+export function parsePageData(data: unknown, filePath: string): WikiPageData {
   const parsed = pageSchema.safeParse(data);
   if (!parsed.success) {
     const issues = parsed.error.issues
@@ -95,4 +95,4 @@ export const parsePageData = (data: unknown, filePath: string): WikiPageData => 
     throw new Error(`${filePath}: invalid front matter: ${issues}`);
   }
   return parsed.data;
-};
+}

@@ -35,7 +35,7 @@ const TRADITIONAL_ONLY =
   "況凍淨涼減湊凜幾鳳鳧憑凱擊鑿芻劃劉剛創刪" +
   "別剄剮劍劇勸辦務動勵勁勞勢勳";
 
-const countOf = (text: string, characters: string): number => {
+function countOf(text: string, characters: string): number {
   const set = new Set(characters);
   let count = 0;
   for (const character of text) {
@@ -44,7 +44,7 @@ const countOf = (text: string, characters: string): number => {
     }
   }
   return count;
-};
+}
 
 /**
  * Which Chinese script a code names.
@@ -52,7 +52,7 @@ const countOf = (text: string, characters: string): number => {
  * @param text - The text that decides the script when the code names no region.
  * @returns `zh` (Simplified) or `zh-hant` (Traditional).
  */
-export const getChineseVariant = (code: string, text?: string): string => {
+export function getChineseVariant(code: string, text?: string): string {
   if (["zh-tw", "zh-hk", "zh-mo", "zh-hant"].includes(code)) {
     return "zh-hant";
   }
@@ -63,7 +63,7 @@ export const getChineseVariant = (code: string, text?: string): string => {
     return "zh";
   }
   return countOf(text, TRADITIONAL_ONLY) > countOf(text, SIMPLIFIED_ONLY) ? "zh-hant" : "zh";
-};
+}
 
 /**
  * A language code in the site's directory form.
@@ -72,11 +72,11 @@ export const getChineseVariant = (code: string, text?: string): string => {
  * @param supported - The site's declared languages; their region variants collapse.
  * @returns The normalized code, or null when no code was given.
  */
-export const normalizeLanguage = (
+export function normalizeLanguage(
   code: string | null | undefined,
   text?: string | null,
   supported: readonly string[] = [],
-): string | null => {
+): string | null {
   if (code === null || code === undefined || code === "") {
     return null;
   }
@@ -86,14 +86,14 @@ export const normalizeLanguage = (
   }
   const base = downcased.split("-")[0] ?? "";
   return supported.includes(base) ? base : downcased;
-};
+}
 
 /**
  * The placeholder language detector: writing systems only.
  * @param text - A page body.
  * @returns An ISO 639 code, `en` when nothing matches.
  */
-export const detectLanguage: WikiLanguageDetector = (text: string): string => {
+export function detectLanguage(text: string): string {
   if (/[\u3040-\u30ff]/u.test(text)) {
     return "ja";
   }
@@ -107,4 +107,4 @@ export const detectLanguage: WikiLanguageDetector = (text: string): string => {
     return "zh";
   }
   return "en";
-};
+}

@@ -9,18 +9,18 @@ import { type WikiCommitBounds, drain, warnUnlinkedRename } from "./support.ts";
 import type { WikiCommitInfo, WikiGitIndex } from "./support.ts";
 
 /** The commit id a ref names, or null. */
-export const findCommit = (repo: Repository, ref: string): string | null => {
+export function findCommit(repo: Repository, ref: string): string | null {
   try {
     return repo.revparseSingle(ref);
   } catch {
     return null;
   }
-};
+}
 
 /**
  * A commit's parents, asked by revision syntax (es-git exposes none).
  */
-const parentsOf = (repo: Repository, commitId: string): string[] => {
+function parentsOf(repo: Repository, commitId: string): string[] {
   const parents: string[] = [];
   for (let n = 1; ; n += 1) {
     try {
@@ -29,14 +29,14 @@ const parentsOf = (repo: Repository, commitId: string): string[] => {
       return parents;
     }
   }
-};
+}
 
 /**
  * Every file path in a tree, recursing into subtrees.
  */
-const treePaths = (repo: Repository, tree: { id(): string }): string[] => {
+function treePaths(repo: Repository, tree: { id(): string }): string[] {
   const paths: string[] = [];
-  const walk = (treeId: string, prefix: string): void => {
+  function walk(treeId: string, prefix: string): void {
     for (const entry of drain(repo.getTree(treeId).iter())) {
       if (entry.type() === "Tree") {
         walk(entry.id(), `${prefix}${entry.name()}/`);
@@ -44,17 +44,17 @@ const treePaths = (repo: Repository, tree: { id(): string }): string[] => {
         paths.push(`${prefix}${entry.name()}`);
       }
     }
-  };
+  }
   walk(tree.id(), "");
   return paths;
-};
+}
 
 /**
  * One commit's diff against one parent: bounds for every touched path,
  * renames absorbed (first seen wins, the walk's order being unspecified),
  * and a warning for a rename the detector could not link.
  */
-const recordParentDiff = (
+function recordParentDiff(
   context: {
     repo: Repository;
     info: WikiCommitInfo;
@@ -63,7 +63,7 @@ const recordParentDiff = (
     renames: Map<string, string>;
   },
   parentId: string,
-): void => {
+): void {
   const { repo, info, commitTree, record, renames } = context;
   const diff = repo.diffTreeToTree(repo.getCommit(parentId).tree(), commitTree);
 
@@ -91,13 +91,13 @@ const recordParentDiff = (
     }
   }
   warnUnlinkedRename(plain, marked);
-};
+}
 
 /** The one walk: commit bounds and the rename map, from each commit's diffs. */
-export const buildHistoryIndex = (repo: Repository): WikiGitIndex => {
+export function buildHistoryIndex(repo: Repository): WikiGitIndex {
   const bounds = new Map<string, WikiCommitBounds>();
   const renames = new Map<string, string>();
-  const record = (path: string, info: WikiCommitInfo): void => {
+  function record(path: string, info: WikiCommitInfo): void {
     const current = bounds.get(path) ?? { earliest: null, latest: null };
     if (current.earliest === null || info.time < current.earliest.time) {
       current.earliest = info;
@@ -106,7 +106,7 @@ export const buildHistoryIndex = (repo: Repository): WikiGitIndex => {
       current.latest = info;
     }
     bounds.set(path, current);
-  };
+  }
 
   const walk = repo.revwalk();
   walk.pushHead();
@@ -130,4 +130,4 @@ export const buildHistoryIndex = (repo: Repository): WikiGitIndex => {
     }
   }
   return { bounds, renames };
-};
+}

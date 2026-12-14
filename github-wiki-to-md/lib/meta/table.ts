@@ -15,10 +15,10 @@ import { type WikiMetaRow, parseRow } from "./row.ts";
  * @param options - `ignoreMeta` reads nothing.
  * @returns The rows by slug: redirects' empty languages filled from their targets.
  */
-export const loadMeta = (
+export function loadMeta(
   metaPath: string,
   { ignoreMeta = false }: { ignoreMeta?: boolean } = {},
-): Map<string, WikiMetaRow> => {
+): Map<string, WikiMetaRow> {
   const rows = new Map<string, WikiMetaRow>();
   if (ignoreMeta || !fs.existsSync(metaPath)) {
     return rows;
@@ -48,7 +48,7 @@ export const loadMeta = (
   });
   fillRedirectLanguages(rows);
   return rows;
-};
+}
 
 // Fills a redirect row's empty language cell from the article row it
 // ultimately names. A broken chain (a missing target or a cycle)
@@ -67,7 +67,7 @@ export const loadMeta = (
  * ultimately names. A broken chain (a missing target or a cycle)
  * leaves the cell empty; the sync's resolution reports it.
  */
-const fillRedirectLanguages = (rows: Map<string, WikiMetaRow>): void => {
+function fillRedirectLanguages(rows: Map<string, WikiMetaRow>): void {
   for (const row of [...rows.values()]) {
     if (row.redirectTo === null || row.language !== "") {
       continue;
@@ -77,7 +77,7 @@ const fillRedirectLanguages = (rows: Map<string, WikiMetaRow>): void => {
       rows.set(row.slug, { ...row, language: target.language });
     }
   }
-};
+}
 
 // The article row a redirect row ultimately names, following any chain of redirect rows; null when
 // the chain is broken or cyclic. An article row itself yields null.
@@ -89,10 +89,10 @@ const fillRedirectLanguages = (rows: Map<string, WikiMetaRow>): void => {
 // the chain is broken or cyclic. An article row itself yields null.
 
 /** The article row a redirect ultimately names, or null for a broken chain. */
-export const getRedirectTargetRow = (
+export function getRedirectTargetRow(
   rows: ReadonlyMap<string, WikiMetaRow>,
   row: WikiMetaRow,
-): WikiMetaRow | null => {
+): WikiMetaRow | null {
   const seen = new Set([row.slug]);
   let current = row;
   while (current.redirectTo !== null) {
@@ -111,7 +111,7 @@ export const getRedirectTargetRow = (
     current = target;
   }
   return null;
-};
+}
 
 // Whether the file still uses the legacy Aliases column: any row starting with Title and naming
 // that column decides it.

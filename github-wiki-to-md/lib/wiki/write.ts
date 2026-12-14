@@ -13,10 +13,7 @@ import { WikiError } from "./errors.ts";
  * @param targetDir - The output directory.
  * @param outputs - The outputs to check, before anything is written.
  */
-const verifyConfined = (
-  targetDir: string,
-  outputs: ReadonlyMap<string, WikiOutputContent>,
-): void => {
+function verifyConfined(targetDir: string, outputs: ReadonlyMap<string, WikiOutputContent>): void {
   const base = path.resolve(targetDir);
   for (const key of outputs.keys()) {
     if (key === "") {
@@ -27,22 +24,23 @@ const verifyConfined = (
       throw new WikiError(`unsafe output path ${JSON.stringify(key)} escapes the output directory`);
     }
   }
-};
+}
 
 /**
  * Removes generated files the build no longer produces.
  * @param targetDir - The output directory.
  * @param outputs - What this build produced.
  */
-const removeStaleFiles = (
+function removeStaleFiles(
   targetDir: string,
   outputs: ReadonlyMap<string, WikiOutputContent>,
-): void => {
+): void {
   const base = path.resolve(targetDir);
   const keep = new Set(outputs.keys());
-  const stale = (relative: string): boolean =>
-    /\.(?:md|png|jpe?g|gif|webp|svg)$/u.test(relative) || relative.includes(".tmp.");
-  const walk = (dir: string): boolean => {
+  function isStale(relative: string): boolean {
+    return /\.(?:md|png|jpe?g|gif|webp|svg)$/u.test(relative) || relative.includes(".tmp.");
+  }
+  function walk(dir: string): boolean {
     let empty = true;
     for (const name of fs.readdirSync(dir)) {
       const full = path.join(dir, name);
@@ -55,25 +53,25 @@ const removeStaleFiles = (
         continue;
       }
       const relative = path.relative(base, full);
-      if (stale(relative) && !keep.has(relative)) {
+      if (isStale(relative) && !keep.has(relative)) {
         fs.rmSync(full);
         continue;
       }
       empty = false;
     }
     return empty;
-  };
+  }
   walk(base);
-};
+}
 
 /** One output: Markdown as text, or an asset as its bytes. */
 export type WikiOutputContent = string | Uint8Array;
 
 /** Writes every output, then removes stale generated files. */
-export const writeMarkdownTree = (
+export function writeMarkdownTree(
   targetDir: string,
   outputs: ReadonlyMap<string, WikiOutputContent>,
-): void => {
+): void {
   verifyConfined(targetDir, outputs);
   fs.mkdirSync(targetDir, { recursive: true });
   for (const [relative, content] of outputs) {
@@ -91,4 +89,4 @@ export const writeMarkdownTree = (
     }
   }
   removeStaleFiles(targetDir, outputs);
-};
+}

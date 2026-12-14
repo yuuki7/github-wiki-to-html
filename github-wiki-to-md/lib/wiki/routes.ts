@@ -19,7 +19,7 @@ export type WikiVersionMap = Map<string, Map<string, boolean>>;
  * @param translations - The translations.
  * @returns Slug to language to "is a translation".
  */
-export const getVersionMap = (originals: ReadonlyMap<string, WikiOriginalPage>): WikiVersionMap => {
+export function getVersionMap(originals: ReadonlyMap<string, WikiOriginalPage>): WikiVersionMap {
   const versions = new Map<string, Map<string, boolean>>();
   for (const original of originals.values()) {
     const slug = getBasenameSlug(original.page);
@@ -30,7 +30,7 @@ export const getVersionMap = (originals: ReadonlyMap<string, WikiOriginalPage>):
     versions.set(slug, byLanguage);
   }
   return versions;
-};
+}
 
 /**
  * Every language with output.
@@ -39,10 +39,10 @@ export const getVersionMap = (originals: ReadonlyMap<string, WikiOriginalPage>):
  * @param siteLanguage - The site's language, when it has one.
  * @returns The languages, sorted.
  */
-export const getActiveLanguages = (
+export function getActiveLanguages(
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   siteLanguage: string | null,
-): string[] => {
+): string[] {
   const languages = new Set<string>();
   for (const byLanguage of versions.values()) {
     for (const language of byLanguage.keys()) {
@@ -53,7 +53,7 @@ export const getActiveLanguages = (
     languages.add(siteLanguage);
   }
   return [...languages].sort();
-};
+}
 
 /**
  * Refuses a page or alias slug that names an emitted language.
@@ -61,11 +61,11 @@ export const getActiveLanguages = (
  * @param meta - The META rows.
  * @param languages - The languages emitted.
  */
-export const verifyNoLanguageCollisions = (
+export function verifyNoLanguageCollisions(
   originals: ReadonlyMap<string, WikiOriginalPage>,
   meta: ReadonlyMap<string, WikiMetaRow>,
   languages: readonly string[],
-): void => {
+): void {
   const codes = languages.map((code) => code.toLowerCase());
   for (const slug of originals.keys()) {
     if (codes.includes(slug.toLowerCase())) {
@@ -77,7 +77,7 @@ export const verifyNoLanguageCollisions = (
       throw new WikiError(`alias slug ${JSON.stringify(row.slug)} collides with a language code`);
     }
   }
-};
+}
 
 /**
  * The link routes of every emitted language.
@@ -87,12 +87,12 @@ export const verifyNoLanguageCollisions = (
  * @param supportedLanguages - The declared languages.
  * @returns Language to slug to the URL prefix its links use.
  */
-export const getRoutesByLanguage = (
+export function getRoutesByLanguage(
   languages: readonly string[],
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   meta: ReadonlyMap<string, WikiMetaRow>,
   supportedLanguages: readonly string[],
-): Map<string, WikiLinkRoutes> => {
+): Map<string, WikiLinkRoutes> {
   const result = new Map<string, WikiLinkRoutes>();
   for (const language of languages) {
     const routes = new Map<string, string>();
@@ -109,15 +109,16 @@ export const getRoutesByLanguage = (
     result.set(language, routes);
   }
   return result;
-};
+}
 
 /**
  * The URL prefix of a page linked from this language: the language prefix for
  * a translation, empty for the original. A declared language with no version
  * throws (completeness is checked first); an undeclared one links the original.
  */
-const getRoutePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: string): string =>
-  byLanguage.get(language) ? `/${language}` : "";
+function getRoutePrefix(byLanguage: ReadonlyMap<string, boolean>, language: string): string {
+  return byLanguage.get(language) ? `/${language}` : "";
+}
 
 /**
  * The link routes of one language: for each old name, the directory its links
@@ -128,11 +129,11 @@ const getRoutePrefix = (byLanguage: ReadonlyMap<string, boolean>, language: stri
  * @param supportedLanguages - The site's declared languages.
  * @returns Slug to URL prefix.
  */
-export const getLanguageRoutes = (
+export function getLanguageRoutes(
   meta: ReadonlyMap<string, WikiMetaRow>,
   language: string,
   supportedLanguages: readonly string[],
-): WikiLinkRoutes => {
+): WikiLinkRoutes {
   const routes = new Map<string, string>();
   for (const row of meta.values()) {
     if (row.redirectTo !== null) {
@@ -141,4 +142,4 @@ export const getLanguageRoutes = (
     }
   }
   return routes;
-};
+}

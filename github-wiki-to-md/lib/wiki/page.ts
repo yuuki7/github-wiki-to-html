@@ -87,7 +87,7 @@ export class WikiPage {
  * @param slug - The page name.
  * @returns The page.
  */
-export const readPage = (host: WikiPageHost, slug: string): WikiPage | undefined => {
+export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined {
   const name = `${slug}.md`;
   if (!host.wikiGit.hasFile(name)) {
     return undefined;
@@ -107,14 +107,14 @@ export const readPage = (host: WikiPageHost, slug: string): WikiPage | undefined
         },
       );
   return new WikiPage(host, slug, name, language);
-};
+}
 
 /**
  * The wiki's pages: the generated originals, and the special pages.
  * @param host - The wiki.
  * @returns The pages, in order.
  */
-export const readPages = (host: WikiPageHost): WikiPage[] => {
+export function readPages(host: WikiPageHost): WikiPage[] {
   const pages = collectPages(host.wikiGit, host.ungeneratedPages).map((name) =>
     readPage(host, name.slice(0, -".md".length)),
   );
@@ -124,4 +124,4 @@ export const readPages = (host: WikiPageHost): WikiPage[] => {
     }
   }
   return pages.filter((page): page is WikiPage => page !== undefined);
-};
+}

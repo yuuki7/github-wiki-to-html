@@ -26,9 +26,15 @@ export interface WikiConfig {
   defaultLanguage?: string;
 }
 
-export const resolveSettings = (
-  config: WikiConfig,
-): { supported: string[]; siteLanguage: string | null } => {
+/**
+ * Validates the language settings once.
+ * @param config - The caller's configuration.
+ * @returns The normalized languages, unique, and the site language.
+ */
+export function resolveSettings(config: WikiConfig): {
+  supported: string[];
+  siteLanguage: string | null;
+} {
   // A language that names nothing is an error, not a dropped entry.
   const supported = (config.supportedLanguages ?? []).map((code) => {
     const normalized = normalizeLanguage(code, null, config.supportedLanguages);
@@ -55,4 +61,4 @@ export const resolveSettings = (
   }
   // Duplicates collapse: a language listed twice is one language.
   return { supported: [...new Set(supported)], siteLanguage };
-};
+}
