@@ -10,7 +10,7 @@ import path from "node:path";
 import type { WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
-import type { WikiMetaAccess } from "../meta/access.ts";
+import type { WikiMeta } from "../meta/index.ts";
 import { redirectRows } from "./redirects.ts";
 import { pageFrontMatter, renderPage } from "./front-matter.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -40,7 +40,7 @@ export interface WikiBuildHost extends WikiOutputHost {
   readonly prevHead: string | null;
 
   /** META.md: rows, sync, write. */
-  readonly metadata: WikiMetaAccess;
+  readonly metadata: WikiMeta;
 
   /** The META.md row for a slug, when META.md is in use. */
   getMetadata(slug: string): WikiMetaRow | undefined;

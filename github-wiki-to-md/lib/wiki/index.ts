@@ -8,7 +8,7 @@ import path from "node:path";
 import { type WikiCommitBounds, WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
-import { WikiMetaAccess } from "../meta/access.ts";
+import { WikiMeta } from "../meta/index.ts";
 import type { WikiLinkIndex, WikiLinkRoutes } from "../markdown/index.ts";
 import type { WikiPageHost } from "./page.ts";
 import { type WikiPage, readPage, readPages } from "./page.ts";
@@ -52,7 +52,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** META.md as last read or synced. */
 
   /** META.md: rows, sync, write. */
-  readonly metadata: WikiMetaAccess;
+  readonly metadata: WikiMeta;
 
   /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: WikiLinkIndex | null = null;
@@ -70,7 +70,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
     this.metaFile = options.metaFile ? path.resolve(options.metaFile) : null;
-    this.metadata = new WikiMetaAccess(this);
+    this.metadata = new WikiMeta(this);
     this.detectLanguage = options.detectLanguage ?? null;
   }
 
