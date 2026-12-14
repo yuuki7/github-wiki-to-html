@@ -54,14 +54,6 @@ export function loadMeta(
 // ultimately names. A broken chain (a missing target or a cycle)
 // leaves the cell empty; the sync's resolution reports it.
 
-// Fills a redirect row's empty language cell from the article row it
-// ultimately names. A broken chain (a missing target or a cycle)
-// leaves the cell empty; the sync's resolution reports it.
-
-// Fills a redirect row's empty language cell from the article row it
-// ultimately names. A broken chain (a missing target or a cycle)
-// leaves the cell empty; the sync's resolution reports it.
-
 /**
  * Fills a redirect row's empty language cell from the article row it
  * ultimately names. A broken chain (a missing target or a cycle)
@@ -78,12 +70,6 @@ function fillRedirectLanguages(rows: Map<string, WikiMetaRow>): void {
     }
   }
 }
-
-// The article row a redirect row ultimately names, following any chain of redirect rows; null when
-// the chain is broken or cyclic. An article row itself yields null.
-
-// The article row a redirect row ultimately names, following any chain of redirect rows; null when
-// the chain is broken or cyclic. An article row itself yields null.
 
 // The article row a redirect row ultimately names, following any chain of redirect rows; null when
 // the chain is broken or cyclic. An article row itself yields null.
@@ -112,9 +98,6 @@ export function getRedirectTargetRow(
   }
   return null;
 }
-
-// Whether the file still uses the legacy Aliases column: any row starting with Title and naming
-// that column decides it.
 
 // Whether the file still uses the legacy Aliases column: any row starting with Title and naming
 // that column decides it.

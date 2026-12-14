@@ -66,11 +66,6 @@ export function escapeCell(text: string | null | undefined): string {
  * @returns Its cells, trimmed.
  */
 
-/**
- * Splits a table line into cells, undressing the backslash escapes.
- * @param line - One table line.
- * @returns Its cells, trimmed.
- */
 export function splitCells(line: string): string[] {
   const body = line.replace(/\n$/u, "");
   if (!body.startsWith("|") || !body.endsWith("|")) {
@@ -102,11 +97,6 @@ export function splitCells(line: string): string[] {
  * @returns The line, escaped and padded as writing emits it.
  */
 
-/**
- * One META.md table line for raw cell values.
- * @param values - The raw values.
- * @returns The line, escaped and padded as writing emits it.
- */
 export function renderTableLine(values: readonly string[]): string {
   const inner = values
     .map((value) => escapeCell(value))
@@ -183,9 +173,3 @@ export const metaTableHeader = [
   `| ${META_HEADERS.join(" | ")} |`,
   `| ${META_HEADERS.map(() => "---").join(" | ")} |`,
 ];
-
-/**
- * Escapes a value for one META.md table cell.
- * @param text - The raw value.
- * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
- */

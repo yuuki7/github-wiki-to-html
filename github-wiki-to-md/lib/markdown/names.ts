@@ -11,7 +11,6 @@ export type WikiLinkRoutes = ReadonlyMap<string, string>;
 
 /** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
 
-/** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
 export interface WikiLinkIndex {
   /** WikiPage names by exact and folded key. */
   pages: ReadonlyMap<string, string>;
@@ -44,7 +43,6 @@ export const wikilinkPattern = /!?\[\[([^[\]\n]+)\]\]/gu;
 
 /** The image file extensions the wiki recognizes. */
 
-/** The image file extensions the wiki recognizes. */
 export const imageFileExtensions = ["png", "jpg", "jpeg", "gif", "webp", "svg"] as const;
 
 const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")})([?#].*)?$`, "iu");
@@ -79,12 +77,6 @@ function buildNameIndex(names: readonly string[]): Map<string, string> {
  * @returns The lookup by exact spelling and by folded key.
  */
 
-/**
- * The lenient name index for a wiki's pages and assets.
- * @param pageSlugs - The page names, in order.
- * @param assetNames - The asset file names.
- * @returns The lookup by exact spelling and by folded key.
- */
 export function buildLinkIndex(
   pageSlugs: readonly string[],
   assetNames: readonly string[],

@@ -66,12 +66,10 @@ export class WikiMeta {
     return this.#source.specialPages;
   }
 
-  /** The language detector, when the caller supplied one. */
   get languageDetector(): WikiLanguageDetector | null {
     return this.#source.languageDetector;
   }
 
-  /** The site's language: the fallback when nothing detects one. */
   get siteLanguage(): string | null {
     return this.#source.siteLanguage;
   }

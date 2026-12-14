@@ -100,11 +100,3 @@ export function syncMeta(
 // Turns names a page was renamed away from into redirect rows for it (language: the page's current
 // one), and retargets redirects whose target was itself renamed away. A name claimed by two pages,
 // or held by an article row, gets no redirect.
-
-// Turns names a page was renamed away from into redirect rows for it (language: the page's current
-// one), and retargets redirects whose target was itself renamed away. A name claimed by two pages,
-// or held by an article row, gets no redirect.
-
-// Turns names a page was renamed away from into redirect rows for it (language: the page's current
-// one), and retargets redirects whose target was itself renamed away. A name claimed by two pages,
-// or held by an article row, gets no redirect.

@@ -17,7 +17,6 @@ export interface WikiCommitInfo {
 
 /** The earliest and latest commits touching one page: its creation and last modification. */
 
-/** The earliest and latest commits touching one page: its creation and last modification. */
 export interface WikiCommitBounds {
   /** The oldest commit touching the page. */
   earliest: WikiCommitInfo | null;
@@ -53,7 +52,6 @@ export function drain<T>(iterator: Iterator<T>): T[] {
 
 /** A commit time at the front matter's precision: ISO 8601, UTC, seconds. */
 
-/** A commit time at the front matter's precision: ISO 8601, UTC, seconds. */
 export const commitIsoTime = getIsoTime;
 
 /** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */

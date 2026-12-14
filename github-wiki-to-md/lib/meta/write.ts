@@ -51,26 +51,6 @@ export function writeMeta(metaFile: string, rows: ReadonlyMap<string, WikiMetaRo
  * @returns The target's language left empty for a redirect.
  */
 
-/**
- * The language cell to write for a row.
- * @param row - The row.
- * @param rows - All rows, for a redirect's target.
- * @returns The target's language left empty for a redirect.
- */
-
-/**
- * The language cell to write for a row.
- * @param row - The row.
- * @param rows - All rows, for a redirect's target.
- * @returns The target's language left empty for a redirect.
- */
-
-/**
- * The language cell to write for a row.
- * @param row - The row.
- * @param rows - All rows, for a redirect's target.
- * @returns The target's language left empty for a redirect.
- */
 export function getWrittenLanguage(
   row: WikiMetaRow,
   rows: ReadonlyMap<string, WikiMetaRow>,
@@ -89,38 +69,12 @@ export function getWrittenLanguage(
  * @returns Its own date, or its target's.
  */
 
-/**
- * The creation date a row sorts by.
- * @param row - The row.
- * @param rows - All rows, for a redirect's target.
- * @returns Its own date, or its target's.
- */
-
-/**
- * The creation date a row sorts by.
- * @param row - The row.
- * @param rows - All rows, for a redirect's target.
- * @returns Its own date, or its target's.
- */
-
-/**
- * The creation date a row sorts by.
- * @param row - The row.
- * @param rows - All rows, for a redirect's target.
- * @returns Its own date, or its target's.
- */
 export function sortDate(row: WikiMetaRow, rows: ReadonlyMap<string, WikiMetaRow>): string {
   if (row.redirectTo === null) {
     return row.creationDate;
   }
   return rows.get(getSlug(row.redirectTo))?.creationDate ?? "";
 }
-
-// Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
-// META.md or the new one, never a torn file.
-
-// Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
-// META.md or the new one, never a torn file.
 
 // Writes via a temporary file renamed into place, so a crash mid-write leaves either the old
 // META.md or the new one, never a torn file.
