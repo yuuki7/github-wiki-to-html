@@ -7,7 +7,7 @@ import { type WikiLanguageDetector, normalizeLanguage } from "../language.ts";
 import { WikiError } from "./errors.ts";
 
 /** The build's settings. Every one is optional; the defaults are the site's own conventions. */
-export interface WikiOptions {
+export interface WikiConfig {
   /** Pages to skip as articles, in addition to the platform's special pages. */
   ungeneratedPages?: ReadonlySet<string>;
   unlistedPages?: ReadonlySet<string>;
@@ -26,24 +26,12 @@ export interface WikiOptions {
   defaultLanguage?: string;
 }
 
-/** The validated language settings. */
-export interface WikiSettings {
-  /** The declared languages, normalized and unique. */
-  supported: string[];
-
-  /** The site's language, normalized, or null. */
-  siteLanguage: string | null;
-}
-
-/**
- * Validates the language options of a wiki.
- * @param options - The build's settings.
- * @returns The normalized languages.
- */
-export const resolveSettings = (options: WikiOptions): WikiSettings => {
+export const resolveSettings = (
+  config: WikiConfig,
+): { supported: string[]; siteLanguage: string | null } => {
   // A language that names nothing is an error, not a dropped entry.
-  const supported = (options.supportedLanguages ?? []).map((code) => {
-    const normalized = normalizeLanguage(code, null, options.supportedLanguages);
+  const supported = (config.supportedLanguages ?? []).map((code) => {
+    const normalized = normalizeLanguage(code, null, config.supportedLanguages);
     if (normalized === null) {
       throw new WikiError(
         `supported languages entry ${JSON.stringify(code)} does not name a language`,
@@ -52,11 +40,11 @@ export const resolveSettings = (options: WikiOptions): WikiSettings => {
     return normalized;
   });
   let siteLanguage: string | null = null;
-  if (options.siteLanguage) {
-    siteLanguage = normalizeLanguage(options.siteLanguage, null, supported);
+  if (config.siteLanguage) {
+    siteLanguage = normalizeLanguage(config.siteLanguage, null, supported);
     if (siteLanguage === null) {
       throw new WikiError(
-        `site language ${JSON.stringify(options.siteLanguage)} does not name a language`,
+        `site language ${JSON.stringify(config.siteLanguage)} does not name a language`,
       );
     }
     if (supported.length > 0 && !supported.includes(siteLanguage)) {

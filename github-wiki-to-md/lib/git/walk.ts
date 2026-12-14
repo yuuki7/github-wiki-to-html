@@ -6,7 +6,7 @@
 
 import type { Repository, Tree } from "es-git";
 import { type WikiCommitBounds, drain, warnUnlinkedRename } from "./support.ts";
-import type { WikiCommitInfo, WikiHistoryIndex } from "./support.ts";
+import type { WikiCommitInfo, WikiGitIndex } from "./support.ts";
 
 /** The commit id a ref names, or null. */
 export const findCommit = (repo: Repository, ref: string): string | null => {
@@ -94,7 +94,7 @@ const recordParentDiff = (
 };
 
 /** The one walk: commit bounds and the rename map, from each commit's diffs. */
-export const buildHistoryIndex = (repo: Repository): WikiHistoryIndex => {
+export const buildHistoryIndex = (repo: Repository): WikiGitIndex => {
   const bounds = new Map<string, WikiCommitBounds>();
   const renames = new Map<string, string>();
   const record = (path: string, info: WikiCommitInfo): void => {

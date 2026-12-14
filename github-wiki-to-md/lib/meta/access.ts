@@ -4,14 +4,14 @@
  * @packageDocumentation
  */
 
-import type { WikiCommitBounds, WikiHistory } from "../git/index.ts";
+import type { WikiCommitBounds, WikiGit } from "../git/index.ts";
 import { type WikiMetaHost, type WikiMetaRow, loadMeta, syncMeta, writeMeta } from "./index.ts";
 import { WikiError } from "../wiki/errors.ts";
-import { collectPages } from "../wiki/pages.ts";
+import { collectPages } from "../wiki/page-reading.ts";
 
 /** What the metadata work needs from the wiki. */
 export interface WikiMetaSource {
-  readonly history: WikiHistory;
+  readonly wikiGit: WikiGit;
   readonly metaPath: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
@@ -29,15 +29,15 @@ export class WikiMetaAccess implements WikiMetaHost {
   }
 
   getRenameHistory(page: string): string[] {
-    return this.#source.history.getRenameHistory(page);
+    return this.#source.wikiGit.getRenameHistory(page);
   }
 
   getCommitBounds(page: string): WikiCommitBounds {
-    return this.#source.history.getCommitBounds(page);
+    return this.#source.wikiGit.getCommitBounds(page);
   }
 
   getText(name: string): string {
-    return this.#source.history.getText(name);
+    return this.#source.wikiGit.getText(name);
   }
 
   /** The META.md path, or null. */
@@ -54,7 +54,7 @@ export class WikiMetaAccess implements WikiMetaHost {
   }
 
   getChangedPaths(fromRef: string | null): string[] | null {
-    return this.#source.history.getChangedPaths(fromRef);
+    return this.#source.wikiGit.getChangedPaths(fromRef);
   }
 
   /** The rows as the file holds them; empty when no file is configured. */
@@ -75,7 +75,7 @@ export class WikiMetaAccess implements WikiMetaHost {
     }
     this.#rows ??= syncMeta(
       this,
-      collectPages(this.#source.history, this.#source.ungeneratedPages),
+      collectPages(this.#source.wikiGit, this.#source.ungeneratedPages),
       metaPath,
       {
         ignoreMeta: this.#source.ignoreMeta,

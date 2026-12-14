@@ -5,19 +5,19 @@
  */
 
 import path from "node:path";
-import { type WikiCommitBounds, WikiHistory } from "../git/index.ts";
+import { type WikiCommitBounds, WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import { WikiMetaAccess } from "../meta/access.ts";
 import type { WikiLinkIndex, WikiLinkRoutes } from "../markdown/index.ts";
 import type { WikiPageHost } from "./page.ts";
 import { type WikiPage, readPage, readPages } from "./page.ts";
-import { buildSourceLinkIndex } from "./pages.ts";
+import { buildSourceLinkIndex } from "./page-reading.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
 import { SPECIAL_PAGE_NAMES, type WikiSpecialPageName } from "./special.ts";
-import { type WikiOptions, resolveSettings } from "./settings.ts";
-export type { WikiOptions } from "./settings.ts";
+import { type WikiConfig, resolveSettings } from "./config.ts";
+export type { WikiConfig } from "./config.ts";
 import type { WikiOutputHost } from "./output-host.ts";
 import type { WikiOutputContent } from "./write.ts";
 
@@ -27,7 +27,7 @@ import type { WikiOutputContent } from "./write.ts";
  * only operation that resolves the whole wiki.
  */
 export class Wiki implements WikiPageHost, WikiOutputHost {
-  readonly history: WikiHistory;
+  readonly wikiGit: WikiGit;
 
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
@@ -65,56 +65,58 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   #linkIndex: WikiLinkIndex | null = null;
 
   private constructor(
-    repoPath: string,
-    history: WikiHistory,
-    options: WikiOptions,
+    wikiDirectory: string,
+    wikiGit: WikiGit,
+    config: WikiConfig,
     supported: string[],
     siteLanguage: string | null,
   ) {
-    this.history = history;
+    this.wikiGit = wikiGit;
     // The special pages are never articles; META.md is not one either when
     // it is read; the option adds further pages the caller names.
     this.ungeneratedPages = new Set([
       ...SPECIAL_PAGE_NAMES,
-      ...(options.metaPath ? ["META"] : []),
-      ...(options.ungeneratedPages ?? []),
+      ...(config.metaPath ? ["META"] : []),
+      ...(config.ungeneratedPages ?? []),
     ]);
-    this.unlistedPages = new Set(options.unlistedPages ?? []);
-    this.ignoreMeta = options.ignoreMeta === true;
-    this.prevHead = options.prevHead ?? null;
+    this.unlistedPages = new Set(config.unlistedPages ?? []);
+    this.ignoreMeta = config.ignoreMeta === true;
+    this.prevHead = config.prevHead ?? null;
     this.siteLanguage = siteLanguage;
     this.supportedLanguages = supported;
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
-    this.metaPath = options.metaPath ? path.resolve(options.metaPath) : null;
+    this.metaPath = config.metaPath ? path.resolve(config.metaPath) : null;
     this.metadata = new WikiMetaAccess(this);
-    this.detectLanguage = options.detectLanguage ?? null;
-    this.defaultLanguage = options.defaultLanguage ?? null;
+    this.detectLanguage = config.detectLanguage ?? null;
+    this.defaultLanguage = config.defaultLanguage ?? null;
   }
 
   /**
    * Opens a wiki repository, validating the language options once.
-   * @param repoPath - The repository's path.
+   * @param wikiDirectory - The wiki's local working directory (a git repository; never a URL).
    * @param options - The build's settings.
    * @returns The wiki.
    */
-  static async open(repoPath: string, options: WikiOptions = {}): Promise<Wiki> {
-    const resolved = path.resolve(repoPath);
-    const history = await WikiHistory.open(resolved);
-    const { supported, siteLanguage } = resolveSettings(options);
-    return new Wiki(resolved, history, options, supported, siteLanguage);
+  static async open(wikiDirectory: string, config: WikiConfig = {}): Promise<Wiki> {
+    // One absolute path, fixed at open time: a later change of the working
+    // directory cannot change which repository this wiki reads.
+    const absolutePath = path.resolve(wikiDirectory);
+    const wikiGit = await WikiGit.open(absolutePath);
+    const { supported, siteLanguage } = resolveSettings(config);
+    return new Wiki(absolutePath, wikiGit, config, supported, siteLanguage);
   }
 
   /** The wiki's HEAD commit id. */
   get head(): string {
-    return this.history.getHeadId();
+    return this.wikiGit.getHeadId();
   }
 
   // --- Reading
 
   /** A page's raw text, by file name. */
   getText(name: string): string {
-    return this.history.getText(name);
+    return this.wikiGit.getText(name);
   }
 
   /** The page with this slug, if the wiki has it. */
@@ -149,13 +151,13 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The link index, built once. */
   getLinkIndex(): WikiLinkIndex {
-    this.#linkIndex ??= buildSourceLinkIndex(this.history);
+    this.#linkIndex ??= buildSourceLinkIndex(this.wikiGit);
     return this.#linkIndex;
   }
 
   /** Whether the wiki has the file committed (HEAD holds it). */
   isCommitted(name: string): boolean {
-    return this.history.getTreeEntry(name) !== null;
+    return this.wikiGit.getTreeEntry(name) !== null;
   }
 
   /** The META.md row for a slug, when META.md is in use; none otherwise. */

@@ -8,7 +8,7 @@ import { normalizeLanguage } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import type { WikiLinkRoutes } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
-import { getBasenameSlug, type WikiOriginalPage } from "./pages.ts";
+import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
 
 /** Which languages each page exists in: slug to language, true for a translation. */
 export type WikiVersionMap = Map<string, Map<string, boolean>>;

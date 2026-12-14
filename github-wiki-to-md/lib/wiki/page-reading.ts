@@ -5,7 +5,7 @@
  */
 
 import path from "node:path";
-import type { WikiHistory } from "../git/index.ts";
+import type { WikiGit } from "../git/index.ts";
 import { type WikiLanguageDetector, normalizeLanguage } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
@@ -42,8 +42,8 @@ export const isImageAsset = (name: string): boolean =>
  * @param history - The repository.
  * @returns The entries, subtrees and dotfiles left out.
  */
-export const getRootEntries = (history: WikiHistory) =>
-  history.getRootEntries().filter((entry) => !entry.name().startsWith("."));
+export const getRootEntries = (wikiGit: WikiGit) =>
+  wikiGit.getRootEntries().filter((entry) => !entry.name().startsWith("."));
 
 /**
  * The pages this build generates.
@@ -51,11 +51,8 @@ export const getRootEntries = (history: WikiHistory) =>
  * @param ungeneratedPages - Pages never emitted as articles.
  * @returns Sorted root Markdown page names with safe slugs.
  */
-export const collectPages = (
-  history: WikiHistory,
-  ungeneratedPages: ReadonlySet<string>,
-): string[] =>
-  getRootEntries(history)
+export const collectPages = (wikiGit: WikiGit, ungeneratedPages: ReadonlySet<string>): string[] =>
+  getRootEntries(wikiGit)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
     .filter((name) => isSafeSlug(getBasenameSlug(name)))
@@ -67,13 +64,13 @@ export const collectPages = (
  * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
-export const buildSourceLinkIndex = (history: WikiHistory): WikiLinkIndex =>
+export const buildSourceLinkIndex = (wikiGit: WikiGit): WikiLinkIndex =>
   buildLinkIndex(
-    getRootEntries(history)
+    getRootEntries(wikiGit)
       .map((entry) => entry.name())
       .filter((name) => name.endsWith(".md"))
       .map(getBasenameSlug),
-    getRootEntries(history)
+    getRootEntries(wikiGit)
       .map((entry) => entry.name())
       .filter(isImageAsset),
   );
@@ -97,7 +94,7 @@ export interface WikiLanguageSettings {
  * @returns The META language, a normalized detection, or null.
  */
 export const getPageLanguage = (
-  history: WikiHistory,
+  wikiGit: WikiGit,
   page: string,
   recordedLanguage: string | undefined,
   supportedLanguages: readonly string[],
@@ -107,7 +104,7 @@ export const getPageLanguage = (
   // text when there is one; the default is the last resort, and none means
   // no language.
   const raw =
-    recordedLanguage || (detect ? detect(history.getText(page)) : undefined) || defaultLanguage;
+    recordedLanguage || (detect ? detect(wikiGit.getText(page)) : undefined) || defaultLanguage;
   if (!raw) {
     return null;
   }
@@ -115,7 +112,7 @@ export const getPageLanguage = (
     return normalizeLanguage(raw, null, supportedLanguages);
   }
   // The script of Chinese is decided by the text, so only then is it read.
-  return normalizeLanguage(raw, history.getText(page), supportedLanguages);
+  return normalizeLanguage(raw, wikiGit.getText(page), supportedLanguages);
 };
 
 /**
@@ -128,7 +125,7 @@ export const getPageLanguage = (
  * @returns The originals by slug, each with its language.
  */
 export const getOriginalRecords = (
-  history: WikiHistory,
+  wikiGit: WikiGit,
   pages: readonly string[],
   meta: ReadonlyMap<string, WikiMetaRow>,
   supportedLanguages: readonly string[],
@@ -139,7 +136,7 @@ export const getOriginalRecords = (
     records.set(getBasenameSlug(page), {
       page,
       language: getPageLanguage(
-        history,
+        wikiGit,
         page,
         meta.get(getBasenameSlug(page))?.language,
         supportedLanguages,

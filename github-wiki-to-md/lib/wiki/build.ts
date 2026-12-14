@@ -7,7 +7,7 @@ import path from "node:path";
  * @packageDocumentation
  */
 
-import type { WikiHistory } from "../git/index.ts";
+import type { WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import type { WikiMetaAccess } from "../meta/access.ts";
@@ -22,7 +22,7 @@ import {
   isImageAsset,
   getOriginalRecords,
   getRootEntries,
-} from "./pages.ts";
+} from "./page-reading.ts";
 import {
   getActiveLanguages,
   getRoutesByLanguage,
@@ -34,7 +34,7 @@ import { SPECIAL_PAGE_NAMES } from "./special.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
 export interface WikiBuildHost extends WikiOutputHost {
-  readonly history: WikiHistory;
+  readonly wikiGit: WikiGit;
   readonly metaPath: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
@@ -91,7 +91,7 @@ const addSpecialOutputs = (
 ): void => {
   for (const name of SPECIAL_PAGE_NAMES) {
     const fileName = `${name}.md`;
-    if (!host.history.hasFile(fileName)) {
+    if (!host.wikiGit.hasFile(fileName)) {
       continue;
     }
     const language = host.siteLanguage;
@@ -112,11 +112,11 @@ const addImageAssetOutputs = (
   host: WikiBuildHost,
   languages: readonly string[],
 ): void => {
-  for (const entry of getRootEntries(host.history)) {
+  for (const entry of getRootEntries(host.wikiGit)) {
     if (!isImageAsset(entry.name())) {
       continue;
     }
-    const content = new Uint8Array(fs.readFileSync(path.join(host.history.repoPath, entry.name())));
+    const content = new Uint8Array(fs.readFileSync(path.join(host.wikiGit.repoPath, entry.name())));
     for (const language of languages) {
       outputs.set(`${language}/${entry.name()}`, content);
     }
@@ -152,12 +152,12 @@ export interface WikiResolvedWiki {
 export const resolveWiki = (host: WikiBuildHost): WikiResolvedWiki => {
   // The generated pages, and (when one is configured) META.md synced from
   // the history; the caller writes it back, not here.
-  const pages = collectPages(host.history, host.ungeneratedPages);
+  const pages = collectPages(host.wikiGit, host.ungeneratedPages);
   const meta = host.metadata.sync();
 
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
-  const originals = getOriginalRecords(host.history, pages, meta, host.supportedLanguages, {
+  const originals = getOriginalRecords(host.wikiGit, pages, meta, host.supportedLanguages, {
     detect: host.detectLanguage,
     default: host.defaultLanguage,
   });
@@ -166,7 +166,7 @@ export const resolveWiki = (host: WikiBuildHost): WikiResolvedWiki => {
   verifyNoLanguageCollisions(originals, meta, languages);
   const redirects = redirectRows(host.metadata, pages, meta, originals);
   const routes = getRoutesByLanguage(languages, versions, redirects, host.supportedLanguages);
-  const rootNames = new Set(getRootEntries(host.history).map((entry) => entry.name()));
+  const rootNames = new Set(getRootEntries(host.wikiGit).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames, redirects };
 };
 

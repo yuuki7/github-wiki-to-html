@@ -26,7 +26,7 @@ export interface WikiCommitBounds {
   latest: WikiCommitInfo | null;
 }
 
-export interface WikiHistoryIndex {
+export interface WikiGitIndex {
   /** Bounds by path, filled by the one history walk. */
   bounds: Map<string, WikiCommitBounds>;
 

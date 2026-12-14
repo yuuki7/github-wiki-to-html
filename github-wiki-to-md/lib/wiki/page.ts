@@ -6,9 +6,9 @@
  */
 
 import type { WikiLinkRoutes } from "../markdown/index.ts";
-import type { WikiHistory } from "../git/index.ts";
+import type { WikiGit } from "../git/index.ts";
 import type { WikiLanguageDetector } from "../language.ts";
-import { collectPages, getPageLanguage } from "./pages.ts";
+import { collectPages, getPageLanguage } from "./page-reading.ts";
 import { SPECIAL_PAGE_NAMES, isSpecialPage } from "./special.ts";
 import {
   type WikiBodyHost,
@@ -27,7 +27,7 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   readonly supportedLanguages: readonly string[];
 
   /** The wiki's repository history. */
-  readonly history: WikiHistory;
+  readonly wikiGit: WikiGit;
 
   /** Pages never emitted as articles. */
   readonly ungeneratedPages: ReadonlySet<string>;
@@ -89,7 +89,7 @@ export class WikiPage {
  */
 export const readPage = (host: WikiPageHost, slug: string): WikiPage | undefined => {
   const name = `${slug}.md`;
-  if (!host.history.hasFile(name)) {
+  if (!host.wikiGit.hasFile(name)) {
     return undefined;
   }
   // A special page belongs to the site's language; another's language is its
@@ -97,7 +97,7 @@ export const readPage = (host: WikiPageHost, slug: string): WikiPage | undefined
   const language = isSpecialPage(slug)
     ? host.siteLanguage
     : getPageLanguage(
-        host.history,
+        host.wikiGit,
         name,
         host.getMetadata(slug)?.language,
         host.supportedLanguages,
@@ -115,11 +115,11 @@ export const readPage = (host: WikiPageHost, slug: string): WikiPage | undefined
  * @returns The pages, in order.
  */
 export const readPages = (host: WikiPageHost): WikiPage[] => {
-  const pages = collectPages(host.history, host.ungeneratedPages).map((name) =>
+  const pages = collectPages(host.wikiGit, host.ungeneratedPages).map((name) =>
     readPage(host, name.slice(0, -".md".length)),
   );
   for (const name of SPECIAL_PAGE_NAMES) {
-    if (host.history.hasFile(`${name}.md`)) {
+    if (host.wikiGit.hasFile(`${name}.md`)) {
       pages.push(readPage(host, name));
     }
   }

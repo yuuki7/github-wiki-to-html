@@ -11,7 +11,7 @@ import { buildHistoryIndex, findCommit } from "./walk.ts";
 import {
   type WikiCommitBounds,
   type WikiCommitInfo,
-  type WikiHistoryIndex,
+  type WikiGitIndex,
   drain,
   normalizeText,
 } from "./support.ts";
@@ -20,13 +20,13 @@ export { commitIsoTime } from "./support.ts";
 export type { WikiCommitBounds } from "./support.ts";
 
 /** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */
-export class WikiHistory {
+export class WikiGit {
   readonly #repo: Repository;
   readonly #head: string;
 
   /** The repository's working directory. */
   readonly repoPath: string;
-  #index: WikiHistoryIndex | null = null;
+  #index: WikiGitIndex | null = null;
 
   // WikiPage text by name: read once, so a page read for its language is not read again.
   #texts = new Map<string, string>();
@@ -37,13 +37,13 @@ export class WikiHistory {
     this.repoPath = repoPath;
   }
 
-  static async open(path: string): Promise<WikiHistory> {
+  static async open(path: string): Promise<WikiGit> {
     const repo = await openRepository(path);
     const head = repo.head().target();
     if (!head) {
       throw new Error("HEAD does not name a commit");
     }
-    return new WikiHistory(repo, head, path);
+    return new WikiGit(repo, head, path);
   }
 
   /** The HEAD commit id. */
@@ -173,7 +173,7 @@ export class WikiHistory {
   }
 
   /** The commit id a ref names, or null. */
-  private getIndex(): WikiHistoryIndex {
+  private getIndex(): WikiGitIndex {
     this.#index ??= buildHistoryIndex(this.#repo);
     return this.#index;
   }
