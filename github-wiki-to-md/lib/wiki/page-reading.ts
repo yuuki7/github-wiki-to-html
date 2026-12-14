@@ -6,7 +6,7 @@
 
 import path from "node:path";
 import type { WikiGit } from "../git/index.ts";
-import type { WikiLanguageDetector } from "../language.ts";
+import { type WikiLanguageDetector, toLanguageDirectory } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
 import { type WikiLinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
@@ -113,8 +113,9 @@ export function getPageLanguage(
   if (!raw) {
     return null;
   }
-  // The code is the caller's to interpret: the module only reports it.
-  return raw;
+  // The code is the caller's to interpret, but it becomes a directory
+  // name: the format is checked (an unusable value becomes "und").
+  return toLanguageDirectory(raw);
 }
 
 /**

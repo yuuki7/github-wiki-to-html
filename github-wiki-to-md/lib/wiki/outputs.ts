@@ -5,6 +5,7 @@
 
 import type { WikiMetaRow } from "../meta/index.ts";
 import { getSlug } from "../slugs.ts";
+import { toLanguageDirectory, undeterminedLanguage } from "../language.ts";
 import { renderFrontMatter } from "./front-matter.ts";
 import type { WikiOutputHost } from "./output-host.ts";
 
@@ -15,7 +16,7 @@ import type { WikiOutputHost } from "./output-host.ts";
  * @returns The YAML block, the opening `---` included.
  */
 export function renderRedirectFrontMatter(host: WikiOutputHost, row: WikiMetaRow): string {
-  const language = row.language;
+  const language = toLanguageDirectory(row.language) ?? undeterminedLanguage;
   return renderFrontMatter({
     type: "redirect",
     title: row.title,
@@ -41,7 +42,7 @@ export function renderRedirectOutputs(
     if (row.redirectTo === null) {
       continue;
     }
-    const language = row.language;
+    const language = toLanguageDirectory(row.language) ?? undeterminedLanguage;
     outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(host, row)}---\n\n`);
   }
   return outputs;

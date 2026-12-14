@@ -10,6 +10,7 @@ import { commitIsoTime } from "../git/index.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import { getTitle } from "../slugs.ts";
 import { type WikiLinkIndex, type WikiLinkRoutes, render } from "../markdown/index.ts";
+import { toLanguageDirectory } from "../language.ts";
 import { WikiError } from "./errors.ts";
 import { isSpecialPage } from "./special.ts";
 
@@ -116,8 +117,9 @@ export function pageFrontMatter(
       title: getTitle(slug),
       slug,
     };
-    if (host.siteLanguage) {
-      data.language = host.siteLanguage;
+    const language = toLanguageDirectory(host.siteLanguage);
+    if (language) {
+      data.language = language;
     }
     return renderFrontMatter(data);
   }

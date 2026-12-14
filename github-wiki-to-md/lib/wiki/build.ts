@@ -31,6 +31,7 @@ import {
 } from "./routes.ts";
 import type { WikiLinkRoutes } from "../markdown/index.ts";
 import { SPECIAL_PAGE_NAMES } from "./special.ts";
+import { toLanguageDirectory } from "../language.ts";
 
 /** What the build reads from the wiki, and the settings it runs with. */
 export interface WikiBuildHost extends WikiOutputHost {
@@ -94,7 +95,7 @@ function addSpecialOutputs(
     if (!host.wikiGit.hasFile(fileName)) {
       continue;
     }
-    const language = host.siteLanguage;
+    const language = toLanguageDirectory(host.siteLanguage);
     const key = language ? `${language}/${fileName}` : fileName;
     outputs.set(
       key,
