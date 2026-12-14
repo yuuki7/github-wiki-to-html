@@ -13,7 +13,8 @@
   "jsPlugins": [
     "eslint-plugin-no-comment-slop",
     { "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" },
-    "eslint-plugin-tsdoc"
+    "eslint-plugin-tsdoc",
+    { "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }
   ],
   "ignorePatterns": ["github-wiki-to-md/docs/**", "md-to-html/out/**", ".next/**", "node_modules/**"],
   // The module's sources stay small enough to read: lib/ has a hard cap.
@@ -25,7 +26,23 @@
     "func-style": ["error", "declaration"],
         "jsdoc-js/lines-before-block": ["error", { "lines": 1, "ignoreSingleLines": false }],
         "max-lines": ["error", { "max": 200, "skipBlankLines": false, "skipComments": false }],
-        "max-depth": ["error", { "max": 4 }],
+        // An unused binding is a bug, not a style choice: every one is an error.
+    "no-unused-vars": ["error", { "args": "all", "argsIgnorePattern": "^_" }],
+    // A comment that follows code needs its own line above it; at a block's
+    // start it would only be noise, so that case is allowed.
+    "eslint-js/lines-around-comment": ["error", {
+      "beforeLineComment": true,
+      "beforeBlockComment": false,
+      "allowBlockStart": true,
+      "allowBlockEnd": true,
+      "allowObjectStart": true,
+      "allowObjectEnd": true,
+      "allowArrayStart": true,
+      "allowArrayEnd": true,
+      "allowClassStart": true,
+      "allowClassEnd": true
+    }],
+    "max-depth": ["error", { "max": 4 }],
         "max-params": ["error", { "max": 5 }],
         // Presence is the rule. Individual tags are judgment: restating a
         // parameter's name is the paraphrase the comment policy rejects.

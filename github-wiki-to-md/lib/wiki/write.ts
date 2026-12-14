@@ -77,6 +77,7 @@ export function writeMarkdownTree(
   for (const [relative, content] of outputs) {
     const destination = path.join(targetDir, relative);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
+
     // A temp file renamed into place: a crash never tears one output.
     const temp = `${destination}.tmp.${process.pid}`;
     try {

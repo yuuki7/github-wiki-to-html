@@ -61,13 +61,9 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: WikiLinkIndex | null = null;
 
-  private constructor(
-    wikiDirectory: string,
-    wikiGit: WikiGit,
-    options: WikiOptions,
-    siteLanguage: string | null,
-  ) {
+  private constructor(wikiGit: WikiGit, options: WikiOptions) {
     this.wikiGit = wikiGit;
+
     // The special pages are never articles; META.md is not one either when
     // it is read; the option adds further pages the caller names.
     this.ungeneratedPages = new Set([
@@ -78,7 +74,8 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     this.unlistedPages = new Set(options.unlistedPages ?? []);
     this.ignoreMeta = options.ignoreMeta === true;
     this.prevHead = options.prevHead ?? null;
-    this.siteLanguage = siteLanguage;
+    this.siteLanguage = options.siteLanguage ?? null;
+
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
     this.metaPath = options.metaPath ? path.resolve(options.metaPath) : null;
@@ -98,7 +95,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // directory cannot change which repository this wiki reads.
     const absolutePath = path.resolve(wikiDirectory);
     const wikiGit = await WikiGit.open(absolutePath);
-    return new Wiki(absolutePath, wikiGit, options, options.siteLanguage ?? null);
+    return new Wiki(wikiGit, options);
   }
 
   /** The wiki's HEAD commit id. */

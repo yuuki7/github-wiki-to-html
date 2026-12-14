@@ -53,6 +53,7 @@ export function toLanguageDirectory(language: string | null | undefined): string
   if (language.length <= maxLanguageNameLength && languageNamePattern.test(language)) {
     return language;
   }
+
   // Public editors write these; the build goes on, and the value is reported.
   console.warn(
     `language ${JSON.stringify(language)} is not a usable language directory name; using "${undeterminedLanguage}"`,

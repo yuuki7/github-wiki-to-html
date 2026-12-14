@@ -7,7 +7,6 @@ import type { WikiMetaRow } from "../meta/index.ts";
 import { getSlug } from "../slugs.ts";
 import { toLanguageDirectory, undeterminedLanguage } from "../language.ts";
 import { renderFrontMatter } from "./front-matter.ts";
-import type { WikiOutputHost } from "./output-host.ts";
 
 /**
  * A redirect row's front matter.
@@ -15,7 +14,7 @@ import type { WikiOutputHost } from "./output-host.ts";
  * @param row - The redirect row.
  * @returns The YAML block, the opening `---` included.
  */
-export function renderRedirectFrontMatter(host: WikiOutputHost, row: WikiMetaRow): string {
+export function renderRedirectFrontMatter(row: WikiMetaRow): string {
   const language = toLanguageDirectory(row.language) ?? undeterminedLanguage;
   return renderFrontMatter({
     type: "redirect",
@@ -29,21 +28,17 @@ export function renderRedirectFrontMatter(host: WikiOutputHost, row: WikiMetaRow
 /**
  * One redirect page per redirect row, in the directory of the row's
  * normalized language: the language the page had under that name.
- * @param host - The wiki.
  * @param meta - The META rows.
  * @returns Output path to content.
  */
-export function renderRedirectOutputs(
-  host: WikiOutputHost,
-  meta: ReadonlyMap<string, WikiMetaRow>,
-): Map<string, string> {
+export function renderRedirectOutputs(meta: ReadonlyMap<string, WikiMetaRow>): Map<string, string> {
   const outputs = new Map<string, string>();
   for (const row of meta.values()) {
     if (row.redirectTo === null) {
       continue;
     }
     const language = toLanguageDirectory(row.language) ?? undeterminedLanguage;
-    outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(host, row)}---\n\n`);
+    outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(row)}---\n\n`);
   }
   return outputs;
 }

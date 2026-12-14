@@ -21,6 +21,7 @@
     "nx": "^24.1.1",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
+    "oxlint-plugin-eslint": "^1.97.0",
     "serve": "^14.2.8",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

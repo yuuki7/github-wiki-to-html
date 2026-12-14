@@ -69,7 +69,6 @@ function addArticleOutputs(
   outputs: Map<string, WikiOutputContent>,
   host: WikiBuildHost,
   originals: ReadonlyMap<string, WikiOriginalPage>,
-  meta: ReadonlyMap<string, WikiMetaRow>,
   routes: ReadonlyMap<string, WikiLinkRoutes>,
 ): void {
   for (const [slug, original] of originals) {
@@ -184,9 +183,9 @@ export function renderMarkdown(
   const outputs = new Map<string, WikiOutputContent>();
 
   // Every output kind, into one map.
-  addArticleOutputs(outputs, host, prepared.originals, prepared.meta, prepared.routes);
+  addArticleOutputs(outputs, host, prepared.originals, prepared.routes);
   addSpecialOutputs(outputs, host, prepared.routes);
-  for (const [relative, content] of renderRedirectOutputs(host, prepared.redirects)) {
+  for (const [relative, content] of renderRedirectOutputs(prepared.redirects)) {
     outputs.set(relative, content);
   }
   addImageAssetOutputs(outputs, host, prepared.languages);

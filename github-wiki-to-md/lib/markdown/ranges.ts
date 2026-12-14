@@ -166,6 +166,7 @@ function getMathRange(
   if (node.type === "math") {
     return { start, end, replacement: raw };
   }
+
   // $$...$$ is display already; $`...`$ is code math, unwrapped; the rest
   // is the canonical $...$ form.
   const code = /^(`+)([\s\S]*?)\1$/u.exec(node.value);

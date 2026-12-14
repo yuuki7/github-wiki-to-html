@@ -25,6 +25,7 @@ export function formatDollarMath(content: string): string | null {
   if (trimmed === "" || trimmed.includes("$")) {
     return null;
   }
+
   // Inline, always: only the whitespace the delimiters cannot have is eaten.
   // The content's own lines stay, and nothing in it is read as LaTeX.
   return `$${trimmed}$`;

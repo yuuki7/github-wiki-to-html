@@ -113,6 +113,7 @@ export function getPageLanguage(
   if (!raw) {
     return null;
   }
+
   // The code is the caller's to interpret, but it becomes a directory
   // name: the format is checked (an unusable value becomes "und").
   return toLanguageDirectory(raw);

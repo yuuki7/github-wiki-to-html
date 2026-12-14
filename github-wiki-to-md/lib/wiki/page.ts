@@ -72,9 +72,10 @@ export class WikiPage {
    */
   toYamlMarkdown(): string {
     const row = this.#host.getMetadata(this.slug);
+
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {
-      return `${renderRedirectFrontMatter(this.#host, row)}---\n\n`;
+      return `${renderRedirectFrontMatter(row)}---\n\n`;
     }
     return `${pageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${this.toMarkdown()}`;
   }
@@ -91,6 +92,7 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
   if (!host.wikiGit.hasFile(name)) {
     return undefined;
   }
+
   // A special page belongs to the site's language; another's language is its
   // META row's, a detector's, the default's -- or none.
   const language = isSpecialPage(slug)
