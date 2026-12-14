@@ -45,7 +45,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   readonly metaFile: string | null;
 
   /** The language detector, when the caller supplied one. */
-  readonly detectLanguage: WikiLanguageDetector | null;
+  readonly languageDetector: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
 
@@ -71,7 +71,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // when the caller names it.
     this.metaFile = options.metaFile ? path.resolve(options.metaFile) : null;
     this.meta = new WikiMeta(this);
-    this.detectLanguage = options.detectLanguage ?? null;
+    this.languageDetector = options.languageDetector ?? null;
   }
 
   /**

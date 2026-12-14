@@ -108,7 +108,7 @@ function buildRow(host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): 
     author: first.author,
     creationDate: commitTime(first),
     modifiedDate: commitTime(last),
-    language: detectLanguageOf(host.getText(page), host.detectLanguage, host.siteLanguage),
+    language: detectLanguageOf(host.getText(page), host.languageDetector, host.siteLanguage),
     redirectTo: null,
     label: "",
   };

@@ -52,7 +52,7 @@ export interface WikiBuildHost extends WikiOutputHost {
   readonly specialPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
-  readonly detectLanguage: WikiLanguageDetector | null;
+  readonly languageDetector: WikiLanguageDetector | null;
 
   /** The fallback language, when the caller supplied one. */
 
@@ -159,7 +159,7 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
   const originals = getOriginalRecords(host.git, pages, meta, {
-    detect: host.detectLanguage,
+    detect: host.languageDetector,
     default: host.siteLanguage,
   });
   const versions = getVersionMap(originals);

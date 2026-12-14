@@ -24,7 +24,7 @@ export interface WikiMetaHost {
   specialPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
-  detectLanguage: WikiLanguageDetector | null;
+  languageDetector: WikiLanguageDetector | null;
 
   /** The site's language: the fallback when nothing detects one. */
   siteLanguage: string | null;

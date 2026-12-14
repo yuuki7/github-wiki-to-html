@@ -14,7 +14,7 @@ export interface WikiOptions {
   siteLanguage?: string | null;
 
   /** The language detector, or null (the default) for none. */
-  detectLanguage?: WikiLanguageDetector;
+  languageDetector?: WikiLanguageDetector;
 
   /** The language to fall back to when no row or detector names one. */
 }

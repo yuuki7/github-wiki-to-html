@@ -70,7 +70,7 @@ const readSite = (sitePath: string): SiteMetadata => {
 
 // The placeholder language detector: writing systems only, until an
 // LLM-backed one replaces it. It is the CLI's choice, not the module's.
-const detectLanguage = (text: string): string => {
+const languageDetector = (text: string): string => {
   if (/[\u3040-\u30ff]/u.test(text)) {
     return "ja";
   }
@@ -122,7 +122,7 @@ const wiki = await Wiki.open(paths.wiki, {
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,
-  detectLanguage,
+  languageDetector,
 });
 
 writeMarkdownTree(paths.markdown, wiki.toMarkdown());

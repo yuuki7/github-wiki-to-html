@@ -32,7 +32,7 @@ export interface WikiMetaSource {
   readonly specialPages: ReadonlySet<string>;
 
   /** The language detector, when the caller supplied one. */
-  readonly detectLanguage: WikiLanguageDetector | null;
+  readonly languageDetector: WikiLanguageDetector | null;
 
   /** The site's language: the fallback when nothing detects one. */
   readonly siteLanguage: string | null;
@@ -69,8 +69,8 @@ export class WikiMeta implements WikiMetaHost {
   }
 
   /** The language detector, when the caller supplied one. */
-  get detectLanguage(): WikiLanguageDetector | null {
-    return this.#source.detectLanguage;
+  get languageDetector(): WikiLanguageDetector | null {
+    return this.#source.languageDetector;
   }
 
   /** The site's language: the fallback when nothing detects one. */
