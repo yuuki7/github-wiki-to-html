@@ -52,7 +52,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** META.md as last read or synced. */
 
   /** META.md: rows, sync, write. */
-  readonly metadata: WikiMeta;
+  readonly meta: WikiMeta;
 
   /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: WikiLinkIndex | null = null;
@@ -70,7 +70,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
     this.metaFile = options.metaFile ? path.resolve(options.metaFile) : null;
-    this.metadata = new WikiMeta(this);
+    this.meta = new WikiMeta(this);
     this.detectLanguage = options.detectLanguage ?? null;
   }
 
@@ -117,17 +117,17 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The META.md rows, as the file holds them (empty with ignoreMeta). */
   getMeta(): ReadonlyMap<string, WikiMetaRow> {
-    return this.metadata.rows();
+    return this.meta.rows();
   }
 
   /** META.md synchronized with the history (the whole wiki, on first use). */
   syncMeta(): Map<string, WikiMetaRow> {
-    return this.metadata.sync();
+    return this.meta.sync();
   }
 
   /** Writes the synced rows back to the wiki's META.md, atomically. */
   writeMeta(): void {
-    this.metadata.write();
+    this.meta.write();
   }
 
   /** The link index, built once. */
@@ -165,6 +165,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   // --- The history queries the metadata sync reads
 
   getCommitBounds(page: string): WikiCommitBounds {
-    return this.metadata.getCommitBounds(page);
+    return this.meta.getCommitBounds(page);
   }
 }

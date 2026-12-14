@@ -40,7 +40,7 @@ export interface WikiBuildHost extends WikiOutputHost {
   readonly prevHead: string | null;
 
   /** META.md: rows, sync, write. */
-  readonly metadata: WikiMeta;
+  readonly meta: WikiMeta;
 
   /** The META.md row for a slug, when META.md is in use. */
   getMetadata(slug: string): WikiMetaRow | undefined;
@@ -154,7 +154,7 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   // The generated pages, and (when one is configured) META.md synced from
   // the history; the caller writes it back, not here.
   const pages = collectPages(host.wikiGit, host.specialPages);
-  const meta = host.metadata.sync();
+  const meta = host.meta.sync();
 
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
@@ -165,7 +165,7 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   const versions = getVersionMap(originals);
   const languages = getActiveLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
-  const redirects = redirectRows(host.metadata, pages, meta, originals);
+  const redirects = redirectRows(host.meta, pages, meta, originals);
   const routes = getRoutesByLanguage(languages, versions, redirects);
   const rootNames = new Set(getRootEntries(host.wikiGit).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames, redirects };
