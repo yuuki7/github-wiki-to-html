@@ -27,7 +27,7 @@ import type { WikiOutputContent } from "./write.ts";
  * only operation that resolves the whole wiki.
  */
 export class Wiki implements WikiPageHost, WikiOutputHost {
-  readonly wikiGit: WikiGit;
+  readonly git: WikiGit;
 
   /** Pages never emitted as articles. */
   readonly specialPages: ReadonlySet<string>;
@@ -57,8 +57,8 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: WikiLinkIndex | null = null;
 
-  private constructor(wikiGit: WikiGit, options: WikiOptions) {
-    this.wikiGit = wikiGit;
+  private constructor(git: WikiGit, options: WikiOptions) {
+    this.git = git;
 
     // The special pages are never articles; META.md is not one either when
     // it is read; the option adds further pages the caller names.
@@ -84,20 +84,20 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // One absolute path, fixed at open time: a later change of the working
     // directory cannot change which repository this wiki reads.
     const absolutePath = path.resolve(wikiDirectory);
-    const wikiGit = await WikiGit.open(absolutePath);
-    return new Wiki(wikiGit, options);
+    const git = await WikiGit.open(absolutePath);
+    return new Wiki(git, options);
   }
 
   /** The wiki's HEAD commit id. */
   get head(): string {
-    return this.wikiGit.getHeadId();
+    return this.git.getHeadId();
   }
 
   // --- Reading
 
   /** A page's raw text, by file name. */
   getText(name: string): string {
-    return this.wikiGit.getText(name);
+    return this.git.getText(name);
   }
 
   /** The page with this slug, if the wiki has it. */
@@ -132,13 +132,13 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The link index, built once. */
   getLinkIndex(): WikiLinkIndex {
-    this.#linkIndex ??= buildSourceLinkIndex(this.wikiGit);
+    this.#linkIndex ??= buildSourceLinkIndex(this.git);
     return this.#linkIndex;
   }
 
   /** Whether the wiki has the file committed (HEAD holds it). */
   isCommitted(name: string): boolean {
-    return this.wikiGit.getTreeEntry(name) !== null;
+    return this.git.getTreeEntry(name) !== null;
   }
 
   /** The META.md row for a slug, when META.md is in use; none otherwise. */

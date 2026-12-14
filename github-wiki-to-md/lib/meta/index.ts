@@ -24,7 +24,7 @@ export * from "./write.ts";
 
 /** What the metadata work needs from the wiki. */
 export interface WikiMetaSource {
-  readonly wikiGit: WikiGit;
+  readonly git: WikiGit;
   readonly metaFile: string | null;
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
@@ -41,15 +41,15 @@ export class WikiMeta implements WikiMetaHost {
   }
 
   getRenameHistory(page: string): string[] {
-    return this.#source.wikiGit.getRenameHistory(page);
+    return this.#source.git.getRenameHistory(page);
   }
 
   getCommitBounds(page: string): WikiCommitBounds {
-    return this.#source.wikiGit.getCommitBounds(page);
+    return this.#source.git.getCommitBounds(page);
   }
 
   getText(name: string): string {
-    return this.#source.wikiGit.getText(name);
+    return this.#source.git.getText(name);
   }
 
   /** The META.md path, or null. */
@@ -62,7 +62,7 @@ export class WikiMeta implements WikiMetaHost {
   }
 
   getChangedPaths(fromRef: string | null): string[] | null {
-    return this.#source.wikiGit.getChangedPaths(fromRef);
+    return this.#source.git.getChangedPaths(fromRef);
   }
 
   /** The rows as the file holds them; empty when no file is configured. */
@@ -83,7 +83,7 @@ export class WikiMeta implements WikiMetaHost {
     }
     this.#rows ??= syncMeta(
       this,
-      collectPages(this.#source.wikiGit, this.#source.specialPages),
+      collectPages(this.#source.git, this.#source.specialPages),
       metaFile,
       {
         ignoreMeta: this.#source.ignoreMeta,

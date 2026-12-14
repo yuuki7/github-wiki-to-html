@@ -45,8 +45,8 @@ export function isImageAsset(name: string): boolean {
  * @param history - The repository.
  * @returns The entries, subtrees and dotfiles left out.
  */
-export function getRootEntries(wikiGit: WikiGit) {
-  return wikiGit.getRootEntries().filter((entry) => !entry.name().startsWith("."));
+export function getRootEntries(git: WikiGit) {
+  return git.getRootEntries().filter((entry) => !entry.name().startsWith("."));
 }
 
 /**
@@ -55,8 +55,8 @@ export function getRootEntries(wikiGit: WikiGit) {
  * @param specialPages - Pages never emitted as articles.
  * @returns Sorted root Markdown page names with safe slugs.
  */
-export function collectPages(wikiGit: WikiGit, specialPages: ReadonlySet<string>): string[] {
-  return getRootEntries(wikiGit)
+export function collectPages(git: WikiGit, specialPages: ReadonlySet<string>): string[] {
+  return getRootEntries(git)
     .map((entry) => entry.name())
     .filter((name) => name.endsWith(".md"))
     .filter((name) => isSafeSlug(getBasenameSlug(name)))
@@ -69,13 +69,13 @@ export function collectPages(wikiGit: WikiGit, specialPages: ReadonlySet<string>
  * @param history - The repository.
  * @returns Every root page name and image asset, for lenient link lookup.
  */
-export function buildSourceLinkIndex(wikiGit: WikiGit): WikiLinkIndex {
+export function buildSourceLinkIndex(git: WikiGit): WikiLinkIndex {
   return buildLinkIndex(
-    getRootEntries(wikiGit)
+    getRootEntries(git)
       .map((entry) => entry.name())
       .filter((name) => name.endsWith(".md"))
       .map(getBasenameSlug),
-    getRootEntries(wikiGit)
+    getRootEntries(git)
       .map((entry) => entry.name())
       .filter(isImageAsset),
   );
@@ -100,7 +100,7 @@ export interface WikiLanguageSettings {
  * @returns The META language, a normalized detection, or null.
  */
 export function getPageLanguage(
-  wikiGit: WikiGit,
+  git: WikiGit,
   page: string,
   recordedLanguage: string | undefined,
   { detect = null, default: defaultLanguage = null }: WikiLanguageSettings = {},
@@ -109,7 +109,7 @@ export function getPageLanguage(
   // text when there is one; the default is the last resort, and none means
   // no language.
   const raw =
-    recordedLanguage || (detect ? detect(wikiGit.getText(page)) : undefined) || defaultLanguage;
+    recordedLanguage || (detect ? detect(git.getText(page)) : undefined) || defaultLanguage;
   if (!raw) {
     return null;
   }
@@ -129,7 +129,7 @@ export function getPageLanguage(
  * @returns The originals by slug, each with its language.
  */
 export function getOriginalRecords(
-  wikiGit: WikiGit,
+  git: WikiGit,
   pages: readonly string[],
   meta: ReadonlyMap<string, WikiMetaRow>,
   settings: WikiLanguageSettings = {},
@@ -138,7 +138,7 @@ export function getOriginalRecords(
   for (const page of pages) {
     records.set(getBasenameSlug(page), {
       page,
-      language: getPageLanguage(wikiGit, page, meta.get(getBasenameSlug(page))?.language, settings),
+      language: getPageLanguage(git, page, meta.get(getBasenameSlug(page))?.language, settings),
     });
   }
   return records;

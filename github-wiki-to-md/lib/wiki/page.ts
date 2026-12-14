@@ -26,7 +26,7 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   /** The languages the site declares. */
 
   /** The wiki's repository history. */
-  readonly wikiGit: WikiGit;
+  readonly git: WikiGit;
 
   /** Pages never emitted as articles. */
   readonly specialPages: ReadonlySet<string>;
@@ -93,7 +93,7 @@ export class WikiPage {
  */
 export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined {
   const name = `${slug}.md`;
-  if (!host.wikiGit.hasFile(name)) {
+  if (!host.git.hasFile(name)) {
     return undefined;
   }
 
@@ -101,7 +101,7 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
   // META row's, a detector's, the default's -- or none.
   const language = isDefaultSpecial(slug)
     ? host.siteLanguage
-    : getPageLanguage(host.wikiGit, name, host.getMetadata(slug)?.language, {
+    : getPageLanguage(host.git, name, host.getMetadata(slug)?.language, {
         detect: host.detectLanguage,
         default: host.siteLanguage,
       });
@@ -114,11 +114,11 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
  * @returns The pages, in order.
  */
 export function readPages(host: WikiPageHost): WikiPage[] {
-  const pages = collectPages(host.wikiGit, host.specialPages).map((name) =>
+  const pages = collectPages(host.git, host.specialPages).map((name) =>
     readPage(host, name.slice(0, -".md".length)),
   );
   for (const name of SPECIAL_PAGES) {
-    if (host.wikiGit.hasFile(`${name}.md`)) {
+    if (host.git.hasFile(`${name}.md`)) {
       pages.push(readPage(host, name));
     }
   }
