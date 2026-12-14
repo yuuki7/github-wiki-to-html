@@ -6,7 +6,7 @@
 
 import path from "node:path";
 import type { WikiGit } from "../git/index.ts";
-import { type WikiLanguageDetector, normalizeLanguage } from "../language.ts";
+import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import { isSafeSlug } from "../slugs.ts";
 import { type WikiLinkIndex, buildLinkIndex, imageFileExtensions } from "../markdown/index.ts";
@@ -95,7 +95,7 @@ export interface WikiLanguageSettings {
  * @param history - The repository.
  * @param page - The page file name.
  * @param meta - The META rows.
- * @param supportedLanguages - The site's declared languages.
+ * @param translationLanguages - The site's declared languages.
  * @param settings - The caller's detector and default, if any.
  * @returns The META language, a normalized detection, or null.
  */
@@ -103,7 +103,6 @@ export function getPageLanguage(
   wikiGit: WikiGit,
   page: string,
   recordedLanguage: string | undefined,
-  supportedLanguages: readonly string[],
   { detect = null, default: defaultLanguage = null }: WikiLanguageSettings = {},
 ): string | null {
   // The META row is the wiki's record; a detector (the caller's) reads the
@@ -114,11 +113,8 @@ export function getPageLanguage(
   if (!raw) {
     return null;
   }
-  if (!raw.toLowerCase().startsWith("zh")) {
-    return normalizeLanguage(raw, null, supportedLanguages);
-  }
-  // The script of Chinese is decided by the text, so only then is it read.
-  return normalizeLanguage(raw, wikiGit.getText(page), supportedLanguages);
+  // The code is the caller's to interpret: the module only reports it.
+  return raw;
 }
 
 /**
@@ -126,7 +122,7 @@ export function getPageLanguage(
  * @param history - The repository.
  * @param pages - The generated page file names.
  * @param meta - The META rows.
- * @param supportedLanguages - The site's declared languages.
+ * @param translationLanguages - The site's declared languages.
  * @param settings - The caller's detector and default, if any.
  * @returns The originals by slug, each with its language.
  */
@@ -134,20 +130,13 @@ export function getOriginalRecords(
   wikiGit: WikiGit,
   pages: readonly string[],
   meta: ReadonlyMap<string, WikiMetaRow>,
-  supportedLanguages: readonly string[],
   settings: WikiLanguageSettings = {},
 ): Map<string, WikiOriginalPage> {
   const records = new Map<string, WikiOriginalPage>();
   for (const page of pages) {
     records.set(getBasenameSlug(page), {
       page,
-      language: getPageLanguage(
-        wikiGit,
-        page,
-        meta.get(getBasenameSlug(page))?.language,
-        supportedLanguages,
-        settings,
-      ),
+      language: getPageLanguage(wikiGit, page, meta.get(getBasenameSlug(page))?.language, settings),
     });
   }
   return records;

@@ -17,7 +17,6 @@ export interface WikiMetaHost {
   getText(name: string): string;
 
   /** The languages the site declares. */
-  supportedLanguages: readonly string[];
 
   /** Pages never emitted as articles. */
   ungeneratedPages: ReadonlySet<string>;

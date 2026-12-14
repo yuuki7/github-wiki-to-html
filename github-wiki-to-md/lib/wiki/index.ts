@@ -16,8 +16,8 @@ import { buildSourceLinkIndex } from "./page-reading.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
 import { SPECIAL_PAGE_NAMES, type WikiSpecialPageName } from "./special.ts";
-import { type WikiConfig, resolveSettings } from "./config.ts";
-export type { WikiConfig } from "./config.ts";
+import type { WikiOptions } from "./options.ts";
+export type { WikiOptions } from "./options.ts";
 import type { WikiOutputHost } from "./output-host.ts";
 import type { WikiOutputContent } from "./write.ts";
 
@@ -44,9 +44,6 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** The site's default language. */
   readonly siteLanguage: string | null;
 
-  /** The languages the site declares. */
-  readonly supportedLanguages: readonly string[];
-
   /** The wiki's META.md, read and written by the build; null when none is used. */
   readonly metaPath: string | null;
 
@@ -67,8 +64,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   private constructor(
     wikiDirectory: string,
     wikiGit: WikiGit,
-    config: WikiConfig,
-    supported: string[],
+    options: WikiOptions,
     siteLanguage: string | null,
   ) {
     this.wikiGit = wikiGit;
@@ -76,20 +72,19 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
     // it is read; the option adds further pages the caller names.
     this.ungeneratedPages = new Set([
       ...SPECIAL_PAGE_NAMES,
-      ...(config.metaPath ? ["META"] : []),
-      ...(config.ungeneratedPages ?? []),
+      ...(options.metaPath ? ["META"] : []),
+      ...(options.ungeneratedPages ?? []),
     ]);
-    this.unlistedPages = new Set(config.unlistedPages ?? []);
-    this.ignoreMeta = config.ignoreMeta === true;
-    this.prevHead = config.prevHead ?? null;
+    this.unlistedPages = new Set(options.unlistedPages ?? []);
+    this.ignoreMeta = options.ignoreMeta === true;
+    this.prevHead = options.prevHead ?? null;
     this.siteLanguage = siteLanguage;
-    this.supportedLanguages = supported;
     // META.md is this project's extension, not GitHub Wiki's: it is read only
     // when the caller names it.
-    this.metaPath = config.metaPath ? path.resolve(config.metaPath) : null;
+    this.metaPath = options.metaPath ? path.resolve(options.metaPath) : null;
     this.metadata = new WikiMetaAccess(this);
-    this.detectLanguage = config.detectLanguage ?? null;
-    this.defaultLanguage = config.defaultLanguage ?? null;
+    this.detectLanguage = options.detectLanguage ?? null;
+    this.defaultLanguage = options.defaultLanguage ?? null;
   }
 
   /**
@@ -98,13 +93,12 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
    * @param options - The build's settings.
    * @returns The wiki.
    */
-  static async open(wikiDirectory: string, config: WikiConfig = {}): Promise<Wiki> {
+  static async open(wikiDirectory: string, options: WikiOptions = {}): Promise<Wiki> {
     // One absolute path, fixed at open time: a later change of the working
     // directory cannot change which repository this wiki reads.
     const absolutePath = path.resolve(wikiDirectory);
     const wikiGit = await WikiGit.open(absolutePath);
-    const { supported, siteLanguage } = resolveSettings(config);
-    return new Wiki(absolutePath, wikiGit, config, supported, siteLanguage);
+    return new Wiki(absolutePath, wikiGit, options, options.siteLanguage ?? null);
   }
 
   /** The wiki's HEAD commit id. */
@@ -168,9 +162,7 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
   /** The link routes of one language: where internal links to each page point. */
   getRoutes(language: string): WikiLinkRoutes {
     // Redirect rows are META.md's: with no META.md there is nothing to route.
-    return this.metaPath
-      ? getLanguageRoutes(this.getMeta(), language, this.supportedLanguages)
-      : new Map();
+    return this.metaPath ? getLanguageRoutes(this.getMeta(), language) : new Map();
   }
 
   // --- Metadata

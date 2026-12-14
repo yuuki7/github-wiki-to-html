@@ -231,7 +231,6 @@ test("a failing build writes nothing", async () => {
 
     const wiki = await openWiki(scratchDir, {
       siteLanguage: "en",
-      supportedLanguages: ["en", "ja"],
     });
     assert.throws(() => wiki.toMarkdown(), /collides with a language code/u);
     assert.deepEqual(fs.readdirSync(outDir), []);

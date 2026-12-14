@@ -157,7 +157,7 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
 
   // One language matrix over the originals, so each link can carry the
   // prefix of the language it is read in.
-  const originals = getOriginalRecords(host.wikiGit, pages, meta, host.supportedLanguages, {
+  const originals = getOriginalRecords(host.wikiGit, pages, meta, {
     detect: host.detectLanguage,
     default: host.defaultLanguage,
   });
@@ -165,7 +165,7 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   const languages = getActiveLanguages(versions, host.siteLanguage);
   verifyNoLanguageCollisions(originals, meta, languages);
   const redirects = redirectRows(host.metadata, pages, meta, originals);
-  const routes = getRoutesByLanguage(languages, versions, redirects, host.supportedLanguages);
+  const routes = getRoutesByLanguage(languages, versions, redirects);
   const rootNames = new Set(getRootEntries(host.wikiGit).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames, redirects };
 }

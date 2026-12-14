@@ -18,7 +18,6 @@ export interface WikiOutputHost {
   getCommitBounds(page: string): WikiCommitBounds;
 
   /** The languages the site declares. */
-  supportedLanguages: readonly string[];
 
   /** Pages kept out of the home list. */
   unlistedPages: ReadonlySet<string>;

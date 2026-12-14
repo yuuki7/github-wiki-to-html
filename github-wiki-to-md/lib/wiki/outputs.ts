@@ -4,7 +4,6 @@
  */
 
 import type { WikiMetaRow } from "../meta/index.ts";
-import { normalizeLanguage } from "../language.ts";
 import { getSlug } from "../slugs.ts";
 import { renderFrontMatter } from "./front-matter.ts";
 import type { WikiOutputHost } from "./output-host.ts";
@@ -15,11 +14,8 @@ import type { WikiOutputHost } from "./output-host.ts";
  * @param row - The redirect row.
  * @returns The YAML block, the opening `---` included.
  */
-export function renderRedirectFrontMatter(
-  host: Pick<WikiOutputHost, "supportedLanguages">,
-  row: WikiMetaRow,
-): string {
-  const language = normalizeLanguage(row.language, null, host.supportedLanguages) ?? row.language;
+export function renderRedirectFrontMatter(host: WikiOutputHost, row: WikiMetaRow): string {
+  const language = row.language;
   return renderFrontMatter({
     type: "redirect",
     title: row.title,
@@ -45,7 +41,7 @@ export function renderRedirectOutputs(
     if (row.redirectTo === null) {
       continue;
     }
-    const language = normalizeLanguage(row.language, null, host.supportedLanguages) ?? row.language;
+    const language = row.language;
     outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(host, row)}---\n\n`);
   }
   return outputs;

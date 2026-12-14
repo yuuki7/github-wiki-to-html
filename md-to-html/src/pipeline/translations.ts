@@ -7,12 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import {
-  isSafeSlug,
-  isSpecialPage,
-  normalizeLanguage,
-  getTitle,
-} from "@wikinder/github-wiki/format";
+import { isSafeSlug, isSpecialPage, getTitle } from "@wikinder/github-wiki/format";
 import type { PageEntry } from "./content.ts";
 import { rerouteLinks } from "./links.ts";
 
@@ -101,11 +96,11 @@ const readTranslationFiles = (
     if (!fs.statSync(languageDir).isDirectory()) {
       continue;
     }
-    const language = normalizeLanguage(entry, null, supportedLanguages);
+    // The language is the directory's name, as the site declares it:
+    // interpreting a code is the site's own business (src/i18n/).
+    const language =
+      supportedLanguages.length === 0 || supportedLanguages.includes(entry) ? entry : null;
     if (language === null) {
-      continue;
-    }
-    if (supportedLanguages.length > 0 && !supportedLanguages.includes(language)) {
       throw new Error(`translations: ${entry}/ names a language the site does not support`);
     }
     for (const name of fs.readdirSync(languageDir).sort()) {

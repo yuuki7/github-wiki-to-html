@@ -16,7 +16,6 @@ export interface WikiMetaSource {
   readonly ignoreMeta: boolean;
   readonly prevHead: string | null;
   readonly ungeneratedPages: ReadonlySet<string>;
-  readonly supportedLanguages: readonly string[];
 }
 
 /** The wiki's metadata file, as one object. */
@@ -43,10 +42,6 @@ export class WikiMetaAccess implements WikiMetaHost {
   /** The META.md path, or null. */
   get metaPath(): string | null {
     return this.#source.metaPath;
-  }
-
-  get supportedLanguages(): readonly string[] {
-    return this.#source.supportedLanguages;
   }
 
   get ungeneratedPages(): ReadonlySet<string> {

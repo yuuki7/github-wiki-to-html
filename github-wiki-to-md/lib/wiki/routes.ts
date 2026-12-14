@@ -4,7 +4,6 @@
  * @packageDocumentation
  */
 
-import { normalizeLanguage } from "../language.ts";
 import type { WikiMetaRow } from "../meta/index.ts";
 import type { WikiLinkRoutes } from "../markdown/index.ts";
 import { WikiError } from "./errors.ts";
@@ -84,14 +83,13 @@ export function verifyNoLanguageCollisions(
  * @param languages - The languages emitted.
  * @param versions - The version map.
  * @param meta - The META rows.
- * @param supportedLanguages - The declared languages.
+ * @param translationLanguages - The declared languages.
  * @returns Language to slug to the URL prefix its links use.
  */
 export function getRoutesByLanguage(
   languages: readonly string[],
   versions: ReadonlyMap<string, ReadonlyMap<string, boolean>>,
   meta: ReadonlyMap<string, WikiMetaRow>,
-  supportedLanguages: readonly string[],
 ): Map<string, WikiLinkRoutes> {
   const result = new Map<string, WikiLinkRoutes>();
   for (const language of languages) {
@@ -103,7 +101,7 @@ export function getRoutesByLanguage(
       if (row.redirectTo === null) {
         continue;
       }
-      const ownLanguage = normalizeLanguage(row.language, null, supportedLanguages);
+      const ownLanguage = row.language;
       routes.set(row.slug, ownLanguage === language ? "" : `/${language}`);
     }
     result.set(language, routes);
@@ -126,18 +124,17 @@ function getRoutePrefix(byLanguage: ReadonlyMap<string, boolean>, language: stri
  * reader's). Other pages sit at the root.
  * @param meta - The META.md rows.
  * @param language - The reading language.
- * @param supportedLanguages - The site's declared languages.
+ * @param translationLanguages - The site's declared languages.
  * @returns Slug to URL prefix.
  */
 export function getLanguageRoutes(
   meta: ReadonlyMap<string, WikiMetaRow>,
   language: string,
-  supportedLanguages: readonly string[],
 ): WikiLinkRoutes {
   const routes = new Map<string, string>();
   for (const row of meta.values()) {
     if (row.redirectTo !== null) {
-      const own = normalizeLanguage(row.language, null, supportedLanguages);
+      const own = row.language;
       routes.set(row.slug, own === language ? "" : `/${language}`);
     }
   }

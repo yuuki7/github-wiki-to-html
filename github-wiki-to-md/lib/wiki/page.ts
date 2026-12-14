@@ -24,7 +24,6 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   getRoutes(language: string): WikiLinkRoutes;
 
   /** The languages the site declares. */
-  readonly supportedLanguages: readonly string[];
 
   /** The wiki's repository history. */
   readonly wikiGit: WikiGit;
@@ -96,16 +95,10 @@ export function readPage(host: WikiPageHost, slug: string): WikiPage | undefined
   // META row's, a detector's, the default's -- or none.
   const language = isSpecialPage(slug)
     ? host.siteLanguage
-    : getPageLanguage(
-        host.wikiGit,
-        name,
-        host.getMetadata(slug)?.language,
-        host.supportedLanguages,
-        {
-          detect: host.detectLanguage,
-          default: host.defaultLanguage,
-        },
-      );
+    : getPageLanguage(host.wikiGit, name, host.getMetadata(slug)?.language, {
+        detect: host.detectLanguage,
+        default: host.defaultLanguage,
+      });
   return new WikiPage(host, slug, name, language);
 }
 

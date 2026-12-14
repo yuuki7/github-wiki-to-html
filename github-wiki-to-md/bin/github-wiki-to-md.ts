@@ -108,7 +108,6 @@ const wiki = await Wiki.open(paths.wiki, {
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,
-  supportedLanguages: site.languages,
   // No detector yet (an LLM-backed one is the plan): a page without a META
   // row falls back to the site's language.
   defaultLanguage: site.language,

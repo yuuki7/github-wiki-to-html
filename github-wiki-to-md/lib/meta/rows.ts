@@ -6,7 +6,7 @@
 
 import path from "node:path";
 import { type WikiCommitBounds, commitIsoTime } from "../git/index.ts";
-import { detectLanguage, normalizeLanguage } from "../language.ts";
+import { detectLanguage } from "../language.ts";
 import { getTitle } from "../slugs.ts";
 import type { WikiMetaHost } from "./host.ts";
 import type { WikiMetaRow } from "./row.ts";
@@ -107,7 +107,7 @@ function buildRow(host: WikiMetaHost, page: string, bounds?: WikiCommitBounds): 
     author: first.author,
     creationDate: commitTime(first),
     modifiedDate: commitTime(last),
-    language: detectLanguageOf(host.getText(page), host.supportedLanguages),
+    language: detectLanguageOf(host.getText(page)),
     redirectTo: null,
   };
 }
@@ -122,12 +122,12 @@ function commitTime(info: { time: Date }): string {
  * @param rows - The rows to write, sorted; no write when the file already matches.
  */
 
-// A language for a fresh row: detected from the text, normalized to the site's language form.
-
 /**
- * A language for a fresh row: detected from the text, normalized to the site's language form.
+ * A language for a fresh row: detected from the text, or English.
+ * @param text - The page's text.
+ * @returns The detector's code.
  */
-function detectLanguageOf(text: string, supported: readonly string[]): string {
+function detectLanguageOf(text: string): string {
   const raw = detectLanguage(text);
-  return normalizeLanguage(raw, text, supported) ?? "en";
+  return raw || "en";
 }
