@@ -57,30 +57,6 @@ export function getActiveLanguages(
 }
 
 /**
- * Refuses a page or alias slug that names an emitted language.
- * @param originals - The original pages.
- * @param meta - The META rows.
- * @param languages - The languages emitted.
- */
-export function verifyNoLanguageCollisions(
-  originals: ReadonlyMap<string, WikiOriginalPage>,
-  meta: ReadonlyMap<string, WikiMetaRow>,
-  languages: readonly string[],
-): void {
-  const codes = languages.map((code) => code.toLowerCase());
-  for (const slug of originals.keys()) {
-    if (codes.includes(slug.toLowerCase())) {
-      throw new WikiError(`page slug ${JSON.stringify(slug)} collides with a language code`);
-    }
-  }
-  for (const row of meta.values()) {
-    if (row.redirectTo !== null && codes.includes(row.slug.toLowerCase())) {
-      throw new WikiError(`alias slug ${JSON.stringify(row.slug)} collides with a language code`);
-    }
-  }
-}
-
-/**
  * The link routes of every emitted language.
  * @param languages - The languages emitted.
  * @param versions - The version map.
@@ -97,14 +73,21 @@ export function getRoutesByLanguage(
   for (const language of languages) {
     const routes = new Map<string, string>();
     for (const [slug, byLanguage] of versions) {
-      routes.set(slug, getRoutePrefix(byLanguage, language));
+      routes.set(slug, getRoutePrefix(slug, byLanguage, language, languages));
     }
     for (const row of meta.values()) {
       if (row.redirectTo === null) {
         continue;
       }
       const ownLanguage = toLanguageDirectory(row.language) ?? "";
-      routes.set(row.slug, ownLanguage === "" || ownLanguage === language ? "" : `/${language}`);
+      // A language-named alias has no root form (that URL is a home);
+      // its prefixed form serves in every language.
+      routes.set(
+        row.slug,
+        languages.includes(row.slug) || (ownLanguage !== "" && ownLanguage !== language)
+          ? `/${language}`
+          : "",
+      );
     }
     result.set(language, routes);
   }
@@ -113,11 +96,24 @@ export function getRoutesByLanguage(
 
 /**
  * The URL prefix of a page linked from this language: the language prefix for
- * a translation, empty for the original. A declared language with no version
- * throws (completeness is checked first); an undeclared one links the original.
+ * a translation, empty for the original. A language-named slug's original
+ * is prefixed with its own language, since the root URL is a home. An
+ * undeclared language links the original.
  */
-function getRoutePrefix(byLanguage: ReadonlyMap<string, boolean>, language: string): string {
-  return byLanguage.get(language) ? `/${language}` : "";
+function getRoutePrefix(
+  slug: string,
+  byLanguage: ReadonlyMap<string, boolean>,
+  language: string,
+  languages: readonly string[],
+): string {
+  if (byLanguage.get(language)) {
+    return `/${language}`;
+  }
+  if (languages.includes(slug)) {
+    const original = [...byLanguage].find(([, translation]) => !translation)?.[0];
+    return original ? `/${original}` : "";
+  }
+  return "";
 }
 
 /**

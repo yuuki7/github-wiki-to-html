@@ -164,23 +164,21 @@ test("invalid UTF-8 in a page is replaced, not fatal", async () => {
   }
 });
 
-test("a failing build writes nothing", async () => {
+test("a page whose slug is a language code exports and links prefixed", async () => {
   const scratchDir = scratch();
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
   try {
-    write(scratchDir, "Home.md", "Home.");
-    // A page whose slug is a language code: the route would be ambiguous.
+    write(scratchDir, "Home.md", "See [[en]].");
+    // Editors write what they write; /en is the English home's stub, so
+    // the article named "en" is linked under its language prefix.
     write(scratchDir, "en.md", "Named like a language.");
     commit(scratchDir, "initial");
 
-    const wiki = await openWiki(scratchDir, {
-      siteLanguage: "en",
-    });
-    assert.throws(() => wiki.toMarkdown(), /collides with a language code/u);
-    assert.deepEqual(fs.readdirSync(outDir), []);
+    const wiki = await openWiki(scratchDir, { siteLanguage: "en" });
+    const outputs = wiki.toMarkdown();
+    assert.match(outputs.get("en/en.md")?.toString() ?? "", /Named like a language/u);
+    assert.match(outputs.get("en/Home.md")?.toString() ?? "", /\[en\]\(\/en\/en\)/u);
   } finally {
     removeScratch(scratchDir);
-    fs.rmSync(outDir, { recursive: true, force: true });
   }
 });
 

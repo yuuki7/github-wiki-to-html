@@ -20,12 +20,7 @@ import {
   getOriginalRecords,
   getRootEntries,
 } from "./page-reading.ts";
-import {
-  getActiveLanguages,
-  getRoutesByLanguage,
-  verifyNoLanguageCollisions,
-  getVersionMap,
-} from "./routes.ts";
+import { getActiveLanguages, getRoutesByLanguage, getVersionMap } from "./routes.ts";
 import type { WikiLinkRoutes } from "./markdown/index.ts";
 import { toLanguageDirectory } from "./language.ts";
 
@@ -136,7 +131,6 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   });
   const versions = getVersionMap(originals);
   const languages = getActiveLanguages(versions, host.siteLanguage);
-  verifyNoLanguageCollisions(originals, meta, languages);
   const redirects = getRedirectRows(
     {
       metaFile: host.metaFile,

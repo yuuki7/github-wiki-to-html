@@ -206,15 +206,15 @@ test("a translation lives under its language", () => {
   }
 });
 
-test("a home wins its path over an article whose slug is a language code", () => {
+test("an article whose slug is a language code lives under its prefix", () => {
+  // Editors write what they write: /ja is the Japanese home, and the
+  // English article named "ja" is served at /en/ja, not dropped.
   assert.deepEqual(findRoute(table, ["ja"]), { type: "home", lang: "ja" });
-  // Only the ja translation and the en stub are checked here; the ar and
-  // de translations stand in the table-shape test below. The home's win
-  // is no reservation in the scheme: the stub points at the home's URL.
+  const original = findRoute(table, ["en", "ja"]);
+  assert.equal(original?.type, "article");
+  assert.equal(original?.lang, "en");
   assert.equal(findRoute(table, ["ja", "ja"])?.type, "article");
-  const stub = findRoute(table, ["en", "ja"]);
-  assert.equal(stub?.type, "stub");
-  assert.equal(stub?.type === "stub" ? stub.redirectTo : null, "/ja");
+  assert.equal(pageHref("en", "ja"), "/en/ja");
 });
 
 test("a redirect's root form serves its own language's version", () => {
@@ -358,7 +358,7 @@ test("the fixture table is exactly these routes", () => {
     "en/Ancien stub en",
     "en/Hello stub en",
     "en/Old-hello stub en",
-    "en/ja stub en",
+    "en/ja article en",
     "en/مرحبا article en",
     "en/日本語の記事 article en",
     "en/旧挨拶 article en",

@@ -3,7 +3,7 @@ import type { Route } from "./routes.ts";
 import { siteConfig as defaultSiteConfig } from "../site-config.ts";
 import type { ArticleEntry } from "../pipeline/content.ts";
 import type { SiteConfig } from "../site-config.ts";
-import { absoluteUrl, homeHref, pageHref } from "./urls.ts";
+import { absoluteUrl, escapeUrlPath, homeHref } from "./urls.ts";
 
 // Sitemap from the route table: the default home and one entry per article
 // slug, other languages as alternates; stubs and old names excluded.
@@ -26,21 +26,21 @@ export const buildSitemap = (
     alternates: { languages: homeLanguages },
   });
 
-  const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry }[]>();
-  for (const route of table.values()) {
+  const versionsBySlug = new Map<string, { lang: string; entry: ArticleEntry; path: string }[]>();
+  for (const [path, route] of table) {
     if (route.type === "article" && route.entry.data.type === "article") {
       const entry = route.entry as ArticleEntry;
       const versions = versionsBySlug.get(entry.data.slug) ?? [];
-      versions.push({ lang: route.lang, entry });
+      versions.push({ lang: route.lang, entry, path });
       versionsBySlug.set(entry.data.slug, versions);
     }
   }
 
   const groups = [...versionsBySlug.entries()].map(([slug, versions]) => {
-    const hrefOf = (version: { entry: ArticleEntry }): string =>
-      absoluteUrl(
-        pageHref(version.entry.data.language, slug, version.entry.data.translation ?? false),
-      );
+    // The route table is the truth about where a version lives; a
+    // language-named slug's original is prefixed there, not at the root.
+    const hrefOf = (version: { path: string }): string =>
+      absoluteUrl(`/${version.path.split("/").map(escapeUrlPath).join("/")}`);
 
     const original = versions.find((v) => !v.entry.data.translation);
     const base = original ?? versions[0];

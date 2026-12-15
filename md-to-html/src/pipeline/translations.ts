@@ -256,7 +256,16 @@ const getLinkRoutes = (
 ): Map<string, string> => {
   const routes = new Map<string, string>();
   for (const [slug, byLanguage] of versions) {
-    routes.set(slug, byLanguage.get(language) === true ? `/${language}` : "");
+    if (byLanguage.get(language) === true) {
+      routes.set(slug, `/${language}`);
+    } else if ([...byLanguage.keys()].includes(slug)) {
+      // A language-named slug's original is prefixed with its own
+      // language; the root URL is that language's home.
+      const original = [...byLanguage].find(([, translation]) => !translation)?.[0];
+      routes.set(slug, original ? `/${original}` : "");
+    } else {
+      routes.set(slug, "");
+    }
   }
   return routes;
 };
