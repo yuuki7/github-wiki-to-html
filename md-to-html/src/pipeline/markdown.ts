@@ -94,40 +94,87 @@ const headingText = (node: Element): string =>
     })
     .join("");
 
-// Math stays the text MathJax reads, delimiters included: as math nodes its
-// content is verbatim, and written back as $...$ or $$...$$. Without this,
-// Markdown would eat its backslashes before MathJax saw them.
-/** The Markdown node shape the math step walks. */
+// Math stays the text MathJax reads, verbatim: each math node becomes a
+// private-use placeholder while smart punctuation runs, then is written
+// back with the source's delimiters ($$...$$ is display, in a paragraph too).
+/** The Markdown node shape the math steps walk. */
 interface MdNode {
   type: string;
   value?: string | undefined;
   children?: MdNode[];
+  position?:
+    | { start: { offset?: number | undefined }; end: { offset?: number | undefined } }
+    | undefined;
 }
 
-const mathAsText = () => (tree: MdNode) => {
-  const walk = (node: MdNode): void => {
-    if (!node.children) {
-      return;
-    }
-    node.children = node.children.flatMap((child) => {
-      if (child.type === "inlineMath") {
-        return [{ type: "text", value: `$${child.value ?? ""}$` }];
+interface MathProtection {
+  protect: () => (tree: MdNode) => void;
+  restore: () => (tree: MdNode) => void;
+  found: () => boolean;
+}
+
+const mathProtection = (body: string): MathProtection => {
+  let marker = "\u{e000}";
+  while (body.includes(marker)) {
+    marker += "\u{e000}";
+  }
+  const placeholder = (index: number): string => `${marker}${index}\u{e001}`;
+  const pattern = new RegExp(`${marker}(\\d+)\u{e001}`, "gu");
+  const texts: string[] = [];
+
+  const protect = () => (tree: MdNode) => {
+    const walk = (node: MdNode): void => {
+      if (!node.children) {
+        return;
       }
-      if (child.type === "math") {
-        return [{ type: "text", value: `$$${child.value ?? ""}$$` }];
-      }
-      walk(child);
-      return [child];
-    });
+      node.children = node.children.map((child) => {
+        if (child.type === "inlineMath" || child.type === "math") {
+          const start = child.position?.start.offset;
+          const display =
+            child.type === "math" || (start !== undefined && body.startsWith("$$", start));
+          const delimiter = display ? "$$" : "$";
+          texts.push(`${delimiter}${child.value ?? ""}${delimiter}`);
+          return { type: "text", value: placeholder(texts.length - 1) };
+        }
+        walk(child);
+        return child;
+      });
+    };
+    walk(tree);
   };
-  walk(tree);
+
+  const restore = () => (tree: MdNode) => {
+    const walk = (node: MdNode): void => {
+      if (!node.children) {
+        return;
+      }
+      node.children = node.children.flatMap((child) => {
+        if (child.type !== "text" || child.value === undefined) {
+          walk(child);
+          return [child];
+        }
+        const parts = child.value.split(pattern);
+        if (parts.length === 1) {
+          return [child];
+        }
+        return parts
+          .map((part, index) => (index % 2 === 1 ? (texts[Number(part)] ?? "") : part))
+          .filter((part) => part !== "")
+          .map((part) => ({ type: "text", value: part }));
+      });
+    };
+    walk(tree);
+  };
+
+  return { protect, restore, found: () => texts.length > 0 };
 };
 
 // Tags whose text is not prose math; code-math is detected separately.
 const nonMathTags = new Set(["pre", "code", "script", "style"]);
 
-// Math forms to detect; inline $...$ stays on one line so stray dollar
-// amounts pair up less often.
+// Math forms to detect in text the parser did not read as math (raw
+// HTML); Markdown math is known from its nodes. Inline $...$ stays on
+// one line so stray dollar amounts pair up less often.
 const mathTextPattern = /\$[^$\n]+\$|\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/u;
 
 // Code-math shape: a <code> whose neighbouring text ends and starts with
@@ -187,12 +234,14 @@ export const processMarkdown = async (
   body: string,
   assetDir: string,
 ): Promise<{ tree: Root; headings: Heading[]; hasMath: boolean }> => {
+  const math = mathProtection(body);
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkMath)
-    .use(mathAsText)
+    .use(math.protect)
     .use(remarkSmartypants, { dashes: "oldschool" })
+    .use(math.restore)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(tableWrap)
     .use(rehypeExpressiveCode, expressiveCodeOptions)
@@ -218,5 +267,5 @@ export const processMarkdown = async (
     });
   });
 
-  return { tree, headings, hasMath: hasMath(tree) };
+  return { tree, headings, hasMath: math.found() || hasMath(tree) };
 };

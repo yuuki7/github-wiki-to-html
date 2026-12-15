@@ -8,7 +8,6 @@ import type { ArticleMetaProps } from "../view/article-meta.ts";
 // An article's byline: author, dates, and for a translation the note with a
 // link to the original. Children sit at the date row's right end, where the
 // caller puts the AI launcher.
-
 export default function ArticleMeta({
   author,
   creationDate,

@@ -19,7 +19,7 @@ type WikiChildNode = WikiTree["childNode"];
 
 type WikiTextNode = WikiTree["textNode"];
 
-/** The URL prefix of each page, by slug, as linked from a page in one language. */
+/** A comment marker no block holds, so the stream can be split back apart. */
 function makeGapMarker(blocks: readonly string[]): string {
   let marker = "wikinder-gap";
   while (blocks.some((block) => block.includes(marker))) {
@@ -171,7 +171,7 @@ function getAnchorSnippet(inner: string, resolver: WikiLinkResolver): string {
 
 function getImageSnippet(inner: string, resolver: WikiLinkResolver): string {
   const [rawTarget, rawAlt] = getImageParts(inner);
-  const target = resolver.canonicalFileName(rawTarget);
+  const target = resolver.getCanonicalFileName(rawTarget);
   const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
   return `<img src="${escapeAttribute(target)}" alt="${escapeAttribute(alt)}">`;
 }

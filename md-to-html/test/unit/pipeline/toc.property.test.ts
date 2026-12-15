@@ -1,12 +1,12 @@
+// Contents-list properties over generated headings: exactly the admitted
+// headings (depths 2-4, never the footnotes), in order, each with its own
+// text, depth and fragment href.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
 import { tocItems } from "../../../src/pipeline/toc.ts";
 import type { Heading } from "../../../src/pipeline/markdown.ts";
-
-// Contents-list properties over generated headings: exactly the admitted
-// headings (depths 2-4, never the footnotes), in order, each with its own
-// text, depth and fragment href.
 
 const headingArb = fc.record({
   depth: fc.integer({ min: 0, max: 7 }),

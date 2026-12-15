@@ -6,7 +6,6 @@ import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";
 
 // One article page; redirects and stubs never reach this view.
-
 export default function ArticleView({
   entry,
   data,

@@ -13,11 +13,18 @@
   - `md-translations/` — Translated GFM by agents
   - `site.json` — Site metadata
 - `github-wiki-to-md/` — Wiki to GFM converter
+  - `README.md` — The `@wikinder/github-wiki` module's directory guide
   - `bin/github-wiki-to-md.ts`
+  - `docs/` — Generated API documentation (Markdown)
   - `lib/` — `@wikinder/github-wiki` module's source
   - `test/`
     - `fixtures/test-wiki/` — Test GitHub Wiki as submodule
     - `ruby/` — Gollum compatibility test
+  - `typedoc.config.ts` — API documentation settings
+- `lint/`
+  - `comment-rules.ts` — Local Oxlint rule: no detached comment blocks
+  - `comment-rules.test.ts` — The rule's unit tests
+  - `tsconfig.json` — TypeScript settings for `lint/`
 - `md-to-html/` — GFM to HTML converter
   - `src/` — Next.js source
   - `public/` — Static assets
@@ -29,8 +36,8 @@
   - `out/` — Built static site
 - `.gitignore` — Paths excluded from Git
 - `.gitmodules` — Submodule definition for `github-wiki-to-md/test/fixtures/test-wiki/`
-- `.oxfmtignore` — Paths Oxfmt leaves alone
-- `.pnpmfile.mjs` — pnpm install hook to redirect Stryker's TS to v6
+- `.oxfmtignore` — Oxfmt ignore list (empty: nothing is ignored)
+- `.pnpmfile.mjs` — pnpm install hook giving Stryker, TypeDoc and eslint-plugin-tsdoc their own TypeScript 6
 - `AGENTS.md` — Guidance for agents
 - `Gemfile` — Ruby dependencies
 - `Gemfile.lock` — Locked Ruby dependency versions
@@ -43,7 +50,7 @@
 - `package.json` — NPM dependencies
 - `pnpm-lock.yaml` — Locked NPM dependency versions
 - `pnpm-workspace.yaml` — pnpm workspace settings
-- `project.json` — Nx targets for TS
+- `project.json` — Nx targets for the workspace
 
 ## Usage
 
@@ -52,11 +59,13 @@ The tasks are Nx targets in each project's `project.json`; run them through Nx (
 - `pnpm exec nx setup workspace`
   Installs the NPM and Ruby dependencies.
 - `pnpm exec nx check md-to-html` / `pnpm exec nx check github-wiki-to-md`
-  Runs one project's linter and type checks.
-- `pnpm exec nx format md-to-html` / `pnpm exec nx format github-wiki-to-md`
-  Formats one project's TypeScript source.
-- `pnpm exec nx test md-to-html` / `pnpm exec nx test github-wiki-to-md`
-  Runs one project's unit tests.
+  Runs one project's linter, type and format checks, plus the workspace tooling check; the module's check also verifies the generated API documentation is fresh.
+- `pnpm exec nx check workspace`
+  Checks the workspace tooling: the lint rule (with its tests) and the root configuration files.
+- `pnpm exec nx format md-to-html` / `pnpm exec nx format github-wiki-to-md` / `pnpm exec nx format workspace`
+  Formats one project's source and configuration files, or the workspace tooling and root configuration files.
+- `pnpm exec nx test md-to-html` / `pnpm exec nx test github-wiki-to-md` / `pnpm exec nx test workspace`
+  Runs one project's unit tests, or the lint rule's tests.
   - `… test-changed <project>`
     Runs only the unit tests affected by the files changed since HEAD (a loop accelerator, not a gate).
   - `… test-coverage <project>`
@@ -79,6 +88,8 @@ The tasks are Nx targets in each project's `project.json`; run them through Nx (
   Converts the wiki, then builds the site.
 - `pnpm exec nx server md-to-html`
   Starts the preview server.
+- `pnpm exec nx docs github-wiki-to-md`
+  Regenerates the API documentation in `github-wiki-to-md/docs/` from the package's exports.
 - `pnpm exec nx check-exports workspace`
   Checks the workspace for unused files, exports and dependencies.
 

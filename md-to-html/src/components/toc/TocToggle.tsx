@@ -5,7 +5,6 @@ import { useFrame } from "../frame/FrameContext";
 
 // The menu control at a page title's head, shown only where the menu has no
 // place in the layout.
-
 export default function TocToggle({ label }: { label: string }) {
   const { drawerOpen, setDrawerOpen, tocToggleShown } = useFrame();
   return (

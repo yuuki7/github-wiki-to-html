@@ -10,8 +10,17 @@ forgotten there.
 
 | Type Alias | Description |
 | ------ | ------ |
-| [ArticleData](type-aliases/ArticleData.md) | One article's front matter, as parsed. |
-| [PageData](type-aliases/PageData.md) | One content file's front matter, by page type. |
+| [WikiArticleData](type-aliases/WikiArticleData.md) | One article's front matter, as parsed. |
+| [WikiPageData](type-aliases/WikiPageData.md) | One content file's front matter, by page type. |
+
+## Variables
+
+| Variable | Description |
+| ------ | ------ |
+| [articleSchema](variables/articleSchema.md) | The front matter of one article. |
+| [pageSchema](variables/pageSchema.md) | The front matter of one content file, by page type. |
+| [redirectSchema](variables/redirectSchema.md) | The front matter of one redirect. |
+| [specialSchema](variables/specialSchema.md) | The front matter of one special page. |
 
 ## Functions
 

@@ -3,15 +3,17 @@ import { test } from "vitest";
 import { type UiStrings, getAiStrings, getUiStrings } from "../../../src/i18n/ui.ts";
 import { defaultLanguage, supportedLanguages } from "../../../src/site-config.ts";
 
-// The compared subset of UiStrings as plain data, its two functions
-// called on a fixed name; the rest are outside this snapshot.
-const snapshot = (ui: UiStrings) => ({
+// UiStrings as plain data, its two functions called on a fixed name.
+// The Record type makes the list exhaustive: a new string that is not
+// added here fails the type check instead of escaping the comparison.
+const snapshot = (ui: UiStrings): Record<keyof UiStrings, string> => ({
   editPage: ui.editPage,
   editPageFrom: ui.editPageFrom("Japanese"),
   byline: ui.byline,
   translationNotice: ui.translationNotice("Japanese"),
   originalArticle: ui.originalArticle,
   redirect: ui.redirect,
+  notFound: ui.notFound,
   contents: ui.contents,
   close: ui.close,
   aiSummarize: ui.aiSummarize,
@@ -19,6 +21,15 @@ const snapshot = (ui: UiStrings) => ({
   aiSend: ui.aiSend,
   aiError: ui.aiError,
   aiMessage: ui.aiMessage,
+  aiFloat: ui.aiFloat,
+  aiDock: ui.aiDock,
+  aiFullscreen: ui.aiFullscreen,
+  aiMinimize: ui.aiMinimize,
+  errorTitle: ui.errorTitle,
+  errorRetry: ui.errorRetry,
+  speakerUser: ui.speakerUser,
+  speakerAssistant: ui.speakerAssistant,
+  skipToContent: ui.skipToContent,
 });
 
 test("getUiStrings gives every supported language a complete set of strings", () => {

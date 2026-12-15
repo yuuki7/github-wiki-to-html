@@ -6,6 +6,11 @@
 
 import { getSlug } from "../slugs.ts";
 
+/** A META.md label: unlisted, unpublished, or none. No other value is read. */
+export type WikiLabel = "" | "unlisted" | "unpublished";
+
+const knownLabels: ReadonlySet<string> = new Set(["", "unlisted", "unpublished"]);
+
 /** One row of META.md: a page or old name, with author, dates, language and redirect target. */
 export interface WikiMetaRow {
   /** The row's page name, as a slug. */
@@ -29,11 +34,10 @@ export interface WikiMetaRow {
   /** The current title this old name redirects to, or null. */
   redirectTo: string | null;
 
-  /** The application's label for the page (opaque here): unlisted, unpublished, or any identifier. */
-  label: string;
+  /** The page's label: unlisted, unpublished, or none. */
+  label: WikiLabel;
 }
 
-/** What the sync needs from the wiki: history queries, page text and build settings. */
 // The column names are the front matter's key style: one vocabulary for the
 // table and the pages it describes.
 export const META_HEADERS = [
@@ -47,7 +51,9 @@ export const META_HEADERS = [
 ] as const;
 
 /**
- * Escapes a value for one META.md table cell.
+ * Escapes a value for one META.md table cell. The round trip is not
+ * reversible: newlines flatten to spaces and the ends trim, so a value
+ * that held either reads back changed.
  * @param text - The raw value.
  * @returns The value as one cell: pipes and backslashes escaped, newlines flattened.
  */
@@ -60,7 +66,7 @@ export function escapeCell(text: string | null | undefined): string {
 }
 
 /**
- * Splits a table line into cells, undressing the backslash escapes.
+ * Splits a table line into cells, undoing the backslash escapes.
  * @param line - One table line.
  * @returns Its cells, trimmed.
  */
@@ -136,17 +142,6 @@ export function parseRow(line: string, lineNumber?: number): WikiMetaRow | null 
   if (title === "") {
     throw new Error(`META.md: row with an empty [[]] cell${location}`);
   }
-  const redirectCell = (cells[5] ?? "").trim();
-  let redirectTo: string | null = null;
-  if (redirectCell !== "") {
-    if (!redirectCell.startsWith("[[") || !redirectCell.endsWith("]]")) {
-      throw new Error(`META.md: redirect row without a [[Title]] target${location}`);
-    }
-    redirectTo = redirectCell.slice(2, -2).trim();
-    if (redirectTo === "") {
-      throw new Error(`META.md: redirect row with an empty [[]] target${location}`);
-    }
-  }
   return {
     slug: getSlug(title),
     title,
@@ -154,9 +149,36 @@ export function parseRow(line: string, lineNumber?: number): WikiMetaRow | null 
     creationDate: cells[2] ?? "",
     modifiedDate: cells[3] ?? "",
     language: cells[4] ?? "",
-    redirectTo,
-    label: cells[6] ?? "",
+    redirectTo: getRedirectTarget(cells[5] ?? "", location),
+    label: getLabel(cells[6] ?? "", location),
   };
+}
+
+/** A redirect cell's target title, or null for an article row. */
+function getRedirectTarget(cell: string, location: string): string | null {
+  const redirectCell = cell.trim();
+  if (redirectCell === "") {
+    return null;
+  }
+  if (!redirectCell.startsWith("[[") || !redirectCell.endsWith("]]")) {
+    throw new Error(`META.md: redirect row without a [[Title]] target${location}`);
+  }
+  const redirectTo = redirectCell.slice(2, -2).trim();
+  if (redirectTo === "") {
+    throw new Error(`META.md: redirect row with an empty [[]] target${location}`);
+  }
+  return redirectTo;
+}
+
+/** A label cell, refused when it is not one of the known labels. */
+function getLabel(label: string, location: string): WikiLabel {
+  if (!knownLabels.has(label)) {
+    throw new Error(
+      `META.md: unknown label ${JSON.stringify(label)}${location}; ` +
+        `a label is "unlisted", "unpublished" or empty`,
+    );
+  }
+  return label as WikiLabel;
 }
 
 export const metaTableHeader = [

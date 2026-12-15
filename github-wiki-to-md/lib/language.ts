@@ -8,7 +8,7 @@
 export type WikiLanguageDetector = (text: string) => string;
 
 /** The language a value falls back to when it cannot name a directory. */
-export const undeterminedLanguage = "und";
+const undeterminedLanguage = "und";
 
 /**
  * The format of a language directory name: alphanumeric subtags joined by
@@ -17,6 +17,9 @@ export const undeterminedLanguage = "und";
  */
 const languageNamePattern = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u;
 const maxLanguageNameLength = 64;
+
+/** Values already warned about: one warning per bad value. */
+const warnedLanguages = new Set<string>();
 
 /**
  * A language value as a directory name, or `und`: the format is the allowlist,
@@ -33,9 +36,13 @@ export function toLanguageDirectory(language: string | null | undefined): string
     return language;
   }
 
-  // Public editors write these; the build goes on, and the value is reported.
-  console.warn(
-    `language ${JSON.stringify(language)} is not a usable language directory name; using "${undeterminedLanguage}"`,
-  );
+  // Public editors write these; the build goes on, and the value is
+  // reported -- once, however many pages carry it.
+  if (!warnedLanguages.has(language)) {
+    warnedLanguages.add(language);
+    console.warn(
+      `language ${JSON.stringify(language)} is not a usable language directory name; using "${undeterminedLanguage}"`,
+    );
+  }
   return undeterminedLanguage;
 }

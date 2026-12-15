@@ -9,7 +9,6 @@ import { routeView } from "../../page-data/route-view";
 // The one root layout, over every path. Layout, metadata and page each read
 // the route view -- language, head and frame -- so they cannot disagree, and
 // the frame stays in place across pages and languages.
-
 export default async function Layout({
   children,
   params,

@@ -1,3 +1,6 @@
+// The page data's data-only cores over a fixture collection: originals,
+// a translation, an unlisted article, the Home specials, and a redirect.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { articleRelations } from "../../../src/page-data/article-relations.ts";
@@ -8,12 +11,10 @@ import { site } from "../../../src/site-config.ts";
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 
-// The page data's data-only cores over a fixture collection: originals,
-// a translation, an unlisted article, the Home specials, and a redirect.
-
 const entry = (id: string, data: PageEntry["data"]): PageEntry => ({
   id,
   filePath: `${id}.md`,
+  assetDir: id.split("/")[0] ?? ".",
   data,
   body: "Body.",
 });

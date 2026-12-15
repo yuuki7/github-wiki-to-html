@@ -4,8 +4,8 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaRow } from "./meta/index.ts";
-import { absorbRenames, pruneCollidingAliases, resolveRedirectRows } from "./meta/index.ts";
+import type { WikiMetaRow } from "./meta/row.ts";
+import { absorbRenames, pruneCollidingAliases, resolveRedirectRows } from "./meta/redirects.ts";
 import { getTitle } from "./slugs.ts";
 import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
 
@@ -21,7 +21,7 @@ export interface WikiRedirectSource {
  * -- the old names of the rename history, as rows that are never written. A
  * name claimed twice is dropped with a warning.
  */
-export function redirectRows(
+export function getRedirectRows(
   host: WikiRedirectSource,
   pages: readonly string[],
   meta: ReadonlyMap<string, WikiMetaRow>,

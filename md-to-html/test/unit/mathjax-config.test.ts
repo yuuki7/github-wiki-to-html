@@ -1,10 +1,10 @@
-import assert from "node:assert/strict";
-import { test } from "vitest";
-import { mathJaxConfig } from "../../src/mathjax-config.ts";
-
 // The MathJax configuration the typesetting component puts on
 // window.MathJax before loading the library: the contract the browser
 // test exercises, stated here as data.
+
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import { mathJaxConfig } from "../../src/mathjax-config.ts";
 
 test("the configuration states the site's mathematics contract", () => {
   // The component typesets each page itself, after hydration;

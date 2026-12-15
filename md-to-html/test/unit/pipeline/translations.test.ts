@@ -1,18 +1,17 @@
+// The translations directory becomes entries beside the originals: the
+// original's metadata, the translation's language and title, and its links
+// re-routed. The fixtures are built here; no data/md is read.
+
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "vitest";
-import type { WikiArticleData } from "@wikinder/github-wiki/schema";
-import type { PageEntry } from "../../../src/pipeline/content.ts";
+import type { ArticleData, PageEntry } from "../../../src/pipeline/content.ts";
 import { readTranslations } from "../../../src/pipeline/translations.ts";
 
-// The translations directory becomes entries beside the originals: the
-// original's metadata, the translation's language and title, and its links
-// re-routed. The fixtures are built here; no data/md is read.
-
 const article = (language: string, slug: string): PageEntry => {
-  const data: WikiArticleData = {
+  const data: ArticleData = {
     type: "article",
     title: slug,
     slug,
@@ -21,12 +20,19 @@ const article = (language: string, slug: string): PageEntry => {
     modified_date: "2025-01-01T00:00:00Z",
     language,
   };
-  return { id: `${language}/${slug}`, filePath: `${language}/${slug}.md`, data, body: "" };
+  return {
+    id: `${language}/${slug}`,
+    filePath: `${language}/${slug}.md`,
+    assetDir: language,
+    data,
+    body: "",
+  };
 };
 
 const special = (language: string, slug: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: { type: "special", title: slug, slug, language },
   body: "",
 });
@@ -65,6 +71,9 @@ test("a translation becomes an entry beside its original", () => {
       assert.equal(translated.data.language, "ja");
       assert.equal(translated.data.original_language, "en");
       assert.equal(translated.data.translation, true);
+      // Its images resolve in the original's directory, where the
+      // converter copied the assets, not beside the translation file.
+      assert.equal(translated.assetDir, "en");
       // The original's metadata is inherited.
       assert.equal(translated.data.author, "fixture");
       // Bear exists in ja, so its link is rerouted; Apple does not.
@@ -79,6 +88,7 @@ test("a translated special page is a special entry", () => {
     const entries = readTranslations(dir, originals, languages, "en");
     assert.equal(entries[0]?.data.type, "special");
     assert.equal(entries[0]?.data.language, "ja");
+    assert.equal(entries[0]?.assetDir, "en");
   });
 });
 
@@ -131,3 +141,120 @@ for (const refusal of refusals) {
     });
   });
 }
+
+test("a translation directory named by a region variant is read as its language", () => {
+  const declared = ["en", "ja", "zh", "zh-hant"];
+  const mixed = [...originals, article("ja", "Sakura")];
+  withTranslations({ "zh-TW/Bear.md": "熊。", "en-US/Sakura.md": "Cherry." }, (dir) => {
+    const entries = readTranslations(dir, mixed, declared, "en");
+    assert.deepEqual(entries.map((entry) => entry.id).sort(), ["en/Sakura", "zh-hant/Bear"]);
+  });
+});
+
+// Originals in more than one language: a link to a page whose original is
+// in the reading language goes to the root, never to a prefixed form that
+// only a translation would serve.
+test("links to an original in the reading language take no prefix", () => {
+  const mixed = [article("en", "Bear"), article("ja", "Target"), special("en", "Home")];
+  withTranslations(
+    {
+      "ja/Bear.md": "See [Target](/Target) and [Bear](/Bear).",
+      "en/Target.md": "See [Bear](/Bear) and [Target](/Target).",
+    },
+    (dir) => {
+      const entries = readTranslations(dir, mixed, languages, "en");
+      const jaBear = entries.find((entry) => entry.id === "ja/Bear");
+      assert.match(jaBear?.body ?? "", /\[Target\]\(\/Target\)/u);
+      assert.match(jaBear?.body ?? "", /\[Bear\]\(\/ja\/Bear\)/u);
+      const enTarget = entries.find((entry) => entry.id === "en/Target");
+      assert.match(enTarget?.body ?? "", /\[Bear\]\(\/Bear\)/u);
+      assert.match(enTarget?.body ?? "", /\[Target\]\(\/en\/Target\)/u);
+    },
+  );
+});
+
+test("a translation whose file name is decomposed (NFD) is found", () => {
+  const composed = "Cañon";
+  const decomposed = composed.normalize("NFD");
+  assert.notEqual(decomposed, composed);
+  withTranslations({ [`ja/${decomposed}.md`]: "翻訳。" }, (dir) => {
+    const entries = readTranslations(dir, [article("en", composed)], languages, "en");
+    assert.equal(entries[0]?.id, `ja/${composed}`);
+  });
+});
+
+test("two files for one translation are refused, however spelled", () => {
+  const declared = ["en", "ja", "zh", "zh-hant"];
+  // Directories that interpret to one language.
+  withTranslations({ "zh-Hant/Bear.md": "熊。", "zh-hant/Bear.md": "熊。" }, (dir) => {
+    assert.throws(() => readTranslations(dir, originals, declared, "en"), /duplicate translation/u);
+  });
+  // File names that normalize to one slug.
+  const composed = "Cañon";
+  withTranslations(
+    { [`ja/${composed}.md`]: "翻訳。", [`ja/${composed.normalize("NFD")}.md`]: "翻訳。" },
+    (dir) => {
+      assert.throws(
+        () => readTranslations(dir, [article("en", composed)], languages, "en"),
+        /duplicate translation/u,
+      );
+    },
+  );
+});
+
+test("a special translation with no original special is refused", () => {
+  withTranslations({ "ja/Home.md": "ホーム。" }, (dir) => {
+    assert.throws(
+      () => readTranslations(dir, [article("en", "Bear")], languages, "en"),
+      /has no original page/u,
+    );
+  });
+});
+
+test("a special translation inherits the original's label", () => {
+  const unpublishedHome: PageEntry = {
+    id: "en/Home",
+    filePath: "en/Home.md",
+    assetDir: "en",
+    data: { type: "special", title: "Home", slug: "Home", language: "en", label: "unpublished" },
+    body: "",
+  };
+  withTranslations({ "ja/Home.md": "ホーム。" }, (dir) => {
+    const entries = readTranslations(dir, [unpublishedHome], languages, "en");
+    assert.equal(entries[0]?.data.type, "special");
+    assert.equal(entries[0]?.data.type === "special" ? entries[0].data.label : null, "unpublished");
+  });
+});
+
+test("a slug shared by a redirect and an article translates the article", () => {
+  const redirectEntry: PageEntry = {
+    id: "en/Bear",
+    filePath: "en/Bear-redirect.md",
+    assetDir: "en",
+    data: {
+      type: "redirect",
+      title: "Bear",
+      slug: "Bear",
+      target_slug: "Apple",
+      language: "en",
+    },
+    body: "",
+  };
+  withTranslations({ "ja/Bear.md": "くま。" }, (dir) => {
+    const entries = readTranslations(dir, [...originals, redirectEntry], languages, "en");
+    assert.equal(entries[0]?.data.type, "article");
+    assert.equal(entries[0]?.data.type === "article" ? entries[0].data.author : null, "fixture");
+  });
+});
+
+test("links to an unpublished page take no translation prefix", () => {
+  const draft: PageEntry = {
+    ...article("en", "Draft"),
+    data: { ...article("en", "Draft").data, label: "unpublished" } as ArticleData,
+  };
+  withTranslations({ "ja/Draft.md": "下書き。", "ja/Bear.md": "See [Draft](/Draft)." }, (dir) => {
+    const entries = readTranslations(dir, [...originals, draft], languages, "en");
+    const jaBear = entries.find((entry) => entry.id === "ja/Bear");
+    assert.match(jaBear?.body ?? "", /\[Draft\]\(\/Draft\)/u);
+  });
+});

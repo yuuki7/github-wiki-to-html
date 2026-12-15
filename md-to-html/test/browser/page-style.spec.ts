@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
-import { computed, near, rgbOf } from "./layout-helpers";
-
 // Design defaults pinned as rendered: Tailwind root type, the
 // typography plugin's prose scale, and the site's own date-row and
 // frame measures.
+
+import { expect, test } from "@playwright/test";
+import { computed, near, rgbOf } from "./layout-helpers";
 
 test("the root type is 16px in the default stack, at a 1.5 line height", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });

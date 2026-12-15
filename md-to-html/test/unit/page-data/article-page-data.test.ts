@@ -1,17 +1,16 @@
+// The article page's model over a fixture collection: what head, shell
+// and page are assembled from, with no generated content behind it.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { buildArticlePageDataFull } from "../../../src/page-data/article-page-data.ts";
 import { getUiStrings } from "../../../src/i18n/ui.ts";
 import { absoluteUrl, pageHref } from "../../../src/routing/urls.ts";
-import type { PageEntry } from "../../../src/pipeline/content.ts";
-import type { WikiArticleData } from "@wikinder/github-wiki/schema";
+import type { ArticleData, PageEntry } from "../../../src/pipeline/content.ts";
 
-// The article page's model over a fixture collection: what head, shell
-// and page are assembled from, with no generated content behind it.
-
-const article = (id: string, extra: Partial<WikiArticleData> = {}): PageEntry => {
+const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;
-  const data: WikiArticleData = {
+  const data: ArticleData = {
     type: "article",
     title: name,
     slug: name,
@@ -21,7 +20,13 @@ const article = (id: string, extra: Partial<WikiArticleData> = {}): PageEntry =>
     language: "en",
     ...extra,
   };
-  return { id, filePath: `${id}.md`, data, body: "## A heading\n\nText." };
+  return {
+    id,
+    filePath: `${id}.md`,
+    assetDir: id.split("/")[0] ?? ".",
+    data,
+    body: "## A heading\n\nText.",
+  };
 };
 
 const original = article("en/Bear");
@@ -34,6 +39,7 @@ const translation = article("ja/Bear", {
 const oldBear: PageEntry = {
   id: "en/Old-bear",
   filePath: "en/Old-bear.md",
+  assetDir: "en",
   data: {
     type: "redirect",
     title: "Old bear",
@@ -85,6 +91,7 @@ test("a non-article, non-redirect entry is refused", async () => {
   const special: PageEntry = {
     id: "en/About",
     filePath: "en/About.md",
+    assetDir: "en",
     data: { type: "special", title: "About", slug: "About", language: "en" },
     body: "",
   };

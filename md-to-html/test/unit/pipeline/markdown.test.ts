@@ -296,3 +296,32 @@ test("fourth- to sixth-level headings render with their slugs", async () => {
     assert.equal(heading!.properties?.id, slug, tag);
   }
 });
+
+test("smart punctuation does not reach into math", async () => {
+  const cases: [string, string][] = [
+    ["$f'(x) -- g''(x)$", "$f'(x) -- g''(x)$"],
+    ["$x \\text{...}$", "$x \\text{...}$"],
+    ['Prose -- "quoted", and $a -- b$ math...', "Prose – “quoted”, and $a -- b$ math…"],
+    // Quotes around math still read as quotes around a word.
+    ['"$x$"', "“$x$”"],
+  ];
+  for (const [input, expected] of cases) {
+    const { tree, hasMath } = await processMarkdown(input, process.cwd());
+    assert.equal(textOf(tree), expected, input);
+    assert.equal(hasMath, true, input);
+  }
+});
+
+test("display math inside a paragraph keeps its display delimiters", async () => {
+  const { tree, hasMath } = await processMarkdown("Before $$x^2$$ after.", process.cwd());
+  assert.equal(textOf(tree), "Before $$x^2$$ after.");
+  assert.equal(hasMath, true);
+  const block = await processMarkdown("$$\nx^2\n$$", process.cwd());
+  assert.equal(textOf(block.tree), "$$x^2$$");
+});
+
+test("a page whose only math spans lines still loads MathJax", async () => {
+  const { tree, hasMath } = await processMarkdown("$x +\ny$", process.cwd());
+  assert.equal(textOf(tree), "$x +\ny$");
+  assert.equal(hasMath, true);
+});

@@ -3,9 +3,9 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaRow } from "./meta/index.ts";
+import type { WikiMetaRow } from "./meta/row.ts";
 import { getSlug } from "./slugs.ts";
-import { toLanguageDirectory, undeterminedLanguage } from "./language.ts";
+import { toLanguageDirectory } from "./language.ts";
 import { renderFrontMatter } from "./front-matter.ts";
 
 /**
@@ -15,7 +15,8 @@ import { renderFrontMatter } from "./front-matter.ts";
  * @returns The YAML block, the opening `---` included.
  */
 export function renderRedirectFrontMatter(row: WikiMetaRow): string {
-  const language = toLanguageDirectory(row.language) ?? undeterminedLanguage;
+  // Empty stays no language; an unusable value becomes "und".
+  const language = toLanguageDirectory(row.language) ?? "";
   return renderFrontMatter({
     type: "redirect",
     title: row.title,
@@ -38,8 +39,9 @@ export function renderRedirectOutputs(meta: ReadonlyMap<string, WikiMetaRow>): M
     if (row.redirectTo === null) {
       continue;
     }
-    const language = toLanguageDirectory(row.language) ?? undeterminedLanguage;
-    outputs.set(`${language}/${row.slug}.md`, `${renderRedirectFrontMatter(row)}---\n\n`);
+    const language = toLanguageDirectory(row.language);
+    const directory = language ? `${language}/` : "";
+    outputs.set(`${directory}${row.slug}.md`, `${renderRedirectFrontMatter(row)}---\n\n`);
   }
   return outputs;
 }

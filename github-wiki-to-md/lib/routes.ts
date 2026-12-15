@@ -4,7 +4,8 @@
  * @packageDocumentation
  */
 
-import type { WikiMetaRow } from "./meta/index.ts";
+import type { WikiMetaRow } from "./meta/row.ts";
+import { toLanguageDirectory } from "./language.ts";
 import type { WikiLinkRoutes } from "./markdown/index.ts";
 import { WikiError } from "./errors.ts";
 import { getBasenameSlug, type WikiOriginalPage } from "./page-reading.ts";
@@ -48,8 +49,9 @@ export function getActiveLanguages(
       languages.add(language);
     }
   }
-  if (siteLanguage) {
-    languages.add(siteLanguage);
+  const site = toLanguageDirectory(siteLanguage);
+  if (site) {
+    languages.add(site);
   }
   return [...languages].sort();
 }
@@ -101,8 +103,8 @@ export function getRoutesByLanguage(
       if (row.redirectTo === null) {
         continue;
       }
-      const ownLanguage = row.language;
-      routes.set(row.slug, ownLanguage === language ? "" : `/${language}`);
+      const ownLanguage = toLanguageDirectory(row.language) ?? "";
+      routes.set(row.slug, ownLanguage === "" || ownLanguage === language ? "" : `/${language}`);
     }
     result.set(language, routes);
   }
@@ -134,8 +136,8 @@ export function getLanguageRoutes(
   const routes = new Map<string, string>();
   for (const row of meta.values()) {
     if (row.redirectTo !== null) {
-      const own = row.language;
-      routes.set(row.slug, own === language ? "" : `/${language}`);
+      const own = toLanguageDirectory(row.language) ?? "";
+      routes.set(row.slug, own === "" || own === language ? "" : `/${language}`);
     }
   }
   return routes;

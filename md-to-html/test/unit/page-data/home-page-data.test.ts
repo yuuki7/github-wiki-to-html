@@ -1,18 +1,17 @@
+// The home page's model over a fixture collection: the listing, the
+// alternates and the rendered home and footer, with no generated
+// content behind it.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { buildHomePageData } from "../../../src/page-data/home-page-data.ts";
 import { getUiStrings } from "../../../src/i18n/ui.ts";
 import { absoluteUrl, homeHref } from "../../../src/routing/urls.ts";
-import type { PageEntry } from "../../../src/pipeline/content.ts";
-import type { WikiArticleData } from "@wikinder/github-wiki/schema";
+import type { ArticleData, PageEntry } from "../../../src/pipeline/content.ts";
 
-// The home page's model over a fixture collection: the listing, the
-// alternates and the rendered home and footer, with no generated
-// content behind it.
-
-const article = (id: string, extra: Partial<WikiArticleData> = {}): PageEntry => {
+const article = (id: string, extra: Partial<ArticleData> = {}): PageEntry => {
   const name = id.split("/")[1] ?? id;
-  const data: WikiArticleData = {
+  const data: ArticleData = {
     type: "article",
     title: name,
     slug: name,
@@ -22,12 +21,13 @@ const article = (id: string, extra: Partial<WikiArticleData> = {}): PageEntry =>
     language: "en",
     ...extra,
   };
-  return { id, filePath: `${id}.md`, data, body: "Body." };
+  return { id, filePath: `${id}.md`, assetDir: id.split("/")[0] ?? ".", data, body: "Body." };
 };
 
 const home = (language: string, body: string): PageEntry => ({
   id: `${language}/Home`,
   filePath: `${language}/Home.md`,
+  assetDir: language,
   data: { type: "special", title: "Home", slug: "Home", language },
   body,
 });
@@ -35,6 +35,7 @@ const home = (language: string, body: string): PageEntry => ({
 const footer = (language: string, body: string): PageEntry => ({
   id: `${language}/_Footer`,
   filePath: `${language}/_Footer.md`,
+  assetDir: language,
   data: { type: "special", title: "Footer", slug: "_Footer", language },
   body,
 });
@@ -84,4 +85,17 @@ test("the home page model renders the language's home and footer", async () => {
 test("a translated home names the original language in its edit label", async () => {
   const data = await buildHomePageData([...entries, home("ja", "ホーム")], "ja");
   assert.notEqual(data.footer.editLabel, getUiStrings("ja").editPage);
+});
+
+test("an unpublished home special is not rendered", async () => {
+  const unpublishedHome: PageEntry = {
+    id: "en/Home",
+    filePath: "en/Home.md",
+    assetDir: "en",
+    data: { type: "special", title: "Home", slug: "Home", language: "en", label: "unpublished" },
+    body: "Draft home",
+  };
+  const withoutHome = entries.filter((entry) => entry.id !== "en/Home");
+  const data = await buildHomePageData([...withoutHome, unpublishedHome], "en");
+  assert.equal(data.body, undefined);
 });

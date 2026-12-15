@@ -1,17 +1,18 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": [
-      "{projectRoot}/**/*",
-      "sharedGlobals"
-    ],
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/pnpm-lock.yaml",
       "{workspaceRoot}/pnpm-workspace.yaml",
       "{workspaceRoot}/nx.json",
       "{workspaceRoot}/oxlint.json",
-      "{workspaceRoot}/knip.json"
+      "{workspaceRoot}/knip.json",
+      "{workspaceRoot}/project.json",
+      "{workspaceRoot}/.oxfmtignore",
+      "{workspaceRoot}/.pnpmfile.mjs",
+      "{workspaceRoot}/lint/**/*"
     ],
     "siteSources": [
       "{projectRoot}/src/**/*",
@@ -21,14 +22,10 @@
       "{projectRoot}/postcss.config.ts",
       "{projectRoot}/tsconfig.json",
       "{workspaceRoot}/data/**/*",
+      "{workspaceRoot}/github-wiki-to-md/lib/**/*",
+      "{workspaceRoot}/github-wiki-to-md/package.json",
       "sharedGlobals",
       "!{projectRoot}/public/assets/js/expressive-code.js"
-    ],
-    "moduleSources": [
-      "{projectRoot}/github-wiki/**/*",
-      "{projectRoot}/bin/**/*",
-      "{workspaceRoot}/data/**/*",
-      "sharedGlobals"
     ],
     "siteTs": [
       "{projectRoot}/src/**/*",
@@ -36,79 +33,78 @@
       "{projectRoot}/scripts/**/*",
       "{projectRoot}/*.config.ts",
       "{projectRoot}/tsconfig.json",
+      "{projectRoot}/project.json",
       "{workspaceRoot}/data/site.json",
       "sharedGlobals",
       "!{projectRoot}/test/snapshot/__snapshots__/**/*"
     ],
     "moduleTs": [
-      "{projectRoot}/github-wiki/**/*",
+      "{projectRoot}/lib/**/*",
       "{projectRoot}/bin/**/*",
+      "{projectRoot}/test/**/*.ts",
+      "{projectRoot}/*.config.ts",
       "{projectRoot}/tsconfig.json",
+      "{projectRoot}/package.json",
+      "{projectRoot}/project.json",
       "{workspaceRoot}/data/site.json",
+      "sharedGlobals"
+    ],
+    "moduleDocs": [
+      "{projectRoot}/lib/**/*",
+      "{projectRoot}/docs/**/*",
+      "{projectRoot}/typedoc.config.ts",
+      "{projectRoot}/tsconfig.json",
+      "{projectRoot}/package.json",
       "sharedGlobals"
     ]
   },
   "targetDefaults": {
     "build": {
       "cache": true,
-      "inputs": [
-        "siteSources"
-      ],
-      "outputs": [
-        "{projectRoot}/out"
-      ]
+      "inputs": ["siteSources"],
+      "outputs": ["{projectRoot}/out"]
     },
     "test": {
       "cache": true,
-      "inputs": [
-        "moduleTs"
-      ]
+      "inputs": ["moduleTs", "siteTs"]
     },
     "test-browser": {
       "cache": true,
-      "inputs": [
-        "siteTs"
-      ]
+      "inputs": ["siteTs"]
     },
     "test-ruby": {
       "cache": true,
       "inputs": [
-        "moduleTs"
+        "moduleTs",
+        "{projectRoot}/test/fixtures/**/*",
+        "{workspaceRoot}/data/**/*",
+        "{workspaceRoot}/Gemfile",
+        "{workspaceRoot}/Gemfile.lock"
       ]
     },
     "test-coverage": {
       "cache": true,
-      "inputs": [
-        "moduleTs"
-      ]
+      "inputs": ["moduleTs", "siteTs"]
     },
     "typecheck": {
       "cache": true,
-      "inputs": [
-        "moduleTs",
-        "siteTs"
-      ]
+      "inputs": ["moduleTs", "siteTs"]
     },
     "lint": {
       "cache": true,
-      "inputs": [
-        "moduleTs",
-        "siteTs"
-      ]
+      "inputs": ["moduleTs", "siteTs"]
     },
     "check-format": {
       "cache": true,
-      "inputs": [
-        "moduleTs",
-        "siteTs"
-      ]
+      "inputs": ["moduleTs", "siteTs"]
     },
     "check-exports": {
       "cache": true,
-      "inputs": [
-        "moduleTs",
-        "siteTs"
-      ]
+      "inputs": ["moduleTs", "siteTs"]
+    },
+    "check-docs": {
+      "cache": true,
+      "inputs": ["moduleDocs"]
     }
   },
   "analytics": true

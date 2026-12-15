@@ -1,13 +1,13 @@
+// Shared head builder properties: jsonLdScript's body round-trips with no
+// literal "<"; alternates are absolute, canonical and x-default pass through
+// as given; the Open Graph card needs both a type and a canonical.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
 import { buildMetadata, jsonLdScript } from "../../../src/page-data/metadata-shared.ts";
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { AlternateLink } from "../../../src/routing/urls.ts";
-
-// Shared head builder properties: jsonLdScript's body round-trips with no
-// literal "<"; alternates are absolute, canonical and x-default pass through
-// as given; the Open Graph card needs both a type and a canonical.
 
 test("the structured data round-trips through its script body, with no literal <", () => {
   fc.assert(

@@ -1,13 +1,13 @@
+// Home-listing properties over generated entries: exactly the language's
+// listed articles, newest first by creation date, each href from the URL
+// builders with its translation flag.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
 import { homeListing } from "../../../src/page-data/home-listing.ts";
 import { pageHref } from "../../../src/routing/urls.ts";
 import type { ArticleEntry, PageEntry } from "../../../src/pipeline/content.ts";
-
-// Home-listing properties over generated entries: exactly the language's
-// listed articles, newest first by creation date, each href from the URL
-// builders with its translation flag.
 
 const dates = [
   "2025-12-31T23:59:59Z",
@@ -21,6 +21,7 @@ const generated = fc
     fc.record({
       language: fc.constantFrom("en", "ja"),
       listed: fc.constantFrom(true, false, undefined),
+      label: fc.constantFrom(undefined, "unlisted", "unpublished"),
       translation: fc.boolean(),
       date: fc.constantFrom(...dates),
     }),
@@ -30,6 +31,7 @@ const generated = fc
     specs.map((spec, i): PageEntry => ({
       id: `${spec.language}/Page-${i}`,
       filePath: `${spec.language}/Page-${i}.md`,
+      assetDir: spec.language,
       body: "",
       data: {
         type: "article",
@@ -41,6 +43,7 @@ const generated = fc
         language: spec.language,
         ...(spec.translation ? { translation: true } : {}),
         ...(spec.listed === undefined ? {} : { listed: spec.listed }),
+        ...(spec.label === undefined ? {} : { label: spec.label }),
       },
     })),
   );
@@ -53,7 +56,9 @@ test("the listing is exactly the language's listed articles, newest first", () =
         (entry): entry is ArticleEntry =>
           entry.data.type === "article" &&
           entry.data.language === lang &&
-          (entry.data.listed ?? true),
+          (entry.data.listed ?? true) &&
+          entry.data.label !== "unlisted" &&
+          entry.data.label !== "unpublished",
       );
       assert.deepEqual(
         listedPages.map((page) => page.title).sort(),

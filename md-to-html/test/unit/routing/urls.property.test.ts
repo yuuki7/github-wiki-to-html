@@ -1,11 +1,11 @@
+// URL builder properties: an escaped slug is one segment decoding back to
+// the slug; pageHref puts an original at the root, a translation under its
+// language; homeHref names a non-default language in one segment.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
 import { escapeUrlPath, homeHref, pageHref } from "../../../src/routing/urls.ts";
-
-// URL builder properties: an escaped slug is one segment decoding back to
-// the slug; pageHref puts an original at the root, a translation under its
-// language; homeHref names a non-default language in one segment.
 
 const encodable = fc.string().filter((s) => {
   try {

@@ -155,3 +155,17 @@ test("math is normalized to the forms GitHub reads", () => {
   // Not math to GitHub, so not touched.
   assert.equal(render("A \\(x\\) stays text."), "A \\(x\\) stays text.");
 });
+
+test("a destination with angle brackets is percent-encoded, never angle-wrapped raw", () => {
+  // Inside <...> a ">" ends the destination downstream and splits the link.
+  assert.equal(render("[[label|https://example.com/a>b]]"), "[label](https://example.com/a%3Eb)");
+  assert.equal(render("![[https://example.com/a>b.png]]"), "![a>b](https://example.com/a%3Eb.png)");
+});
+
+test("a destination ending in a backslash does not escape the closing paren", () => {
+  assert.equal(render("[[label|https://example.com/a\\]]"), "[label](https://example.com/a%5C)");
+});
+
+test("a destination with spaces is percent-encoded", () => {
+  assert.equal(render("[[my pic.png|cap]]"), "![cap](my%20pic.png)");
+});

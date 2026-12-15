@@ -19,7 +19,7 @@ export function writeMeta(metaFile: string, rows: ReadonlyMap<string, WikiMetaRo
   }
   const sorted = [...rows.values()].sort(
     (a, b) =>
-      compare(sortDate(b, rows), sortDate(a, rows)) ||
+      compare(getSortDate(b, rows), getSortDate(a, rows)) ||
       (a.redirectTo === null ? 0 : 1) - (b.redirectTo === null ? 0 : 1) ||
       compare(a.slug, b.slug),
   );
@@ -67,7 +67,7 @@ export function getWrittenLanguage(
  * @param rows - All rows, for a redirect's target.
  * @returns Its own date, or its target's.
  */
-export function sortDate(row: WikiMetaRow, rows: ReadonlyMap<string, WikiMetaRow>): string {
+export function getSortDate(row: WikiMetaRow, rows: ReadonlyMap<string, WikiMetaRow>): string {
   if (row.redirectTo === null) {
     return row.creationDate;
   }

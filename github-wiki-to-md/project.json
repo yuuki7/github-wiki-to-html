@@ -30,6 +30,7 @@
       }
     },
     "test-ruby": {
+      "dependsOn": ["convert"],
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:ruby",
@@ -58,33 +59,38 @@
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"github-wiki-to-md/**/*.{ts,tsx}\" github-wiki-to-md/project.json github-wiki-to-md/package.json github-wiki-to-md/tsconfig.json"
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"github-wiki-to-md/**/*.{ts,tsx}\" github-wiki-to-md/project.json github-wiki-to-md/package.json github-wiki-to-md/tsconfig.json"
       }
     },
     "check": {
       "dependsOn": [
         "typecheck",
         "lint",
-        "check-format"
+        "check-format",
+        "check-docs",
+        {
+          "projects": "workspace",
+          "target": "check"
+        }
       ]
     },
     "docs": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm exec typedoc",
+        "command": "pnpm exec typedoc --options typedoc.config.ts",
         "cwd": "github-wiki-to-md"
       }
     },
-    "docs-server": {
+    "check-docs": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm exec serve docs",
+        "command": "tmp=$(mktemp -d) && pnpm exec typedoc --options typedoc.config.ts --out \"$tmp/docs\" >/dev/null && diff -rq docs \"$tmp/docs\"; status=$?; rm -rf \"$tmp\"; exit $status",
         "cwd": "github-wiki-to-md"
       }
     }

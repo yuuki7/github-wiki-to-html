@@ -59,6 +59,8 @@ export default function Typeset({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // articleKey is a deliberate re-run trigger: a new article re-typesets
+  // even when hasMath is unchanged.
   useEffect(() => {
     if (!hasMath) {
       return;
@@ -69,6 +71,7 @@ export default function Typeset({
     }
     let cancelled = false;
     void (async () => {
+      // A typesetting failure leaves the article as written.
       try {
         const mathJax = await ensureMathJax();
         if (cancelled || !mathJax) {
@@ -81,15 +84,11 @@ export default function Typeset({
           }
         }
         await mathJax.typesetPromise?.([element]);
-      } catch {
-        // The article stands as written.
-      }
+      } catch {}
     })();
     return () => {
       cancelled = true;
     };
-    // articleKey is a deliberate re-run trigger: a new article re-typesets
-    // even when hasMath is unchanged.
   }, [hasMath, articleKey]);
   return <div ref={ref}>{children}</div>;
 }

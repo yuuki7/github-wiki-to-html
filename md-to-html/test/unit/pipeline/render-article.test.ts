@@ -1,3 +1,7 @@
+// The pipeline's output shape at its boundary: a processed tree becomes markup
+// where anchors -- and only anchors -- go through the caller's component, and an
+// entry renders to body, headings and math flag. The component is a stub.
+
 import assert from "node:assert/strict";
 import { type ReactNode, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,10 +10,6 @@ import type { Root } from "hast";
 import { type AnchorProps, renderTree } from "../../../src/pipeline/render-article.ts";
 import { renderEntry } from "../../../src/pipeline/render-entry.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
-
-// The pipeline's output shape at its boundary: a processed tree becomes markup
-// where anchors -- and only anchors -- go through the caller's component, and an
-// entry renders to body, headings and math flag. The component is a stub.
 
 function StubAnchor(props: AnchorProps): ReactNode {
   return createElement("a", { href: props.href, "data-anchor": "stub" }, props.children);
@@ -52,6 +52,7 @@ test("renderTree renders anchors through the named component and the rest as the
 const entry = (id: string, body: string): PageEntry => ({
   id,
   filePath: "en/Fixture.md",
+  assetDir: "en",
   body,
   data: { type: "special", title: "Fixture", slug: "Fixture" },
 });

@@ -38,9 +38,7 @@
       }
     },
     "test-browser": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:browser",
@@ -55,9 +53,7 @@
       }
     },
     "test-snapshot": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:snapshot",
@@ -68,9 +64,7 @@
       }
     },
     "test-snapshot-update": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run test:snapshot:update",
@@ -92,20 +86,24 @@
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --write \"md-to-html/**/*.{ts,tsx,css}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"md-to-html/**/*.{ts,tsx,css}\" md-to-html/project.json md-to-html/package.json md-to-html/tsconfig.json"
       }
     },
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --ignore-path .oxfmtignore --check \"md-to-html/**/*.{ts,tsx,css}\""
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"md-to-html/**/*.{ts,tsx,css}\" md-to-html/project.json md-to-html/package.json md-to-html/tsconfig.json"
       }
     },
     "check": {
       "dependsOn": [
         "typecheck",
         "lint",
-        "check-format"
+        "check-format",
+        {
+          "projects": "workspace",
+          "target": "check"
+        }
       ]
     },
     "server": {

@@ -1,10 +1,10 @@
+// Hast tree to JSX: the one place the tree meets React. The caller
+// supplies the anchor component, so no router dependency enters here.
+
 import type { Root } from "hast";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import type { ComponentType, ReactNode } from "react";
-
-// Hast tree to JSX: the one place the tree meets React. The caller
-// supplies the anchor component, so no router dependency enters here.
 
 export interface AnchorProps {
   href?: string;

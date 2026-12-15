@@ -1,20 +1,10 @@
 {
   "workspaces": {
     "github-wiki-to-md": {
-      "entry": [
-        "bin/*.ts",
-        "test/**/*.ts"
-      ],
-      "project": [
-        "lib/**/*.ts",
-        "bin/**/*.ts",
-        "test/**/*.ts",
-        "*.config.ts"
-      ],
+      "entry": ["bin/*.ts", "test/**/*.ts"],
+      "project": ["lib/**/*.ts", "bin/**/*.ts", "test/**/*.ts", "*.config.ts"],
       "stryker": {
-        "config": [
-          "stryker.config.ts"
-        ]
+        "config": ["stryker.config.ts"]
       }
     },
     "md-to-html": {
@@ -29,30 +19,20 @@
         "scripts/*.ts",
         "test/**/*.ts"
       ],
-      "project": [
-        "src/**/*.{ts,tsx,css}",
-        "scripts/**/*.ts",
-        "test/**/*.ts"
-      ],
+      "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", "test/**/*.ts"],
       "stryker": {
-        "config": [
-          "stryker.config.ts"
-        ]
+        "config": ["stryker.config.ts"]
       }
     },
     ".": {
-      "entry": [
-        "lint/comment-rules.ts"
-      ]
+      "entry": ["lint/*.test.ts"],
+      "project": ["lint/**/*.ts"]
     }
   },
   "ignoreDependencies": [
     "@mathjax/mathjax-euler-font-extension",
     "@mathjax/mathjax-newcm-font",
-    "eslint-plugin-jsdoc",
-    "eslint-plugin-no-comment-slop",
-    "eslint-plugin-tsdoc",
-    "mathjax",
-    "oxlint-plugin-eslint"
-  ]
+    "mathjax"
+  ],
+  "ignoreBinaries": ["diff"]
 }

@@ -1,3 +1,7 @@
+// The window's place: the corner it stands at while the
+// reader has not written a place, and the keeping of a
+// written place across the screen's changes.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
@@ -7,10 +11,6 @@ import {
   standingRect,
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
-
-// The window's place: the corner it stands at while the
-// reader has not written a place, and the keeping of a
-// written place across the screen's changes.
 
 test("cornerPlace holds the window at the screen's corner, at its own size", () => {
   assert.deepEqual(cornerPlace({ width: 1440, height: 900 }, { width: 281, height: 375 }, false), {

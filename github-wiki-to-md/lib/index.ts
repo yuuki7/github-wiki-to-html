@@ -5,73 +5,83 @@
  */
 
 import path from "node:path";
-import { type WikiCommitBounds, WikiGit } from "./git/index.ts";
-import type { WikiLanguageDetector } from "./language.ts";
-import type { WikiMetaRow } from "./meta/index.ts";
+import type { WikiCommitBounds } from "./git/index.ts";
+import { WikiGit } from "./git/index.ts";
+import { type WikiLanguageDetector, toLanguageDirectory } from "./language.ts";
+import type { WikiMetaRow } from "./meta/row.ts";
 import { WikiMeta } from "./meta/index.ts";
 import type { WikiLinkIndex, WikiLinkRoutes } from "./markdown/index.ts";
 import type { WikiPageHost } from "./page.ts";
 import { WikiPage } from "./page.ts";
 import { buildSourceLinkIndex, collectPages, getPageLanguage } from "./page-reading.ts";
+import type { WikiBuildHost } from "./build-host.ts";
 import { renderMarkdown, resolveWiki } from "./build.ts";
 import { getLanguageRoutes } from "./routes.ts";
 import { SPECIAL_PAGES, isSpecial } from "./special.ts";
-import type { WikiOptions } from "./options.ts";
-export type { WikiOptions } from "./options.ts";
-import type { WikiOutputHost } from "./output-host.ts";
+import { type WikiOptions, resolveWikiOptions } from "./options.ts";
 import type { WikiOutputContent } from "./write.ts";
+
+export type { WikiOptions } from "./options.ts";
+export type { WikiLanguageDetector } from "./language.ts";
+export type { WikiLabel, WikiMetaRow } from "./meta/row.ts";
+export type { WikiOutputContent } from "./write.ts";
+export { WikiPage } from "./page.ts";
+export { WikiError } from "./errors.ts";
 
 /**
  * A GitHub Wiki repository: its pages, history and metadata, with the Markdown
- * export as one capability. Reading a page reads that page; the export is the
- * only operation that resolves the whole wiki.
+ * export as one capability. Reading a page reads that page; the export and
+ * the metadata sync are the operations that resolve the whole wiki.
  */
-export class Wiki implements WikiPageHost, WikiOutputHost {
-  readonly git: WikiGit;
+export class Wiki {
+  readonly #git: WikiGit;
+  readonly #meta: WikiMeta;
+  readonly #metaFile: string | null;
+  readonly #specialPages: ReadonlySet<string>;
+  readonly #siteLanguage: string | null;
+  readonly #languageDetector: WikiLanguageDetector | null;
 
-  /** Pages never emitted as articles. */
-  readonly specialPages: ReadonlySet<string>;
-
-  /** Whether the committed META.md is disregarded. */
-  readonly ignoreMeta: boolean;
-
-  /** The wiki HEAD of the previous build, for an incremental META sync. */
-  readonly prevHead: string | null;
-
-  /** The site's default language. */
-  readonly siteLanguage: string | null;
-
-  /** The wiki's META.md, read and written by the build; null when none is used. */
-  readonly metaFile: string | null;
-
-  /** The language detector, when the caller supplied one. */
-  readonly languageDetector: WikiLanguageDetector | null;
-
-  /** META.md: rows, sync, write. */
-  readonly meta: WikiMeta;
+  /** What the build and the pages read from the wiki, and nothing wider. */
+  readonly #host: WikiBuildHost & WikiPageHost;
 
   /** The link index, built on first use and kept: the tree does not change. */
   #linkIndex: WikiLinkIndex | null = null;
 
   private constructor(git: WikiGit, options: WikiOptions) {
-    this.git = git;
+    this.#git = git;
 
-    // The special pages are never articles; META.md is not one either when
-    // it is read; the option adds further pages the caller names.
-    this.specialPages = new Set([...SPECIAL_PAGES, ...(options.metaFile ? ["META"] : [])]);
-    this.ignoreMeta = options.ignoreMeta === true;
-    this.prevHead = options.prevHead ?? null;
-    this.siteLanguage = options.siteLanguage ?? null;
-
-    // META.md is this project's extension, not GitHub Wiki's: it is read only
-    // when the caller names it.
-    this.metaFile = options.metaFile ? path.resolve(options.metaFile) : null;
-    this.meta = new WikiMeta(this);
-    this.languageDetector = options.languageDetector ?? null;
+    // Every setting is settled before anything reads one: the metadata
+    // model is built from finished values, never from a half-open wiki.
+    const resolved = resolveWikiOptions(git.repoPath, options);
+    const { metaFile, metaSlug, ignoreMeta, prevHead } = resolved;
+    this.#metaFile = metaFile;
+    this.#specialPages = resolved.specialPages;
+    this.#siteLanguage = resolved.siteLanguage;
+    this.#languageDetector = resolved.languageDetector;
+    this.#meta = new WikiMeta({ git, ...resolved });
+    this.#host = {
+      git,
+      metaFile,
+      metaSlug,
+      ignoreMeta,
+      prevHead,
+      meta: this.#meta,
+      specialPages: this.#specialPages,
+      languageDetector: this.#languageDetector,
+      siteLanguage: this.#siteLanguage,
+      getMetadata: (slug) => this.getMetadata(slug),
+      isCommitted: (name) => this.#isCommitted(name),
+      getText: (name) => this.getText(name),
+      getLinkIndex: () => this.#getLinkIndex(),
+      getCommitBounds: (page) => this.#getCommitBounds(page),
+      getMetaRows: () => this.getMetaRows(),
+      getRoutes: (language) => this.#getRoutes(language),
+    };
   }
 
   /**
-   * Opens a wiki repository, validating the language options once.
+   * Opens a wiki repository. The site language is normalized once, here:
+   * an unusable value becomes "und" for every later use.
    * @param wikiDirectory - The wiki's local working directory (a git repository; never a URL).
    * @param options - The build's settings.
    * @returns The wiki.
@@ -86,90 +96,99 @@ export class Wiki implements WikiPageHost, WikiOutputHost {
 
   /** The wiki's HEAD commit id. */
   get head(): string {
-    return this.git.getHeadId();
+    return this.#git.getHeadId();
   }
 
-  /** A page's raw text, by file name. */
+  /** A page's raw text, by file name in the wiki root. */
   getText(name: string): string {
-    return this.git.getText(name);
+    return this.#git.getText(name);
   }
 
   /** The page with this slug, if the wiki has it. */
   getPage(slug: string): WikiPage | undefined {
     const name = `${slug}.md`;
-    if (!this.git.hasFile(name)) {
+    if (!this.#git.hasFile(name)) {
       return undefined;
     }
 
     // A special page belongs to the site's language; another's language is
-    // its META row's, a detector's, the site's -- or none.
+    // its synced META row's, a detector's, the site's -- or none.
     const language = isSpecial(slug)
-      ? this.siteLanguage
-      : getPageLanguage(this.git, name, this.getMetadata(slug)?.language, {
-          detect: this.languageDetector,
-          default: this.siteLanguage,
+      ? this.#siteLanguage
+      : getPageLanguage(this.#git, name, this.getMetadata(slug)?.language, {
+          detect: this.#languageDetector,
+          default: this.#siteLanguage,
         });
-    return new WikiPage(this, slug, name, language);
+    return new WikiPage(this.#host, slug, name, language);
   }
 
   /** The wiki's pages: the generated originals, and the special pages. */
   getPages(): WikiPage[] {
-    const pages = collectPages(this.git, this.specialPages).map((name) =>
+    const pages = collectPages(this.#git, this.#specialPages).map((name) =>
       this.getPage(name.slice(0, -".md".length)),
     );
     for (const name of SPECIAL_PAGES) {
-      if (this.git.hasFile(`${name}.md`)) {
+      if (this.#git.hasFile(`${name}.md`)) {
         pages.push(this.getPage(name));
       }
     }
     return pages.filter((page): page is WikiPage => page !== undefined);
   }
 
-  /** The META.md rows, as the file holds them (empty with ignoreMeta). */
-  getMeta(): ReadonlyMap<string, WikiMetaRow> {
-    return this.meta.rows();
+  /** The META rows as the file holds them (empty with no file or ignoreMeta). */
+  getMetaRows(): Map<string, WikiMetaRow> {
+    return this.#meta.getRows();
   }
 
-  /** META.md synchronized with the history (the whole wiki, on first use). */
+  /**
+   * One page's META row, synced with the history -- the row the export
+   * writes its front matter from. None when no metadata file is used.
+   */
+  getMetadata(slug: string): WikiMetaRow | undefined {
+    return this.#metaFile ? this.#meta.sync().get(slug) : undefined;
+  }
+
+  /** META.md synchronized with the history as it stands now. */
   syncMeta(): Map<string, WikiMetaRow> {
-    return this.meta.sync();
+    return this.#meta.sync(true);
   }
 
-  /** Writes the synced rows back to the wiki's META.md, atomically. */
+  /** Writes the synced rows back to the metadata file, atomically. */
   writeMeta(): void {
-    this.meta.write();
+    this.#meta.write();
   }
 
-  /** The link index, built once. */
-  getLinkIndex(): WikiLinkIndex {
-    this.#linkIndex ??= buildSourceLinkIndex(this.git);
-    return this.#linkIndex;
+  /**
+   * The Markdown export of every page, by path. Pure: nothing is written.
+   * The metadata is re-synced first, so the export never reads rows a
+   * page read earlier left stale.
+   */
+  toMarkdown(): Map<string, WikiOutputContent> {
+    this.#meta.sync(true);
+    return renderMarkdown(this.#host, resolveWiki(this.#host));
   }
 
   /** Whether the wiki has the file committed (HEAD holds it). */
-  isCommitted(name: string): boolean {
-    return this.git.getTreeEntry(name) !== null;
+  #isCommitted(name: string): boolean {
+    return this.#git.getTreeEntry(name) !== null;
   }
 
-  /** The META.md row for a slug, when META.md is in use; none otherwise. */
-  getMetadata(slug: string): WikiMetaRow | undefined {
-    return this.metaFile ? this.getMeta().get(slug) : undefined;
+  /** The link index, built once. */
+  #getLinkIndex(): WikiLinkIndex {
+    this.#linkIndex ??= buildSourceLinkIndex(this.#git);
+    return this.#linkIndex;
   }
 
-  /** The link routes of one language: where internal links to each page point. */
-  getRoutes(language: string): WikiLinkRoutes {
-    // Redirect rows are META.md's: with no META.md there is nothing to route.
-    return this.metaFile ? getLanguageRoutes(this.getMeta(), language) : new Map();
+  /** The commits touching a page, renames followed. */
+  #getCommitBounds(page: string): WikiCommitBounds {
+    return this.#git.getCommitBounds(page);
   }
 
-  /** The Markdown export of every page, by path. Pure: nothing is written. */
-  toMarkdown(): Map<string, WikiOutputContent> {
-    this.syncMeta();
-    return renderMarkdown(this, resolveWiki(this));
-  }
-
-  // --- The history queries the metadata sync reads
-  getCommitBounds(page: string): WikiCommitBounds {
-    return this.meta.getCommitBounds(page);
+  /** The link routes of one language, from the synced redirect rows. */
+  #getRoutes(language: string): WikiLinkRoutes {
+    if (!this.#metaFile) {
+      return new Map();
+    }
+    return getLanguageRoutes(this.#meta.sync(), toLanguageDirectory(language) ?? "");
   }
 }

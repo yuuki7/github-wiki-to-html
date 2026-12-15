@@ -4,7 +4,8 @@
  */
 
 import { isImageTarget, isTocLiteral, wikilinkPattern } from "./names.ts";
-import { type WikiTypedRange, getTypedRanges } from "./ranges.ts";
+import { getTypedRanges } from "./ranges.ts";
+import type { WikiTypedRange } from "./code-math.ts";
 import type { WikiLinkIndex, WikiLinkRoutes } from "./names.ts";
 import { WikiLinkResolver } from "./resolver.ts";
 

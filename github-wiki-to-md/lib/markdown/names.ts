@@ -11,7 +11,7 @@ export type WikiLinkRoutes = ReadonlyMap<string, string>;
 
 /** A wiki's names for lenient link lookup: pages and files, by exact and folded key. */
 export interface WikiLinkIndex {
-  /** WikiPage names by exact and folded key. */
+  /** Page names by exact and folded key. */
   pages: ReadonlyMap<string, string>;
 
   /** Asset names by exact and folded key. */
@@ -42,7 +42,7 @@ const imageExtensionPattern = new RegExp(`\\.(?:${imageFileExtensions.join("|")}
  * Folded name key: NFC first (macOS may hand out NFD), spaces to hyphens, lower-cased -- the
  * lenient comparison GitHub Wiki resolves names with.
  */
-function foldKey(name: string): string {
+function getFoldedKey(name: string): string {
   return name.normalize("NFC").replaceAll(" ", "-").toLowerCase();
 }
 
@@ -50,7 +50,7 @@ function buildNameIndex(names: readonly string[]): Map<string, string> {
   const index = new Map<string, string>();
   for (const name of names) {
     index.set(name, name);
-    const folded = foldKey(name);
+    const folded = getFoldedKey(name);
     if (!index.has(folded)) {
       index.set(folded, name);
     }
@@ -75,11 +75,16 @@ export function buildLinkIndex(
 }
 
 /** Exact spelling first, then the folded key. */
-export function indexLookup(index: ReadonlyMap<string, string>, name: string): string | undefined {
-  return index.get(name) ?? index.get(foldKey(name));
+export function lookupNameIndex(
+  index: ReadonlyMap<string, string>,
+  name: string,
+): string | undefined {
+  return index.get(name) ?? index.get(getFoldedKey(name));
 }
 
-/** encodeURIComponent: the one spelling of a path segment. */
+/** encodeURIComponent: the one spelling of a path segment. The site spells
+ * its own copy the same way; the two must agree, or a link the module
+ * writes is not the route the site serves. */
 export function escapeUrlPath(value: string): string {
   return encodeURIComponent(value);
 }
@@ -89,23 +94,38 @@ export function escapeMarkdownText(text: string): string {
   return text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 }
 
-/** A URL as a Markdown destination, angle-bracketed only when it must be. */
+/**
+ * A URL as a Markdown destination. Characters no destination form can
+ * hold raw -- angle brackets (a "\>" ends the angle form), backslashes
+ * (one before the closing paren escapes it), whitespace and controls --
+ * are percent-encoded; what remains is angle-bracketed only when its
+ * parentheses do not balance.
+ */
 export function formatLinkDestination(url: string): string {
-  if (/[\s<>]/u.test(url)) {
-    return `<${url}>`;
-  }
+  const encoded = [...url]
+    .map((character) => {
+      const code = character.codePointAt(0) ?? 0;
+      return character === "<" ||
+        character === ">" ||
+        character === "\\" ||
+        code <= 0x20 ||
+        code === 0x7f
+        ? encodeURIComponent(character)
+        : character;
+    })
+    .join("");
   let depth = 0;
-  for (const character of url) {
+  for (const character of encoded) {
     if (character === "(") {
       depth += 1;
     } else if (character === ")") {
       depth -= 1;
       if (depth < 0) {
-        return `<${url}>`;
+        return `<${encoded}>`;
       }
     }
   }
-  return depth === 0 ? url : `<${url}>`;
+  return depth === 0 ? encoded : `<${encoded}>`;
 }
 
 /** A wikilink's pipe parts, stripped, trailing empties dropped. */

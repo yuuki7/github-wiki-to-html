@@ -1,11 +1,11 @@
+// Shared head pieces: icon, license, organization, and the Metadata
+// builder. The license link and stylesheet live in the root layout.
+
 import type { Metadata } from "next";
 import { site } from "../site-config.ts";
 import { absoluteUrl } from "../routing/urls.ts";
 import type { AlternateLink } from "../routing/urls.ts";
 import type { ArticleMetaProps } from "../view/article-meta.ts";
-
-// Shared head pieces: icon, license, organization, and the Metadata
-// builder. The license link and stylesheet live in the root layout.
 
 export const iconUrl = absoluteUrl("/assets/images/icon.jpg");
 export const licenseHref = "https://creativecommons.org/licenses/by/4.0/";

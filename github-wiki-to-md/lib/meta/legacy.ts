@@ -22,7 +22,7 @@ export function isLegacyFormat(lines: readonly string[]): boolean {
 /**
  * The article rows of a legacy table, and the slugs they already bear.
  */
-function legacyArticles(lines: readonly string[]): {
+function getLegacyArticles(lines: readonly string[]): {
   articles: string[][];
   articleSlugs: Set<string>;
 } {
@@ -73,6 +73,7 @@ function rewriteLegacyArticle(
       cells[3] ?? "",
       cells[4] ?? "",
       "",
+      "",
     ]),
   );
   for (const aliasTitle of (cells[5] ?? "")
@@ -91,14 +92,14 @@ function rewriteLegacyArticle(
     }
     emitted.add(aliasSlug);
     rewritten.push(
-      renderTableLine([`[[${aliasTitle}]]`, "", "", "", cells[4] ?? "", `[[${title}]]`]),
+      renderTableLine([`[[${aliasTitle}]]`, "", "", "", cells[4] ?? "", `[[${title}]]`, ""]),
     );
   }
 }
 
 /** Legacy lines rewritten in the current table form, in memory. */
 export function legacyLinesToCurrent(lines: readonly string[]): string[] {
-  const { articles, articleSlugs } = legacyArticles(lines);
+  const { articles, articleSlugs } = getLegacyArticles(lines);
   const emitted = new Set<string>();
   const rewritten = [...metaTableHeader];
   for (const cells of articles) {

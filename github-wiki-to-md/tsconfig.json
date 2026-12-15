@@ -1,15 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": [
-      "ES2023",
-      "esnext"
-    ],
+    "lib": ["ES2023", "esnext"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -24,13 +19,6 @@
     "forceConsistentCasingInFileNames": true,
     "tsBuildInfoFile": "../../.cache/tsconfig.github-wiki.tsbuildinfo"
   },
-  "include": [
-    "lib",
-    "bin",
-    "test",
-    "*.config.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["lib", "bin", "test", "*.config.ts"],
+  "exclude": ["node_modules"]
 }

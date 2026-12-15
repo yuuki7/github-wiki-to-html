@@ -9,7 +9,6 @@ import SiteLink from "../../view/SiteLink";
 
 // The header's language switcher: one control, however many languages the
 // site gains.
-
 export default function LanguageMenu({
   language,
   languageLinks,

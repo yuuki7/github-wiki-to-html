@@ -132,6 +132,12 @@ const addRedirectRoutes = (
         `${entry.filePath}: redirect target ${entry.data.target_slug} has no original article`,
       );
     }
+
+    // Unpublished is unserved, the old name and its target alike: a
+    // redirect to a page with no route would publish a dead end.
+    if (entry.data.label === "unpublished" || original.data.label === "unpublished") {
+      continue;
+    }
     const rootLang = redirectRootLanguage(own, original.data.language, config.supportedLanguages);
     if (!table.has(pathKey([slug]))) {
       add([slug], { type: "article", entry, lang: rootLang }, entry.filePath);

@@ -5,7 +5,6 @@ import TocToggle from "./toc/TocToggle";
 import Typeset from "./Typeset";
 
 // One language's home page body, inside its layout's shell.
-
 export default function HomeView({ language, data }: { language: string; data: HomePageData }) {
   return (
     <article>

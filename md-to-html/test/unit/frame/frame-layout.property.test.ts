@@ -1,3 +1,7 @@
+// Frame sizing properties: a valid saved width is kept exactly; an invalid
+// one falls back to the room beside the article, never below the minimum;
+// sidebar fitting is monotone in the viewport; no width never fits.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
@@ -6,10 +10,6 @@ import {
   computeTargetAiPanelWidth,
   doesSidebarFit,
 } from "../../../src/frame/frame-layout.ts";
-
-// Frame sizing properties: a valid saved width is kept exactly; an invalid
-// one falls back to the room beside the article, never below the minimum;
-// sidebar fitting is monotone in the viewport; no width never fits.
 
 test("a valid saved width is the target, exactly", () => {
   fc.assert(

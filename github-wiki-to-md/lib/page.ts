@@ -1,16 +1,16 @@
 /**
  * One page of the wiki as a reader sees it: its identity, its raw source, and
- * its Markdown with front matter. A page is read on its own -- no whole-wiki
- * pass stands behind it -- so the reading costs what the page costs.
+ * its Markdown with front matter. The body renders on its own; the front
+ * matter and the link routes read the synced META rows, so a page read on
+ * its own agrees with the export.
  * @packageDocumentation
  */
 
 import type { WikiLinkRoutes } from "./markdown/index.ts";
-import type { WikiLanguageDetector } from "./language.ts";
 import {
   type WikiBodyHost,
   type WikiFrontMatterHost,
-  pageFrontMatter,
+  getPageFrontMatter,
   renderPage,
 } from "./front-matter.ts";
 import { renderRedirectFrontMatter } from "./outputs.ts";
@@ -23,9 +23,6 @@ export interface WikiPageHost extends WikiFrontMatterHost, WikiBodyHost {
   /** Pages never emitted as articles. */
   readonly specialPages: ReadonlySet<string>;
 
-  /** The language detector, when the caller supplied one. */
-  readonly languageDetector: WikiLanguageDetector | null;
-
   /** The site's language, for the special pages. */
   readonly siteLanguage: string | null;
 }
@@ -37,6 +34,7 @@ export class WikiPage {
   readonly language: string | null;
   readonly #host: WikiPageHost;
 
+  /** @internal Pages come from Wiki; the host is not public surface. */
   constructor(host: WikiPageHost, slug: string, name: string, language: string | null) {
     this.#host = host;
     this.slug = slug;
@@ -71,6 +69,6 @@ export class WikiPage {
     if (row && row.redirectTo !== null) {
       return `${renderRedirectFrontMatter(row)}---\n\n`;
     }
-    return `${pageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${this.toMarkdown()}`;
+    return `${getPageFrontMatter(this.#host, this.name, this.slug, this.language)}---\n\n${this.toMarkdown()}`;
   }
 }

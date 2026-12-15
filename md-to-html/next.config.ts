@@ -8,8 +8,9 @@ const nextConfig: NextConfig = {
   // The workspace module ships TypeScript, which Next compiles only when
   // it is named here.
   transpilePackages: ["@wikinder/github-wiki"],
-  // React Compiler trial (2026-12-10): the browser suite passes with it; home page scripts grow by
-  // ~77 KB for its runtime. Keep only if a measured benefit shows up; otherwise remove.
+  // React Compiler trial (2026-12-10): the browser suite passes with it. Measured 2026-12-15
+  // against off: home page scripts grow by ~10 KB (~5 KB gzipped), all JS by ~11 KB; no runtime
+  // benefit measured yet. Keep only if one shows up; otherwise remove.
   reactCompiler: true,
 };
 
