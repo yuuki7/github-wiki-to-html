@@ -125,7 +125,7 @@ test("rows handed out are copies: mutating them changes nothing inside", async (
 
     const synced = wiki.syncMeta();
     synced.get("Foo")!.author = "tampered";
-    assert.equal(wiki.getMetadata("Foo")?.author, "curator");
+    assert.equal(wiki.getMetaRow("Foo")?.author, "curator");
     assert.match(wiki.toMarkdown().get("en/Foo.md")?.toString() ?? "", /"author": "curator"/u);
   } finally {
     removeScratch(scratchDir);

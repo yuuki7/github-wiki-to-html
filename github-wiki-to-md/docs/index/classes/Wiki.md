@@ -28,10 +28,10 @@ The wiki's HEAD commit id.
 
 ## Methods
 
-### getMetadata()
+### getMetaRow()
 
 ```ts
-getMetadata(slug): WikiMetaRow | undefined;
+getMetaRow(slug): WikiMetaRow | undefined;
 ```
 
 Defined in: [github-wiki-to-md/lib/index.ts:147](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/index.ts#L147)

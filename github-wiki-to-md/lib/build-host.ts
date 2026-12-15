@@ -33,7 +33,7 @@ export interface WikiBuildHost extends WikiOutputHost {
   readonly metaSlug: string | null;
 
   /** A page's META row, synced with the history. */
-  getMetadata(slug: string): WikiMetaRow | undefined;
+  getMetaRow(slug: string): WikiMetaRow | undefined;
 
   /** Whether the wiki has the page committed. */
   isCommitted(name: string): boolean;

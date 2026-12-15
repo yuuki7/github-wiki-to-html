@@ -63,7 +63,7 @@ export class WikiPage {
    * @returns The page as the site reads documents.
    */
   toYamlMarkdown(): string {
-    const row = this.#host.getMetadata(this.slug);
+    const row = this.#host.getMetaRow(this.slug);
 
     // An old name: the redirect page the export writes for it, no body.
     if (row && row.redirectTo !== null) {

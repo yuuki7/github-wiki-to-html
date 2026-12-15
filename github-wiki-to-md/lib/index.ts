@@ -69,7 +69,7 @@ export class Wiki {
       specialPages: this.#specialPages,
       languageDetector: this.#languageDetector,
       siteLanguage: this.#siteLanguage,
-      getMetadata: (slug) => this.getMetadata(slug),
+      getMetaRow: (slug) => this.getMetaRow(slug),
       isCommitted: (name) => this.#isCommitted(name),
       getText: (name) => this.getText(name),
       getLinkIndex: () => this.#getLinkIndex(),
@@ -114,8 +114,8 @@ export class Wiki {
     // A special page belongs to the site's language; another's language is
     // its synced META row's, a detector's, the site's -- or none.
     const language = isSpecial(slug)
-      ? this.#siteLanguage
-      : getPageLanguage(this.#git, name, this.getMetadata(slug)?.language, {
+      ? toLanguageDirectory(this.#siteLanguage)
+      : getPageLanguage(this.#git, name, this.getMetaRow(slug)?.language, {
           detect: this.#languageDetector,
           default: this.#siteLanguage,
         });
@@ -144,7 +144,7 @@ export class Wiki {
    * One page's META row, synced with the history -- the row the export
    * writes its front matter from. None when no metadata file is used.
    */
-  getMetadata(slug: string): WikiMetaRow | undefined {
+  getMetaRow(slug: string): WikiMetaRow | undefined {
     return this.#metaFile ? this.#meta.sync().get(slug) : undefined;
   }
 

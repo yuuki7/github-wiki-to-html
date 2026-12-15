@@ -64,10 +64,9 @@ const readSite = (sitePath: string): SiteMetadata => {
   return { language, languages };
 };
 
-// The placeholder language detector: writing systems only. It is ad hoc
-// and cannot be the final form for some two hundred languages, so it is
-// kept out of the module and supplied here, provisionally, until a real
-// detector replaces it. The module takes any detector the caller gives.
+// The placeholder language detector: writing systems only, ad hoc, and
+// no final form for two hundred languages, so it stays out of the
+// module and is supplied here until a real detector replaces it.
 const languageDetector = (text: string): string => {
   if (/[\u3040-\u30ff]/u.test(text)) {
     return "ja";

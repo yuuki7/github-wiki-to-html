@@ -80,7 +80,7 @@ test("a rename with no language anywhere redirects at the root, language empty",
   }
 });
 
-test("an unusable site language becomes und, in every path, warned once", async () => {
+test("the site language is opaque; only its directory form falls back to und", async () => {
   const scratchDir = makeScratch();
   const warned: string[] = [];
   const original = console.warn;

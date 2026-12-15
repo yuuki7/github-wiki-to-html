@@ -79,15 +79,16 @@ test("an escaped path segment decodes back to itself", () => {
   );
 });
 
-test("a link destination holds nothing that can split it downstream", () => {
+test("a link destination is angle-bracketed exactly when it must be", () => {
   fc.assert(
     fc.property(fc.string(), (url) => {
       const destination = formatLinkDestination(url);
-      const inner =
-        destination.startsWith("<") && destination.endsWith(">")
-          ? destination.slice(1, -1)
-          : destination;
-      assert.equal(/[<>\s\\]/u.test(inner), false, destination);
+      if (destination.startsWith("<")) {
+        assert.equal(destination, `<${url}>`);
+      } else {
+        assert.equal(destination, url);
+        assert.equal(/[\s<>]/u.test(url), false, destination);
+      }
     }),
   );
 });
@@ -100,4 +101,3 @@ test("a table cell round-trips when it holds no newline or edge space", () => {
     }),
   );
 });
-

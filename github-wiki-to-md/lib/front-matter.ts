@@ -35,7 +35,7 @@ export function renderFrontMatter(data: Record<string, string | boolean>): strin
 /** What front matter reads from the wiki. */
 export interface WikiFrontMatterHost {
   /** A page's META row, synced with the history. */
-  getMetadata(slug: string): WikiMetaRow | undefined;
+  getMetaRow(slug: string): WikiMetaRow | undefined;
 
   /** Whether the wiki has the page committed. */
   isCommitted(name: string): boolean;
@@ -123,7 +123,7 @@ export function getPageFrontMatter(
     if (language) {
       data.language = language;
     }
-    const label = host.getMetadata(slug)?.label ?? "";
+    const label = host.getMetaRow(slug)?.label ?? "";
     if (label) {
       data.label = label;
     }
@@ -133,9 +133,9 @@ export function getPageFrontMatter(
     host,
     name,
     slug,
-    host.getMetadata(slug),
+    host.getMetaRow(slug),
   );
-  const label = host.getMetadata(slug)?.label ?? "";
+  const label = host.getMetaRow(slug)?.label ?? "";
   const data: Record<string, string | boolean> = {
     type: "article",
     title: getTitle(slug),

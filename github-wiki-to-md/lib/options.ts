@@ -1,12 +1,12 @@
 /**
- * The Wiki options. Language values are normalized once, when the wiki
- * opens: an unusable site language becomes "und" there, not at each use.
+ * The Wiki options. A language value is opaque here: interpreting it is
+ * the application's, and only its use as a directory name is checked.
  * @packageDocumentation
  */
 
 import path from "node:path";
 import { WikiError } from "./errors.ts";
-import { type WikiLanguageDetector, toLanguageDirectory } from "./language.ts";
+import type { WikiLanguageDetector } from "./language.ts";
 import { getMetadataSlug, getSpecialPages } from "./special.ts";
 
 /**
@@ -89,7 +89,7 @@ export function resolveWikiOptions(repoPath: string, options: WikiOptions): Wiki
     ignoreMeta,
     prevHead: options.prevHead ?? null,
     specialPages: getSpecialPages(metaSlug, ignoreMeta),
-    siteLanguage: toLanguageDirectory(options.siteLanguage),
+    siteLanguage: options.siteLanguage || null,
     languageDetector: options.languageDetector ?? null,
   };
 }

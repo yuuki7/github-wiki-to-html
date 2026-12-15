@@ -94,38 +94,23 @@ export function escapeMarkdownText(text: string): string {
   return text.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 }
 
-/**
- * A URL as a Markdown destination. Characters no destination form can
- * hold raw -- angle brackets (a "\>" ends the angle form), backslashes
- * (one before the closing paren escapes it), whitespace and controls --
- * are percent-encoded; what remains is angle-bracketed only when its
- * parentheses do not balance.
- */
+/** A URL as a Markdown destination, angle-bracketed only when it must be. */
 export function formatLinkDestination(url: string): string {
-  const encoded = [...url]
-    .map((character) => {
-      const code = character.codePointAt(0) ?? 0;
-      return character === "<" ||
-        character === ">" ||
-        character === "\\" ||
-        code <= 0x20 ||
-        code === 0x7f
-        ? encodeURIComponent(character)
-        : character;
-    })
-    .join("");
+  if (/[\s<>]/u.test(url)) {
+    return `<${url}>`;
+  }
   let depth = 0;
-  for (const character of encoded) {
+  for (const character of url) {
     if (character === "(") {
       depth += 1;
     } else if (character === ")") {
       depth -= 1;
       if (depth < 0) {
-        return `<${encoded}>`;
+        return `<${url}>`;
       }
     }
   }
-  return depth === 0 ? encoded : `<${encoded}>`;
+  return depth === 0 ? url : `<${url}>`;
 }
 
 /** A wikilink's pipe parts, stripped, trailing empties dropped. */

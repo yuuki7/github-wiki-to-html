@@ -172,7 +172,6 @@ function getRedirectTarget(cell: string, location: string): string | null {
   return redirectTo;
 }
 
-
 export const metaTableHeader = [
   `| ${META_HEADERS.join(" | ")} |`,
   `| ${META_HEADERS.map(() => "---").join(" | ")} |`,
