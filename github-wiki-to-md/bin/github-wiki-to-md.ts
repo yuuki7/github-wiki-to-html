@@ -8,7 +8,6 @@ import { parseArgs } from "node:util";
 import { Wiki } from "@wikinder/github-wiki";
 import { z } from "zod";
 import { writeMarkdownTree } from "../lib/write.ts";
-import { detectLanguage } from "../lib/language-detector.ts";
 
 // data/site.json as this CLI reads it: only the language keys, checked so a
 // wrong value fails the build instead of producing a wrong site (the site
@@ -65,6 +64,26 @@ const readSite = (sitePath: string): SiteMetadata => {
   return { language, languages };
 };
 
+// The placeholder language detector: writing systems only. It is ad hoc
+// and cannot be the final form for some two hundred languages, so it is
+// kept out of the module and supplied here, provisionally, until a real
+// detector replaces it. The module takes any detector the caller gives.
+const languageDetector = (text: string): string => {
+  if (/[\u3040-\u30ff]/u.test(text)) {
+    return "ja";
+  }
+  if (/[\uac00-\ud7af]/u.test(text)) {
+    return "ko";
+  }
+  if (/[\u0600-\u06ff]/u.test(text)) {
+    return "ar";
+  }
+  if (/[\u4e00-\u9fff]/u.test(text)) {
+    return "zh";
+  }
+  return "en";
+};
+
 const root = process.cwd();
 const paths = {
   wiki: path.join(root, "github-wiki-to-md", "test", "fixtures", "test-wiki"),
@@ -101,7 +120,7 @@ const wiki = await Wiki.open(paths.wiki, {
   ignoreMeta: values["ignore-meta"],
   prevHead,
   siteLanguage: site.language,
-  languageDetector: detectLanguage,
+  languageDetector,
 });
 
 // Every page is exported: the module already keeps the special pages (and

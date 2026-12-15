@@ -13,7 +13,7 @@ The defaults are opt-in: no metadata file, no site language and no language dete
   - `page.ts` / `page-reading.ts` — The `WikiPage` class, and the pages it reads
   - `build.ts` / `build-host.ts` / `routes.ts` / `outputs.ts` / `front-matter.ts` / `output-host.ts` / `redirects.ts` / `write.ts` / `errors.ts` / `options.ts` / `special.ts` — The export's parts
   - `format.ts` / `schema.ts` — The public entries besides the root: the format's vocabulary (including `SPECIAL_PAGES`), and the front matter schema
-  - `language.ts` / `language-detector.ts` / `slugs.ts` — Language codes, the CLI's writing-system detector, and slugs
+  - `language.ts` / `slugs.ts` — Language codes and slugs
   - `git/` — The git access: `index.ts` (the `WikiGit` class), `walk.ts` (the one history walk), `support.ts`
   - `markdown/` — The dialect conversion: `names.ts`, `resolver.ts`, `ranges.ts`, `code-math.ts`, `html.ts`, `html-dom.ts`, `math.ts`, `render.ts`
   - `meta/` — The META.md model: `index.ts` (the `WikiMeta` class), `source.ts`, `row.ts`, `table.ts`, `legacy.ts`, `write.ts`, `rows.ts`, `redirects.ts`, `sync.ts`

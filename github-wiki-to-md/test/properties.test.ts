@@ -6,7 +6,6 @@ import { test } from "vitest";
 import fc from "fast-check";
 import { getSlug, getTitle, isSafeSlug } from "../lib/slugs.ts";
 import { toLanguageDirectory } from "../lib/language.ts";
-import { detectLanguage } from "../lib/language-detector.ts";
 import { escapeUrlPath, formatLinkDestination } from "../lib/markdown/names.ts";
 import { renderTableLine, splitCells } from "../lib/meta/row.ts";
 
@@ -102,13 +101,3 @@ test("a table cell round-trips when it holds no newline or edge space", () => {
   );
 });
 
-test("the detector always answers one of its five codes", () => {
-  fc.assert(
-    fc.property(fc.string(), (text) => {
-      assert.ok(["ja", "ko", "ar", "zh", "en"].includes(detectLanguage(text)));
-      if (/[\u3040-\u30ff]/u.test(text)) {
-        assert.equal(detectLanguage(text), "ja");
-      }
-    }),
-  );
-});

@@ -1,11 +1,11 @@
-// The writing-system detector the CLI supplies, and the order a page's
-// language is decided in: META row, detector, site, none.
+// The order a page's language is decided in: META row, the caller's
+// detector, the site language, none. The detector itself is the
+// caller's; the module only takes the injection.
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "vitest";
-import { detectLanguage } from "../lib/language-detector.ts";
 import {
   buildOutputs,
   commitAll,
@@ -14,30 +14,6 @@ import {
   removeScratch,
   writeFile,
 } from "./wiki-fixture.ts";
-
-test("the detector reads the writing system, in its fixed order", () => {
-  assert.equal(detectLanguage("これはテストです"), "ja");
-  assert.equal(detectLanguage("カタカナ"), "ja");
-  assert.equal(detectLanguage("한국어"), "ko");
-  assert.equal(detectLanguage("العربية"), "ar");
-  assert.equal(detectLanguage("中文"), "zh");
-  assert.equal(detectLanguage("English text"), "en");
-  assert.equal(detectLanguage("12345"), "en");
-  assert.equal(detectLanguage(""), "en");
-});
-
-test("kanji alone reads as Chinese: kana is what makes Japanese", () => {
-  // The known limit of a writing-system heuristic, pinned as it stands.
-  assert.equal(detectLanguage("人格形成"), "zh");
-  assert.equal(detectLanguage("人格形成の話"), "ja");
-});
-
-test("the order is ja, then ko, then ar, then zh, then en", () => {
-  assert.equal(detectLanguage("かな 한국어"), "ja");
-  assert.equal(detectLanguage("한국어 العربية"), "ko");
-  assert.equal(detectLanguage("العربية 中文"), "ar");
-  assert.equal(detectLanguage("中文 English"), "zh");
-});
 
 test("an injected detector decides a page's language over the site's", async () => {
   const scratchDir = makeScratch();
