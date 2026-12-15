@@ -29,7 +29,8 @@ export const homeListing = (entries: PageEntry[], lang: string): HomeListing => 
         p.data.type === "article" &&
         p.data.language === lang &&
         (p.data.listed ?? true) &&
-        p.data.label !== "unlisted",
+        p.data.label !== "unlisted" &&
+        p.data.label !== "unpublished",
     )
     .sort((a, b) => Temporal.Instant.compare(b.data.creation_date, a.data.creation_date))
     .map((entry) => ({

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getEntries } from "../pipeline/content.ts";
+import { getEntries, specialPage } from "../pipeline/content.ts";
 import { memoize } from "../platform/memoize.ts";
 import { renderEntry } from "../pipeline/render-entry.ts";
 import SiteLink from "../view/SiteLink.ts";
@@ -31,9 +31,7 @@ export const buildHomePageData = async (
   const ui = getUiStrings(lang);
   const listing = homeListing(entries, lang);
 
-  const home = entries.find(
-    (f) => f.data.type === "special" && f.data.slug === "Home" && f.data.language === lang,
-  );
+  const home = specialPage(entries, "Home", lang, lang);
 
   const rendered = home ? await renderEntry(home, SiteLink) : undefined;
   return {

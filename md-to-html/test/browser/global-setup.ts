@@ -1,11 +1,11 @@
+// An incomplete build otherwise surfaces as per-test timeouts. Every
+// built page's script/link references (absolute paths) are checked on
+// disk up front, and missing files fail at once, named.
+
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
-
-// An incomplete build otherwise surfaces as per-test timeouts. Every
-// built page's script/link references (absolute paths) are checked on
-// disk up front, and missing files fail at once, named.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 
@@ -47,11 +47,10 @@ export default function globalSetup(): void {
     const document = parse(fs.readFileSync(pagePath, "utf8"));
     for (const file of referencedFiles(document)) {
       let decoded = file;
+      // An undecodable name is looked up as written.
       try {
         decoded = decodeURIComponent(file);
-      } catch {
-        // Undecodable: look the name up as written.
-      }
+      } catch {}
       if (!fs.existsSync(path.join(outDir, decoded))) {
         const entry = missing.get(file) ?? { pages: 0, firstPage: page };
         entry.pages += 1;

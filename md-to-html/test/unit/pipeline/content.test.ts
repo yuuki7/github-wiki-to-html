@@ -1,12 +1,12 @@
+// The content layer over the fixture corpus: which files the reader
+// takes, in what order, what it hands over, and how a special page is
+// chosen — with no generated content behind it.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { readEntries, specialPage } from "../../../src/pipeline/content.ts";
-import type { PageEntry } from "../../../src/pipeline/content.ts";
-
-// The content layer over the fixture corpus: which files the reader
-// takes, in what order, what it hands over, and how a special page is
-// chosen — with no generated content behind it.
+import type { PageData, PageEntry } from "../../../src/pipeline/content.ts";
 
 const fixtureDir = (name: string): string =>
   fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
@@ -20,6 +20,11 @@ test("readEntries reads every Markdown file, in path order, and nothing else", (
   assert.deepEqual(
     entries.map((entry) => entry.id),
     ["en/Hello", "en/Home", "en/Old-hello", "ja/Hello"],
+  );
+  // Images resolve beside each original, in its language directory.
+  assert.deepEqual(
+    entries.map((entry) => entry.assetDir),
+    ["en", "en", "en", "ja"],
   );
 });
 
@@ -60,6 +65,7 @@ test("specialPage prefers the asked language, then the fallback", () => {
   const special = (slug: string, language: string): PageEntry => ({
     id: `${language}/${slug}`,
     filePath: `${language}/${slug}.md`,
+    assetDir: language,
     data: { type: "special", title: slug, slug, language },
     body: "",
   });
@@ -67,4 +73,48 @@ test("specialPage prefers the asked language, then the fallback", () => {
   assert.equal(specialPage(entries, "_Footer", "ja", "en")?.id, "ja/_Footer");
   assert.equal(specialPage(entries, "_Footer", "de", "en")?.id, "en/_Footer");
   assert.equal(specialPage(entries, "_Missing", "ja", "en"), undefined);
+});
+
+test("readEntries reads a languageless article as the site's language, and interprets codes", () => {
+  const config = {
+    name: "Fixture",
+    defaultLanguage: "ja",
+    supportedLanguages: ["en", "ja", "zh", "zh-hant"],
+  };
+  const entries = readEntries(fixtureDir("md-interpreted"), config);
+  const languageOf = (slug: string) =>
+    entries.find((entry) => entry.data.slug === slug)?.data.language;
+  // No language recorded: the site's language stands in.
+  assert.equal(languageOf("No-language"), "ja");
+  // A region variant collapses; a bare zh is read from the body's script.
+  assert.equal(languageOf("Region"), "en");
+  assert.equal(languageOf("Chinese"), "zh-hant");
+  assert.equal(languageOf("_Footer"), "ja");
+  // A languageless special stays languageless: no language's original.
+  assert.equal(languageOf("Home"), undefined);
+});
+
+test("specialPage treats an unpublished special as absent", () => {
+  const special = (slug: string, language: string, label?: PageData["label"]): PageEntry => ({
+    id: `${language}/${slug}`,
+    filePath: `${language}/${slug}.md`,
+    assetDir: language,
+    data: {
+      type: "special",
+      title: slug,
+      slug,
+      language,
+      ...(label === undefined ? {} : { label }),
+    },
+    body: "",
+  });
+  const entries = [special("_Footer", "en"), special("_Footer", "ja", "unpublished")];
+  assert.equal(specialPage(entries, "_Footer", "ja", "en")?.id, "en/_Footer");
+  assert.equal(
+    specialPage([special("_Footer", "ja", "unpublished")], "_Footer", "ja", "en"),
+    undefined,
+  );
+  // Unlisted is still served; only the lists drop it.
+  const unlisted = [special("_Footer", "ja", "unlisted")];
+  assert.equal(specialPage(unlisted, "_Footer", "ja", "en")?.id, "ja/_Footer");
 });

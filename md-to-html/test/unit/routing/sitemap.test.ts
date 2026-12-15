@@ -47,6 +47,7 @@ const articleEntry = (
 ): ArticleEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   body: "",
   data: {
     type: "article",

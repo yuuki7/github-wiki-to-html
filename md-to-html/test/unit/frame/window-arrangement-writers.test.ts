@@ -1,3 +1,6 @@
+// The arrangement's writers and fitting, and the tap judgement that
+// puts the window away.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
@@ -10,9 +13,6 @@ import {
   standingRect,
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
-
-// The arrangement's writers and fitting, and the tap judgement that
-// puts the window away.
 
 test("dragWindow writes the place and leaves the size unwritten", () => {
   const dragged = dragWindow(emptyArrangement, { left: 10, top: 20 });

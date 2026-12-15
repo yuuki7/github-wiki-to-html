@@ -1,9 +1,9 @@
+// The module keeps only the detector contract; interpreting a code (region
+// variants, Chinese script, the supported set) is the application's.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { toLanguageDirectory } from "../lib/language.ts";
-
-// The module keeps only the detector contract; interpreting a code (region
-// variants, Chinese script, the supported set) is the application's.
 
 test("a language becomes a directory name only in the allowed format", () => {
   // Editors' own codes are admitted: the format is the allowlist, not BCP 47.

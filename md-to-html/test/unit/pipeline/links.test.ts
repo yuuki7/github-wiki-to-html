@@ -54,3 +54,44 @@ test("a raw HTML anchor is not rerouted", () => {
   const body = '<a href="/Bear">Bear</a>';
   assert.equal(rerouteLinks(body, routes, languages), body);
 });
+
+test("a malformed percent-encoding is left as written, not a crash", () => {
+  assert.equal(rerouteLinks("[x](/100%)", routes, languages), "[x](/100%)");
+  assert.equal(rerouteLinks("[x](/Bear%zz)", routes, languages), "[x](/Bear%zz)");
+});
+
+test("a query string rides along with the rerouted page", () => {
+  assert.equal(rerouteLinks("[Bear](/Bear?x=1)", routes, languages), "[Bear](/ja/Bear?x=1)");
+  assert.equal(
+    rerouteLinks("[Bear](/Bear?x=1#math)", routes, languages),
+    "[Bear](/ja/Bear?x=1#math)",
+  );
+  assert.equal(rerouteLinks("[Apple](/Apple?x=1)", routes, languages), "[Apple](/Apple?x=1)");
+});
+
+test("a link to an unknown slug is left exactly as written", () => {
+  assert.equal(rerouteLinks("[x](/ja/Unknown)", routes, languages), "[x](/ja/Unknown)");
+  assert.equal(rerouteLinks("[x](/Unknown%20Page)", routes, languages), "[x](/Unknown%20Page)");
+});
+
+test("reference-style links and images are rerouted at their definition", () => {
+  const body = "[Bear][b] and ![alt][b]\n\n[b]: /Bear";
+  assert.equal(rerouteLinks(body, routes, languages), "[Bear][b] and ![alt][b]\n\n[b]: /ja/Bear");
+  const titled = '[Bear][b]\n\n[b]: </Bear> "the title"';
+  assert.equal(rerouteLinks(titled, routes, languages), '[Bear][b]\n\n[b]: </ja/Bear> "the title"');
+});
+
+test("an image destination is rerouted like a link's", () => {
+  assert.equal(rerouteLinks("![alt](/Bear)", routes, languages), "![alt](/ja/Bear)");
+  assert.equal(rerouteLinks("![alt](/Apple)", routes, languages), "![alt](/Apple)");
+});
+
+test("a title or link text containing ]( does not misplace the destination", () => {
+  assert.equal(rerouteLinks('[x](/Bear "a ]( b")', routes, languages), '[x](/ja/Bear "a ]( b")');
+  assert.equal(rerouteLinks("[`a ]( b`](/Bear)", routes, languages), "[`a ]( b`](/ja/Bear)");
+});
+
+test("a destination with balanced parentheses is one destination", () => {
+  const parenRoutes: LinkRoutes = new Map([["Bear_(x)", "/ja"]]);
+  assert.equal(rerouteLinks("[x](/Bear_(x))", parenRoutes, languages), "[x](/ja/Bear_(x))");
+});

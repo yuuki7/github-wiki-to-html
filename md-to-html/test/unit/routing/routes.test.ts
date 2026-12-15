@@ -1,3 +1,7 @@
+// The route table over a hand-built fixture corpus, with assertComplete
+// and redirectRootLanguage: the URL scheme pinned on entries this test
+// constructs, with no generated content behind it.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { assertComplete } from "../../../src/pipeline/content.ts";
@@ -10,12 +14,8 @@ import {
   findRoute,
   servedPaths,
 } from "../../../src/routing/routes.ts";
-import type { PageEntry } from "../../../src/pipeline/content.ts";
+import type { PageData, PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
-
-// The route table over a hand-built fixture corpus, with assertComplete
-// and redirectRootLanguage: the URL scheme pinned on entries this test
-// constructs, with no generated content behind it.
 
 const config: SiteConfig = {
   name: "Fixture",
@@ -26,10 +26,11 @@ const config: SiteConfig = {
 const article = (
   slug: string,
   language: string,
-  extra: { translation?: boolean; original_language?: string } = {},
+  extra: { translation?: boolean; original_language?: string; label?: PageData["label"] } = {},
 ): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: {
     type: "article",
     title: slug,
@@ -62,6 +63,7 @@ const completePage = (slug: string, originalLanguage: string): PageEntry[] =>
 const special = (slug: string, language: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: { type: "special", title: slug, slug, language },
   body: "",
 });
@@ -69,6 +71,7 @@ const special = (slug: string, language: string): PageEntry => ({
 const redirect = (slug: string, targetSlug: string, language: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: {
     type: "redirect",
     title: slug,
@@ -203,15 +206,15 @@ test("a translation lives under its language", () => {
   }
 });
 
-test("a home wins its path over an article whose slug is a language code", () => {
+test("an article whose slug is a language code lives under its prefix", () => {
+  // Editors write what they write: /ja is the Japanese home, and the
+  // English article named "ja" is served at /en/ja, not dropped.
   assert.deepEqual(findRoute(table, ["ja"]), { type: "home", lang: "ja" });
-  // Only the ja translation and the en stub are checked here; the ar and
-  // de translations stand in the table-shape test below. The home's win
-  // is no reservation in the scheme: the stub points at the home's URL.
+  const original = findRoute(table, ["en", "ja"]);
+  assert.equal(original?.type, "article");
+  assert.equal(original?.lang, "en");
   assert.equal(findRoute(table, ["ja", "ja"])?.type, "article");
-  const stub = findRoute(table, ["en", "ja"]);
-  assert.equal(stub?.type, "stub");
-  assert.equal(stub?.type === "stub" ? stub.redirectTo : null, "/ja");
+  assert.equal(pageHref("en", "ja"), "/en/ja");
 });
 
 test("a redirect's root form serves its own language's version", () => {
@@ -355,7 +358,7 @@ test("the fixture table is exactly these routes", () => {
     "en/Ancien stub en",
     "en/Hello stub en",
     "en/Old-hello stub en",
-    "en/ja stub en",
+    "en/ja article en",
     "en/مرحبا article en",
     "en/日本語の記事 article en",
     "en/旧挨拶 article en",
@@ -385,4 +388,59 @@ test("the root of an old name is served in the language it had, when known", () 
   assert.equal(redirectRootLanguage("ja", "en", supported), "ja");
   assert.equal(redirectRootLanguage("fr", "en", supported), "en");
   assert.equal(redirectRootLanguage("", "en", supported), "en");
+});
+
+// The META labels as the site reads them: unlisted is served but kept off
+// the lists; unpublished is not served at all, in any of its forms.
+test("an unpublished article and its translations get no route", () => {
+  const entries = [
+    article("Draft", "en", { label: "unpublished" }),
+    translation("Draft", "ja", "en"),
+  ];
+  // The translation entry as readTranslations makes it inherits the label.
+  const inherited: PageEntry[] = entries.map((entry) =>
+    entry.data.type === "article" && entry.data.translation
+      ? { ...entry, data: { ...entry.data, label: "unpublished" } }
+      : entry,
+  );
+  const draftTable = buildRouteTable(inherited, config);
+  assert.equal(findRoute(draftTable, ["Draft"]), undefined);
+  assert.equal(findRoute(draftTable, ["en", "Draft"]), undefined);
+  assert.equal(findRoute(draftTable, ["ja", "Draft"]), undefined);
+});
+
+test("an unlisted article is still served", () => {
+  const quietTable = buildRouteTable([article("Quiet", "en", { label: "unlisted" })], config);
+  assert.equal(findRoute(quietTable, ["Quiet"])?.type, "article");
+});
+
+test("an unpublished redirect gets no route, nor a redirect to an unpublished page", () => {
+  const unpublishedRedirect: PageEntry = {
+    id: "en/Old-draft",
+    filePath: "en/Old-draft.md",
+    assetDir: "en",
+    data: {
+      type: "redirect",
+      title: "Old draft",
+      slug: "Old-draft",
+      target_slug: "Hello",
+      language: "en",
+      label: "unpublished",
+    },
+    body: "",
+  };
+  const toDraft = redirect("Old-name", "Draft", "en");
+  const labelTable = buildRouteTable(
+    [
+      ...completePage("Hello", "en"),
+      article("Draft", "en", { label: "unpublished" }),
+      unpublishedRedirect,
+      toDraft,
+    ],
+    config,
+  );
+  assert.equal(findRoute(labelTable, ["Old-draft"]), undefined);
+  assert.equal(findRoute(labelTable, ["ja", "Old-draft"]), undefined);
+  assert.equal(findRoute(labelTable, ["Old-name"]), undefined);
+  assert.equal(findRoute(labelTable, ["ja", "Old-name"]), undefined);
 });

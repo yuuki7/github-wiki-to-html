@@ -1,3 +1,7 @@
+// Sitemap properties over generated complete pages: one home entry
+// first, then one entry per article, newest first by modified date,
+// each URL among its alternates with x-default naming the original.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
@@ -6,10 +10,6 @@ import { buildSitemap } from "../../../src/routing/sitemap.ts";
 import { absoluteUrl } from "../../../src/routing/urls.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
-
-// Sitemap properties over generated complete pages: one home entry
-// first, then one entry per article, newest first by modified date,
-// each URL among its alternates with x-default naming the original.
 
 const languagePool = ["en", "ja", "de", "ar"] as const;
 
@@ -52,6 +52,7 @@ const corpusArb = (config: SiteConfig) =>
           entries.push({
             id: `${language}/${page.slug}`,
             filePath: `${language}/${page.slug}.md`,
+            assetDir: language,
             data: {
               type: "article",
               title: page.slug,

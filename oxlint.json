@@ -8,8 +8,10 @@
   "categories": {
     "correctness": "error"
   },
-  // No ignorePatterns: the lint command names its trees, and patterns here would resolve inside
-  // this directory, where no generated file lives.
+  // No ignorePatterns: the lint commands name their trees, and generated
+  // output (the site's out/ and .next/) is already excluded through
+  // .gitignore, which oxlint honours (probe: a debugger statement planted
+  // in either drew no finding, the same file outside them did).
   "jsPlugins": [
     "eslint-plugin-no-comment-slop",
     { "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" },
@@ -17,56 +19,84 @@
     { "name": "eslint-js", "specifier": "oxlint-plugin-eslint" },
     "./lint/comment-rules.ts"
   ],
-  "ignorePatterns": ["github-wiki-to-md/docs/**", "md-to-html/out/**", ".next/**", "node_modules/**"],
   // The module's sources stay small enough to read: lib/ has a hard cap.
   "overrides": [
     {
       "files": ["github-wiki-to-md/lib/**/*.ts"],
       "rules": {
-    // Named functions are declarations; arrows are for callbacks.
-    "func-style": ["error", "declaration"],
+        // Named functions are declarations; arrows are for callbacks.
+        "func-style": ["error", "declaration"],
         "jsdoc-js/lines-before-block": ["error", { "lines": 1, "ignoreSingleLines": false }],
-        // A comment block with no code after it is a leftover.
-        "comment-rules/no-detached-comment": "error",
         "max-lines": ["error", { "max": 300, "skipBlankLines": false, "skipComments": false }],
         // An unused binding is a bug, not a style choice: every one is an error.
-    "no-unused-vars": ["error", { "args": "all", "argsIgnorePattern": "^_" }],
-    // A comment that follows code needs its own line above it; at a block's
-    // start it would only be noise, so that case is allowed.
-    "eslint-js/lines-around-comment": ["error", {
-      "beforeLineComment": true,
-      "beforeBlockComment": false,
-      "allowBlockStart": true,
-      "allowBlockEnd": true,
-      "allowObjectStart": true,
-      "allowObjectEnd": true,
-      "allowArrayStart": true,
-      "allowArrayEnd": true,
-      "allowClassStart": true,
-      "allowClassEnd": true
-    }],
-    "max-depth": ["error", { "max": 4 }],
+        "no-unused-vars": ["error", { "args": "all", "argsIgnorePattern": "^_" }],
+        // A comment that follows code needs its own line above it; at a block's
+        // start it would only be noise, so that case is allowed.
+        "eslint-js/lines-around-comment": [
+          "error",
+          {
+            "beforeLineComment": true,
+            "beforeBlockComment": false,
+            "allowBlockStart": true,
+            "allowBlockEnd": true,
+            "allowObjectStart": true,
+            "allowObjectEnd": true,
+            "allowArrayStart": true,
+            "allowArrayEnd": true,
+            "allowClassStart": true,
+            "allowClassEnd": true
+          }
+        ],
+        "max-depth": ["error", { "max": 4 }],
         "max-params": ["error", { "max": 5 }],
         // Presence is the rule. Individual tags are judgment: restating a
         // parameter's name is the paraphrase the comment policy rejects.
         "tsdoc/syntax": "error",
-        "jsdoc-js/require-jsdoc": ["error", {
-          "publicOnly": true,
-          "require": { "ArrowFunctionExpression": true, "FunctionExpression": true, "MethodDefinition": true },
-          "contexts": ["ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression"]
-        }],
-        "max-lines-per-function": ["error", { "max": 50, "skipBlankLines": true, "skipComments": true, "IIFEs": true }]
+        // Every public symbol is documented.
+        "jsdoc-js/require-jsdoc": [
+          "error",
+          {
+            "publicOnly": true,
+            "require": {
+              "ArrowFunctionExpression": true,
+              "FunctionExpression": true,
+              "MethodDefinition": true
+            },
+            "contexts": [
+              "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression"
+            ]
+          }
+        ],
+        "max-lines-per-function": [
+          "error",
+          { "max": 50, "skipBlankLines": true, "skipComments": true, "IIFEs": true }
+        ]
+      }
+    },
+    {
+      // A comment block with no code after it is a leftover, in every
+      // TypeScript tree: both projects and the lint tooling itself.
+      "files": [
+        "github-wiki-to-md/**/*.ts",
+        "md-to-html/**/*.ts",
+        "md-to-html/**/*.tsx",
+        "lint/**/*.ts"
+      ],
+      "rules": {
+        "comment-rules/no-detached-comment": "error"
       }
     }
   ],
   "rules": {
     // A comment block is a note, not an essay: an AI-written wall of
     // text is skipped by readers and drifts from the code.
-    "no-comment-slop/max-comment-lines": ["error", {
-      "max": 3,
-      "headerMax": 5
-    }],
-    // Every public symbol is documented, with its parameters and result.
+    "no-comment-slop/max-comment-lines": [
+      "error",
+      {
+        "max": 3,
+        "headerMax": 5
+      }
+    ],
     // Inactive by default (probe: conditional and post-early-return
     // hook calls drew no finding).
     "react/rules-of-hooks": "error",

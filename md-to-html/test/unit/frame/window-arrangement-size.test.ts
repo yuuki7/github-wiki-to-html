@@ -1,3 +1,6 @@
+// The window's size: the default the screen gives it, and
+// the taking of that size into the arrangement, once.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
@@ -6,9 +9,6 @@ import {
   standingRect,
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
-
-// The window's size: the default the screen gives it, and
-// the taking of that size into the arrangement, once.
 
 test("defaultSize keeps the 3:4 ratio, the width the anchor", () => {
   assert.deepEqual(defaultSize({ width: 1440, height: 900 }, "wide"), {

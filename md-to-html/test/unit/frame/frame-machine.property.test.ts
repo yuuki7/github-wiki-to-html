@@ -1,3 +1,7 @@
+// Frame machine properties over generated event sequences: the state always
+// names a placement, navigation closes the drawer, placement.set lands as
+// asked, the window stands inside its viewport, and toggle opens and closes.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
@@ -5,10 +9,6 @@ import { createActor } from "xstate";
 import { type FrameEvent, frameMachine, placementOf } from "../../../src/frame/frame-machine.ts";
 import { standingRect } from "../../../src/frame/window-arrangement.ts";
 import type { AiPlacement } from "../../../src/frame/frame-machine.ts";
-
-// Frame machine properties over generated event sequences: the state always
-// names a placement, navigation closes the drawer, placement.set lands as
-// asked, the window stands inside its viewport, and toggle opens and closes.
 
 const placements: readonly AiPlacement[] = ["minimized", "docked", "floating", "fullscreen"];
 

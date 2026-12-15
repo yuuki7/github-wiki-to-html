@@ -31,8 +31,8 @@ const describeRoute = (route: Route): string => {
 
 type RouteTable = Map<string, Route>;
 
-// Claim a path, failing with both sources on collision. Homes overwrite
-// directly; redirects claim only unserved paths.
+// Claim a path, failing with both sources on collision. Redirects claim
+// only unserved paths.
 const claimant =
   (table: RouteTable) =>
   (segments: string[], route: Route, source: string): void => {
@@ -49,11 +49,21 @@ const claimant =
 const addArticleRoutes = (
   table: RouteTable,
   entries: PageEntry[],
+  config: SiteConfig,
   add: ReturnType<typeof claimant>,
 ): void => {
   for (const entry of entries) {
     if (entry.data.type === "article" && entry.data.label !== "unpublished") {
       if (entry.data.translation) {
+        add(
+          [entry.data.language, entry.data.slug],
+          { type: "article", entry, lang: entry.data.language },
+          entry.filePath,
+        );
+      } else if (config.supportedLanguages.includes(entry.data.slug)) {
+        // The slug names a language, so the root URL is that language's
+        // home. Editors write what they write; the original is served
+        // under its own language's prefix instead.
         add(
           [entry.data.language, entry.data.slug],
           { type: "article", entry, lang: entry.data.language },
@@ -83,22 +93,28 @@ const addArticleRoutes = (
   }
 };
 
-// Homes for every declared language, set after articles so a
-// language-named article slug loses to the home; the default code stubs to
-// root.
-const addHomeRoutes = (table: RouteTable, config: SiteConfig): void => {
+// Homes for every declared language; the default code stubs to root.
+const addHomeRoutes = (
+  table: RouteTable,
+  config: SiteConfig,
+  add: ReturnType<typeof claimant>,
+): void => {
   table.set(pathKey([]), { type: "home", lang: config.defaultLanguage });
   for (const lang of config.supportedLanguages) {
     if (lang !== config.defaultLanguage) {
-      table.set(pathKey([lang]), { type: "home", lang });
+      add([lang], { type: "home", lang }, `${lang} home`);
     }
   }
-  table.set(pathKey([config.defaultLanguage]), {
-    type: "stub",
-    title: config.name,
-    lang: config.defaultLanguage,
-    redirectTo: "/",
-  });
+  add(
+    [config.defaultLanguage],
+    {
+      type: "stub",
+      title: config.name,
+      lang: config.defaultLanguage,
+      redirectTo: "/",
+    },
+    `${config.defaultLanguage} home redirect`,
+  );
 };
 
 // Root language for an old name: its recorded language when supported or
@@ -132,6 +148,12 @@ const addRedirectRoutes = (
         `${entry.filePath}: redirect target ${entry.data.target_slug} has no original article`,
       );
     }
+
+    // Unpublished is unserved, the old name and its target alike: a
+    // redirect to a page with no route would publish a dead end.
+    if (entry.data.label === "unpublished" || original.data.label === "unpublished") {
+      continue;
+    }
     const rootLang = redirectRootLanguage(own, original.data.language, config.supportedLanguages);
     if (!table.has(pathKey([slug]))) {
       add([slug], { type: "article", entry, lang: rootLang }, entry.filePath);
@@ -164,8 +186,8 @@ export const buildRouteTable = (
   const table: RouteTable = new Map();
   const add = claimant(table);
 
-  addArticleRoutes(table, entries, add);
-  addHomeRoutes(table, config);
+  addArticleRoutes(table, entries, config, add);
+  addHomeRoutes(table, config, add);
 
   const originalsBySlug = new Map<string, ArticleEntry>();
   for (const entry of entries) {

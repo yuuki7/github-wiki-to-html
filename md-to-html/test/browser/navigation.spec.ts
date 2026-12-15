@@ -1,7 +1,7 @@
-import { type Page, expect, test } from "@playwright/test";
-
 // Client-side navigation keeps the frame: a mark left on window must
 // survive every move, across languages too.
+
+import { type Page, expect, test } from "@playwright/test";
 
 const markWindow = async (page: Page) => {
   await page.evaluate(() => {

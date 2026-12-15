@@ -6,7 +6,6 @@ import { useFrame } from "../frame/FrameContext";
 // The AI launcher panda, at the right end of an article's date row or a
 // home/not-found title; the caller sets its vertical offset. Pressed
 // whenever the assistant is not minimized.
-
 export default function AiLauncher({ className }: { className: string }) {
   const { placement, toggleAi } = useFrame();
   return (

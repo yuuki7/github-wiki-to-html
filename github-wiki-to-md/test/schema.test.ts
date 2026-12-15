@@ -182,3 +182,29 @@ test("the rejection names the file, the field and every issue", () => {
     /creation_date: a date with fractional seconds has no canonical form/u,
   );
 });
+
+test("an article may carry no language at all", () => {
+  const { language: _language, ...languageless } = article;
+  const parsed = parsePageData(languageless, "Example.md");
+  assert.equal(parsed.type, "article");
+  assert.equal(parsed.type === "article" ? parsed.language : "x", undefined);
+});
+
+test("a label is the editor's word, opaque, on every page type", () => {
+  assert.deepEqual(parsePageData({ ...article, label: "unlisted" }, "en/Example.md"), {
+    ...article,
+    label: "unlisted",
+    translation: false,
+    listed: true,
+  });
+  assert.deepEqual(parsePageData({ ...redirect, label: "unpublished" }, "ja/Old-name.md"), {
+    ...redirect,
+    label: "unpublished",
+  });
+  const special = { type: "special", title: "Home", slug: "Home", label: "unpublished" };
+  assert.deepEqual(parsePageData(special, "en/Home.md"), special);
+  for (const label of ["draft", "two words", "a-b", "ラベル"]) {
+    assert.equal(parsePageData({ ...article, label }, "en/Example.md").label, label, label);
+  }
+  assert.throws(() => parsePageData({ ...special, label: "" }, "x.md"), /label:/u);
+});

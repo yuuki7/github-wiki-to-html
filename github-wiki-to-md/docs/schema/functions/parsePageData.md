@@ -7,7 +7,8 @@ function parsePageData(data, filePath):
   | {
   author: string;
   creation_date: string;
-  language: string;
+  label?: string;
+  language?: string;
   listed?: boolean;
   modified_date: string;
   original_language?: string;
@@ -17,6 +18,7 @@ function parsePageData(data, filePath):
   type: "article";
 }
   | {
+  label?: string;
   language: string;
   slug: string;
   target_slug: string;
@@ -24,6 +26,7 @@ function parsePageData(data, filePath):
   type: "redirect";
 }
   | {
+  label?: string;
   language?: string;
   slug: string;
   title: string;
@@ -31,7 +34,7 @@ function parsePageData(data, filePath):
 };
 ```
 
-Defined in: github-wiki-to-md/lib/schema.ts:89
+Defined in: [github-wiki-to-md/lib/schema.ts:110](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L110)
 
 Validates one content file's front matter.
 
@@ -47,7 +50,8 @@ Validates one content file's front matter.
   \| \{
   `author`: `string`;
   `creation_date`: `string`;
-  `language`: `string`;
+  `label?`: `string`;
+  `language?`: `string`;
   `listed?`: `boolean`;
   `modified_date`: `string`;
   `original_language?`: `string`;
@@ -57,6 +61,7 @@ Validates one content file's front matter.
   `type`: `"article"`;
 \}
   \| \{
+  `label?`: `string`;
   `language`: `string`;
   `slug`: `string`;
   `target_slug`: `string`;
@@ -64,6 +69,7 @@ Validates one content file's front matter.
   `type`: `"redirect"`;
 \}
   \| \{
+  `label?`: `string`;
   `language?`: `string`;
   `slug`: `string`;
   `title`: `string`;

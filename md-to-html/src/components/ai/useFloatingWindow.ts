@@ -27,7 +27,6 @@ const arrangementStorageKey = "ai-window-arrangement";
 // Binds the floating window to the frame machine: arrangement in its
 // context, gestures as its events, geometry in pure helpers. Chat state
 // stays outside.
-
 export const useFloatingWindow = (
   actorRef: ActorRefFrom<typeof frameMachine>,
   placement: AiPlacement,

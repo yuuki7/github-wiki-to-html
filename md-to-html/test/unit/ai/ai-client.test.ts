@@ -13,15 +13,14 @@ import {
   saveHistory,
 } from "../../../src/ai/ai-client.ts";
 
-// messageText: the text a message shows, from its text parts alone;
-// reasoning and step parts are not shown.
-
 const message = (parts: UIMessage["parts"]): UIMessage => ({
   id: "1",
   role: "user",
   parts,
 });
 
+// messageText: the text a message shows, from its text parts alone;
+// reasoning and step parts are not shown.
 test("messageText joins the text parts in order", () => {
   assert.equal(
     messageText(
@@ -52,10 +51,6 @@ test("messageText of a message with no text is empty", () => {
   assert.equal(messageText(message([])), "");
   assert.equal(messageText(message([{ type: "step-start" }])), "");
 });
-
-// The transport and the history mirror against a fixture model: what the
-// model is sent, how its reply streams back, and what survives a reload —
-// no real model, GPU or network.
 
 const userMessage = (text: string): UIMessage => ({
   id: text,
@@ -136,6 +131,9 @@ const readChunks = async (stream: ReadableStream<UIMessageChunk>): Promise<UIMes
   }
 };
 
+// The transport and the history mirror against a fixture model: what the
+// model is sent, how its reply streams back, and what survives a reload —
+// no real model, GPU or network.
 test("the transport streams the model's reply as UI chunks", async () => {
   const seen: { prompt?: PromptMessage[] } = {};
   const transport = new TransformersTransport([candidate(fixtureModel(["Hello", " world"], seen))]);

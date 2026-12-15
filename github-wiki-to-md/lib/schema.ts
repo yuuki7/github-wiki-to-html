@@ -10,6 +10,13 @@ import { z } from "zod";
 const requiredText = z.string().min(1);
 
 /**
+ * A META.md label as the front matter carries it: the editor's word,
+ * opaque. Only unlisted and unpublished mean anything to the site,
+ * and no label value is an error.
+ */
+const labelSchema = z.string().min(1);
+
+/**
  * A date as the front matter carries it: ISO 8601, UTC, second precision, nothing else. A YAML date
  * with fractional seconds is rejected before the transform, which would truncate the fraction;
  * parsePageData names the file.
@@ -32,7 +39,8 @@ const dateLike = z
     value instanceof Date ? value.toTemporalInstant().toString({ smallestUnit: "second" }) : value,
   );
 
-const articleSchema = z
+/** The front matter of one article. */
+export const articleSchema = z
   .object({
     type: z.literal("article"),
     title: requiredText,
@@ -40,15 +48,19 @@ const articleSchema = z
     author: requiredText,
     creation_date: dateLike,
     modified_date: dateLike,
-    language: requiredText,
+
+    // Omitted when no language is known for the page; the reader counts
+    // the absence as the site's language.
+    language: requiredText.optional(),
     original_language: requiredText.optional(),
     translation: z.boolean().default(false).optional(),
     listed: z.boolean().default(true).optional(),
-    label: z.string().optional(),
+    label: labelSchema.optional(),
   })
   .strict();
 
-const redirectSchema = z
+/** The front matter of one redirect. */
+export const redirectSchema = z
   .object({
     type: z.literal("redirect"),
     title: requiredText,
@@ -58,10 +70,12 @@ const redirectSchema = z
     // The language the page had under this old name, from its META.md row; empty when it is the
     // target's language.
     language: z.string(),
+    label: labelSchema.optional(),
   })
   .strict();
 
-const specialSchema = z
+/** The front matter of one special page. */
+export const specialSchema = z
   .object({
     type: z.literal("special"),
     title: requiredText,
@@ -70,10 +84,16 @@ const specialSchema = z
     // Omitted when the GFM export has no site language; a languageless special counts as no
     // language's original.
     language: requiredText.optional(),
+    label: labelSchema.optional(),
   })
   .strict();
 
-const pageSchema = z.discriminatedUnion("type", [articleSchema, redirectSchema, specialSchema]);
+/** The front matter of one content file, by page type. */
+export const pageSchema = z.discriminatedUnion("type", [
+  articleSchema,
+  redirectSchema,
+  specialSchema,
+]);
 
 /** One article's front matter, as parsed. */
 export type WikiArticleData = z.infer<typeof articleSchema>;

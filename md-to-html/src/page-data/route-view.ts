@@ -1,12 +1,12 @@
+// What one path serves, as one switch over route kinds; page data behind
+// it is cached.
+
 import { defaultLanguage } from "../site-config.ts";
 import { routeForSegments } from "../routing/routes.ts";
 import type { ArticleEntry, PageEntry } from "../pipeline/content.ts";
 import { assertNever } from "../assert.ts";
 import { type ArticlePageDataFull, articlePageDataFull } from "./article-page-data.ts";
 import { type HomePageData, homePageData } from "./home-page-data.ts";
-
-// What one path serves, as one switch over route kinds; page data behind
-// it is cached.
 
 export type ArticlePageData = Extract<ArticlePageDataFull, { isRedirect: false }>;
 

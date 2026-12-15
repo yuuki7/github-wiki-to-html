@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
-
 // The article header's two buttons in the built site: the launcher at the date
 // row's right end on an article (the title's on the home), and the contents
 // toggle at the title's head, small and centred on its text.
+
+import { expect, test } from "@playwright/test";
 
 const articlePath = "/Wikinder.html";
 const launcher = 'button[aria-label="AI"]';

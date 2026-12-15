@@ -1,22 +1,24 @@
 /**
- * The wiki's git history. One revwalk builds the index behind commit bounds and the rename map --
- * both are readings of its diffs; HEAD tree, page text and changed paths are answered directly.
+ * The wiki's git history: one walk behind commit bounds and the rename
+ * map; HEAD tree, page text and changed paths answered directly.
  * @packageDocumentation
  */
 
 import fs from "node:fs";
-import path from "node:path";
-import { type GitObject, type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
-import { buildHistoryIndex, findCommit } from "./walk.ts";
+import { type Repository, type Tree, type TreeEntry, openRepository } from "es-git";
+import { WikiError } from "../errors.ts";
+import { buildHistoryIndex, getChangedPaths } from "./walk.ts";
 import {
   type WikiCommitBounds,
   type WikiCommitInfo,
   type WikiGitIndex,
-  drain,
+  compareCommits,
+  getConfinedPath,
+  isInsideWiki,
   normalizeText,
 } from "./support.ts";
 
-export { commitIsoTime } from "./support.ts";
+export { getCommitIsoTime } from "./support.ts";
 export type { WikiCommitBounds } from "./support.ts";
 
 /** The wiki's git history through es-git: one walk feeds commit bounds, renames and changed paths. */
@@ -28,8 +30,8 @@ export class WikiGit {
   readonly repoPath: string;
   #index: WikiGitIndex | null = null;
 
-  // WikiPage text by name: read once, so a page read for its language is not read again.
-  #texts = new Map<string, string>();
+  /** Names already warned about for invalid UTF-8: one warning each. */
+  #warnedTexts = new Set<string>();
 
   private constructor(repo: Repository, head: string, repoPath: string) {
     this.#repo = repo;
@@ -51,56 +53,75 @@ export class WikiGit {
     return this.#head;
   }
 
-  /** The HEAD commit. */
-  getHeadCommit(): ReturnType<Repository["getCommit"]> {
-    return this.#repo.getCommit(this.#head);
-  }
-
   /** The HEAD tree. */
   getHeadTree(): Tree {
-    return this.getHeadCommit().tree();
+    return this.#repo.getCommit(this.#head).tree();
   }
 
-  /** The git object a tree entry names. */
-  getEntryObject(entry: TreeEntry): GitObject {
-    return entry.toObject(this.#repo);
-  }
-
-  /** Every entry in the HEAD tree's root (the wiki is flat: no subtrees). */
+  /**
+   * Every file in the working tree's root (the wiki is flat: no
+   * subtrees). A symlink counts when its target is a file inside the
+   * wiki, so the list and a page read agree about what a page is.
+   */
   getRootEntries(): { name(): string }[] {
     return fs
       .readdirSync(this.repoPath, { withFileTypes: true })
-      .filter((entry) => entry.isFile())
+      .filter((entry) => this.hasFile(entry.name))
       .map((entry) => ({ name: () => entry.name }));
   }
 
-  /** Whether the working tree holds a file. */
+  /** Whether the working tree holds a file by this name, inside the wiki. */
   hasFile(name: string): boolean {
-    return fs.existsSync(path.join(this.repoPath, name));
-  }
-
-  /** A path in the HEAD tree, or in the given one. */
-  getTreeEntry(path: string, tree?: Tree): TreeEntry | null {
-    return (tree ?? this.getHeadTree()).getPath(path);
-  }
-
-  /** A file's text, LF-normalized with invalid UTF-8 replaced; read once and kept. */
-  getText(name: string): string {
-    const cached = this.#texts.get(name);
-    if (cached !== undefined) {
-      return cached;
+    const full = getConfinedPath(this.repoPath, name);
+    if (full === null) {
+      return false;
     }
-    const full = path.join(this.repoPath, name);
-    if (!fs.existsSync(full)) {
+    try {
+      return fs.statSync(full).isFile() && isInsideWiki(this.repoPath, fs.realpathSync(full));
+    } catch {
+      return false;
+    }
+  }
+
+  /** A path in the HEAD tree, or in the given one; root names only. */
+  getTreeEntry(name: string, tree?: Tree): TreeEntry | null {
+    if (name === "" || name.includes("/") || name.includes("\\")) {
+      return null;
+    }
+    return (tree ?? this.getHeadTree()).getPath(name);
+  }
+
+  /**
+   * A file's text as the working tree holds it now, LF-normalized with
+   * invalid UTF-8 replaced. Nothing is cached: an edit or a deletion
+   * after a read is seen by the next. A name outside the wiki, or a
+   * symlink leading out of it, is refused; a missing file or a
+   * directory reads as empty.
+   */
+  getText(name: string): string {
+    const full = getConfinedPath(this.repoPath, name);
+    if (full === null) {
+      throw new WikiError(`refusing to read ${JSON.stringify(name)}: outside the wiki`);
+    }
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(full);
+    } catch {
       return "";
     }
+    if (!stat.isFile()) {
+      return "";
+    }
+    if (!isInsideWiki(this.repoPath, fs.realpathSync(full))) {
+      throw new WikiError(`refusing to read ${JSON.stringify(name)}: outside the wiki`);
+    }
     const content = normalizeText(fs.readFileSync(full, "utf8"));
-    if (content.includes("\uFFFD")) {
+    if (content.includes("\uFFFD") && !this.#warnedTexts.has(name)) {
+      this.#warnedTexts.add(name);
       console.warn(
         `getText: ${name} contains invalid UTF-8; invalid bytes were replaced with U+FFFD`,
       );
     }
-    this.#texts.set(name, content);
     return content;
   }
 
@@ -117,10 +138,10 @@ export class WikiGit {
       if (!found) {
         continue;
       }
-      if (found.earliest && (earliest === null || found.earliest.time < earliest.time)) {
+      if (found.earliest && (earliest === null || compareCommits(found.earliest, earliest) < 0)) {
         earliest = found.earliest;
       }
-      if (found.latest && (latest === null || found.latest.time > latest.time)) {
+      if (found.latest && (latest === null || compareCommits(found.latest, latest) > 0)) {
         latest = found.latest;
       }
     }
@@ -146,33 +167,10 @@ export class WikiGit {
 
   /** Paths changed since a ref; null means everything changed. */
   getChangedPaths(fromRef: string | null): string[] | null {
-    if (fromRef === null) {
-      return null;
-    }
-    if (fromRef === this.#head) {
-      return [];
-    }
-    const previous = findCommit(this.#repo, fromRef);
-    if (previous === null) {
-      return null;
-    }
-    const diff = this.#repo.diffTreeToTree(
-      this.#repo.getCommit(previous).tree(),
-      this.getHeadCommit().tree(),
-    );
-    const paths = new Set<string>();
-    for (const delta of drain(diff.deltas())) {
-      for (const file of [delta.oldFile(), delta.newFile()]) {
-        const path = file.path();
-        if (path) {
-          paths.add(path);
-        }
-      }
-    }
-    return [...paths];
+    return getChangedPaths(this.#repo, this.#head, fromRef);
   }
 
-  /** The commit id a ref names, or null. */
+  /** The history index, built on first use. */
   private getIndex(): WikiGitIndex {
     this.#index ??= buildHistoryIndex(this.#repo);
     return this.#index;

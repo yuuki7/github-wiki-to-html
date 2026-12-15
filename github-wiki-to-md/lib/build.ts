@@ -1,19 +1,17 @@
-import fs from "node:fs";
-import path from "node:path";
-
 /**
- * The build's orchestration: pages, translations, routes, and every output
- * kind, from one resolved view of the wiki.
+ * The build's orchestration: pages, routes, and every output kind, from
+ * one resolved view of the wiki.
  * @packageDocumentation
  */
-import type { WikiGit } from "./git/index.ts";
-import type { WikiLanguageDetector } from "./language.ts";
-import type { WikiMetaRow } from "./meta/index.ts";
-import type { WikiMeta } from "./meta/index.ts";
-import { redirectRows } from "./redirects.ts";
-import { pageFrontMatter, renderPage } from "./front-matter.ts";
-import type { WikiOutputHost } from "./output-host.ts";
+
+import fs from "node:fs";
+import path from "node:path";
+import type { WikiBuildHost, WikiResolvedWiki } from "./build-host.ts";
+import { getRedirectRows } from "./redirects.ts";
+import { getPageFrontMatter, renderPage } from "./front-matter.ts";
 import { renderRedirectOutputs } from "./outputs.ts";
+import { WikiError } from "./errors.ts";
+import { getBasenameSlug } from "./page-reading.ts";
 import type { WikiOutputContent } from "./write.ts";
 import {
   type WikiOriginalPage,
@@ -22,40 +20,9 @@ import {
   getOriginalRecords,
   getRootEntries,
 } from "./page-reading.ts";
-import {
-  getActiveLanguages,
-  getRoutesByLanguage,
-  verifyNoLanguageCollisions,
-  getVersionMap,
-} from "./routes.ts";
+import { getActiveLanguages, getRoutesByLanguage, getVersionMap } from "./routes.ts";
 import type { WikiLinkRoutes } from "./markdown/index.ts";
 import { toLanguageDirectory } from "./language.ts";
-
-/** What the build reads from the wiki, and the settings it runs with. */
-export interface WikiBuildHost extends WikiOutputHost {
-  readonly git: WikiGit;
-  readonly metaFile: string | null;
-  readonly ignoreMeta: boolean;
-  readonly prevHead: string | null;
-
-  /** META.md: rows, sync, write. */
-  readonly meta: WikiMeta;
-
-  /** The META.md row for a slug, when META.md is in use. */
-  getMetadata(slug: string): WikiMetaRow | undefined;
-
-  /** Whether the wiki has the page committed. */
-  isCommitted(name: string): boolean;
-
-  /** Pages never emitted as articles. */
-  readonly specialPages: ReadonlySet<string>;
-
-  /** The language detector, when the caller supplied one. */
-  readonly languageDetector: WikiLanguageDetector | null;
-
-  /** The META rows, as last read or synced. */
-  getMeta(): ReadonlyMap<string, WikiMetaRow>;
-}
 
 /**
  * One output per article: front matter, then the rendered body.
@@ -70,7 +37,7 @@ function addArticleOutputs(
     // The language is the original's, when one is known: unknown pages sit
     // at the root, and their front matter carries no language.
     const language = original.language;
-    const frontMatter = pageFrontMatter(host, original.page, slug, language);
+    const frontMatter = getPageFrontMatter(host, original.page, slug, language);
     const body = renderPage(host, original.page, routes.get(language ?? ""));
     outputs.set(`${language ? `${language}/` : ""}${slug}.md`, `${frontMatter}---\n\n${body}`);
   }
@@ -84,19 +51,18 @@ function addSpecialOutputs(
   host: WikiBuildHost,
   routes: ReadonlyMap<string, WikiLinkRoutes>,
 ): void {
-  const metadataName = host.metaFile ? path.basename(host.metaFile) : null;
   for (const name of host.specialPages) {
     const fileName = `${name}.md`;
 
     // The metadata file is read, never exported as a page.
-    if (fileName === metadataName || !host.git.hasFile(fileName)) {
+    if (name === host.metaSlug || !host.git.hasFile(fileName)) {
       continue;
     }
     const language = toLanguageDirectory(host.siteLanguage);
     const key = language ? `${language}/${fileName}` : fileName;
     outputs.set(
       key,
-      `${pageFrontMatter(host, fileName, name, language ?? "")}---\n\n${renderPage(host, fileName, language ? routes.get(language) : undefined)}`,
+      `${getPageFrontMatter(host, fileName, name, language ?? "")}---\n\n${renderPage(host, fileName, language ? routes.get(language) : undefined)}`,
     );
   }
 }
@@ -108,38 +74,35 @@ function addSpecialOutputs(
 function addImageAssetOutputs(
   outputs: Map<string, WikiOutputContent>,
   host: WikiBuildHost,
-  languages: readonly string[],
+  directories: readonly string[],
 ): void {
   for (const entry of getRootEntries(host.git)) {
     if (!isImageAsset(entry.name())) {
       continue;
     }
     const content = new Uint8Array(fs.readFileSync(path.join(host.git.repoPath, entry.name())));
-    for (const language of languages) {
-      outputs.set(`${language}/${entry.name()}`, content);
+    for (const directory of directories) {
+      // A copy per directory: one output's bytes are no other output's.
+      outputs.set(directory ? `${directory}/${entry.name()}` : entry.name(), content.slice());
     }
   }
 }
 
-/** What one build resolves before it renders anything: pages, metadata, languages and link routes. */
-export interface WikiResolvedWiki {
-  /** The rows of META.md, synced from the history. */
-  meta: Map<string, WikiMetaRow>;
-
-  /** The original pages, by slug. */
-  originals: Map<string, WikiOriginalPage>;
-
-  /** The languages with output. */
-  languages: string[];
-
-  /** The link routes of each language. */
-  routes: Map<string, WikiLinkRoutes>;
-
-  /** The root file names: what the wiki holds. */
-  rootNames: Set<string>;
-
-  /** The redirect rows: META.md's, or (with no META.md) read from the rename history. */
-  redirects: Map<string, WikiMetaRow>;
+/**
+ * The directories an image asset is copied to: every emitted language,
+ * and the root when a languageless page sits there referencing it.
+ */
+function getAssetDirectories(host: WikiBuildHost, prepared: WikiResolvedWiki): string[] {
+  const directories = new Set(prepared.languages);
+  const languageless =
+    [...prepared.originals.values()].some((original) => original.language === null) ||
+    [...prepared.redirects.values()].some((row) => toLanguageDirectory(row.language) === null) ||
+    (host.siteLanguage === null &&
+      [...host.specialPages].some((name) => host.git.hasFile(`${name}.md`)));
+  if (languageless) {
+    directories.add("");
+  }
+  return [...directories];
 }
 
 /**
@@ -151,6 +114,13 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   // The generated pages, and (when one is configured) META.md synced from
   // the history; the caller writes it back, not here.
   const pages = collectPages(host.git, host.specialPages);
+  for (const page of pages) {
+    if (!host.isCommitted(page)) {
+      throw new WikiError(
+        `page ${getBasenameSlug(page)} is not committed; the export cannot state its author and dates`,
+      );
+    }
+  }
   const meta = host.meta.sync();
 
   // One language matrix over the originals, so each link can carry the
@@ -161,8 +131,16 @@ export function resolveWiki(host: WikiBuildHost): WikiResolvedWiki {
   });
   const versions = getVersionMap(originals);
   const languages = getActiveLanguages(versions, host.siteLanguage);
-  verifyNoLanguageCollisions(originals, meta, languages);
-  const redirects = redirectRows(host.meta, pages, meta, originals);
+  const redirects = getRedirectRows(
+    {
+      metaFile: host.metaFile,
+      specialPages: host.specialPages,
+      getRenameHistory: (page) => host.git.getRenameHistory(page),
+    },
+    pages,
+    meta,
+    originals,
+  );
   const routes = getRoutesByLanguage(languages, versions, redirects);
   const rootNames = new Set(getRootEntries(host.git).map((entry) => entry.name()));
   return { meta, originals, languages, routes, rootNames, redirects };
@@ -186,7 +164,7 @@ export function renderMarkdown(
   for (const [relative, content] of renderRedirectOutputs(prepared.redirects)) {
     outputs.set(relative, content);
   }
-  addImageAssetOutputs(outputs, host, prepared.languages);
+  addImageAssetOutputs(outputs, host, getAssetDirectories(host, prepared));
 
   return outputs;
 }

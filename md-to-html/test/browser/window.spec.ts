@@ -1,8 +1,8 @@
-import { type Locator, type Page, expect, test } from "@playwright/test";
-
 // Floating AI window in a real browser; arithmetic is unit-tested. Here:
 // hand dragging, resizing across the narrow/wide crossing, and never
 // stranding out of reach.
+
+import { type Locator, type Page, expect, test } from "@playwright/test";
 
 const articlePath = "/LilyPond-sheet-music";
 

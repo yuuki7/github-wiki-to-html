@@ -1,3 +1,7 @@
+// Article language-relation properties: one link per declared language
+// with the original at the root — the same list for switcher and hreflang
+// — and a redirect's target in the stub's language.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
@@ -5,10 +9,6 @@ import { articleRelations } from "../../../src/page-data/article-relations.ts";
 import { escapeUrlPath, pageHref } from "../../../src/routing/urls.ts";
 import { supportedLanguages } from "../../../src/site-config.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
-
-// Article language-relation properties: one link per declared language
-// with the original at the root — the same list for switcher and hreflang
-// — and a redirect's target in the stub's language.
 
 const slugArb = fc
   .string({ minLength: 1, maxLength: 10 })
@@ -23,6 +23,7 @@ const article = (
 ): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: {
     type: "article",
     title: slug,
@@ -84,6 +85,7 @@ test("a redirect's target href follows the target's original language", () => {
         const entry: PageEntry = {
           id: `en/${slug}`,
           filePath: `en/${slug}.md`,
+          assetDir: "en",
           data: {
             type: "redirect",
             title: slug,

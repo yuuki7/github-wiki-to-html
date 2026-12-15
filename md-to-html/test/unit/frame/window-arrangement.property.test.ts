@@ -1,3 +1,7 @@
+// Window arrangement properties: fitted and standing rects stay inside the
+// screen; a written place and size that fit stand as written; the corner keeps
+// its margin; the default size keeps ratio and shares; no writer mutates.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
@@ -12,10 +16,6 @@ import {
   standingRect,
   takeSize,
 } from "../../../src/frame/window-arrangement.ts";
-
-// Window arrangement properties: fitted and standing rects stay inside the
-// screen; a written place and size that fit stand as written; the corner keeps
-// its margin; the default size keeps ratio and shares; no writer mutates.
 
 const screen = fc.record({
   width: fc.integer({ min: 100, max: 4000 }),

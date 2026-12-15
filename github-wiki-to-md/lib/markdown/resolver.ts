@@ -12,7 +12,7 @@ import {
   escapeMarkdownText,
   escapeUrlPath,
   getImageParts,
-  indexLookup,
+  lookupNameIndex,
   formatLinkDestination,
   getPipeParts,
 } from "./names.ts";
@@ -63,7 +63,9 @@ export class WikiLinkResolver {
 
     // The wiki's own spelling wins, then the folded key; the written form is
     // the fallback for a target that matches nothing.
-    const canonical = this.#getLinkIndex ? indexLookup(this.#getLinkIndex.pages, name) : undefined;
+    const canonical = this.#getLinkIndex
+      ? lookupNameIndex(this.#getLinkIndex.pages, name)
+      : undefined;
     const slug = canonical ?? getSlug(name);
 
     // The language prefix, when the caller supplied this language's routes.
@@ -75,11 +77,11 @@ export class WikiLinkResolver {
   }
 
   /** A file target canonicalized to the wiki's spelling. */
-  canonicalFileName(target: string): string {
+  getCanonicalFileName(target: string): string {
     if (!this.#getLinkIndex || /^[a-z][a-z0-9+.-]*:\/\//iu.test(target) || target.startsWith("/")) {
       return target;
     }
-    return indexLookup(this.#getLinkIndex.files, target) ?? target;
+    return lookupNameIndex(this.#getLinkIndex.files, target) ?? target;
   }
 
   /** One wikilink as a Markdown link. */
@@ -91,7 +93,7 @@ export class WikiLinkResolver {
   /** One wikilink as a Markdown image. */
   renderImage(ref: string): string {
     const [rawTarget, rawAlt] = getImageParts(ref);
-    const target = this.canonicalFileName(rawTarget);
+    const target = this.getCanonicalFileName(rawTarget);
     const alt = rawAlt === "" ? path.basename(target, path.extname(target)) : rawAlt;
     return `![${escapeMarkdownText(alt)}](${formatLinkDestination(target)})`;
   }

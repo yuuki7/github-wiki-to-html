@@ -22,7 +22,6 @@ const hasInlineMath = (node: Node, inCode = false): boolean => {
 
 // Typesetting end to end: local MathJax (pinned in devDependencies), its
 // config, the post-hydration pass, and the Euler font.
-
 test("mathematics is typeset in the Euler font", async ({ page }) => {
   // Requests to cdn.jsdelivr.net are recorded and refused: MathJax must
   // come from the site itself.

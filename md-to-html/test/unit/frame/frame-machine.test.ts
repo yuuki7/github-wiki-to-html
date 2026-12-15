@@ -1,3 +1,7 @@
+// The frame machine driven directly: placement, drawer, tap, drag and
+// resize, and the size taken when the window first stands — pinned as
+// events and states.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { createActor, type StateValue } from "xstate";
@@ -8,10 +12,6 @@ import {
   placementOf,
 } from "../../../src/frame/frame-machine.ts";
 import type { TapPoint } from "../../../src/frame/window-arrangement.ts";
-
-// The frame machine driven directly: placement, drawer, tap, drag and
-// resize, and the size taken when the window first stands — pinned as
-// events and states.
 
 type Actor = ReturnType<typeof started>;
 

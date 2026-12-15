@@ -10,10 +10,6 @@ import SiteLink from "../../view/SiteLink";
 import ExpressiveCodeScripts from "../ExpressiveCodeScripts";
 import Frame from "./Frame";
 
-// The shell around the article: the Expressive Code script, header with
-// language switcher, sidebars and footer. Framework navigation keeps it
-// standing, so a half-typed AI question survives a move.
-
 interface Props {
   language: string;
   languageLinks?: AlternateLink[];
@@ -24,6 +20,9 @@ interface Props {
   children: ReactNode;
 }
 
+// The shell around the article: the Expressive Code script, header with
+// language switcher, sidebars and footer. Framework navigation keeps it
+// standing, so a half-typed AI question survives a move.
 export default function Shell({
   language,
   languageLinks,

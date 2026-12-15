@@ -90,14 +90,14 @@ export const useAiChat = (strings: AiStrings, placement: AiPlacement) => {
   }, [placement]);
 
   const logRef = useRef<HTMLDivElement>(null);
+  // Messages and placement are deliberate re-run triggers: the body reads
+  // neither, but a new message or a placement change is exactly when the
+  // log scrolls to its end.
   useEffect(() => {
     const element = logRef.current;
     if (element) {
       element.scrollTop = element.scrollHeight;
     }
-    // Messages and placement are deliberate re-run triggers:
-    // the body reads neither, but a new message or a placement
-    // change is exactly when the log scrolls to its end.
   }, [messages, placement]);
 
   const onSubmit = (event: React.FormEvent) => {

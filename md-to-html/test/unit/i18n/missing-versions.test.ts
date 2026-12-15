@@ -71,3 +71,33 @@ test("missingVersions lists the missing versions in sorted order", () => {
     "B (ja)",
   ]);
 });
+
+test("missingVersions exempts unpublished pages, but not unlisted ones", () => {
+  const unpublished = [{ type: "article", slug: "Draft", language: "en", label: "unpublished" }];
+  assert.deepEqual(
+    missingVersions(
+      unpublished.map((data) => ({ data })),
+      fixtureConfig,
+    ),
+    [],
+  );
+  const unpublishedSpecial = [
+    { type: "special", slug: "Home", language: "en", label: "unpublished" },
+  ];
+  assert.deepEqual(
+    missingVersions(
+      unpublishedSpecial.map((data) => ({ data })),
+      fixtureConfig,
+    ),
+    [],
+  );
+  // Unlisted is served, so its versions are still required.
+  const unlisted = [{ type: "article", slug: "Quiet", language: "en", label: "unlisted" }];
+  assert.deepEqual(
+    missingVersions(
+      unlisted.map((data) => ({ data })),
+      fixtureConfig,
+    ),
+    ["Quiet (de)", "Quiet (ja)"],
+  );
+});

@@ -1,3 +1,7 @@
+// Route-table properties over generated corpora: the example fixture pins
+// the scheme on one hand-built corpus; these pin it across generated
+// complete pages, languages and redirects.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import fc from "fast-check";
@@ -11,10 +15,6 @@ import {
 } from "../../../src/routing/routes.ts";
 import type { PageEntry } from "../../../src/pipeline/content.ts";
 import type { SiteConfig } from "../../../src/site-config.ts";
-
-// Route-table properties over generated corpora: the example fixture pins
-// the scheme on one hand-built corpus; these pin it across generated
-// complete pages, languages and redirects.
 
 const languagePool = ["en", "ja", "de", "ar", "fr", "zh"] as const;
 
@@ -45,6 +45,7 @@ const article = (
 ): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: {
     type: "article",
     title: slug,
@@ -61,6 +62,7 @@ const article = (
 const redirectEntry = (slug: string, targetSlug: string, language: string): PageEntry => ({
   id: `${language}/${slug}`,
   filePath: `${language}/${slug}.md`,
+  assetDir: language,
   data: {
     type: "redirect",
     title: slug,

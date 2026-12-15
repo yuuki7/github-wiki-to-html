@@ -4,21 +4,16 @@
  * @packageDocumentation
  */
 
-import path from "node:path";
-import { type WikiCommitBounds, commitIsoTime } from "../git/index.ts";
+import { type WikiCommitBounds, getCommitIsoTime } from "../git/index.ts";
 import { getTitle } from "../slugs.ts";
+import { getBasenameSlug } from "../page-reading.ts";
 import type { WikiLanguageDetector } from "../language.ts";
 import type { WikiMetaRow } from "./row.ts";
-import type { WikiMeta } from "./index.ts";
-
-/** A file name's slug: no directory, no .md. */
-export function getBasenameSlug(page: string): string {
-  return path.basename(page, ".md");
-}
+import type { WikiMetaSyncHost } from "./source.ts";
 
 /** The article row to inherit for a page: its slug, then its former names. */
 export function getInheritedRow(
-  host: WikiMeta,
+  host: WikiMetaSyncHost,
   previously: ReadonlyMap<string, WikiMetaRow>,
   page: string,
   slug: string,
@@ -38,7 +33,7 @@ export function getInheritedRow(
 
 /** Rebuilds one article row, keeping curated fields and refreshing the date. */
 export function refreshRow(
-  host: WikiMeta,
+  host: WikiMetaSyncHost,
   page: string,
   previous: WikiMetaRow | null,
 ): WikiMetaRow {
@@ -50,7 +45,7 @@ export function refreshRow(
       ...previous,
       slug,
       title: getTitle(slug),
-      modifiedDate: last ? commitTime(last) : previous.modifiedDate,
+      modifiedDate: last ? getCommitTime(last) : previous.modifiedDate,
       redirectTo: null,
       label: previous.label,
     };
@@ -62,7 +57,7 @@ export function refreshRow(
  * Builds a fresh article row from git history (author and dates; fatal with no history) and the
  * page's detected language.
  */
-function buildRow(host: WikiMeta, page: string, bounds?: WikiCommitBounds): WikiMetaRow {
+function buildRow(host: WikiMetaSyncHost, page: string, bounds?: WikiCommitBounds): WikiMetaRow {
   const slug = getBasenameSlug(page);
   const resolved = bounds ?? host.getCommitBounds(page);
   const last = resolved.latest;
@@ -74,22 +69,23 @@ function buildRow(host: WikiMeta, page: string, bounds?: WikiCommitBounds): Wiki
     slug,
     title: getTitle(slug),
     author: first.author,
-    creationDate: commitTime(first),
-    modifiedDate: commitTime(last),
+    creationDate: getCommitTime(first),
+    modifiedDate: getCommitTime(last),
     language: detectLanguageOf(host.getText(page), host.languageDetector, host.siteLanguage),
     redirectTo: null,
     label: "",
   };
 }
 
-function commitTime(info: { time: Date }): string {
-  return commitIsoTime(info.time);
+function getCommitTime(info: { time: Date }): string {
+  return getCommitIsoTime(info.time);
 }
 
 /**
- * A language for a fresh row: detected from the text, or English.
+ * A language for a fresh row: the detector's, then the site's, then none
+ * (the empty cell, written as an empty language).
  * @param text - The page's text.
- * @returns The detector's code.
+ * @returns The language code, or the empty string.
  */
 function detectLanguageOf(
   text: string,

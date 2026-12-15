@@ -6,44 +6,23 @@ The interchange format's vocabulary: language codes and page slugs, as the
 writer and every reader must spell them. Separate from the package root so a
 reader does not load the git and filesystem side.
 
-## References
+## Type Aliases
 
-### isSafeSlug
+| Type Alias | Description |
+| ------ | ------ |
+| [WikiSpecialPage](type-aliases/WikiSpecialPage.md) | One of the special page names. |
 
-Re-exports [isSafeSlug](../slugs/functions/isSafeSlug.md)
+## Variables
 
-***
+| Variable | Description |
+| ------ | ------ |
+| [SPECIAL\_PAGES](variables/SPECIAL_PAGES.md) | The special page names, as GitHub Wiki spells them. |
 
-### isSpecialPage
+## Functions
 
-Re-exports [isSpecialPage](../wiki/special/functions/isSpecialPage.md)
-
-***
-
-### normalizeLanguage
-
-Re-exports [normalizeLanguage](../language/functions/normalizeLanguage.md)
-
-***
-
-### slugForTitle
-
-Re-exports [slugForTitle](../slugs/functions/slugForTitle.md)
-
-***
-
-### SPECIAL\_PAGE\_NAMES
-
-Re-exports [SPECIAL_PAGE_NAMES](../wiki/special/variables/SPECIAL_PAGE_NAMES.md)
-
-***
-
-### SpecialPageName
-
-Re-exports [SpecialPageName](../wiki/special/type-aliases/SpecialPageName.md)
-
-***
-
-### titleForSlug
-
-Re-exports [titleForSlug](../slugs/functions/titleForSlug.md)
+| Function | Description |
+| ------ | ------ |
+| [getSlug](functions/getSlug.md) | A title's slug, gollum's way: spaces to hyphens, the rest untouched. |
+| [getTitle](functions/getTitle.md) | A slug's title: hyphens read as spaces, lossy by design. |
+| [isSafeSlug](functions/isSafeSlug.md) | Whether a slug is usable as one path segment. |
+| [isSpecial](functions/isSpecial.md) | Whether a slug names one of the platform's special pages. |

@@ -1,11 +1,11 @@
+// Every exported page is served, and framed unless it is a redirect
+// stub. The file list comes from the export itself, so no page list is
+// maintained here.
+
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { parse } from "parse5";
 import { htmlFiles } from "./out-files.ts";
-
-// Every exported page is served, and framed unless it is a redirect
-// stub. The file list comes from the export itself, so no page list is
-// maintained here.
 
 const outDir = path.join(import.meta.dirname, "..", "..", "out");
 

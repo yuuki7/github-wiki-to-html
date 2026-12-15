@@ -1,13 +1,23 @@
 {
-  "description": "The @wikinder/github-wiki module: a GitHub Wiki repository to Markdown with front matter.",
   "name": "@wikinder/github-wiki",
   "version": "0.0.0",
   "private": true,
+  "description": "The @wikinder/github-wiki module: a GitHub Wiki repository to Markdown with front matter.",
+  "bin": {
+    "github-wiki-to-md": "./bin/github-wiki-to-md.ts"
+  },
   "type": "module",
   "exports": {
     ".": "./lib/index.ts",
     "./format": "./lib/format.ts",
     "./schema": "./lib/schema.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:changed": "vitest run --changed",
+    "test:coverage": "vitest run --coverage",
+    "test:ruby": "vitest run --config vitest.ruby.config.ts",
+    "mutate": "stryker run"
   },
   "dependencies": {
     "es-git": "^0.7.0",
@@ -19,16 +29,6 @@
     "unist-util-visit": "^5.2.0",
     "yaml": "^2.8.0",
     "zod": "^4.6.7"
-  },
-  "bin": {
-    "github-wiki-to-md": "./bin/github-wiki-to-md.ts"
-  },
-  "scripts": {
-    "test": "vitest run",
-    "test:changed": "vitest run --changed",
-    "test:coverage": "vitest run --coverage",
-    "test:ruby": "vitest run --config vitest.ruby.config.ts",
-    "mutate": "stryker run"
   },
   "devDependencies": {
     "typedoc": "^0.28.20",

@@ -150,6 +150,7 @@ test("an old name's metadata is its redirect's", () => {
     entry: {
       id: "en/Old",
       filePath: "en/Old.md",
+      assetDir: "en",
       data: { type: "redirect", title: "Old", slug: "Old", target_slug: "New", language: "en" },
       body: "",
     },

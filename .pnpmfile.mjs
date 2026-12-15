@@ -1,14 +1,17 @@
-// pnpm satisfies peer dependencies from the installing project, so a dev tool that needs the
-// classic compiler API (Stryker's TS checker, TypeDoc) would get this project's TypeScript 7. Convert its peer into
-// its own dependency on TypeScript 6; the workspace settings carry the other half. Remove once the
-// checker supports the project's TypeScript.
+// pnpm satisfies peer dependencies from the installing project, so a tool
+// needing the classic compiler API would get TypeScript 7, which has none.
+// Stryker's TS checker, TypeDoc and eslint-plugin-tsdoc each get their own
+// TypeScript 6 instead (the workspace settings carry Stryker's core).
+// Remove each conversion once that tool supports the project's TypeScript.
 function readPackage(pkg) {
   if (pkg.name === "eslint-plugin-jsdoc" && pkg.peerDependencies) {
     // Oxlint is the host; the ESLint package itself is never installed.
     delete pkg.peerDependencies.eslint;
   }
   if (
-    (pkg.name === "@stryker-mutator/typescript-checker" || pkg.name === "typedoc" || pkg.name === "eslint-plugin-tsdoc") &&
+    (pkg.name === "@stryker-mutator/typescript-checker" ||
+      pkg.name === "typedoc" ||
+      pkg.name === "eslint-plugin-tsdoc") &&
     pkg.peerDependencies &&
     pkg.peerDependencies.typescript
   ) {

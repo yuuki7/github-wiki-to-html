@@ -1,85 +1,22 @@
+// The converter end to end, over a scratch git repository the test builds
+// itself: real history, the metadata sync, the dialect rewriting and the
+// output tree -- not the test wiki, and no site build.
+
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { test } from "vitest";
-import { Wiki } from "../lib/index.ts";
 import { writeMarkdownTree } from "../lib/write.ts";
-
-// The converter end to end, over a scratch git repository the test builds
-// itself: real history, the metadata sync, the dialect rewriting and the
-// output tree — not the test wiki, and no site build.
-
-interface Scratch {
-  dir: string;
-  git: (...args: string[]) => void;
-}
-
-const scratch = (): Scratch => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-converter-"));
-  const git = (...args: string[]): void => {
-    execFileSync("git", args, {
-      cwd: dir,
-      env: {
-        ...process.env,
-        GIT_AUTHOR_DATE: "2025-01-01T00:00:00Z",
-        GIT_COMMITTER_DATE: "2025-01-01T00:00:00Z",
-      },
-    });
-  };
-  git("init", "-q");
-  git("config", "user.name", "fixture");
-  git("config", "user.email", "fixture@example.test");
-  return { dir, git };
-};
-
-const write = (scratchDir: Scratch, name: string, content: string): void => {
-  fs.writeFileSync(path.join(scratchDir.dir, name), content);
-};
-
-const commit = (scratchDir: Scratch, message: string): void => {
-  scratchDir.git("add", "-A");
-  scratchDir.git("commit", "-qm", message);
-};
-
-const walk = (dir: string, base = dir): string[] =>
-  fs.readdirSync(dir).flatMap((name) => {
-    const full = path.join(dir, name);
-    return fs.statSync(full).isDirectory() ? walk(full, base) : [path.relative(base, full)];
-  });
-
-const build = async (
-  scratchDir: Scratch,
-  options: Parameters<typeof Wiki.open>[1] = {},
-): Promise<{ outputs: Map<string, string>; outDir: string }> => {
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
-  const wiki = await openWiki(scratchDir, options);
-  writeMarkdownTree(outDir, wiki.toMarkdown());
-  wiki.writeMeta();
-  const outputs = new Map<string, string>();
-  for (const file of walk(outDir)) {
-    outputs.set(file, fs.readFileSync(path.join(outDir, file), "utf8"));
-  }
-  return { outputs, outDir };
-};
-
-// The wiki as the CLI opens it: META.md is this project's extension, so a
-// test that exercises it names it.
-const openWiki = (
-  scratchDir: Scratch,
-  options: Parameters<typeof Wiki.open>[1] = {},
-): ReturnType<typeof Wiki.open> =>
-  Wiki.open(scratchDir.dir, {
-    metaFile: path.join(scratchDir.dir, "META.md"),
-    // The site language stands in for a detector here, as it does in the CLI.
-    siteLanguage: "en",
-    ...options,
-  });
-
-const remove = (dir: string): void => {
-  fs.rmSync(dir, { recursive: true, force: true });
-};
+import {
+  buildOutputs as build,
+  commitAll as commit,
+  makeScratch as scratch,
+  openWiki,
+  removeScratch,
+  writeFile as write,
+} from "./wiki-fixture.ts";
 
 test("a wiki builds into Markdown with front matter, links resolved", async () => {
   const scratchDir = scratch();
@@ -87,10 +24,10 @@ test("a wiki builds into Markdown with front matter, links resolved", async () =
     write(scratchDir, "Home.md", "The home [[Foo]].");
     write(scratchDir, "Foo.md", "See [[Bar]] and ![[kuma.png]].");
     write(scratchDir, "Bar.md", "Bar.");
-    write(scratchDir, "kuma.png", "not really a png");
+    write(scratchDir, "kuma.png", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff, 0xfe]));
     commit(scratchDir, "initial");
 
-    const { outputs, outDir } = await build(scratchDir, { siteLanguage: "en" });
+    const { outputs, bytes, outDir } = await build(scratchDir, { siteLanguage: "en" });
     fs.rmSync(outDir, { recursive: true, force: true });
     const foo = outputs.get("en/Foo.md");
     assert.ok(foo);
@@ -99,9 +36,12 @@ test("a wiki builds into Markdown with front matter, links resolved", async () =
     assert.match(foo, /\[Bar\]\(\/Bar\)/u);
     assert.match(foo, /!\[kuma\]\(kuma\.png\)/u);
     assert.match(outputs.get("en/Home.md") ?? "", /"type": "special"\n(?:.*\n)*"language": "en"/u);
-    assert.equal(outputs.get("en/kuma.png"), "not really a png");
+    assert.deepEqual(
+      [...(bytes.get("en/kuma.png") ?? [])],
+      [0x89, 0x50, 0x4e, 0x47, 0x00, 0xff, 0xfe],
+    );
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -119,7 +59,7 @@ test("a page's Markdown is its body, and its document adds the front matter", as
     // Asked for, it carries the YAML block.
     assert.match(page.toYamlMarkdown(), /^---\n"type": "article"/u);
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -133,7 +73,7 @@ test("an uncommitted page is readable, but has no front matter to write", async 
     assert.equal(wiki.getPage("Draft")?.toMarkdown(), "Not committed yet.");
     assert.throws(() => wiki.getPage("Draft")?.toYamlMarkdown(), /Draft is not committed/u);
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -156,7 +96,7 @@ test("a rename becomes a redirect row and a redirect page", async () => {
     assert.match(redirect, /"type": "redirect"/u);
     assert.match(redirect, /"target_slug": "New-name"/u);
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -184,7 +124,7 @@ test("special pages carry the site's language, and ungenerated pages are not wri
     assert.match(outputs.get("en/_Footer.md") ?? "", /"type": "special"/u);
     assert.equal(outputs.has("en/META.md"), false);
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -203,7 +143,7 @@ test("only root files are pages: a subdirectory blob is ignored", async () => {
       false,
     );
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -220,27 +160,25 @@ test("invalid UTF-8 in a page is replaced, not fatal", async () => {
     fs.rmSync(outDir, { recursive: true, force: true });
     assert.match(outputs.get("en/Foo.md") ?? "", /\uFFFD/u);
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
-test("a failing build writes nothing", async () => {
+test("a page whose slug is a language code exports and links prefixed", async () => {
   const scratchDir = scratch();
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wiki-out-"));
   try {
-    write(scratchDir, "Home.md", "Home.");
-    // A page whose slug is a language code: the route would be ambiguous.
+    write(scratchDir, "Home.md", "See [[en]].");
+    // Editors write what they write; /en is the English home's stub, so
+    // the article named "en" is linked under its language prefix.
     write(scratchDir, "en.md", "Named like a language.");
     commit(scratchDir, "initial");
 
-    const wiki = await openWiki(scratchDir, {
-      siteLanguage: "en",
-    });
-    assert.throws(() => wiki.toMarkdown(), /collides with a language code/u);
-    assert.deepEqual(fs.readdirSync(outDir), []);
+    const wiki = await openWiki(scratchDir, { siteLanguage: "en" });
+    const outputs = wiki.toMarkdown();
+    assert.match(outputs.get("en/en.md")?.toString() ?? "", /Named like a language/u);
+    assert.match(outputs.get("en/Home.md")?.toString() ?? "", /\[en\]\(\/en\/en\)/u);
   } finally {
-    remove(scratchDir.dir);
-    remove(outDir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -270,7 +208,7 @@ test("an author name containing a pipe round-trips through META.md", async () =>
     );
     fs.rmSync(outDir, { recursive: true, force: true });
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -309,7 +247,7 @@ test("a redirect row that would shadow a page or Home is pruned", async () => {
     assert.match(outputs.get("en/Free.md") ?? "", /"type": "redirect"/u);
     assert.match(outputs.get("en/Foo.md") ?? "", /"type": "article"/u);
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
   }
 });
 
@@ -342,8 +280,8 @@ test("an incremental sync keeps META.md's curated fields across a rename", async
       /"type": "redirect"/u,
     );
   } finally {
-    remove(scratchDir.dir);
-    remove(outDir);
+    removeScratch(scratchDir);
+    fs.rmSync(outDir, { recursive: true, force: true });
   }
 });
 
@@ -381,6 +319,30 @@ test("one page can be read and converted on its own", async () => {
       ["Bar", "Foo", "Home"],
     );
   } finally {
-    remove(scratchDir.dir);
+    removeScratch(scratchDir);
+  }
+});
+
+test("an image asset's copies are independent bytes per language", async () => {
+  const scratchDir = scratch();
+  try {
+    write(scratchDir, "Foo.md", "Foo. ![[kuma.png]]");
+    write(scratchDir, "Bar.md", "Bar. ![[kuma.png]]");
+    write(scratchDir, "kuma.png", Buffer.from([0x89, 0x50, 0x00, 0xff]));
+    commit(scratchDir, "initial");
+    const wiki = await openWiki(scratchDir, {
+      metaFile: null,
+      siteLanguage: "en",
+      languageDetector: (text) => (text.startsWith("Bar") ? "ja" : "en"),
+    });
+    const outputs = wiki.toMarkdown();
+    const en = outputs.get("en/kuma.png");
+    const ja = outputs.get("ja/kuma.png");
+    assert.ok(en instanceof Uint8Array && ja instanceof Uint8Array);
+    assert.deepEqual([...en], [0x89, 0x50, 0x00, 0xff]);
+    en[0] = 0;
+    assert.deepEqual([...ja], [0x89, 0x50, 0x00, 0xff]);
+  } finally {
+    removeScratch(scratchDir);
   }
 });

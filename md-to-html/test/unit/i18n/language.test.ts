@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   getTextDirection,
+  interpretLanguage,
   isLanguageCode,
   languageName,
   languageNameIn,
@@ -81,4 +82,51 @@ test("every language pair has a written name, in both directions", () => {
       );
     }
   }
+});
+
+// Interpreting a code the site did not declare verbatim: region variants
+// collapse to the declared language, and Chinese resolves to a script.
+const declared = ["ar", "de", "en", "ja", "zh", "zh-hant"];
+
+test("interpretLanguage collapses region variants to the declared language", () => {
+  assert.equal(interpretLanguage("en-US", declared), "en");
+  assert.equal(interpretLanguage("en-GB", declared), "en");
+  assert.equal(interpretLanguage("de-DE", declared), "de");
+  assert.equal(interpretLanguage("ar-EG", declared), "ar");
+  assert.equal(interpretLanguage("ja-JP", declared), "ja");
+  assert.equal(interpretLanguage("EN", declared), "en");
+  assert.equal(interpretLanguage("en_US", declared), "en");
+  for (const language of declared) {
+    assert.equal(interpretLanguage(language, declared), language);
+  }
+});
+
+test("interpretLanguage resolves Chinese region and script codes", () => {
+  assert.equal(interpretLanguage("zh-TW", declared), "zh-hant");
+  assert.equal(interpretLanguage("zh-HK", declared), "zh-hant");
+  assert.equal(interpretLanguage("zh-MO", declared), "zh-hant");
+  assert.equal(interpretLanguage("zh-Hant", declared), "zh-hant");
+  assert.equal(interpretLanguage("zh-CN", declared), "zh");
+  assert.equal(interpretLanguage("zh-SG", declared), "zh");
+  assert.equal(interpretLanguage("zh-Hans", declared), "zh");
+  assert.equal(interpretLanguage("zh", declared), "zh");
+});
+
+test("interpretLanguage reads the Chinese script from the text when the code is bare", () => {
+  const simplified = "这是我的文章，我们学习汉语，讨论数学问题。";
+  const traditional = "這是我的文章，我們學習漢語，討論數學問題。";
+  assert.equal(interpretLanguage("zh", declared, simplified), "zh");
+  assert.equal(interpretLanguage("zh", declared, traditional), "zh-hant");
+  // No script-only character votes: Simplified, the default.
+  assert.equal(interpretLanguage("zh", declared, "你好"), "zh");
+  assert.equal(interpretLanguage("zh", declared, ""), "zh");
+  // A region that decides wins over the text.
+  assert.equal(interpretLanguage("zh-TW", declared, simplified), "zh-hant");
+  assert.equal(interpretLanguage("zh-CN", declared, traditional), "zh");
+});
+
+test("interpretLanguage leaves an undeclared language as its own code", () => {
+  assert.equal(interpretLanguage("fr", declared), "fr");
+  assert.equal(interpretLanguage("fr-FR", declared), "fr-fr");
+  assert.equal(interpretLanguage("ko", declared), "ko");
 });

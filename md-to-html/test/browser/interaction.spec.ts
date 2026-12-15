@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
-import { fixturePrecondition } from "./fixture-pages.ts";
-
 // Controls in a real browser: menu and drawer open/close and focus
 // behaviour, the assistant heading's per-form moves, and sending typed
 // text. Geometry belongs to the layout specs.
+
+import { expect, test } from "@playwright/test";
+import { fixturePrecondition } from "./fixture-pages.ts";
 
 test("the language menu closes on Escape", async ({ page }) => {
   await page.goto("/Wikinder");

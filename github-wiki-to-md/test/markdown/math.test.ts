@@ -1,10 +1,10 @@
-import assert from "node:assert/strict";
-import { test } from "vitest";
-import { render } from "../../lib/markdown/index.ts";
-
 // The math normalization at the pipeline's boundary: what GitHub treats as
 // math is written in the forms MathJax reads, nothing else is touched, and
 // each form and refusal has its own case (a wrong one corrupts silently).
+
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import { render } from "../../lib/markdown/index.ts";
 
 test("inline dollar math is kept as written", () => {
   assert.equal(render("Inline $x^2$ math."), "Inline $x^2$ math.");
@@ -96,4 +96,39 @@ test("a display math block is untouched, lines and backslashes included", () => 
 test("normalizing a multi-line code math twice changes nothing more", () => {
   const once = render("$`a\nb`$");
   assert.equal(render(once), once);
+});
+
+test("an entity dollar is not a code-math delimiter, on either side", () => {
+  // The decoded text ends or starts with "$", but the source holds an
+  // entity: cutting at the decoded offset would sever it.
+  assert.equal(render("$`x`&#36;"), "$`x`&#36;");
+  assert.equal(render("&#36;`x`$"), "&#36;`x`$");
+  assert.equal(render("$`x`&#x24;"), "$`x`&#x24;");
+});
+
+test("an escaped dollar is not a code-math delimiter", () => {
+  assert.equal(render("\\$`x`$"), "\\$`x`$");
+  assert.equal(render("$`x`\\$"), "$`x`\\$");
+  // An escaped backslash before the dollar leaves it a delimiter.
+  assert.equal(render("\\\\$`x`$"), "\\\\$x$");
+});
+
+test("a multi-line math block in a list keeps its lines in the item", () => {
+  const source = "- item\n\n  ```math\n  a \\\\\n  b\n  ```\n\n- next";
+  assert.equal(render(source), "- item\n\n  $$a \\\\\n  b$$\n\n- next");
+});
+
+test("a multi-line math block in a quote keeps its lines in the quote", () => {
+  const source = "> ```math\n> a \\\\\n> b\n> ```\n>\n> after";
+  assert.equal(render(source), "> $$a \\\\\n> b$$\n>\n> after");
+});
+
+test("a math block with meta is left verbatim, meta and all", () => {
+  const source = "```math title\nx^2\n```";
+  assert.equal(render(source), source);
+});
+
+test("a math block whose content is dollars is left verbatim", () => {
+  assert.equal(render("```math\n$$\n```"), "```math\n$$\n```");
+  assert.equal(render("```math\n$x$\n```"), "```math\n$x$\n```");
 });

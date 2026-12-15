@@ -4,11 +4,12 @@
  * @packageDocumentation
  */
 
-import type { WikiMeta } from "./index.ts";
+import type { WikiMetaSyncHost } from "./source.ts";
 import { getTitle } from "../slugs.ts";
 import { absorbRenames, resolveRedirectRows, pruneCollidingAliases } from "./redirects.ts";
 import type { WikiMetaRow } from "./row.ts";
-import { getBasenameSlug, getInheritedRow, refreshRow } from "./rows.ts";
+import { getInheritedRow, refreshRow } from "./rows.ts";
+import { getBasenameSlug } from "../page-reading.ts";
 import { loadMeta } from "./table.ts";
 
 /**
@@ -17,7 +18,7 @@ import { loadMeta } from "./table.ts";
  * rows, and still absorb renames and prune aliases.
  */
 function syncUnchanged(
-  host: WikiMeta,
+  host: WikiMetaSyncHost,
   pages: readonly string[],
   previously: ReadonlyMap<string, WikiMetaRow>,
 ): Map<string, WikiMetaRow> {
@@ -29,10 +30,15 @@ function syncUnchanged(
     if (current && current.redirectTo === null) {
       continue;
     }
-    rows.set(slug, refreshRow(host, page, getInheritedRow(host, previously, page, slug)));
+    const inherited = getInheritedRow(host, previously, page, slug);
+    if (!inherited && host.getCommitBounds(page).earliest === null) {
+      continue;
+    }
+    rows.set(slug, refreshRow(host, page, inherited));
   }
   for (const [slug, row] of [...rows]) {
-    if (row.redirectTo === null && !stillCurrent.has(slug)) {
+    // A special page's row is the label's home: it is kept as written.
+    if (row.redirectTo === null && !stillCurrent.has(slug) && !host.specialPages.has(slug)) {
       rows.delete(slug);
     }
   }
@@ -45,9 +51,9 @@ function syncUnchanged(
   return rows;
 }
 
-/** The synced META rows for these pages; WikiMetaHost says what it reads. */
+/** The synced META rows for these pages, read from the sync host. */
 export function syncMeta(
-  host: WikiMeta,
+  host: WikiMetaSyncHost,
   pages: readonly string[],
   metaFile: string,
   { ignoreMeta = false, prevHead = null }: { ignoreMeta?: boolean; prevHead?: string | null } = {},
@@ -62,10 +68,11 @@ export function syncMeta(
     return syncUnchanged(host, pages, previously);
   }
 
-  // Redirect rows survive as read; article rows are rebuilt below.
+  // Redirect rows and special pages' rows survive as read (the special
+  // row is where its label lives); article rows are rebuilt below.
   const rows = new Map<string, WikiMetaRow>();
   for (const row of previously.values()) {
-    if (row.redirectTo !== null) {
+    if (row.redirectTo !== null || host.specialPages.has(row.slug)) {
       rows.set(row.slug, row);
     }
   }
@@ -75,6 +82,12 @@ export function syncMeta(
     // A page untouched since the last build keeps its row (retitled by
     // slug); a touched or new one is refreshed from history.
     const inherited = getInheritedRow(host, previously, page, slug);
+
+    // An uncommitted page has no history and no row: it is readable,
+    // and the export and the META write refuse it by name.
+    if (!inherited && host.getCommitBounds(page).earliest === null) {
+      continue;
+    }
     if (changed !== null && inherited && !changed.includes(page)) {
       rows.set(slug, { ...inherited, slug, title: getTitle(slug), redirectTo: null });
       continue;

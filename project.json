@@ -2,8 +2,9 @@
   "$schema": "./node_modules/nx/schemas/project-schema.json",
   "name": "workspace",
   "targets": {
-    // Workspace-level tasks: dependencies, and the unused-code check
-    // that spans every project.
+    // Workspace-level tasks: dependencies, the unused-code check that
+    // spans every project, and the checks over the workspace tooling
+    // itself (the lint rule and the root configuration files).
     "setup": {
       "executor": "nx:run-commands",
       "options": {
@@ -19,6 +20,39 @@
       "options": {
         "command": "knip"
       }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p lint/tsconfig.json --noEmit"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxlint -c oxlint.json lint .pnpmfile.mjs"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path .oxfmtignore --write \"lint/**/*.{ts,json}\" oxlint.json nx.json knip.json package.json project.json .pnpmfile.mjs pnpm-workspace.yaml"
+      }
+    },
+    "check-format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --ignore-path .oxfmtignore --check \"lint/**/*.{ts,json}\" oxlint.json nx.json knip.json package.json project.json .pnpmfile.mjs pnpm-workspace.yaml"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run lint/"
+      }
+    },
+    "check": {
+      "dependsOn": ["typecheck", "lint", "check-format", "test"]
     }
   }
 }

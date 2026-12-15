@@ -6,8 +6,8 @@
 
 import { stringify as stringifyYaml } from "yaml";
 import type { WikiCommitBounds } from "./git/index.ts";
-import { commitIsoTime } from "./git/index.ts";
-import type { WikiMetaRow } from "./meta/index.ts";
+import { getCommitIsoTime } from "./git/index.ts";
+import type { WikiMetaRow } from "./meta/row.ts";
 import { getTitle } from "./slugs.ts";
 import { type WikiLinkIndex, type WikiLinkRoutes, render } from "./markdown/index.ts";
 import { toLanguageDirectory } from "./language.ts";
@@ -34,8 +34,8 @@ export function renderFrontMatter(data: Record<string, string | boolean>): strin
 
 /** What front matter reads from the wiki. */
 export interface WikiFrontMatterHost {
-  /** The META.md rows as the file holds them. */
-  getMetadata(slug: string): WikiMetaRow | undefined;
+  /** A page's META row, synced with the history. */
+  getMetaRow(slug: string): WikiMetaRow | undefined;
 
   /** Whether the wiki has the page committed. */
   isCommitted(name: string): boolean;
@@ -48,8 +48,6 @@ export interface WikiFrontMatterHost {
 
   /** The pages treated as special by this wiki. */
   readonly specialPages: ReadonlySet<string>;
-
-  /** Pages kept out of the home list. */
 }
 
 /** What a body render reads from the wiki. */
@@ -70,7 +68,7 @@ export interface WikiBodyHost {
  * @param row - The page's META row, if it has one.
  * @returns The author and the ISO dates.
  */
-function authorAndDates(
+function getAuthorAndDates(
   host: { getCommitBounds(page: string): WikiCommitBounds },
   page: string,
   slug: string,
@@ -87,10 +85,13 @@ function authorAndDates(
       `page ${slug} has no META row and no git history; its author and dates cannot be determined`,
     );
   }
+
+  // The author is the creator: the oldest commit's, as a fresh META row
+  // records it. The latest editor is the modified date's business.
   return {
-    author: last.author,
-    creationDate: commitIsoTime(first.time),
-    modifiedDate: commitIsoTime(last.time),
+    author: first.author,
+    creationDate: getCommitIsoTime(first.time),
+    modifiedDate: getCommitIsoTime(last.time),
   };
 }
 
@@ -102,7 +103,7 @@ function authorAndDates(
  * @param language - The page's effective language.
  * @returns The YAML block, the opening `---` included.
  */
-export function pageFrontMatter(
+export function getPageFrontMatter(
   host: WikiFrontMatterHost,
   name: string,
   slug: string,
@@ -122,15 +123,19 @@ export function pageFrontMatter(
     if (language) {
       data.language = language;
     }
+    const label = host.getMetaRow(slug)?.label ?? "";
+    if (label) {
+      data.label = label;
+    }
     return renderFrontMatter(data);
   }
-  const { author, creationDate, modifiedDate } = authorAndDates(
+  const { author, creationDate, modifiedDate } = getAuthorAndDates(
     host,
     name,
     slug,
-    host.getMetadata(slug),
+    host.getMetaRow(slug),
   );
-  const label = host.getMetadata(slug)?.label ?? "";
+  const label = host.getMetaRow(slug)?.label ?? "";
   const data: Record<string, string | boolean> = {
     type: "article",
     title: getTitle(slug),

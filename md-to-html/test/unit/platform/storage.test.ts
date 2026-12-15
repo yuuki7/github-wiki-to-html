@@ -1,3 +1,7 @@
+// The storage helpers' contract: a written value reads back, a missing key
+// is null, and absent or throwing storage never breaks the caller. Globals
+// are installed per test so those cases can be staged.
+
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
@@ -6,10 +10,6 @@ import {
   writeLocalStorage,
   writeSessionStorage,
 } from "../../../src/platform/storage.ts";
-
-// The storage helpers' contract: a written value reads back, a missing key
-// is null, and absent or throwing storage never breaks the caller. Globals
-// are installed per test so those cases can be staged.
 
 interface Store {
   getItem: (key: string) => string | null;

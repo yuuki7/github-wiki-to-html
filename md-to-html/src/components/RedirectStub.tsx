@@ -10,7 +10,6 @@ import SiteLink from "../view/SiteLink";
 // A redirect stub: a minimal page that sends the reader on at once. The body
 // is the meta refresh React hoists and the link for a browser that does not
 // follow it.
-
 export default function RedirectStub({ language = "en", targetHref }: RedirectProps) {
   const ui = getUiStrings(language);
   return (

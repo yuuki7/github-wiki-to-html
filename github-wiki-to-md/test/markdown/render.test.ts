@@ -155,3 +155,9 @@ test("math is normalized to the forms GitHub reads", () => {
   // Not math to GitHub, so not touched.
   assert.equal(render("A \\(x\\) stays text."), "A \\(x\\) stays text.");
 });
+
+test("a destination is angle-bracketed only when it must be", () => {
+  // The one URL spelling is kept: brackets wrap, nothing is re-encoded.
+  assert.equal(render("[[label|https://example.com/a>b]]"), "[label](<https://example.com/a>b>)");
+  assert.equal(render("[[my pic.png|cap]]"), "![cap](<my pic.png>)");
+});

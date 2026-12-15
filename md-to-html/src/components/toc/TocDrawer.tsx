@@ -9,7 +9,6 @@ import SidebarMenu from "../sidebar/SidebarMenu";
 
 // The sidebar menu as a non-modal drawer where it cannot stand as a
 // sidebar, so the page behind stays usable.
-
 export default function TocDrawer({ data }: { data: SidebarMenuData | null }) {
   const { drawerOpen, setDrawerOpen } = useFrame();
   // The drawer stands at the sidebar's side, and the sidebar is on the

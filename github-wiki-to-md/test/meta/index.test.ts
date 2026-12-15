@@ -2,15 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   escapeCell,
-  loadMeta,
   parseRow,
-  resolveRedirectRows,
-  sortDate,
   splitCells,
   renderTableLine,
-  getWrittenLanguage,
   type WikiMetaRow,
-} from "../../lib/meta/index.ts";
+} from "../../lib/meta/row.ts";
+import { loadMeta } from "../../lib/meta/table.ts";
+import { resolveRedirectRows } from "../../lib/meta/redirects.ts";
+import { getSortDate, getWrittenLanguage } from "../../lib/meta/write.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -117,10 +116,10 @@ test("a redirect writes its language only when it differs from its target's", ()
   ]);
   assert.equal(getWrittenLanguage(rows.get("Same")!, rows), "");
   assert.equal(getWrittenLanguage(rows.get("Other")!, rows), "en");
-  // sortDate falls through to the target here: the redirect's own
+  // getSortDate falls through to the target here: the redirect's own
   // creationDate is empty, so ignoring a stated one is not pinned.
   rows.get("New")!.creationDate = "2025-01-01T00:00:00Z";
-  assert.equal(sortDate(rows.get("Same")!, rows), "2025-01-01T00:00:00Z");
+  assert.equal(getSortDate(rows.get("Same")!, rows), "2025-01-01T00:00:00Z");
 });
 
 test("a redirect chain is flattened onto its article", () => {
@@ -150,4 +149,15 @@ test("a redirect cycle or a dangling target fails", () => {
       resolveRedirectRows(new Map([["A", row({ slug: "A", title: "A", redirectTo: "Nowhere" })]])),
     /redirects to \[\[Nowhere\]\], which has no row/u,
   );
+});
+
+test("a label is whatever the editor wrote; no value is an error", () => {
+  const line = (label: string): string =>
+    `| [[Foo]] | t | 2024-01-01T00:00:00Z | 2024-01-01T00:00:00Z | ja | | ${label} |`;
+  assert.equal(parseRow(line("unlisted"))?.label, "unlisted");
+  assert.equal(parseRow(line("unpublished"))?.label, "unpublished");
+  assert.equal(parseRow(line(""))?.label, "");
+  for (const label of ["draft", "Unlisted", "my_label2", "un listed", "a-b", "ラベル"]) {
+    assert.equal(parseRow(line(label))?.label, label, label);
+  }
 });

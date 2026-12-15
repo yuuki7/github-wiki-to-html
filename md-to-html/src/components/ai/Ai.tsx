@@ -9,7 +9,6 @@ import { useFrameActions, useFrameState } from "../frame/FrameContext";
 // The AI conversation, answered by a small model in the reader's browser
 // (Transformers.js). Chat state is useAiChat's; placement is the Frame's, so
 // the box and its draft survive navigation.
-
 export default function Ai({ strings }: { strings: AiStrings }) {
   const { placement, narrowScreen, actorRef } = useFrameState();
   const { setPlacement } = useFrameActions();

@@ -1,3 +1,7 @@
+// Corpus layer, run via pnpm exec nx test-ruby, never in the unit run:
+// needs the wiki submodule and the Ruby gems; the target converts
+// first, so data/md is current.
+
 // Gollum compatibility: gollum-lib renders each wiki page; the
 // converter's Markdown renders through the same (patched) Markdown
 // engine; canonical forms must match.
@@ -9,10 +13,6 @@ import path from "node:path";
 import { test } from "vitest";
 import { parseFragment } from "parse5";
 import { parse as parseYaml } from "yaml";
-
-// Corpus layer, run via pnpm exec nx test-ruby, never in the unit run:
-// needs the wiki submodule, converted Markdown (pnpm exec nx
-// build-convert), and the Ruby gems.
 
 const rootPath = path.join(import.meta.dirname, "..", "..", "..");
 const wikiPath = path.join(rootPath, "github-wiki-to-md", "test", "fixtures", "test-wiki");
