@@ -190,7 +190,7 @@ test("an article may carry no language at all", () => {
   assert.equal(parsed.type === "article" ? parsed.language : "x", undefined);
 });
 
-test("a label is any alphanumeric/underscore word, on every page type", () => {
+test("a label is the editor's word, opaque, on every page type", () => {
   assert.deepEqual(parsePageData({ ...article, label: "unlisted" }, "en/Example.md"), {
     ...article,
     label: "unlisted",
@@ -203,12 +203,8 @@ test("a label is any alphanumeric/underscore word, on every page type", () => {
   });
   const special = { type: "special", title: "Home", slug: "Home", label: "unpublished" };
   assert.deepEqual(parsePageData(special, "en/Home.md"), special);
-  assert.equal(parsePageData({ ...article, label: "draft" }, "en/Example.md").label, "draft");
-  for (const bad of [
-    { ...article, label: "two words" },
-    { ...redirect, label: "a-b" },
-    { ...special, label: "" },
-  ]) {
-    assert.throws(() => parsePageData(bad, "x.md"), /label:/u);
+  for (const label of ["draft", "two words", "a-b", "ラベル"]) {
+    assert.equal(parsePageData({ ...article, label }, "en/Example.md").label, label, label);
   }
+  assert.throws(() => parsePageData({ ...special, label: "" }, "x.md"), /label:/u);
 });

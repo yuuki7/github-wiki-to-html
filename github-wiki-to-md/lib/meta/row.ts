@@ -7,13 +7,11 @@
 import { getSlug } from "../slugs.ts";
 
 /**
- * A META.md label: any alphanumeric/underscore word an editor attaches,
- * or empty for none. Only unlisted and unpublished mean anything
- * downstream; the rest pass through untouched.
+ * A META.md label: whatever an editor wrote, opaque here. Only
+ * unlisted and unpublished mean anything downstream; every other
+ * value passes through untouched, and none of them is an error.
  */
 export type WikiLabel = string;
-
-const labelPattern = /^[A-Za-z0-9_]*$/u;
 
 /** One row of META.md: a page or old name, with author, dates, language and redirect target. */
 export interface WikiMetaRow {
@@ -154,7 +152,7 @@ export function parseRow(line: string, lineNumber?: number): WikiMetaRow | null 
     modifiedDate: cells[3] ?? "",
     language: cells[4] ?? "",
     redirectTo: getRedirectTarget(cells[5] ?? "", location),
-    label: getLabel(cells[6] ?? "", location),
+    label: cells[6] ?? "",
   };
 }
 
@@ -174,16 +172,6 @@ function getRedirectTarget(cell: string, location: string): string | null {
   return redirectTo;
 }
 
-/** A label cell, refused only when it is not one alphanumeric/underscore word. */
-function getLabel(label: string, location: string): WikiLabel {
-  if (!labelPattern.test(label)) {
-    throw new Error(
-      `META.md: malformed label ${JSON.stringify(label)}${location}; ` +
-        `a label is one word of letters, digits and underscores, or empty`,
-    );
-  }
-  return label;
-}
 
 export const metaTableHeader = [
   `| ${META_HEADERS.join(" | ")} |`,

@@ -151,16 +151,13 @@ test("a redirect cycle or a dangling target fails", () => {
   );
 });
 
-test("a label is any alphanumeric/underscore word; only its form is checked", () => {
+test("a label is whatever the editor wrote; no value is an error", () => {
   const line = (label: string): string =>
     `| [[Foo]] | t | 2024-01-01T00:00:00Z | 2024-01-01T00:00:00Z | ja | | ${label} |`;
   assert.equal(parseRow(line("unlisted"))?.label, "unlisted");
   assert.equal(parseRow(line("unpublished"))?.label, "unpublished");
   assert.equal(parseRow(line(""))?.label, "");
-  for (const label of ["draft", "Unlisted", "x", "my_label2"]) {
+  for (const label of ["draft", "Unlisted", "my_label2", "un listed", "a-b", "ラベル"]) {
     assert.equal(parseRow(line(label))?.label, label, label);
-  }
-  for (const label of ["un listed", "unlisted,unpublished", "a-b", "ラベル"]) {
-    assert.throws(() => parseRow(line(label), 7), /malformed label .*\(line 7\)/u, label);
   }
 });

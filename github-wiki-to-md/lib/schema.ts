@@ -10,11 +10,11 @@ import { z } from "zod";
 const requiredText = z.string().min(1);
 
 /**
- * A META.md label as the front matter carries it: one alphanumeric/
- * underscore word. Editors attach labels freely; only unlisted and
- * unpublished mean anything to the site.
+ * A META.md label as the front matter carries it: the editor's word,
+ * opaque. Only unlisted and unpublished mean anything to the site,
+ * and no label value is an error.
  */
-const labelSchema = z.string().regex(/^[A-Za-z0-9_]+$/u);
+const labelSchema = z.string().min(1);
 
 /**
  * A date as the front matter carries it: ISO 8601, UTC, second precision, nothing else. A YAML date
