@@ -2,7 +2,7 @@
 
 `@wikinder/github-wiki`: handles the Wikinder GitHub Wiki -- its repository, pages, history, metadata and Markdown dialect. Exporting it as GFM with YAML front matter is one capability; it never renders HTML.
 
-The defaults are opt-in: no metadata file, no site language and no language detector is a complete export, with languageless articles at the root and no `language` in their front matter. Labels (`unlisted`, `unpublished`) live in the metadata table, so without a metadata file neither can take effect; an unknown label in the table is refused at parse. A page's author is its creator -- the oldest commit's author -- with or without the table.
+The defaults are opt-in: no metadata file, no site language and no language detector is a complete export, with languageless articles at the root and no `language` in their front matter. Labels live in the metadata table: editors attach any alphanumeric/underscore word, and only `unlisted` and `unpublished` mean anything to the site, so without a metadata file neither can take effect. A page's author is its creator -- the oldest commit's author -- with or without the table.
 
 ## Directory structure
 

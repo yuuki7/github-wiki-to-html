@@ -24,6 +24,6 @@ read one at a time, the export composed on top.
 
 | Type Alias | Description |
 | ------ | ------ |
-| [WikiLabel](type-aliases/WikiLabel.md) | A META.md label: unlisted, unpublished, or none. No other value is read. |
+| [WikiLabel](type-aliases/WikiLabel.md) | A META.md label: any alphanumeric/underscore word an editor attaches, or empty for none. Only unlisted and unpublished mean anything downstream; the rest pass through untouched. |
 | [WikiLanguageDetector](type-aliases/WikiLanguageDetector.md) | Names a text's language code: the detector the caller supplies. |
 | [WikiOutputContent](type-aliases/WikiOutputContent.md) | One output: Markdown as text, or an asset as its bytes. |

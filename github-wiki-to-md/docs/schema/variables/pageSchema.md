@@ -6,10 +6,7 @@
 const pageSchema: ZodDiscriminatedUnion<[ZodObject<{
   author: ZodString;
   creation_date: ZodPipe<ZodUnion<readonly [ZodISODateTime, ZodDate]>, ZodTransform<string, string | Date>>;
-  label: ZodOptional<ZodEnum<{
-     unlisted: "unlisted";
-     unpublished: "unpublished";
-  }>>;
+  label: ZodOptional<ZodString>;
   language: ZodOptional<ZodString>;
   listed: ZodOptional<ZodDefault<ZodBoolean>>;
   modified_date: ZodPipe<ZodUnion<readonly [ZodISODateTime, ZodDate]>, ZodTransform<string, string | Date>>;
@@ -19,20 +16,14 @@ const pageSchema: ZodDiscriminatedUnion<[ZodObject<{
   translation: ZodOptional<ZodDefault<ZodBoolean>>;
   type: ZodLiteral<"article">;
 }, $strict>, ZodObject<{
-  label: ZodOptional<ZodEnum<{
-     unlisted: "unlisted";
-     unpublished: "unpublished";
-  }>>;
+  label: ZodOptional<ZodString>;
   language: ZodString;
   slug: ZodString;
   target_slug: ZodString;
   title: ZodString;
   type: ZodLiteral<"redirect">;
 }, $strict>, ZodObject<{
-  label: ZodOptional<ZodEnum<{
-     unlisted: "unlisted";
-     unpublished: "unpublished";
-  }>>;
+  label: ZodOptional<ZodString>;
   language: ZodOptional<ZodString>;
   slug: ZodString;
   title: ZodString;
@@ -40,6 +31,6 @@ const pageSchema: ZodDiscriminatedUnion<[ZodObject<{
 }, $strict>], "type">;
 ```
 
-Defined in: [github-wiki-to-md/lib/schema.ts:88](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L88)
+Defined in: [github-wiki-to-md/lib/schema.ts:92](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L92)
 
 The front matter of one content file, by page type.

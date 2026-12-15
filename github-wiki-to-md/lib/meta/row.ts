@@ -6,10 +6,14 @@
 
 import { getSlug } from "../slugs.ts";
 
-/** A META.md label: unlisted, unpublished, or none. No other value is read. */
-export type WikiLabel = "" | "unlisted" | "unpublished";
+/**
+ * A META.md label: any alphanumeric/underscore word an editor attaches,
+ * or empty for none. Only unlisted and unpublished mean anything
+ * downstream; the rest pass through untouched.
+ */
+export type WikiLabel = string;
 
-const knownLabels: ReadonlySet<string> = new Set(["", "unlisted", "unpublished"]);
+const labelPattern = /^[A-Za-z0-9_]*$/u;
 
 /** One row of META.md: a page or old name, with author, dates, language and redirect target. */
 export interface WikiMetaRow {
@@ -34,7 +38,7 @@ export interface WikiMetaRow {
   /** The current title this old name redirects to, or null. */
   redirectTo: string | null;
 
-  /** The page's label: unlisted, unpublished, or none. */
+  /** The page's label: an editor's word, or empty. Only unlisted and unpublished act. */
   label: WikiLabel;
 }
 
@@ -170,15 +174,15 @@ function getRedirectTarget(cell: string, location: string): string | null {
   return redirectTo;
 }
 
-/** A label cell, refused when it is not one of the known labels. */
+/** A label cell, refused only when it is not one alphanumeric/underscore word. */
 function getLabel(label: string, location: string): WikiLabel {
-  if (!knownLabels.has(label)) {
+  if (!labelPattern.test(label)) {
     throw new Error(
-      `META.md: unknown label ${JSON.stringify(label)}${location}; ` +
-        `a label is "unlisted", "unpublished" or empty`,
+      `META.md: malformed label ${JSON.stringify(label)}${location}; ` +
+        `a label is one word of letters, digits and underscores, or empty`,
     );
   }
-  return label as WikiLabel;
+  return label;
 }
 
 export const metaTableHeader = [

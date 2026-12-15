@@ -165,12 +165,12 @@ test("labels: article, redirect and special rows carry theirs to the front matte
   }
 });
 
-test("an unknown or malformed label is refused at parse, naming the line", async () => {
+test("a malformed label is refused at parse, naming the line; any word parses", async () => {
   const scratchDir = makeScratch();
   try {
     writeFile(scratchDir, "Foo.md", "Foo.");
     commitAll(scratchDir, "initial");
-    for (const label of ["draft", "Unlisted", "un listed", "unlisted unpublished"]) {
+    for (const label of ["un listed", "unlisted unpublished", "a-b"]) {
       writeFile(
         scratchDir,
         "META.md",
@@ -178,9 +178,17 @@ test("an unknown or malformed label is refused at parse, naming the line", async
           `| [[Foo]] | fixture | 2025-01-01T00:00:00Z | 2025-01-01T00:00:00Z | en | | ${label} |\n`,
       );
       const wiki = await openWiki(scratchDir);
-      assert.throws(() => wiki.getMetaRows(), /unknown label .*\(line 3\)/u, label);
-      assert.throws(() => wiki.toMarkdown(), /unknown label/u, label);
+      assert.throws(() => wiki.getMetaRows(), /malformed label .*\(line 3\)/u, label);
+      assert.throws(() => wiki.toMarkdown(), /malformed label/u, label);
     }
+    writeFile(
+      scratchDir,
+      "META.md",
+      metaHeader +
+        "| [[Foo]] | fixture | 2025-01-01T00:00:00Z | 2025-01-01T00:00:00Z | en | | draft |\n",
+    );
+    const wiki = await openWiki(scratchDir);
+    assert.equal(wiki.getMetaRows().get("Foo")?.label, "draft");
   } finally {
     removeScratch(scratchDir);
   }

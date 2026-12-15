@@ -9,8 +9,12 @@ import { z } from "zod";
 
 const requiredText = z.string().min(1);
 
-/** The labels META.md may carry; anything else is refused, never passed through. */
-const labelSchema = z.enum(["unlisted", "unpublished"]);
+/**
+ * A META.md label as the front matter carries it: one alphanumeric/
+ * underscore word. Editors attach labels freely; only unlisted and
+ * unpublished mean anything to the site.
+ */
+const labelSchema = z.string().regex(/^[A-Za-z0-9_]+$/u);
 
 /**
  * A date as the front matter carries it: ISO 8601, UTC, second precision, nothing else. A YAML date

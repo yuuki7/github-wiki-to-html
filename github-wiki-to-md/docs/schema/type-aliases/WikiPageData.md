@@ -6,6 +6,6 @@
 type WikiPageData = z.infer<typeof pageSchema>;
 ```
 
-Defined in: [github-wiki-to-md/lib/schema.ts:98](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L98)
+Defined in: [github-wiki-to-md/lib/schema.ts:102](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L102)
 
 One content file's front matter, by page type.

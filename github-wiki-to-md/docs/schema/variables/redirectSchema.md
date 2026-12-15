@@ -4,10 +4,7 @@
 
 ```ts
 const redirectSchema: ZodObject<{
-  label: ZodOptional<ZodEnum<{
-     unlisted: "unlisted";
-     unpublished: "unpublished";
-  }>>;
+  label: ZodOptional<ZodString>;
   language: ZodString;
   slug: ZodString;
   target_slug: ZodString;
@@ -16,6 +13,6 @@ const redirectSchema: ZodObject<{
 }, $strict>;
 ```
 
-Defined in: [github-wiki-to-md/lib/schema.ts:59](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L59)
+Defined in: [github-wiki-to-md/lib/schema.ts:63](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L63)
 
 The front matter of one redirect.

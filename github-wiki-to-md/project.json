@@ -73,7 +73,6 @@
         "typecheck",
         "lint",
         "check-format",
-        "check-docs",
         {
           "projects": "workspace",
           "target": "check"

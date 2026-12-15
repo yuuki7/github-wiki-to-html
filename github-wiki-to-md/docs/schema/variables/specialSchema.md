@@ -4,10 +4,7 @@
 
 ```ts
 const specialSchema: ZodObject<{
-  label: ZodOptional<ZodEnum<{
-     unlisted: "unlisted";
-     unpublished: "unpublished";
-  }>>;
+  label: ZodOptional<ZodString>;
   language: ZodOptional<ZodString>;
   slug: ZodString;
   title: ZodString;
@@ -15,6 +12,6 @@ const specialSchema: ZodObject<{
 }, $strict>;
 ```
 
-Defined in: [github-wiki-to-md/lib/schema.ts:74](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L74)
+Defined in: [github-wiki-to-md/lib/schema.ts:78](https://github.com/yuuki7/github-wiki-to-html/blob/main/github-wiki-to-md/lib/schema.ts#L78)
 
 The front matter of one special page.

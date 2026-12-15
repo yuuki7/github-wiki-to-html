@@ -151,13 +151,16 @@ test("a redirect cycle or a dangling target fails", () => {
   );
 });
 
-test("a label is unlisted, unpublished or empty, and nothing else parses", () => {
+test("a label is any alphanumeric/underscore word; only its form is checked", () => {
   const line = (label: string): string =>
     `| [[Foo]] | t | 2024-01-01T00:00:00Z | 2024-01-01T00:00:00Z | ja | | ${label} |`;
   assert.equal(parseRow(line("unlisted"))?.label, "unlisted");
   assert.equal(parseRow(line("unpublished"))?.label, "unpublished");
   assert.equal(parseRow(line(""))?.label, "");
-  for (const label of ["draft", "Unlisted", "un listed", "unlisted,unpublished", "x"]) {
-    assert.throws(() => parseRow(line(label), 7), /unknown label .*\(line 7\)/u, label);
+  for (const label of ["draft", "Unlisted", "x", "my_label2"]) {
+    assert.equal(parseRow(line(label))?.label, label, label);
+  }
+  for (const label of ["un listed", "unlisted,unpublished", "a-b", "ラベル"]) {
+    assert.throws(() => parseRow(line(label), 7), /malformed label .*\(line 7\)/u, label);
   }
 });
